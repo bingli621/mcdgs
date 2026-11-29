@@ -17,8 +17,10 @@ documentation. See [Source](../instruments/trex/source.md),
 [Elastic resolution (long wavelength)](../instruments/trex/elastic-resolution-incoherent-long.md),
 [Diffraction (single-crystal)](../instruments/trex/diffraction.md),
 [Diffraction scan](../instruments/trex/diffraction-scan.md),
-[Diffraction (powder)](../instruments/trex/powder-diffraction.md) and
-[Powder magnon](../instruments/trex/magnon-powder.md) for what they show for T-Rex, and
+[Diffraction (powder)](../instruments/trex/powder-diffraction.md),
+[Powder magnon (middle wavelength)](../instruments/trex/magnon-powder-middle.md) and
+[Powder magnon (long wavelength)](../instruments/trex/magnon-powder-long.md) for what they show for
+T-Rex, and
 [Source](../instruments/cspec/source.md),
 [Guide transmission](../instruments/cspec/guides.md),
 [Beam monitor](../instruments/cspec/beam-monitor.md),
@@ -103,6 +105,8 @@ documentation. See [Source](../instruments/trex/source.md),
 ::: mcdgs.diagnostics.trex.powder_diffraction
 
 ::: mcdgs.diagnostics.trex.powder_magnon
+
+::: mcdgs.diagnostics.trex.powder_magnon_long
 
 ::: mcdgs.diagnostics.trex.guides_diagnostics
 

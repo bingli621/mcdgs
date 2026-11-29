@@ -1,4 +1,4 @@
-# Powder magnon
+# Powder magnon (middle wavelength)
 
 `TRexMagnonPowder`, in
 [`mcdgs.diagnostics.trex.powder_magnon`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon.py),
@@ -7,7 +7,9 @@ replaces the vanadium of
 that scatters from one magnon branch. It draws S(Q, E) for each of the 15 sub-pulses in one
 figure. Vanadium gives one line at E = 0, so it measures the resolution at a single energy
 transfer. The magnon spreads intensity across E and |Q|, and its band has sharp edges, so the
-figure shows how each sub-pulse blurs a dispersive excitation over its whole Q–E window.
+figure shows how each sub-pulse blurs a dispersive excitation over its whole Q–E window. This
+page runs at `lambda0` = 2 Å; [Powder magnon (long wavelength)](magnon-powder-long.md) runs at
+3 Å, with the powder of CSPEC.
 
 ## The sample
 
@@ -73,10 +75,12 @@ the two parts of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at
 `sample_pos` with 5e9 rays, then from that beam through the powder to the detector. Each neutron of
 the beam goes through the powder 4 times, which gives 67 million detector events.
 
-`reduce_runs` is the reduction of the vanadium: the sub-pulses of `subpulse_timing`, the pixels
-past 5° from the beam, the neutrons of each sub-pulse divided by the solid angle of their pixel
-and by its flux, and `q_e_maps`, S(Q, E) normalized by the coverage of each bin, in bins of
-0.25 meV and 0.1 Å⁻¹.
+`reduce_runs` is the reduction of the vanadium: the sub-pulses of `subpulse_timing`, the
+neutrons of each sub-pulse divided by the solid angle of their pixel and by its flux, and
+`q_e_maps`, S(Q, E) normalized by the coverage of each bin, in bins of 0.25 meV and 0.1 Å⁻¹.
+Unlike the vanadium, it keeps every pixel, also those within 5° of the beam: they hold the low
+|Q| of the magnon, the steep start of the band near the gap. They also see the direct beam that
+passes the beamstop, which lands in a few bins at E = 0 and the smallest |Q|.
 
 The intensity a detector measures is the double-differential cross section, which holds a factor
 $k_f/k_i$ on top of S(Q, E):
@@ -98,13 +102,15 @@ window, $\sqrt{1.8 / 0.2}$ at $E = \mp 0.8\, E_i$.
 `plot_magnon_maps` draws the 15 maps, from the highest Ei to the lowest, over the whole arrival
 windows: from −38 to 38 meV, $\mp 0.8$ of the highest Ei, so both the energy the neutron gains and
 the energy it loses. It draws them with `plot_q_e_maps` of the vanadium: one linear color scale
-for all of them, up to the 99.9th percentile of the bins, white where the sub-pulse cannot reach.
+for all of them, white where the sub-pulse cannot reach. The direct beam makes the brightest bins,
+over a million times the band, so the scale stops at the 99th percentile of the bins, below
+them: the direct beam is the saturated spot at E = 0 and |Q| ≈ 0 of each map.
 Over each map, dashed white lines show the lowest and the highest energy of the magnon at each
 |Q|, without resolution, at positive E and mirrored at negative E. How far the intensity spreads
 past them is the resolution of that sub-pulse. The sample puts nothing between the two bands nor
 beyond them, so whatever lies there comes from the instrument or the reduction.
 
-![S(Q, E) of the powder magnon in each of the 15 sub-pulses in FF, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides](figures/magnon-powder/trex_magnon_powder_ff_sqe.png)
+![S(Q, E) of the powder magnon in each of the 15 sub-pulses in FF, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides](figures/magnon-powder-middle/trex_magnon_powder_ff_sqe.png)
 
 The powder magnon is not a smooth band. At every zone center,
 $\lvert Q \rvert = (2\pi/a)\sqrt{h^2 + k^2 + l^2}$ = 1.57, 2.22, 2.72, 3.14 Å⁻¹, ..., the inner
@@ -127,25 +133,28 @@ down. How sharply each sub-pulse draws it is its resolution:
 
 The two sides test the instrument against each other, since the sample scatters the same on
 both. Inside the band, over the (|Q|, |E|) both sides reach, the mean S(Q, E) of the gain side is
-0.97 to 0.99 of that of the loss side for sub-pulses 0 to 10. They part where the instrument adds
-what the sample does not have:
+0.96 to 1.00 of that of the loss side for sub-pulses 0 to 10. They part where the instrument adds
+what the sample does not have. Each FWHM below is that of the elastic line of the sub-pulse, fitted
+on [Elastic resolution (middle wavelength)](elastic-resolution-incoherent-middle.md), in FF:
 
 - **Frame overlap, from sub-pulse 8 on.** A neutron that loses most of its energy, 11 to 20 meV,
   is slow enough to reach the detector in the arrival window of a later sub-pulse, so the
   reduction gives it the Ei of that one, and so a wrong energy transfer, anywhere across the
   window. Between the two bands, at least one FWHM of the elastic line from their edges, there is
-  at most 0.3 % of the intensity of the band up to sub-pulse 8, then 0.6 %, 1.2 %, 2.1 %, 2.7 %,
-  4.8 % and 12 % for 9 to 14. Its neutrons come from earlier sub-pulses, so they add to the loss
-  side and the gain side falls behind: 0.94, 0.91, 0.85 and 0.66 of it for 11 to 14.
-- **Bright rows at both edges of the window**, at $\mp 0.8$ Ei, in sub-pulses 10 to 14: 1.1 to
-  1.9 times the bins next to them. They have not been explained yet.
+  at most 0.3 % of the intensity of the band up to sub-pulse 8, then 0.6 %, 1.2 %, 2.1 %, 2.8 %,
+  5.2 % and 15 % for 9 to 14. This leaves out |Q| below 0.2 Å⁻¹, where the direct beam lands. The
+  neutrons of the frame overlap come from earlier sub-pulses, so they add to the loss side and the
+  gain side falls behind: 0.94, 0.91, 0.84 and 0.66 of it for 11 to 14.
 - **Intensity past the gain band.** Beyond the outer edge of the band, at least one FWHM of the
-  elastic line from it, the loss side is empty, but at |Q| above 1.2 Å⁻¹ the gain side holds 1 %
-  to 2 % of the band for sub-pulses 0 to 3, and 4 %, 7 % and 15 % for 4 to 6. It is most likely
-  the resolution, which broadens with Ef: a neutron that gains 20 meV leaves with 1.4 to 1.9 times
-  the energy of the elastic line, from sub-pulse 0 to 6, so the gain band is blurred more than the
+  elastic line from it, the loss side is empty, but at |Q| above 1.2 Å⁻¹ the gain side holds
+  0.1 % to 0.6 % of the band for sub-pulses 0 to 3, and 1.6 %, 3.7 %, 5.8 % and 15 % for 4 to 7.
+  It is most likely the resolution, which broadens with Ef: a neutron that gains 20 meV leaves
+  with 1.4 to 1.9 times the energy of the elastic line, from sub-pulse 0 to 6, so the gain band is blurred more than the
   loss band, and the more so the lower the Ei. The width of the gain band has not been measured
   yet.
+
+The rows at the edges of the windows, at $\mp 0.8$ Ei, hold no more than the rows next to them:
+at most 1.07 times on the loss side and 1.14 times on the gain side, both in the lowest Ei.
 
 ## Time-distance diagram
 
@@ -162,7 +171,7 @@ take the color of their final wavelength, past the ends of the scale for the lar
 The few neutrons left with almost no energy arrive far later than the rest, so the time axis
 stops at the 99th percentile of the arrivals, and those few rays run off the right edge.
 
-![Time-distance diagram of T-Rex with the powder magnon in tof, one pulse, from pre_sample_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/magnon-powder/trex_magnon_powder_ff_time_distance.png)
+![Time-distance diagram of T-Rex with the powder magnon in tof, one pulse, from pre_sample_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/magnon-powder-middle/trex_magnon_powder_ff_time_distance.png)
 
 Each sub-pulse rises steeply to the sample, then fans out: steeper for the neutrons that gain
 energy, shallower for those that lose it. The shallowest rays, the neutrons that lose the most energy, reach the detector among the rays of later sub-pulses. That is the frame overlap of the S(Q, E) maps, from sub-pulse 8 on.

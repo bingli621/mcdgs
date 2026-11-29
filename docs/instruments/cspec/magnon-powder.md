@@ -7,7 +7,7 @@ that scatters from one magnon branch. It draws S(Q, E) for each of the 14 sub-pu
 figure. Vanadium gives one line at E = 0, so it measures the resolution at a single energy
 transfer. The magnon spreads intensity across E and |Q|, and its band has sharp edges, so the
 figure shows how each sub-pulse blurs a dispersive excitation over its whole Q–E window. It
-follows [Powder magnon of T-Rex](../trex/magnon-powder.md), with a magnon scaled to the incident
+follows [Powder magnon (middle wavelength) of T-Rex](../trex/magnon-powder-middle.md), with a magnon scaled to the incident
 energies of CSPEC.
 
 The reduction and the figure are those of T-Rex. The parts both instruments share are in

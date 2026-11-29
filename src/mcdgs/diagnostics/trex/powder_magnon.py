@@ -4,7 +4,8 @@
 ``sample_pos``, with the beamstop and the banana detector, as
 :mod:`.diagnostics.trex.elastic_resolution_incoherent_short` has its vanadium: the same
 cylinder and the same choppers, but at the default ``lambda0`` of :class:`.Params`, 2 Å, so 15
-sub-pulses, each with its own incident energy. Where vanadium gives one line at E = 0, the
+sub-pulses, each with its own incident energy; :mod:`.diagnostics.trex.powder_magnon_long` runs
+it at 3 Å. Where vanadium gives one line at E = 0, the
 powder gives a dispersive magnon, from its gap of
 :data:`.MAGNON_GAP` at small |Q| to the top of its band, :data:`.MAGNON_TOP`. The S(|Q|, E) of
 the powder, from :func:`.write_magnon_sqw`, is a band at each |Q| between sharp edges, with a line
@@ -19,12 +20,14 @@ folder of the workspace, :func:`sqw_path`, then runs each mode in two parts, wit
 there through the powder to the detector, into the folders of :func:`run_names`.
 
 The reduction is that of the vanadium
-(:func:`.elastic_resolution_incoherent_short.reduce_runs`): the sub-pulses, the pixels past
-``MIN_TWO_THETA`` from the beam, the neutrons of each sub-pulse normalized by the solid angle of
-their pixel and by its flux, and :func:`.q_e_maps`, S(Q, E) normalized by the coverage of each
-bin. :func:`.plot_magnon_maps` draws the 15 maps in one figure,
-over their whole arrival windows, energy gain and energy loss, with the edges of the band of the
-model, :func:`.magnon_band`, over them. :func:`.plot_time_distance` draws the time-distance
+(:func:`.elastic_resolution_incoherent_short.reduce_runs`), but with every pixel, also those
+close to the beam, which hold the low |Q| of the magnon: the sub-pulses, the neutrons of each
+sub-pulse normalized by the solid angle of their pixel and by its flux, and :func:`.q_e_maps`,
+S(Q, E) normalized by the coverage of each bin. :func:`.plot_magnon_maps` draws the 15 maps in
+one figure, over their whole arrival windows, energy gain and energy loss, with the edges of the
+band of the model, :func:`.magnon_band`, over them. The direct beam that passes the beamstop
+lands in a few bins at E = 0 and the smallest |Q|, far brighter than the magnon, so the color
+scale stops at the ``MAP_PERCENTILE`` percentile of the bins, below them. :func:`.plot_time_distance` draws the time-distance
 diagram of tof from ``TIME_DISTANCE_MONITOR``, ``pre_sample_monitor``, to the detector, where the
 powder spreads the arrival times of each sub-pulse over the energy gain and the energy loss.
 
@@ -47,7 +50,6 @@ from mcdgs.core.components import Isotropic_Sqw
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
 from mcdgs.diagnostics.powder_magnon import plot_magnon_maps, plot_time_distance
-from mcdgs.diagnostics.trex import elastic_resolution_incoherent_short as vanadium
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
@@ -65,6 +67,9 @@ SAMPLE_SPLIT = 4  # each neutron of the beam goes through the powder this many t
 NCOUNT = 5e9  # McStas rays of the first part, from the masked source
 ENERGY_STEP = 0.25  # meV, the bin width in E of the maps
 Q_STEP = 0.1  # 1/Å, the bin width in |Q| of the maps
+# the top of the color scale, as a percentile of the bins with neutrons: below the direct beam,
+# in the few bins at E = 0 and the smallest |Q|, over a million times the band
+MAP_PERCENTILE = 99.0
 TIME_DISTANCE_MONITOR = "pre_sample_monitor"  # where the time-distance diagram starts
 
 
@@ -202,7 +207,8 @@ def reduce_runs(
     """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
 
     As :func:`.elastic_resolution_incoherent_short.reduce_runs`, with the bins ``ENERGY_STEP``
-    and ``Q_STEP``.
+    and ``Q_STEP``, but with every pixel of the detector: none is left out near the beam, since
+    those hold the low |Q| of the magnon.
 
     Parameters
     ----------
@@ -216,14 +222,14 @@ def reduce_runs(
     -------
     :
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the maps of
-        :func:`.q_e_maps`, from the pixels of :func:`.scattered_pixels`.
+        :func:`.q_e_maps`, from every pixel.
     """
     workspace = Workspace.find()
     to_name, from_name = run_names(mode)
     to_sample = Path(to_sample or workspace.run_folder(to_name))
     from_sample = Path(from_sample or workspace.run_folder(from_name))
     pulses = runs.subpulse_timing_of_run(to_sample, define_instrument(mode))
-    binned = resolution.scattered_pixels(runs.read_detector(from_sample), vanadium.MIN_TWO_THETA)
+    binned = runs.read_detector(from_sample)  # every pixel: the low |Q| is close to the beam
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)
     maps = resolution.q_e_maps(
@@ -269,6 +275,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
             f"sub-pulses\n{conditions}",
             js=MAGNON_JS,
             gap=MAGNON_GAP,
+            percentile=MAP_PERCENTILE,
         )
         files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_sqe.png"))
         plt.close(fig)

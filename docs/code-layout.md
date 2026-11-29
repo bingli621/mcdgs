@@ -64,7 +64,7 @@ classDiagram
     class diagnostics {
         <<package>>
         compare
-        trex.overview to trex.powder_magnon
+        trex.overview to trex.powder_magnon_long
     }
     instruments ..> core
     samples ..> core

@@ -53,7 +53,7 @@ print(trex)  # every parameter and component, with its position in the lab frame
   [diffraction](instruments/trex/diffraction.md) and
   [diffraction scan](instruments/trex/diffraction-scan.md) of a crystal, the
   [diffraction](instruments/trex/powder-diffraction.md) of a powder, and the S(Q, E) of a
-  [powder magnon](instruments/trex/magnon-powder.md) in every sub-pulse.
+  [powder magnon](instruments/trex/magnon-powder-middle.md) in every sub-pulse.
 - [How-to guides](how-to/run-a-simulation.md): run a McStas scan, simulate the choppers with tof,
   read the output.
 - [Reference](reference/core.md): the Python API, generated from the source.
