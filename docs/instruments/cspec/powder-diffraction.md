@@ -72,7 +72,7 @@ inside the detector holds at least one pixel, and one or two pixels in it give t
 intensity.
 
 `plot_detector_views` draws the view of each sub-pulse on its own panel, θ from high to low, on one log color scale
-6 decades deep, from the strongest line past the direct beam, |θ| > 5°, down to the incoherent
+6 decades deep, from the strongest line past the direct beam, $|\theta| > 5°$, down to the incoherent
 scattering. A bin without a neutron is white. Each panel is drawn to the scale of the detector:
 a degree of θ is as wide as its arc at the radius of the detector, 3.5 m, is high, so near the
 beam, where a cone crosses the detector in a circle of radius $R \cdot 2\theta_B$, the ring is

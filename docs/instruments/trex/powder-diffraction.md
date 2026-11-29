@@ -103,14 +103,14 @@ inside the detector holds at least one pixel, and one or two pixels in it give t
 intensity.
 
 `plot_detector_views` draws the view of each sub-pulse on its own panel, θ from high to low, on one log color scale
-from 6 decades below the strongest line past the direct beam, |θ| > 5°, down at the incoherent
+from 6 decades below the strongest line past the direct beam, $|\theta| > 5°$, down at the incoherent
 scattering, to 5 times that line, so that the strong lines are not all at the red end. A bin without a neutron is white. Each panel is drawn to the scale of the detector:
 a degree of θ is as wide as its arc at the radius of the detector, 3 m, is high, so near the
 beam, where a cone crosses the detector in a circle of radius $R \cdot 2\theta_B$, the ring is
 round. Each Bragg cone of the powder, of half-angle
 $2\theta_B$ about the beam, crosses the detector as a Debye-Scherrer ring: closed circles about the beam where $2\theta_B$ is small, curving the other way past
 90°, and nearly straight lines in between. The rings move out with λi, as $\sin\theta_B =
-\lambda_i / 2d$. The small square at θ = 0 is the direct beam past the beamstop. The banana detector reaches 25°
+\lambda_i / 2d$. The small square at $\theta = 0$ is the direct beam past the beamstop. The banana detector reaches 25°
 below the beam and 15° above, so the rings are cut off above.
 
 ## The intensity in |Q|

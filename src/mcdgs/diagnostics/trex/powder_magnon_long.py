@@ -2,7 +2,7 @@
 
 :mod:`.diagnostics.trex.powder_magnon_middle` at ``LAMBDA0`` instead of its 2 Å, with the bender
 in, as :mod:`.diagnostics.trex.elastic_resolution_incoherent_long` has its vanadium: the same
-instrument, :class:`.TRexMagnonPowder`, the same modes of ``MODES``, the same two runs split at
+instrument, :class:`.TRexPowderMagnon`, the same modes of ``MODES``, the same two runs split at
 ``sample_pos`` in each mode, and the same reduction and figures, into the folders and files of
 ``NAME``. Two parameters change: ``lambda0``, to which the choppers are phased and whose band the
 source simulates, and ``bender_in``, so the beam goes through the bender and the cold guide 4b
@@ -41,14 +41,14 @@ from mcdgs.diagnostics.trex.powder_magnon_middle import (
     MODES,
     NCOUNT,
     TIME_DISTANCE_MONITOR,
-    TRexMagnonPowder,
+    TRexPowderMagnon,
 )
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import Params
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
 
-NAME = "trex_magnon_powder_long"
+NAME = "trex_powder_magnon_long"
 LAMBDA0 = 3.0  # Å, the central wavelength
 BENDER_IN = True  # the bender and the cold guide 4b, not the thermal guide 4a
 ENERGY_STEP = cspec.ENERGY_STEP  # meV, the bin width in E of the maps, as CSPEC
@@ -59,8 +59,8 @@ MAP_PERCENTILE = 98.0
 
 
 # --8<-- [start:instrument]
-def define_instrument(mode: Mode = "FF") -> TRexMagnonPowder:
-    """Return the instrument: :class:`.TRexMagnonPowder` at ``LAMBDA0``, with the powder of CSPEC.
+def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
+    """Return the instrument: :class:`.TRexPowderMagnon` at ``LAMBDA0``, with the powder of CSPEC.
 
     The bender is in, and the powder reads the S(|Q|, E) file of
     :func:`.cspec.powder_magnon.sqw_path`.
@@ -80,7 +80,7 @@ def define_instrument(mode: Mode = "FF") -> TRexMagnonPowder:
     """
     # the defaults otherwise, in the mode
     params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN)
-    return TRexMagnonPowder(params=params, sqw_file=cspec.sqw_path())
+    return TRexPowderMagnon(params=params, sqw_file=cspec.sqw_path())
 
 
 # --8<-- [end:instrument]
@@ -92,7 +92,7 @@ def run_names(mode: Mode) -> tuple[str, str]:
     Examples
     --------
     >>> run_names("FF")[0]
-    'trex_magnon_powder_long_ff_run_to_sample'
+    'trex_powder_magnon_long_ff_run_to_sample'
     """
     return f"{NAME}_{mode.lower()}_run_to_sample", f"{NAME}_{mode.lower()}_run_from_sample"
 
@@ -188,13 +188,13 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     """Reduce the runs of each mode and draw the S(Q, E) of all its sub-pulses.
 
     As :func:`.trex.powder_magnon_middle.analyze`, with the band of the magnon of CSPEC over the
-    maps, into the files of ``NAME``: ``trex_magnon_powder_long_m_sqe.png`` and
-    ``trex_magnon_powder_long_m_time_distance.png``, ``m`` the mode in lower case.
+    maps, into the files of ``NAME``: ``trex_powder_magnon_long_m_sqe.png`` and
+    ``trex_powder_magnon_long_m_time_distance.png``, ``m`` the mode in lower case.
 
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_magnon_powder_long`` in the results folder of
+        Folder of the files. If ``None``, ``trex_powder_magnon_long`` in the results folder of
         :meth:`.Workspace.find`.
     modes:
         The modes to reduce, whose runs :func:`simulate` made.

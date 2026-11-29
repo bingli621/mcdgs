@@ -1,6 +1,6 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of CSPEC: the resolution across the train.
 
-:class:`CSPECMagnonPowder` is :class:`.CSPEC` with the powder of :func:`.magnon_powder` on
+:class:`CSPECPowderMagnon` is :class:`.CSPEC` with the powder of :func:`.powder_magnon` on
 ``sample_pos``, and the detector panels, as
 :mod:`.diagnostics.cspec.elastic_resolution_incoherent_short` has its vanadium: the same
 cylinder, the same choppers, so the same 14 sub-pulses, each with its own incident energy. It follows :mod:`.diagnostics.trex.powder_magnon_middle`, with a magnon in reach of
@@ -49,10 +49,10 @@ from mcdgs.diagnostics.powder_magnon import plot_magnon_maps, plot_time_distance
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
-from mcdgs.samples import magnon_powder, write_magnon_sqw
+from mcdgs.samples import powder_magnon, write_magnon_sqw
 
-NAME = "cspec_magnon_powder"
-SQW_NAME = "cspec_magnon_powder.sqw"  # in the builds folder of the workspace; not that of T-Rex
+NAME = "cspec_powder_magnon"
+SQW_NAME = "cspec_powder_magnon.sqw"  # in the builds folder of the workspace; not that of T-Rex
 # the magnon: a gap of MAGNON_GAP at Q = 0, up to MAGNON_TOP at the corner of the zone, within
 # the 0.8 Ei that the arrival windows of the sub-pulses reach, 12 to 4.6 meV
 MAGNON_GAP = 1.0  # meV
@@ -116,7 +116,7 @@ def write_sqw(path: str | Path) -> Path:
 
 # --8<-- [start:instrument]
 def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
-    """Return the powder of :func:`.magnon_powder`, scattering once towards the detector.
+    """Return the powder of :func:`.powder_magnon`, scattering once towards the detector.
 
     It scatters within ``d_phi`` of the horizontal plane, the height of the window of
     :func:`.elastic_resolution_incoherent_short.detector_window`, and makes ``P_INTERACT`` of the
@@ -128,7 +128,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     sqw_file:
         Its S(|Q|, E) file, from :func:`write_sqw`. If ``None``, that of :func:`sqw_path`.
     """
-    return magnon_powder(
+    return powder_magnon(
         sqw_path() if sqw_file is None else sqw_file,
         name="sample",
         order=1,
@@ -138,7 +138,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     )
 
 
-class CSPECMagnonPowder(CSPEC):
+class CSPECPowderMagnon(CSPEC):
     """CSPEC with a powder of a magnon, from the source to the detector panels.
 
     The powder is that of :func:`sample`. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
@@ -155,7 +155,7 @@ class CSPECMagnonPowder(CSPEC):
         As :func:`sample`.
     """
 
-    name = "cspec_magnon_powder"  # the McStas instrument name
+    name = "cspec_powder_magnon"  # the McStas instrument name
 
     def __init__(
         self,
@@ -167,10 +167,10 @@ class CSPECMagnonPowder(CSPEC):
         self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
 
 
-def define_instrument() -> CSPECMagnonPowder:
-    """Return the instrument of this diagnostic: :class:`CSPECMagnonPowder` at its defaults."""
+def define_instrument() -> CSPECPowderMagnon:
+    """Return the instrument of this diagnostic: :class:`CSPECPowderMagnon` at its defaults."""
     params = Params()  # the default control parameters
-    return CSPECMagnonPowder(params=params)
+    return CSPECPowderMagnon(params=params)
 
 
 # --8<-- [end:instrument]
@@ -182,13 +182,13 @@ def run_names() -> tuple[str, str]:
     Examples
     --------
     >>> run_names()[1]
-    'cspec_magnon_powder_run_from_sample'
+    'cspec_powder_magnon_run_from_sample'
     """
     return f"{NAME}_run_to_sample", f"{NAME}_run_from_sample"
 
 
 def simulate(ncount: float = NCOUNT, seed: int = 1) -> tuple[Path, Path]:
-    """Write the S(|Q|, E) of the powder, then run :class:`CSPECMagnonPowder` in McStas.
+    """Write the S(|Q|, E) of the powder, then run :class:`CSPECPowderMagnon` in McStas.
 
     The file is that of :func:`write_sqw`, at :func:`sqw_path`: McStas reads it when the
     instrument starts, in both parts. The first part runs from the source to ``sample_pos``, the
@@ -264,14 +264,14 @@ def analyze(
     """Reduce the runs and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
 
     It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. The
-    figures are ``cspec_magnon_powder_sqe.png``, from :func:`.plot_magnon_maps`, and
-    ``cspec_magnon_powder_time_distance.png``, from :func:`.plot_time_distance`, which reads the
+    figures are ``cspec_powder_magnon_sqe.png``, from :func:`.plot_magnon_maps`, and
+    ``cspec_powder_magnon_time_distance.png``, from :func:`.plot_time_distance`, which reads the
     S(|Q|, E) file at :func:`sqw_path`.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``cspec_magnon_powder`` in the results folder of
+        Folder of the figures. If ``None``, ``cspec_powder_magnon`` in the results folder of
         :meth:`.Workspace.find`.
     to_sample, from_sample:
         The folders of the two parts, as :func:`reduce_runs`.

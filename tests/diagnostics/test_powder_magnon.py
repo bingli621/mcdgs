@@ -38,8 +38,8 @@ def test_the_time_distance_diagram_runs_from_the_monitor_before_the_sample_to_th
 ):
     sqw = write_magnon_sqw(tmp_path / "m.sqw", q_max=2.0, q_step=0.5, directions=1000)
     for diagnostic, instrument in (
-        (trex, trex.TRexMagnonPowder(sqw_file=sqw)),
-        (cspec, cspec.CSPECMagnonPowder(sqw_file=sqw)),
+        (trex, trex.TRexPowderMagnon(sqw_file=sqw)),
+        (cspec, cspec.CSPECPowderMagnon(sqw_file=sqw)),
     ):
         fig = magnon.plot_time_distance(
             instrument, diagnostic.TIME_DISTANCE_MONITOR, "test", neutrons=100_000

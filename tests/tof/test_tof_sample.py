@@ -9,7 +9,7 @@ from scipp.constants import h, m_n
 
 from mcdgs.core.components import Guide_gravity, Incoherent, Isotropic_Sqw
 from mcdgs.instruments.trex.model import TRex
-from mcdgs.samples import al2o3, lead, magnon_powder, vanadium, write_magnon_sqw
+from mcdgs.samples import al2o3, lead, powder_magnon, vanadium, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_GAP, MAGNON_TOP
 from mcdgs.tof import beamline, build_tof
 from mcdgs.tof.builder import DETECTOR
@@ -63,7 +63,7 @@ def test_a_file_of_two_blocks_raises(tmp_path):
 
 
 def test_the_magnon_band_is_its_gap_to_its_top_widened_by_its_line(magnon_file):
-    w_min, w_max = energy_transfer_band(magnon_powder(magnon_file))
+    w_min, w_max = energy_transfer_band(powder_magnon(magnon_file))
     assert MAGNON_GAP - 0.2 < w_min < MAGNON_GAP
     assert MAGNON_TOP < w_max < MAGNON_TOP + 0.2
 
@@ -121,7 +121,7 @@ def test_the_transfers_fill_both_bands_as_often():
 
 
 def test_trex_with_the_magnon_gets_a_tof_sample_at_the_sample(magnon_file):
-    trex = TRex(magnon_powder(magnon_file))
+    trex = TRex(powder_magnon(magnon_file))
     model = build_tof(trex, neutrons=1000, seed=1)
     sample = model.components["sample"]
     assert isinstance(sample, tof.InelasticSample)
@@ -143,7 +143,7 @@ def _energy(wavelength: sc.Variable) -> np.ndarray:
 
 
 def test_each_neutron_reaches_the_detector_with_a_transfer_within_the_bands(magnon_file):
-    trex = TRex(magnon_powder(magnon_file))
+    trex = TRex(powder_magnon(magnon_file))
     w_min, w_max = energy_transfer_band(trex.sample)
     result = build_tof(trex, neutrons=20_000, seed=1).run()
     before = result["sample_monitor"].data["pulse", 0]
@@ -159,7 +159,7 @@ def test_each_neutron_reaches_the_detector_with_a_transfer_within_the_bands(magn
 
 
 def test_the_same_seed_gives_the_same_transfers(magnon_file):
-    trex = TRex(magnon_powder(magnon_file))
+    trex = TRex(powder_magnon(magnon_file))
     first, second = (build_tof(trex, neutrons=1000, seed=3).run() for _ in range(2))
     # tof gives a neutron left with an energy below 0 a wavelength of NaN
     assert sc.identical(first[DETECTOR].data, second[DETECTOR].data, equal_nan=True)

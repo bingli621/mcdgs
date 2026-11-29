@@ -11,7 +11,7 @@ from mcdgs.samples.inelastic.powder import magnon_band
 
 def test_the_powder_reads_its_own_table_and_scatters_once_towards_the_panels(tmp_path):
     path = diagnostic.sqw_path(Workspace(tmp_path / "ws"))
-    assert path.is_absolute() and path == (tmp_path / "ws" / "builds" / "cspec_magnon_powder.sqw")
+    assert path.is_absolute() and path == (tmp_path / "ws" / "builds" / "cspec_powder_magnon.sqw")
     sample = diagnostic.sample(path)
     assert sample.Sqw_coh == str(path)
     assert (sample.name, sample.order, sample.p_interact) == ("sample", 1, diagnostic.P_INTERACT)
@@ -20,7 +20,7 @@ def test_the_powder_reads_its_own_table_and_scatters_once_towards_the_panels(tmp
 
 
 def test_the_instrument_has_the_powder_the_panels_and_finer_bins_at_mc_monitor(tmp_path):
-    cspec = diagnostic.CSPECMagnonPowder(sqw_file=tmp_path / "m.sqw")
+    cspec = diagnostic.CSPECPowderMagnon(sqw_file=tmp_path / "m.sqw")
     names = list(cspec.components)
     assert names.index(MONITOR) < names.index("sample_pos") < names.index("sample")
     assert names.index("sample") < names.index("detector_panel_0")

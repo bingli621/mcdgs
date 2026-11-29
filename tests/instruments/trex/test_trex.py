@@ -189,7 +189,7 @@ def test_the_beam_monitor_is_in_the_middle_of_its_gap():
     assert position[2] == pytest.approx(5.892 + 0.02 / 2, abs=1e-9)  # cells B29 and D29
 
 
-def test_the_sample_position_is_on_the_axis_after_the_m_chopper():
+def test_the_sample_position_is_on_the_axis_after_the_monochromatic_choppers():
     trex = TRex()
     assert trex.sample_pos.relative == "arm_mc"
     assert trex.sample_pos.at == pytest.approx([0, 0, 163.8 - 161.985], abs=1e-12)

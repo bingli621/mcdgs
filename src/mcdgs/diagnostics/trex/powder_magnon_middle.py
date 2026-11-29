@@ -1,6 +1,6 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of T-Rex: the resolution across the RRM.
 
-:class:`TRexMagnonPowder` is :class:`.TRex` with the powder of :func:`.magnon_powder` on
+:class:`TRexPowderMagnon` is :class:`.TRex` with the powder of :func:`.powder_magnon` on
 ``sample_pos``, with the beamstop and the banana detector, as
 :mod:`.diagnostics.trex.elastic_resolution_incoherent_short` has its vanadium: the same
 cylinder and the same choppers, but at the default ``lambda0`` of :class:`.Params`, 2 Å, so 15
@@ -56,11 +56,11 @@ from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
-from mcdgs.samples import magnon_powder, write_magnon_sqw
+from mcdgs.samples import powder_magnon, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_GAP, MAGNON_JS
 
-NAME = "trex_magnon_powder"
-SQW_NAME = "magnon_powder.sqw"  # in the builds folder of the workspace
+NAME = "trex_powder_magnon"
+SQW_NAME = "powder_magnon.sqw"  # in the builds folder of the workspace
 MODES: tuple[Mode, ...] = ("FF",)  # high flux
 P_INTERACT = 0.9  # the fraction of the neutrons made to scatter in the powder
 SAMPLE_SPLIT = 4  # each neutron of the beam goes through the powder this many times
@@ -89,7 +89,7 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
 
 # --8<-- [start:instrument]
 def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
-    """Return the powder of :func:`.magnon_powder`, scattering once towards the detector.
+    """Return the powder of :func:`.powder_magnon`, scattering once towards the detector.
 
     It scatters within ``d_phi`` of the horizontal plane, the height of the window of
     :func:`.solid_angles.detector_window`, and makes ``P_INTERACT`` of the neutrons scatter. Each
@@ -100,7 +100,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     sqw_file:
         Its S(|Q|, E) file. If ``None``, that of :func:`sqw_path`.
     """
-    return magnon_powder(
+    return powder_magnon(
         sqw_path() if sqw_file is None else sqw_file,
         name="sample",
         order=1,
@@ -110,7 +110,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     )
 
 
-class TRexMagnonPowder(TRex):
+class TRexPowderMagnon(TRex):
     """T-Rex with a powder of a magnon, from the source to the banana detector.
 
     The powder is that of :func:`sample`.
@@ -126,7 +126,7 @@ class TRexMagnonPowder(TRex):
         As :func:`sample`.
     """
 
-    name = "trex_magnon_powder"  # the McStas instrument name
+    name = "trex_powder_magnon"  # the McStas instrument name
 
     def __init__(
         self,
@@ -137,8 +137,8 @@ class TRexMagnonPowder(TRex):
         super().__init__(sample=sample(sqw_file), params=params, source_masked=source_masked)
 
 
-def define_instrument(mode: Mode = "FF") -> TRexMagnonPowder:
-    """Return the instrument of this diagnostic: :class:`TRexMagnonPowder` at its defaults.
+def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
+    """Return the instrument of this diagnostic: :class:`TRexPowderMagnon` at its defaults.
 
     Parameters
     ----------
@@ -147,7 +147,7 @@ def define_instrument(mode: Mode = "FF") -> TRexMagnonPowder:
         high flux, ``"RR"`` for high resolution, or ``"RF"`` or ``"FR"`` between.
     """
     params = Params(mode=mode)  # the default control parameters, in the mode
-    return TRexMagnonPowder(params=params)
+    return TRexPowderMagnon(params=params)
 
 
 # --8<-- [end:instrument]
@@ -159,7 +159,7 @@ def run_names(mode: Mode) -> tuple[str, str]:
     Examples
     --------
     >>> run_names("RR")[1]
-    'trex_magnon_powder_rr_run_from_sample'
+    'trex_powder_magnon_rr_run_from_sample'
     """
     return f"{NAME}_{mode.lower()}_run_to_sample", f"{NAME}_{mode.lower()}_run_from_sample"
 
@@ -167,7 +167,7 @@ def run_names(mode: Mode) -> tuple[str, str]:
 def simulate(
     ncount: float = NCOUNT, seed: int = 1, modes: tuple[Mode, ...] = MODES
 ) -> dict[Mode, tuple[Path, Path]]:
-    """Write the S(|Q|, E) of the powder, then run :class:`TRexMagnonPowder` in each mode.
+    """Write the S(|Q|, E) of the powder, then run :class:`TRexPowderMagnon` in each mode.
 
     The file is that of :func:`.write_magnon_sqw` at its defaults, at :func:`sqw_path`: McStas
     reads it when the instrument starts, in both parts. In each mode, the first part runs from
@@ -247,14 +247,14 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     """Reduce the runs of each mode and draw the S(Q, E) of all its sub-pulses.
 
     It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. For
-    each mode, ``m`` its name in lower case, the files are ``trex_magnon_powder_m_sqe.png``, from
-    :func:`.plot_magnon_maps`, and ``trex_magnon_powder_m_time_distance.png``, from
+    each mode, ``m`` its name in lower case, the files are ``trex_powder_magnon_m_sqe.png``, from
+    :func:`.plot_magnon_maps`, and ``trex_powder_magnon_m_time_distance.png``, from
     :func:`.plot_time_distance`, which reads the S(|Q|, E) file at :func:`sqw_path`.
 
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_magnon_powder`` in the results folder of
+        Folder of the files. If ``None``, ``trex_powder_magnon`` in the results folder of
         :meth:`.Workspace.find`.
     modes:
         The modes to reduce, whose runs :func:`simulate` made.

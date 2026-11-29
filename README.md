@@ -5,7 +5,8 @@
 Monte Carlo (MC) simulation of the Direct Geometry Spectrometer (DGS) at the European Spallation
 Source. From McStas to S(Q,E).
 
-**Documentation: <https://bingli621.github.io/mcdgs/>**, including the T-Rex model and its results.
+**Documentation: <https://bingli621.github.io/mcdgs/>**, including the T-Rex and CSPEC models and
+their results.
 
 ## Use
 
@@ -21,18 +22,19 @@ pixi run docs-diagnostics       # remake the files of the site, then commit them
 The files the site includes, such as the table of the chopper modes, the McStas drawings of
 T-Rex and the figures of its diagnostics, are committed: the site does not make them.
 `docs-diagnostics` runs every diagnostics module and writes the files of each to its own
-folder in `docs/instruments/trex/figures/`, such as `figures/source/`.
+folder in `docs/instruments/<instrument>/figures/`, such as `trex/figures/source/`.
 
 ## Layout
 
 ```
 src/mcdgs/
   core/          entities shared by any instrument: Instrument, components, params, geometry
-  instruments/   the instruments, one package each: T-Rex so far, its source, guides,
-                 choppers and monitors
+  instruments/   the instruments, one package each, T-Rex and CSPEC: their sources, guides,
+                 choppers, monitors and detectors
   samples/       ready-made samples
   io/            instruments to and from dicts and YAML files
-  mcstas/        build the McStasScript instrument, run simulations, read NeXus output
+  mcstas/        write the instrument with McStasScript, run it with mcrun, read the NeXus
+                 output
   tof/           the chopper cascade of an instrument: a tof model, scippneutron's disk
                  choppers and the acceptance diagram
   reduction/     data reduction with scippneutron: the incident energy of the sub-pulses,

@@ -56,37 +56,33 @@ print(trex.positions()["sample_pos"])  # [x, y, z] in m
 ## Run it
 
 `TRex` has a time and wavelength monitor, `sample_monitor`, at the sample position. This script
-runs T-Rex with the bender in and prints the spectrum that monitor records, summed over time. Save it as `first_run.py` and run
-it with `pixi run python first_run.py`.
+runs T-Rex with the bender in and prints the spectrum that monitor records, summed over time.
+[`read_mcstas_maps`](how-to/read-the-output.md#a-monitor) reads the monitor into scipp, on the bins
+of the monitor. Save the script as `first_run.py` and run it with `pixi run python first_run.py`.
 
 ```python
-import h5py
-
 from mcdgs.instruments.trex.model import TRex
-from mcdgs.mcstas import Simulation
+from mcdgs.mcstas import Simulation, read_mcstas_maps
+from mcdgs.reduction.binning import monitor_bins
 
-simulation = Simulation(TRex())
+trex = TRex()
+simulation = Simulation(trex)
 run = simulation.run(ncount=1e7, bender_in=1)
 print(run.data_file)
 
-with h5py.File(run.data_file) as file:
-    components = file["entry1/instrument/components"]
-    # groups are numbered, such as 0076_sample_monitor; not 0073_pre_sample_monitor
-    monitor = next(
-        c for name, c in components.items() if name.partition("_")[2] == "sample_monitor"
-    )
-    time_map = monitor["output/sample_monitor_t_L"]  # intensity per time and wavelength bin
-    wavelengths = time_map["Wavelength__Angs_"][()]  # bin centers, 0.02 Å apart
-    spectrum = time_map["data"][()].sum(axis=0)  # summed over time
-    for start in range(0, len(spectrum), 5):  # 0.1 Å at a time
-        print(f"{wavelengths[start]:.2f} Å  {spectrum[start : start + 5].sum():.3g}")
+bins = {"sample_monitor": monitor_bins(trex.sample_monitor.bin_limits)}  # its own bins, 0.02 Å
+spectrum = read_mcstas_maps(run, bins)["sample_monitor"].sum("toa")  # n/s, summed over time
+edges = spectrum.coords["wavelength"]
+for start in range(0, spectrum.sizes["wavelength"], 5):  # 0.1 Å at a time
+    part = spectrum["wavelength", start : start + 5].sum()
+    print(f"{edges[start].value:.2f} Å  {part.value:.3g} n/s")
 ```
 
-The choppers pass one band of wavelengths around `lambda0`, 2.0 Å by default, from about 1.3 to
+The choppers pass one band of wavelengths around `lambda0`, 2.0 Å by default, from about 1.2 to
 2.7 Å. It is highest near 2.4 Å, since the bender removes much of the short-wavelength side.
-Few neutrons get through the choppers, so the script runs 1e7, of which about 300 reach the
-monitor: with 1e6 only a few dozen do, and the spectrum can have empty steps inside the band.
-The monitor's own bins are 0.02 Å, so the script adds them up 0.1 Å at a time.
+Few neutrons get through the choppers, so the script runs 1e7 rays: with 1e6 only a few dozen
+reach the monitor, and the spectrum can have empty steps inside the band. The monitor's own bins
+are 0.02 Å, so the script adds them up 0.1 Å at a time.
 
 ## What the run left behind
 

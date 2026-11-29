@@ -95,7 +95,7 @@ scale takes its color.
 - **The Bragg peaks.** The strongest in the plane lie in one column at Qx ≈ −2.5 Å⁻¹, at
   Qz ≈ 1.5, 2.0 and 2.55 Å⁻¹: the reflections (−1 −1 l), as on T-Rex, with l = 6, 8 and 10, which
   are 2c* = 0.51 Å⁻¹ apart. Each lights up where the Ewald sphere of one sub-pulse crosses it.
-  The column (−2 −1 l) of T-Rex, at Qx ≈ −3.8 Å⁻¹, is out of reach: |Qx| = kf sin 2θ is at most ki,
+  The column (−2 −1 l) of T-Rex, at Qx ≈ −3.8 Å⁻¹, is out of reach: $|Q_x| = k_f \sin 2\theta$ is at most $k_i$,
   and no sub-pulse has ki above 2.7 Å⁻¹.
 - **Nothing inside the arcs.** No neutron arrives
   [between the sub-pulses](neutrons-on-sample.md#between-the-sub-pulses), so every neutron on

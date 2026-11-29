@@ -1,6 +1,6 @@
 # Powder magnon (middle wavelength)
 
-`TRexMagnonPowder`, in
+`TRexPowderMagnon`, in
 [`mcdgs.diagnostics.trex.powder_magnon_middle`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon_middle.py),
 replaces the vanadium of
 [Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md) with a powder
@@ -8,12 +8,12 @@ that scatters from one magnon branch. It draws S(Q, E) for each of the 15 sub-pu
 figure. Vanadium gives one line at E = 0, so it measures the resolution at a single energy
 transfer. The magnon spreads intensity across E and |Q|, and its band has sharp edges, so the
 figure shows how each sub-pulse blurs a dispersive excitation over its whole Q–E window. This
-page runs at `lambda0` = 2 Å; [Powder magnon (long wavelength)](magnon-powder-long.md) runs at
+page runs at `lambda0` = 2 Å; [Powder magnon (long wavelength)](powder-magnon-long.md) runs at
 3 Å, with the powder of CSPEC.
 
 ## The sample
 
-The powder is `magnon_powder`, an `Isotropic_Sqw`, in `samples/inelastic/powder.py`. It reads a
+The powder is `powder_magnon`, an `Isotropic_Sqw`, in `samples/inelastic/powder.py`. It reads a
 table of S(|Q|, E) that `write_magnon_sqw` writes. The magnon is that of a simple-cubic
 ferromagnet with exchange $J$ between nearest neighbors, spins $S$ and an anisotropy gap $\Delta$:
 
@@ -110,7 +110,7 @@ Over each map, dashed white lines show the lowest and the highest energy of the 
 past them is the resolution of that sub-pulse. The sample puts nothing between the two bands nor
 beyond them, so whatever lies there comes from the instrument or the reduction.
 
-![S(Q, E) of the powder magnon in each of the 15 sub-pulses in FF, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides](figures/magnon-powder-middle/trex_magnon_powder_ff_sqe.png)
+![S(Q, E) of the powder magnon in each of the 15 sub-pulses in FF, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon-middle/trex_powder_magnon_ff_sqe.png)
 
 The powder magnon is not a smooth band. At every zone center,
 $\lvert Q \rvert = (2\pi/a)\sqrt{h^2 + k^2 + l^2}$ = 1.57, 2.22, 2.72, 3.14 Å⁻¹, ..., the inner
@@ -153,8 +153,9 @@ on [Elastic resolution (middle wavelength)](elastic-resolution-incoherent-middle
   loss band, and the more so the lower the Ei. The width of the gain band has not been measured
   yet.
 
-The rows at the edges of the windows, at $\mp 0.8$ Ei, hold no more than the rows next to them:
-at most 1.07 times on the loss side and 1.14 times on the gain side, both in the lowest Ei.
+The edges of the windows, at $\mp 0.8$ Ei, are a little brighter in the lowest Ei: the brightest
+row within 0.5 meV of the edge is 1.1 to 1.3 times the mean of the 0.5 meV next to it, on both
+sides, for sub-pulses 12 to 14. It has not been explained yet.
 
 ## Time-distance diagram
 
@@ -171,7 +172,7 @@ take the color of their final wavelength, past the ends of the scale for the lar
 The few neutrons left with almost no energy arrive far later than the rest, so the time axis
 stops at the 99th percentile of the arrivals, and those few rays run off the right edge.
 
-![Time-distance diagram of T-Rex with the powder magnon in tof, one pulse, from pre_sample_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/magnon-powder-middle/trex_magnon_powder_ff_time_distance.png)
+![Time-distance diagram of T-Rex with the powder magnon in tof, one pulse, from pre_sample_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/powder-magnon-middle/trex_powder_magnon_ff_time_distance.png)
 
 Each sub-pulse rises steeply to the sample, then fans out: steeper for the neutrons that gain
 energy, shallower for those that lose it. The shallowest rays, the neutrons that lose the most energy, reach the detector among the rays of later sub-pulses. That is the frame overlap of the S(Q, E) maps, from sub-pulse 8 on.
@@ -182,6 +183,6 @@ energy, shallower for those that lose it. The shallowest rays, the neutrons that
 pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import main; main()"
 ```
 
-This runs McStas, then `analyze`, which writes `trex_magnon_powder_ff_sqe.png` and
-`trex_magnon_powder_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
+This runs McStas, then `analyze`, which writes `trex_powder_magnon_ff_sqe.png` and
+`trex_powder_magnon_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
 without McStas.

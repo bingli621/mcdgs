@@ -12,7 +12,7 @@ from mcdgs.core.components import (
     Single_crystal,
 )
 from mcdgs.core.components.crystal import CIF_DIR
-from mcdgs.samples import al2o3, aluminum, la2ni7, lead, magnon_powder, vanadium, write_magnon_sqw
+from mcdgs.samples import al2o3, aluminum, la2ni7, lead, powder_magnon, vanadium, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import (
     MAGNON_JS,
     magnon_band,
@@ -170,22 +170,22 @@ def test_the_focusing_of_al2o3_is_given_by_the_caller():
     assert (sample.d_phi, sample.pack) == (30, 0.6)
 
 
-def test_the_magnon_powder_reads_its_file_and_is_placed_like_any_component():
-    sample = magnon_powder("/data/m.sqw", name="sample", at=[0, 0, 0.1], relative="arm")
+def test_the_powder_magnon_reads_its_file_and_is_placed_like_any_component():
+    sample = powder_magnon("/data/m.sqw", name="sample", at=[0, 0, 0.1], relative="arm")
     assert type(sample) is Isotropic_Sqw
     assert (sample.name, sample.Sqw_coh, sample.Sqw_inc) == ("sample", "/data/m.sqw", None)
     assert (sample.at, sample.relative) == ([0, 0, 0.1], "arm")
-    assert (magnon_powder(Path("m.sqw")).at, magnon_powder("m.sqw").relative) == ([0, 0, 0], None)
+    assert (powder_magnon(Path("m.sqw")).at, powder_magnon("m.sqw").relative) == ([0, 0, 0], None)
 
 
-def test_the_magnon_powder_is_the_vanadium_cylinder_taking_its_table_as_it_is():
-    sample = magnon_powder("m.sqw")
+def test_the_powder_magnon_is_the_vanadium_cylinder_taking_its_table_as_it_is():
+    sample = powder_magnon("m.sqw")
     assert (sample.radius, sample.yheight) == (vanadium().radius, vanadium().yheight)
     assert (sample.T, sample.classical, sample.norm) == (-1, 0, 1)  # no balance, no scaling
     assert (sample.sigma_inc, sample.sigma_abs) == (-1, 0)  # only the magnon
     assert sample.rho == pytest.approx(1 / 4.0**3)
     assert (sample.order, sample.d_phi) == (0, 0)  # focusing is up to the caller
-    assert magnon_powder("m.sqw", order=1, d_phi=50).d_phi == 50
+    assert powder_magnon("m.sqw", order=1, d_phi=50).d_phi == 50
 
 
 def test_the_magnon_has_its_gap_at_the_zone_center_and_its_top_at_the_corner():

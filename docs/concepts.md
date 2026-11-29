@@ -70,11 +70,10 @@ same object can go to both.
    list scan. Every run builds the instrument anew, so a change applies to the next run.
 3. Each run writes a folder in `mcdgs_workspace/runs/` with a McStas NeXus file, `mccode.h5`, and
    the output of `mcrun`, `mcrun.log`.
-4. [`read_pixels`](reference/mcstas.md) or `h5py` reads that file. See
-   [Read the output](how-to/read-the-output.md). [`read_mcstas_maps`](reference/mcstas.md) reads
-   the time and wavelength maps of monitors of a run, in n/s per bin: of a single run as
-   McStasScript loads it, of a scan entry by entry with mcstastox, since McStasScript loads only
-   the first.
+4. [`read_mcstas_maps`](reference/mcstas.md) reads the time and wavelength maps of monitors of a
+   run, in n/s per bin: of a single run as McStasScript loads it, of a scan entry by entry with
+   mcstastox, since McStasScript loads only the first. [`read_pixels`](reference/mcstas.md) reads
+   a detector, pixel by pixel. See [Read the output](how-to/read-the-output.md).
 
 ### With tof
 

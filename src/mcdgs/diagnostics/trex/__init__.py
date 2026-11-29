@@ -6,22 +6,30 @@ In the order of the beam, which is also the order ``pixi run docs-diagnostics`` 
 2. :mod:`.source`: the source, at the entrance of guide 1.
 3. :mod:`.extraction`: the extraction guides up to the beam monitor, with the bender out.
 4. :mod:`.bender_scan`: the same with the bender in, and a scan of its rotation.
-5. :mod:`.beam_monitor`: the beam monitor after guide 4.
-6. :mod:`.choppers`: the disks and the chopper acceptance diagram.
-7. :mod:`.time_distance`: the time-distance diagram.
-8. :mod:`.neutrons_on_sample`: the neutrons at the sample monitor.
-9. :mod:`.masked_source`: the source masked by the choppers, against the plain one.
-10. :mod:`.incident_energy`: the incident energy of each sub-pulse.
-11. :mod:`.elastic_resolution_incoherent_short`: the elastic resolution of each sub-pulse, from
+5. :mod:`.brilliance_transfer`: the brilliance transfer of the guides, in a window of position and
+   divergence.
+6. :mod:`.beam_monitor`: the beam monitor after guide 4.
+7. :mod:`.choppers`: the disks and the chopper acceptance diagram.
+8. :mod:`.time_distance`: the time-distance diagram.
+9. :mod:`.neutrons_on_sample`: the neutrons at the sample monitor.
+10. :mod:`.masked_source`: the source masked by the choppers, against the plain one.
+11. :mod:`.incident_energy`: the incident energy of each sub-pulse.
+12. :mod:`.elastic_resolution_incoherent_short`: the elastic resolution of each sub-pulse, from
     vanadium, at 1 Å.
-12. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in the horizontal plane. It writes the
+13. :mod:`.elastic_resolution_incoherent_middle`: the same at 2 Å.
+14. :mod:`.elastic_resolution_incoherent_long`: the same at 3 Å, with the bender in.
+15. :mod:`.elastic_resolution_wavelengths`: the elastic resolution at the three wavelengths in one
+    figure, on the page of the analytic resolution.
+16. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in the horizontal plane. It writes the
     beam file that the next one reads.
-13. :mod:`.diffraction_scan`: a diffraction scan of that crystal, turned through its angles.
-14. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
-15. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
+17. :mod:`.diffraction_scan`: a diffraction scan of that crystal, turned through its angles.
+18. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
+19. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
+20. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
+21. :mod:`.guides_diagnostics`: the beam along the guides, with McStasScript's diagnostics.
 
-:mod:`.elastic_resolution_incoherent_middle` is the same at 2 Å, and
-:mod:`.elastic_resolution_incoherent_long` at 3 Å, with the bender in.
-The diagnostics with a sample share :mod:`.sample_runs`, which reduces the two parts of a run
-split at the sample. It is not a diagnostic itself.
+The diagnostics share three modules that are not diagnostics of a page themselves:
+:mod:`.sample_runs`, which reduces the two parts of a run split at the sample;
+:mod:`.elastic_resolution_model`, the analytic elastic resolution; and :mod:`.solid_angles`, whose
+:func:`.solid_angles.detector_window` is the window the samples scatter into.
 """

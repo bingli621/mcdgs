@@ -18,8 +18,8 @@ documentation. See [Source](../instruments/trex/source.md),
 [Diffraction (single-crystal)](../instruments/trex/diffraction.md),
 [Diffraction scan](../instruments/trex/diffraction-scan.md),
 [Diffraction (powder)](../instruments/trex/powder-diffraction.md),
-[Powder magnon (middle wavelength)](../instruments/trex/magnon-powder-middle.md) and
-[Powder magnon (long wavelength)](../instruments/trex/magnon-powder-long.md) for what they show for
+[Powder magnon (middle wavelength)](../instruments/trex/powder-magnon-middle.md) and
+[Powder magnon (long wavelength)](../instruments/trex/powder-magnon-long.md) for what they show for
 T-Rex, and
 [Source](../instruments/cspec/source.md),
 [Guide transmission](../instruments/cspec/guides.md),
@@ -34,7 +34,7 @@ T-Rex, and
 [Diffraction (single-crystal)](../instruments/cspec/diffraction.md),
 [Diffraction scan](../instruments/cspec/diffraction-scan.md),
 [Diffraction (powder)](../instruments/cspec/powder-diffraction.md) and
-[Powder magnon](../instruments/cspec/magnon-powder.md) for CSPEC.
+[Powder magnon](../instruments/cspec/powder-magnon.md) for CSPEC.
 [Run McStasScript's diagnostics](../how-to/run-mcstasscript-diagnostics.md) has the code of
 `guides_diagnostics`, and [Guide transmission](../instruments/trex/guides.md) its figures.
 

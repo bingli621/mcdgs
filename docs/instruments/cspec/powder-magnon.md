@@ -1,21 +1,23 @@
 # Powder magnon
 
-`CSPECMagnonPowder`, in
+`CSPECPowderMagnon`, in
 [`mcdgs.diagnostics.cspec.powder_magnon`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/powder_magnon.py),
 replaces the vanadium of [Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md) with a powder
 that scatters from one magnon branch. It draws S(Q, E) for each of the 14 sub-pulses in one
 figure. Vanadium gives one line at E = 0, so it measures the resolution at a single energy
 transfer. The magnon spreads intensity across E and |Q|, and its band has sharp edges, so the
 figure shows how each sub-pulse blurs a dispersive excitation over its whole Q–E window. It
-follows [Powder magnon (middle wavelength) of T-Rex](../trex/magnon-powder-middle.md), with a magnon scaled to the incident
-energies of CSPEC.
+follows [Powder magnon (middle wavelength) of T-Rex](../trex/powder-magnon-middle.md), with a
+magnon scaled to the incident energies of CSPEC.
+[Powder magnon (long wavelength)](../trex/powder-magnon-long.md) runs T-Rex at 3 Å with this
+powder, and compares the two instruments.
 
 The reduction and the figure are those of T-Rex. The parts both instruments share are in
 [`mcdgs.diagnostics.powder_magnon`](../../reference/diagnostics.md).
 
 ## The sample
 
-The powder is `magnon_powder`, an `Isotropic_Sqw`, in `samples/inelastic/powder.py`, as on T-Rex.
+The powder is `powder_magnon`, an `Isotropic_Sqw`, in `samples/inelastic/powder.py`, as on T-Rex.
 It reads a table of S(|Q|, E) that `write_magnon_sqw` writes. The magnon is that of a
 simple-cubic ferromagnet with exchange $J$ between nearest neighbors, spins $S$ and an anisotropy
 gap $\Delta$:
@@ -25,7 +27,7 @@ $$
 $$
 
 The sub-pulses of CSPEC have Ei from 15.1 to 5.7 meV, and their arrival windows reach an energy
-transfer of 0.8 Ei, from 12 to 4.6 meV. The magnon of T-Rex, from 5 to 20 meV, is mostly out of
+transfer of 0.8 Ei, from 12 to 4.6 meV. The magnon of T-Rex at 2 Å, from 5 to 20 meV, is mostly out of
 that reach, so CSPEC has its own. It keeps the cell of T-Rex, $a$ = 4 Å, so the zone centers are
 at the same |Q|. With $\Delta$ = 1 meV and $JS$ = 7/24 meV = 0.292 meV, the band runs from the
 1 meV gap at the zone center to 8 meV at the zone corner, $(\pi/a)(1, 1, 1)$. A powder sees, at
@@ -66,7 +68,7 @@ the band on both sides of E, as strong on each: any difference between them come
 instrument or the reduction, not from the sample.
 
 `simulate` writes the table into the builds folder of the workspace, `sqw_path`, as
-`cspec_magnon_powder.sqw`, apart from the table of T-Rex, before it runs McStas. McStas reads it
+`cspec_powder_magnon.sqw`, apart from the table of T-Rex, before it runs McStas. McStas reads it
 when the instrument starts, in both parts of the run, so the path is absolute.
 
 <!-- fmt:off -->
@@ -111,14 +113,14 @@ window, $\sqrt{1.8 / 0.2}$ at $E = \mp 0.8\, E_i$.
 windows: from −13 to 13 meV, $\mp 0.8$ of the highest Ei, so both the energy the neutron gains and
 the energy it loses. It draws them with `plot_q_e_maps` of the vanadium: one linear color scale
 for all of them, white where the sub-pulse cannot reach. The scale reaches the 98th percentile of
-the bins, lower than the 99.9th of T-Rex, so that the band shows in the upper colors rather than
+the bins, lower than the 99th of T-Rex at 2 Å, so that the band shows in the upper colors rather than
 only the hottest bins of sub-pulse 13. Over each map, dashed white lines show the lowest and the
 highest energy of the magnon at each |Q|, without resolution, at positive E and mirrored at
 negative E. How far the intensity spreads past them is the resolution of that sub-pulse. The
 sample puts nothing between the two bands nor beyond them, so whatever lies there comes from the
 instrument or the reduction.
 
-![S(Q, E) of the powder magnon in each of the 14 sub-pulses, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides](figures/magnon-powder/cspec_magnon_powder_sqe.png)
+![S(Q, E) of the powder magnon in each of the 14 sub-pulses, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon/cspec_powder_magnon_sqe.png)
 
 The pattern is that of T-Rex, at the same |Q| and a smaller energy scale. At every zone center,
 $\lvert Q \rvert = (2\pi/a)\sqrt{h^2 + k^2 + l^2}$ = 1.57, 2.22, 2.72, 3.14 Å⁻¹, ..., the inner
@@ -139,36 +141,39 @@ upside down.
 The two sides test the instrument against each other, since the sample scatters the same on
 both. Inside the band, over the (|Q|, |E|) both sides reach, the mean S(Q, E) of the gain side is
 0.96 to 0.99 of that of the loss side for sub-pulses 0 to 7. They part where the instrument adds
-what the sample does not have, more than on T-Rex: the band reaches 8 meV, most of the Ei of the
-lower sub-pulses, which follow each other every 4.5 ms.
+what the sample does not have, more than on T-Rex at 2 Å: the band reaches 8 meV, most of the Ei
+of the lower sub-pulses, which follow each other every 4.5 ms. Each FWHM below is that of the
+elastic line of the sub-pulse, fitted on
+[Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md).
 
 - **Frame overlap from earlier sub-pulses, from sub-pulse 7 on.** A neutron that loses 5 to 8 meV
   is slow enough to reach the detector in the arrival window of a later sub-pulse, so the
   reduction gives it the Ei of that one, and so a wrong energy transfer, anywhere across the
   window. Between the two bands, at least one FWHM of the elastic line from their edges, there is
-  at most 0.1 % of the intensity of the band up to sub-pulse 6, then 0.7 % to 2.4 % for 7 to 11
-  and 6 % for 12. These neutrons add to the loss side, and the gain side falls behind: 0.86, 0.74,
+  at most 0.1 % of the intensity of the band up to sub-pulse 6, then 0.7 % to 3.3 % for 7 to 11
+  and 6.5 % for 12. This leaves out |Q| below 0.2 Å⁻¹. These neutrons add to the loss side, and the gain side falls behind: 0.86, 0.74,
   0.47 and 0.50 of it for 8 to 11.
 - **Frame overlap from later sub-pulses, at the top of the window.** A neutron of the next
   sub-pulse that gains 3 to 8 meV is fast enough to reach the detector at the very end of the
   window of the one before. The reduction gives it an energy loss of about 0.8 Ei, where a
   millisecond of arrival time spans the fewest meV, so these few neutrons pile up in the top
-  bins. That is the bright stripe along the top of the maps of 9 to 11, with 6 to 11 times the
-  intensity of the bins just below it; in 8 the stripe is 2 times, from late neutrons of 7 alone.
-- **Sub-pulse 13, the last at 5.7 meV, is mostly frame overlap.** Between the bands it has 32 %
+  bins. That is the bright stripe along the top of the maps of 7 to 12: its brightest row, within
+  0.5 meV of the top, is 2.5, 6.1, 11, 20, 21 and 2.3 times the mean of the 0.5 meV below it.
+- **Sub-pulse 13, the last at 5.7 meV, is mostly frame overlap.** Between the bands it has 44 %
   of the intensity of its band, and its gain side only 0.52 of its loss side. Its arrival window
   overlaps that of sub-pulse 12, and a neutron in both goes to 13, so it also takes the neutrons
   of 12 that lose the most energy.
 - **Intensity past the gain band.** Beyond the outer edge of the band, at least one FWHM of the
-  elastic line from it, the loss side holds at most 0.7 % of the band up to sub-pulse 5, the gain
-  side 1 % to 4 % away from the edges of the coverage. It is most likely the resolution, which
-  broadens with Ef, so the gain band is blurred more than the loss band; its width has not been
-  measured yet. At |Q| below 1.2 Å⁻¹ the gain side holds more, 5 % to 20 % of the band, in a
-  bright streak past the band along the low-angle edge of the coverage, where each bin sees little
-  of the detector. It has not been explained yet.
+  elastic line from it and at |Q| above 1.2 Å⁻¹, the loss side holds at most 0.03 % of the band up
+  to sub-pulse 6, the gain side 0.2 % to 1.3 % for 0 to 5, and 1.9 %, 2.9 % and 6 % for 6 to 8.
+  It is most likely the resolution, which broadens with Ef, so the gain band is blurred more than
+  the loss band; its width has not been measured yet. At |Q| below 1.2 Å⁻¹ the gain side holds
+  more: 0.5 % to 3.5 % of the band for 0 to 5, then 15 % to 23 % for 6 to 9 and 41 % to 85 % for
+  10 to 13, in a bright streak past the band along the low-angle edge of the coverage, where each
+  bin sees little of the detector. It has not been explained yet.
 
-Fewer of the neutrons that should scatter are lost than on T-Rex: McStas reports that 3.4 % of
-them, 312,736 of 9.1 million, are transmitted instead, because it finds no (|Q|, E) of the table
+Fewer of the neutrons that should scatter are lost than on T-Rex at 2 Å: McStas reports that
+3.4 % of them, 312,736 of 9.1 million, are transmitted instead, because it finds no (|Q|, E) of the table
 that sends them towards the detector.
 
 ## Time-distance diagram
@@ -186,7 +191,7 @@ take the color of their final wavelength, past the ends of the scale for the lar
 The few neutrons left with almost no energy arrive far later than the rest, so the time axis
 stops at the 99th percentile of the arrivals, and those few rays run off the right edge.
 
-![Time-distance diagram of CSPEC with the powder magnon in tof, one pulse, from mc_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/magnon-powder/cspec_magnon_powder_time_distance.png)
+![Time-distance diagram of CSPEC with the powder magnon in tof, one pulse, from mc_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/powder-magnon/cspec_powder_magnon_time_distance.png)
 
 Each sub-pulse rises steeply to the sample, then fans out: steeper for the neutrons that gain
 energy, shallower for those that lose it. The band reaches most of the Ei of the lower sub-pulses, so the fans of neighboring sub-pulses cross before the detector: the frame overlap of the S(Q, E) maps.
@@ -197,6 +202,6 @@ energy, shallower for those that lose it. The band reaches most of the Ei of the
 pixi run python -c "from mcdgs.diagnostics.cspec.powder_magnon import main; main()"
 ```
 
-This runs McStas, then `analyze`, which writes `cspec_magnon_powder_sqe.png` and
-`cspec_magnon_powder_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.cspec.powder_magnon` only reduces the runs again,
+This runs McStas, then `analyze`, which writes `cspec_powder_magnon_sqe.png` and
+`cspec_powder_magnon_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.cspec.powder_magnon` only reduces the runs again,
 without McStas.

@@ -1,6 +1,6 @@
 """Powders that scatter inelastically: a ferromagnet, from one magnon branch.
 
-:func:`magnon_powder` returns an :class:`.Isotropic_Sqw` that reads the S(|Q|, E) of a file, which
+:func:`powder_magnon` returns an :class:`.Isotropic_Sqw` that reads the S(|Q|, E) of a file, which
 :func:`write_magnon_sqw` writes: the magnon of a simple-cubic ferromagnet, averaged over the
 directions of Q, as a powder has it.
 """
@@ -16,7 +16,7 @@ from mcdgs.core.components import Isotropic_Sqw
 __all__ = [
     "magnon_band",
     "magnon_energies",
-    "magnon_powder",
+    "powder_magnon",
     "sphere_directions",
     "write_magnon_sqw",
 ]
@@ -209,7 +209,7 @@ def write_magnon_sqw(
     return path
 
 
-def magnon_powder(sqw_file: str | Path, **params: Any) -> Isotropic_Sqw:
+def powder_magnon(sqw_file: str | Path, **params: Any) -> Isotropic_Sqw:
     """Create a powder that scatters from the magnon of the S(|Q|, E) of ``sqw_file``.
 
     A solid cylinder 20 mm across and 10 mm high, the size of :func:`.vanadium`, so the sample
