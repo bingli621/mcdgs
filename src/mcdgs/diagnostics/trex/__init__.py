@@ -5,7 +5,8 @@ In the order of the beam, which is also the order ``pixi run docs-diagnostics`` 
 1. :mod:`.overview`: the printout, the instrument file and the drawings of T-Rex.
 2. :mod:`.source`: the source, at the entrance of guide 1.
 3. :mod:`.extraction`: the extraction guides up to the beam monitor, with the bender out.
-4. :mod:`.bender_scan`: the same with the bender in, and a scan of its rotation.
+4. :mod:`.bender_scan`: the same with the bender in, and a scan of its rotation, at the sample
+   monitor, every chopper parked.
 5. :mod:`.brilliance_transfer`: the brilliance transfer of the guides, in a window of position and
    divergence.
 6. :mod:`.beam_monitor`: the beam monitor after guide 4.

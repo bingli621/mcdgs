@@ -152,10 +152,11 @@ These runs have the bender in. With it out, through the thermal guide 4a, the sa
   neutron at the pre-sample monitor also grows, by 2 to 30 %, so more of the beam hits the
   20 mm cylinder.
 
-This gain is larger than the [bender scan](bender-scan.md#transmission-at-the-nominal-rotation)
-suggests: at the beam monitor after guide 4, the bender passes about 0.95 of guide 4a from 3 to
-8 Å, and less below. So the gain arises between that monitor and the sample, where the beam out
-of guide 4b seems to be carried better than that out of guide 4a. This has not been studied yet.
+This is the gain the [bender scan](bender-scan.md#transmission-at-the-nominal-rotation) gives
+at the sample monitor: at the nominal rotation the bender brings 2.1 to 2.8 times the intensity of
+guide 4a to the sample from 2.5 to 8 Å, and about 1 at 2 Å. At the beam monitor after guide 4 it
+passes only about 0.95 of guide 4a from 3 to 8 Å, so the gain arises after that monitor, where the
+beam out of guide 4b is carried better than that out of guide 4a.
 
 ## Making the figures
 

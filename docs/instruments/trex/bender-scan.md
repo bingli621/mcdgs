@@ -2,11 +2,13 @@
 
 [`mcdgs.diagnostics.trex.bender_scan`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/bender_scan.py)
 shows what the [bender](details.md#bender) does to the beam. Its instrument, `TRexBenderScan`, is
-T-Rex up to the beam monitor after guide 4, as the [`Extraction`](extraction.md), with the bender
-in, through the bender and the cold guide 4b. Only its beam monitor differs: it covers 0.25 to
-9.75 Å, the bands the scan reads, instead of 0.1 to 10 Å. It scans the rotation of the bender, `b_rot`, and
-reads the beam monitor, to show how it passes each band of wavelengths. The path through the
-bender at its nominal rotation, below, is run by [Extraction guides](extraction.md).
+T-Rex up to its sample monitor at `sample_pos`, without a sample, the beamstop or the banana
+detector, in the white beam with every chopper parked, and with the bender in, through the bender
+and the cold guide 4b. Its sample monitor covers 0.25 to 9.75 Å, the bands the scan reads, instead
+of 0.1 to 10 Å. It scans the rotation of the bender, `b_rot`, and reads the sample monitor, to
+show how the bender passes each band of wavelengths all the way to the sample. The path through
+the bender at its nominal rotation, below, is run by [Extraction guides](extraction.md), up to the
+beam monitor after guide 4.
 
 <!-- fmt:off -->
 ```python
@@ -70,7 +72,7 @@ is above tof. McStas has almost nothing below about 1.5 Å, and its time profile
 
 `run_bender_scan` runs McStas at 19 values of `b_rot`, from −0.8 to 0.1 deg in steps of 0.05 deg,
 with the bender in, and once with it out, through the thermal guide 4a. The scan is one
-`Simulation.scan` of the `Extraction`, with `bender_in` and `b_rot` as McStas instrument
+`Simulation.scan` of `TRexBenderScan`, with `bender_in` and `b_rot` as McStas instrument
 parameters, so McStas compiles it once:
 
 <!-- fmt:off -->
@@ -79,10 +81,10 @@ parameters, so McStas compiles it once:
 ```
 <!-- fmt:on -->
 
-`plot_bender_scan` reads the map of the beam monitor of every scan point into scipp, along
+`plot_bender_scan` reads the map of the sample monitor of every scan point into scipp, along
 `b_rot`, and that of the run without the bender, both with `read_mcstas_maps` (see [Read the output](../../how-to/read-the-output.md#a-monitor)). It sums each map over time,
 and then over bands of 0.5 Å centered on 0.5, 1.0, … 9.5 Å: 19 bands, from 0.25 to 9.75 Å. The
-beam monitor covers just these, in bins of 0.02 Å, so the edge of every band is the edge of a
+sample monitor covers just these, in bins of 0.02 Å, so the edge of every band is the edge of a
 bin, and each band sums 25 whole bins. The bins are independent, so their errors add in
 quadrature, as scipp adds their variances:
 
@@ -103,7 +105,7 @@ of its own:
 ```
 <!-- fmt:on -->
 
-![Intensity at the beam monitor against the rotation of the bender, per wavelength band, over the intensity with the bender out](figures/bender-scan/bender_scan.png)
+![Intensity at the sample monitor against the rotation of the bender, per wavelength band, over the intensity with the bender out](figures/bender-scan/bender_scan.png)
 
 Each curve is one band, named in the legend by its center and half width. The first ten bands
 are solid lines and the next ones dash-dotted, in the same colors again. The dashed line at 1 is
@@ -115,19 +117,25 @@ At −0.4 deg, the point of the scan nearest the nominal rotation:
 
 | Band center | Transmission |
 | ----------- | ------------ |
-| 8.5 to 9.5 Å | 0.83 to 0.87 |
-| 3.0 to 8.0 Å | 0.88 to 1.01 |
-| 2.5 Å | 0.89 |
-| 2.0 Å | 0.65 |
-| 1.5 Å | 0.29 |
-| 0.5 and 1.0 Å | 0.16 and 0.13 |
+| 8.5 to 9.5 Å | 1.87 to 2.07 |
+| 3.0 to 8.0 Å | 2.10 to 2.78 |
+| 2.5 Å | 2.22 |
+| 2.0 Å | 0.96 |
+| 1.5 Å | 0.31 |
+| 0.5 and 1.0 Å | 0.04 and 0.12 |
 
-The errors are 0.007 to 0.04, the larger at the longer wavelengths, where fewer neutrons are.
-Above 1 means the bender passes a band slightly better than guide 4a; the bands from 3 to 8 Å
-pass 0.95 of guide 4a on average, each within a few errors of it. Their average is flat, 0.94 to
-0.96, from −0.6 to −0.2 deg, so the nominal rotation sits in the middle of that range. Above 8 Å
-the transmission is lower, 0.83 to 0.87 here and 0.76 to 0.96 over the scan. The bands of 1.0 and 1.5 Å keep rising up to the end of the scan at
-0.1 deg, so their maximum lies outside it. The shortest band, around 0.5 Å, reaches at most 0.19.
+The errors are 0.01 to 0.06. Above 1 means the bender brings more of a band to the sample than
+guide 4a does: the bands from 3 to 8 Å reach it at 2.47 times the intensity with the bender out on
+average, and all of 0.25 to 9.75 Å at 1.69 times. Every band from 2.5 to 9.5 Å peaks between −0.40
+and −0.25 deg, and their average from 3 to 8 Å is flat, 2.47 to 2.51, from −0.4 to −0.3 deg, so
+the nominal rotation sits at the low end of the top. Away from it the gain falls on both sides, to
+1.2 at −0.8 deg and 1.4 at 0.1 deg. The band of 2.0 Å stays at about 1, 1.00 to 1.06, from
+−0.35 deg to the end of the scan. The shortest bands rise to the end of the scan: 0.5, 1.0 and
+1.5 Å peak at 0 to 0.05 deg, at 0.83, 0.63 and 0.69.
+
+At the beam monitor after guide 4, the bender passes about 0.95 of guide 4a from 3 to 8 Å, as
+the earlier scan there gave. So most of the gain at the sample arises after that monitor, in the
+curved and straight guides, which carry the beam out of guide 4b better than that out of guide 4a.
 
 ## Making the figures
 
@@ -138,7 +146,7 @@ them again, with the other files of the T-Rex pages. To make them yourself, run:
 pixi run python -m mcdgs.diagnostics.trex.bender_scan
 ```
 
-This is `main` at its defaults: 1e6 McStas neutrons per angle, and seed 1. The scan goes to
+This is `main` at its defaults: 1e7 McStas neutrons per angle, and seed 1. The scan goes to
 `mcdgs_workspace/runs/bender_scan/`, the run without the bender to
 `mcdgs_workspace/runs/bender_out/`, each replacing the one of an earlier run, and the figure,
 `bender_scan.png`, to `mcdgs_workspace/results/trex_bender_scan/`.

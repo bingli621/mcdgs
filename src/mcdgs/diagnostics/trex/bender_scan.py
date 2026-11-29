@@ -1,18 +1,19 @@
 """How the bender passes each band of wavelengths, from a scan of its rotation.
 
-:class:`TRexBenderScan` is T-Rex up to the beam monitor after guide 4, with the bender in, as the
-:class:`.Extraction` has it. The scan reads its beam monitor: its time and wavelength map, summed
-over time, in bands of :data:`BAND_WIDTH` centered on its multiples.
+:class:`TRexBenderScan` is :class:`.TRex` up to its sample monitor, at ``sample_pos``, with every
+chopper parked and the bender in: without a sample, and without the beamstop and the banana
+detector after it. The scan reads its sample monitor: its time and wavelength map, summed over
+time, in bands of :data:`BAND_WIDTH` centered on its multiples.
 :func:`run_bender_scan` scans ``b_rot`` with the bender in, and runs once with it out;
-:func:`plot_bender_scan` reads the beam monitor of both with :func:`.read_mcstas_maps`, sums each map over time and into the bands, and draws the
-intensity per band of the scan over that of the same band with the bender out. :func:`main`
-does both; run the module for it::
+:func:`plot_bender_scan` reads the sample monitor of both with :func:`.read_mcstas_maps`, sums
+each map over time and into the bands, and draws the intensity per band of the scan over that of
+the same band with the bender out. :func:`main` does both; run the module for it::
 
     pixi run python -m mcdgs.diagnostics.trex.bender_scan
 """
 
-from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,26 +21,10 @@ import scipp as sc
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from mcdgs.core import InstrParam, Instrument, param
-from mcdgs.core.components import (
-    Arm,
-    ESS_butterfly,
-    Guide_gravity,
-    Monitor_nD,
-    Pol_bender,
-    Progress_bar,
-)
 from mcdgs.diagnostics import cli
-from mcdgs.instruments.trex.guides.bispectral import (
-    BENDER_ROTATION,
-    arm_guide_4,
-    bender,
-    guide_4a,
-    guide_4b,
-)
-from mcdgs.instruments.trex.guides.extraction import guides_extraction
-from mcdgs.instruments.trex.monitors import beam_monitor, source_monitor
-from mcdgs.instruments.trex.sources import source
+from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
+from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.mcstas import Run, Simulation, Workspace, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 
@@ -48,80 +33,54 @@ BAND_LIMITS = (0.25, 9.75)  # Å: the edges of the first and the last band, 0.5 
 
 
 # --8<-- [start:instrument]
-@dataclass(frozen=True)
-class TRexBenderScanParams:
-    """Control parameters of :class:`TRexBenderScan`.
+class TRexBenderScan(TRex):
+    """T-Rex from the source to the sample monitor, without a sample.
 
-    Parameters
-    ----------
-    bender_in:
-        True uses the bender and the cold guide 4b, False uses the thermal guide 4a.
-    b_rot:
-        Rotation of the bender about +y, in deg.
-    """
-
-    bender_in: bool = param(True, "", "True = bender in, False = bender out")
-    b_rot: float = param(BENDER_ROTATION, "deg", "rotation of the cold neutron bender")
-
-
-class TRexBenderScan(Instrument):
-    """T-Rex up to the beam monitor after guide 4, with the bender in by default.
-
-    The source keeps the widest band, 0.1 to 10 Å. The beam monitor covers the bands,
-    :data:`BAND_LIMITS`, so that the edge of every band is also the edge of a bin. Guide 4a, the
-    bender and guide 4b are all in the instrument; ``bender_in`` chooses the path, as an
-    instrument parameter, so that a run of the scan can set it.
+    The beamstop and the banana detector, after the sample, are left out. The sample monitor
+    covers the bands, :data:`BAND_LIMITS`, so that the edge of every band is also the edge of a
+    bin; it keeps them when the parameters change. Guide 4a, the bender and guide 4b are all in
+    the instrument; ``bender_in`` chooses the path, as an instrument parameter, so that a run of
+    the scan can set it.
 
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults of :class:`TRexBenderScanParams`.
+        Control parameters, as in :class:`.TRex`.
     """
 
-    params_class = TRexBenderScanParams
     name = "trex_bender_scan"  # the McStas instrument name
 
-    origin: Progress_bar
-    source: ESS_butterfly
-    source_monitor: Monitor_nD
-    arm_nboa: Arm
-    guide_1: Guide_gravity
-    guide_2: Guide_gravity
-    guide_3: Guide_gravity
-    arm_guide_4: Arm
-    guide_4a: Guide_gravity
-    bender: Pol_bender
-    guide_4b: Guide_gravity
-    beam_monitor: Monitor_nD
+    def __init__(self, params: Params) -> None:
+        super().__init__(params=params)
+        # after the sample monitor
+        del self.beamstop
+        del self.banana_detector
+        self.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
 
-    def __init__(self, params: TRexBenderScanParams | None = None) -> None:
-        super().__init__(params)
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = source()  # the widest band
-        self.source_monitor = source_monitor()
-        self.add_components(guides_extraction())
-        self.arm_guide_4 = arm_guide_4()
-        self.guide_4a = guide_4a(when="bender_in==0")
-        self.bender = bender(when="bender_in==1")
-        self.guide_4b = guide_4b(when="bender_in==1")
-        self.beam_monitor = beam_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
+    def update_params(self, **values: Any) -> None:
+        """Change control parameters, as :meth:`.TRex.update_params`, keeping the bands.
 
-    @property
-    def instr_params(self) -> list[InstrParam]:
-        """The McStas instrument parameters: ``bender_in`` as 0 or 1, and ``b_rot``."""
-        return [
-            InstrParam("bender_in", int(self.params.bender_in), "", "bender in = 1, out = 0"),
-            InstrParam("b_rot", self.params.b_rot, "deg", "rotation of the cold neutron bender"),
-        ]
+        A new ``lambda0`` gives the sample monitor the band of the source in
+        :meth:`.TRex.update_params`; it is set back to :data:`BAND_LIMITS` here.
+
+        Parameters
+        ----------
+        **values:
+            New values by parameter name.
+        """
+        super().update_params(**values)
+        self.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)
 
 
 def define_instrument() -> TRexBenderScan:
-    """Return the instrument of this diagnostic: :class:`TRexBenderScan`, the bender in.
+    """Return the instrument of this diagnostic: :class:`TRexBenderScan`.
 
-    The runs of the scan still set ``bender_in`` themselves: the scan with the bender in, the run
-    without it with it out.
+    The white beam, 0.1 to 10 Å, with every chopper parked on the wide slits of ``"FF"``, and the
+    bender in. The runs of the scan still set ``bender_in`` themselves: the scan with the bender
+    in, the run without it with it out.
     """
-    params = TRexBenderScanParams()  # the default control parameters: the bender in
+    # the white beam, every chopper parked, the bender in; the rest as default
+    params = Params(lambda0=None, rrm=0, bender_in=True)
     return TRexBenderScan(params)
 
 
@@ -131,7 +90,7 @@ def define_instrument() -> TRexBenderScan:
 def run_bender_scan(
     instrument: TRexBenderScan,
     angles: NDArray | None = None,
-    ncount: float = 1e6,
+    ncount: float = 1e7,
     seed: int = 1,
     workspace: Workspace | None = None,
 ) -> tuple[Run, Run]:
@@ -197,7 +156,7 @@ def plot_bender_scan(
     Parameters
     ----------
     instrument:
-        The instrument of the runs, whose beam monitor gives the bins of its maps.
+        The instrument of the runs, whose sample monitor gives the bins of its maps.
     bender_in_scan:
         The scan with the bender in.
     bender_out_run:
@@ -208,10 +167,10 @@ def plot_bender_scan(
     :
         The figure.
     """
-    bins = {"beam_monitor": monitor_bins(instrument.beam_monitor.bin_limits)}
+    bins = {"sample_monitor": monitor_bins(instrument.sample_monitor.bin_limits)}
     # --8<-- [start:read]
-    bender_in = read_mcstas_maps(bender_in_scan, bins)["beam_monitor"]  # along b_rot
-    bender_out = read_mcstas_maps(bender_out_run, bins)["beam_monitor"]
+    bender_in = read_mcstas_maps(bender_in_scan, bins)["sample_monitor"]  # along b_rot
+    bender_out = read_mcstas_maps(bender_out_run, bins)["sample_monitor"]
     # over time, then over the bins of each band: the edges of the bands, 0.25, 0.75, ...
     # 9.75 Å, are edges of bins, so each bin goes whole to one band, and the variances add
     bands = sc.linspace("wavelength", *BAND_LIMITS, 20, unit="Å")
@@ -244,12 +203,12 @@ def plot_bender_scan(
     )
     ax.set_ylim(bottom=0)
     ax.set_xlabel("b_rot [deg]")
-    ax.set_ylabel("Intensity at the beam monitor / bender out")
+    ax.set_ylabel("Intensity at the sample monitor / bender out")
     ax.legend(loc="center left", bbox_to_anchor=(1, 0.5), fontsize="small")  # beside the plot
     return fig
 
 
-def main(out: Path | None = None, ncount: float = 1e6, seed: int = 1) -> Path:
+def main(out: Path | None = None, ncount: float = 1e7, seed: int = 1) -> Path:
     """Run the scan of the bender and save its figure.
 
     Parameters
