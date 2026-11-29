@@ -1,7 +1,7 @@
 # Powder magnon (middle wavelength)
 
 `TRexMagnonPowder`, in
-[`mcdgs.diagnostics.trex.powder_magnon`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon.py),
+[`mcdgs.diagnostics.trex.powder_magnon_middle`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon_middle.py),
 replaces the vanadium of
 [Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md) with a powder
 that scatters from one magnon branch. It draws S(Q, E) for each of the 15 sub-pulses in one
@@ -64,7 +64,7 @@ absolute.
 
 <!-- fmt:off -->
 ```python
---8<-- "src/mcdgs/diagnostics/trex/powder_magnon.py:instrument"
+--8<-- "src/mcdgs/diagnostics/trex/powder_magnon_middle.py:instrument"
 ```
 <!-- fmt:on -->
 
@@ -179,9 +179,9 @@ energy, shallower for those that lose it. The shallowest rays, the neutrons that
 ## Making the figures
 
 ```console
-pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon import main; main()"
+pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import main; main()"
 ```
 
 This runs McStas, then `analyze`, which writes `trex_magnon_powder_ff_sqe.png` and
-`trex_magnon_powder_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon` only reduces the runs again,
+`trex_magnon_powder_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
 without McStas.

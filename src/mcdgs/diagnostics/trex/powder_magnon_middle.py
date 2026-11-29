@@ -34,11 +34,11 @@ powder spreads the arrival times of each sub-pulse over the energy gain and the 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
 
-    pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon import main; main()"
+    pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import main; main()"
 
 Running the module only reduces the runs again, without McStas, with :func:`analyze`::
 
-    pixi run python -m mcdgs.diagnostics.trex.powder_magnon
+    pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle
 """
 
 from pathlib import Path

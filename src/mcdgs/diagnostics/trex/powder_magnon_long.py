@@ -1,7 +1,7 @@
-"""The S(Q, E) of the powder magnon of CSPEC in every sub-pulse of T-Rex at 3 Å, with the bender in.
+"""The S(Q, E) of the powder magnon of CSPEC in every sub-pulse of T-Rex at 3 Å, bender in.
 
-:mod:`.diagnostics.trex.powder_magnon` at ``LAMBDA0`` instead of its 2 Å, with the bender in, as
-:mod:`.diagnostics.trex.elastic_resolution_incoherent_long` has its vanadium: the same
+:mod:`.diagnostics.trex.powder_magnon_middle` at ``LAMBDA0`` instead of its 2 Å, with the bender
+in, as :mod:`.diagnostics.trex.elastic_resolution_incoherent_long` has its vanadium: the same
 instrument, :class:`.TRexMagnonPowder`, the same modes of ``MODES``, the same two runs split at
 ``sample_pos`` in each mode, and the same reduction and figures, into the folders and files of
 ``NAME``. Two parameters change: ``lambda0``, to which the choppers are phased and whose band the
@@ -37,7 +37,7 @@ from mcdgs.diagnostics import elastic_resolution as resolution
 from mcdgs.diagnostics.cspec import powder_magnon as cspec
 from mcdgs.diagnostics.powder_magnon import plot_magnon_maps, plot_time_distance
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.diagnostics.trex.powder_magnon import (
+from mcdgs.diagnostics.trex.powder_magnon_middle import (
     MODES,
     NCOUNT,
     TIME_DISTANCE_MONITOR,
@@ -105,8 +105,9 @@ def simulate(
 ) -> dict[Mode, tuple[Path, Path]]:
     """Write the S(|Q|, E) of the powder of CSPEC, then run the instrument in each mode.
 
-    As :func:`.trex.powder_magnon.simulate`, with the file of :func:`.cspec.powder_magnon.write_sqw`
-    at :func:`.cspec.powder_magnon.sqw_path`, into the folders of :func:`run_names`.
+    As :func:`.trex.powder_magnon_middle.simulate`, with the file of
+    :func:`.cspec.powder_magnon.write_sqw` at :func:`.cspec.powder_magnon.sqw_path`, into the
+    folders of :func:`run_names`.
 
     Parameters
     ----------
@@ -147,8 +148,8 @@ def reduce_runs(
 ) -> tuple[sc.DataArray, sc.DataArray]:
     """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
 
-    As :func:`.trex.powder_magnon.reduce_runs`, with every pixel, binned by ``ENERGY_STEP`` and
-    ``Q_STEP``.
+    As :func:`.trex.powder_magnon_middle.reduce_runs`, with every pixel, binned by ``ENERGY_STEP``
+    and ``Q_STEP``.
 
     Parameters
     ----------
@@ -186,8 +187,8 @@ def reduce_runs(
 def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Path]:
     """Reduce the runs of each mode and draw the S(Q, E) of all its sub-pulses.
 
-    As :func:`.trex.powder_magnon.analyze`, with the band of the magnon of CSPEC over the maps,
-    into the files of ``NAME``: ``trex_magnon_powder_long_m_sqe.png`` and
+    As :func:`.trex.powder_magnon_middle.analyze`, with the band of the magnon of CSPEC over the
+    maps, into the files of ``NAME``: ``trex_magnon_powder_long_m_sqe.png`` and
     ``trex_magnon_powder_long_m_time_distance.png``, ``m`` the mode in lower case.
 
     Parameters

@@ -7,7 +7,7 @@ import scipp as sc
 
 from mcdgs.diagnostics import powder_magnon as magnon
 from mcdgs.diagnostics.cspec import powder_magnon as cspec
-from mcdgs.diagnostics.trex import powder_magnon as trex
+from mcdgs.diagnostics.trex import powder_magnon_middle as trex
 from mcdgs.samples import write_magnon_sqw
 from mcdgs.tof import beamline
 
