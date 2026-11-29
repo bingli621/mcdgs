@@ -1,18 +1,43 @@
 # Analytic elastic resolution
 
-The [elastic resolution](elastic-resolution-incoherent-short.md) page measures the width of the
-elastic line of vanadium in McStas, in each of the four modes of the choppers. This page computes
-the same width without McStas, from the geometry of T-Rex alone: first with the formula of
-Lechner (2000) as written, then with a model that keeps his formula but changes two of its steps
-for T-Rex, and compares both with McStas. The calculations are in
+The elastic resolution pages at
+[1 Å](elastic-resolution-incoherent-short.md), [2 Å](elastic-resolution-incoherent-middle.md) and
+[3 Å](elastic-resolution-incoherent-long.md) measure the width of the elastic line of vanadium in
+McStas, in each of the four modes of the choppers. This page first puts the three together, then
+computes the same width without McStas, from the geometry of T-Rex alone. At $\lambda_0$ = 2 Å
+it goes step by step: first with the formula of Lechner (2000) as written, then with a model that
+keeps his formula but changes two of its steps for T-Rex. Finally, it compares both with McStas
+at all three wavelengths. The calculations are in
 [`mcdgs.diagnostics.trex.elastic_resolution_model`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/elastic_resolution_model.py),
 whose docstrings follow the same steps.
 
-In short: the formula as written gives lines 3 % to 24 % narrower than McStas, and puts the two
+In short: the formula as written gives lines 3 % to 27 % narrower than McStas, and puts the two
 mixed modes in the wrong order. The model, with no free parameter, gives the simulated width
-within 5 % for at least 13 of the 15 sub-pulses, in every mode.
+within 5 % for all but the outermost sub-pulses, in every mode and at every wavelength.
+
+## The elastic resolution at 1, 2 and 3 Å
+
+The FWHM of the elastic line, the FWHM as a fraction of Ei, and the flux at the pre-sample
+monitor, of every sub-pulse, in the four modes, at $\lambda_0$ = 1, 2 and 3 Å. The color is the
+mode, the marker the wavelength. Both axes of the FWHM are logarithmic, and so is Ei in every
+panel:
+
+![The FWHM of the elastic line, the FWHM over Ei and the flux at the pre-sample monitor against Ei, for every sub-pulse at lambda0 = 1, 2 and 3 Å, in FF, FR, RF and RR](figures/elastic-resolution-model/trex_elastic_resolution_wavelengths.png)
+
+- **The width depends on Ei and the mode, not on $\lambda_0$.** Where the wavelengths overlap,
+  11 to 15 meV for 2 and 3 Å and 29 to 47 meV for 1 and 2 Å, their sub-pulses fall on one curve
+  per mode. The choppers turn at the same speeds at every $\lambda_0$; only their phases change.
+- **The FWHM grows as $E_i^{3/2}$**, so FWHM / Ei grows as $\sqrt{E_i}$: from 2 % to 4 % at
+  3 Å to 10 % to 17 % at the highest Ei of 1 Å. The formula of the next section shows why.
+- **The modes keep their order and their ratios at every wavelength:** RR is 0.5 to 0.6 of FF,
+  RF about 0.8 and FR about 0.9, for 0.17, 0.50 and 0.33 of its flux.
+- **The flux depends on $\lambda_0$.** At 3 Å the beam goes through the bender and the cold guide,
+  at 1 and 2 Å through the thermal guide. At 12 meV, 3 Å has about three times the flux of 2 Å.
+  The outermost sub-pulses of each frame carry much less flux than the others.
 
 ## The formula of Lechner
+
+This section and the next two follow the sub-pulse of $\lambda_0$ = 2 Å.
 
 Two disk choppers, the pulse-shaping choppers at a distance $L_{PM}$ before the monochromatic
 choppers, define the incident neutrons; the sample is $L_{MS}$ after the monochromatic choppers,
@@ -71,7 +96,7 @@ the reduction keeps, −36° to −5° and 5° to 144°. The distances of T-Rex:
 
 At the sub-pulse of $\lambda_0$ = 2 Å, 20.45 meV, each term and all three together:
 
---8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_literature_terms.txt"
+--8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_literature_terms.txt"
 
 By this formula, the two chopper terms of FF are about the same, 0.61 and 0.71 meV, and FR, with
 0.75 meV, is finer than RF, with 0.81 meV. McStas gives FR 0.95 meV and RF 0.85 meV: the other
@@ -157,9 +182,9 @@ The model keeps eq. (3) of Lechner, and changes how its terms are found and comb
 At the sub-pulse of $\lambda_0$, 20.45 meV, the distributions of $\delta E$ of the three terms, and of all three
 together, in each mode:
 
-![The distribution of the error of the energy transfer from the pulse-shaping choppers, the monochromatic choppers and the sample, and of the three together, at 20.45 meV, in FF, FR, RF and RR](figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_terms.png)
+![The distribution of the error of the energy transfer from the pulse-shaping choppers, the monochromatic choppers and the sample, and of the three together, at 20.45 meV, in FF, FR, RF and RR](figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_terms.png)
 
---8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_terms.txt"
+--8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_terms.txt"
 
 - **The pulse-shaping choppers set the width of FF.** Their term, 1.06 meV, is the largest in FF
   and in FR; the monochromatic choppers give 0.80 meV, and the sample 0.11 meV.
@@ -171,30 +196,73 @@ together, in each mode:
 
 ## Lechner, the model and McStas
 
-Each mode in a column: on top, the FWHM of McStas, points with the error of their fit, and of
-three calculations, lines; below, each calculation over McStas at the Ei of every sub-pulse. The
-dashed line is eq. (3) of Lechner as written, with the openings $a / (2u)$; the dotted line, the
-same with the openings of the beam but still in quadrature, which shows what each of the two
-changes does; the solid line, the model.
+The same comparison at each wavelength, one figure each. Each mode in a column: on top, the FWHM
+of McStas, points with the error of their fit, and of three calculations, lines; below, each
+calculation over McStas at the Ei of every sub-pulse. The dashed line is eq. (3) of Lechner as
+written, with the openings $a / (2u)$; the dotted line, the same with the openings of the beam but
+still in quadrature, which shows what each of the two changes does; the solid line, the model.
 
-![The FWHM of the elastic line against Ei in FF, FR, RF and RR, from McStas, from eq. (3) of Lechner, from the same with the openings of the beam, and from the model, and each calculation over McStas](figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_calculations.png)
+### At $\lambda_0$ = 1 Å
 
---8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_calculations.txt"
+![The FWHM of the elastic line against Ei at lambda0 = 1 Å in FF, FR, RF and RR, from McStas, from eq. (3) of Lechner, from the same with the openings of the beam, and from the model, and each calculation over McStas](figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_calculations.png)
 
-- **Eq. (3) as written is too narrow**, by a similar factor at every Ei: 0.87 to 0.90 of McStas in
-  FF, 0.76 to 0.81 in FR, 0.93 to 0.97 in RF and 0.89 to 0.97 in RR, for the 13 middle sub-pulses.
-  It is furthest off in FR, where it underrates the pulse-shaping choppers most.
-- **The openings of the beam alone overshoot**, to 1.10 to 1.27 of McStas: the longer openings
+??? abstract "Each calculation over McStas at the 12 sub-pulses of 1 Å, 216.98 to 28.87 meV"
+
+    --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_calculations.txt"
+
+### At $\lambda_0$ = 2 Å
+
+![The FWHM of the elastic line against Ei at lambda0 = 2 Å in FF, FR, RF and RR, from McStas, from eq. (3) of Lechner, from the same with the openings of the beam, and from the model, and each calculation over McStas](figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_calculations.png)
+
+??? abstract "Each calculation over McStas at the 15 sub-pulses of 2 Å, 47.17 to 11.36 meV"
+
+    --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_calculations.txt"
+
+### At $\lambda_0$ = 3 Å
+
+![The FWHM of the elastic line against Ei at lambda0 = 3 Å in FF, FR, RF and RR, from McStas, from eq. (3) of Lechner, from the same with the openings of the beam, and from the model, and each calculation over McStas](figures/elastic-resolution-incoherent-long/trex_elastic_resolution_incoherent_long_calculations.png)
+
+??? abstract "Each calculation over McStas at the 15 sub-pulses of 3 Å, 15.24 to 6.03 meV"
+
+    --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-long/trex_elastic_resolution_incoherent_long_calculations.txt"
+
+### At all three wavelengths
+
+Each calculation over McStas, from the lowest to the highest, for the sub-pulses between the
+first and the last of each frame:
+
+| $\lambda_0$ | Calculation | FF | FR | RF | RR |
+| --- | --- | --- | --- | --- | --- |
+| 1 Å | Lechner eq. (3) | 0.87 – 0.91 | 0.73 – 0.82 | 0.91 – 0.97 | 0.91 – 0.96 |
+| | Beam openings, quadrature | 1.25 – 1.30 | 1.12 – 1.25 | 1.12 – 1.19 | 1.13 – 1.19 |
+| | Model | 1.02 – 1.06 | 0.96 – 1.07 | 0.98 – 1.04 | 0.99 – 1.04 |
+| 2 Å | Lechner eq. (3) | 0.87 – 0.90 | 0.76 – 0.81 | 0.93 – 0.97 | 0.89 – 0.97 |
+| | Beam openings, quadrature | 1.24 – 1.27 | 1.15 – 1.23 | 1.15 – 1.20 | 1.10 – 1.18 |
+| | Model | 1.01 – 1.04 | 0.98 – 1.05 | 1.01 – 1.05 | 0.96 – 1.05 |
+| 3 Å | Lechner eq. (3) | 0.87 – 0.89 | 0.76 – 0.81 | 0.91 – 0.95 | 0.88 – 0.95 |
+| | Beam openings, quadrature | 1.22 – 1.26 | 1.14 – 1.21 | 1.10 – 1.16 | 1.05 – 1.15 |
+| | Model | 1.01 – 1.03 | 0.97 – 1.03 | 0.98 – 1.02 | 0.95 – 1.02 |
+
+- **Eq. (3) as written is too narrow**, by about the same factor at every Ei and every wavelength:
+  0.87 to 0.91 of McStas in FF, 0.73 to 0.82 in FR, 0.91 to 0.97 in RF and 0.88 to 0.97 in RR. It
+  is furthest off in FR, where it underrates the pulse-shaping choppers most.
+- **The openings of the beam alone overshoot**, to 1.05 to 1.30 of McStas: the longer openings
   are right, but quadrature makes their trapezoids too wide.
-- **The model is within 5 %**: 0.96 to 1.05 of McStas for the 13 middle sub-pulses, in every mode.
-- **The outermost sub-pulses are narrower than every calculation.** At 47.17 meV and 11.36 meV the
-  model is up to 21 % wider than McStas in FF and FR. Those sub-pulses carry much less flux than
-  the others, which suggests that the bandwidth choppers cut them, and with them part of their
-  time spread. This is not checked yet.
+- **The model is within 5 %** at 2 and 3 Å: 0.95 to 1.05 of McStas for the 13 middle sub-pulses,
+  in every mode. At 1 Å it is too, but for the second-last sub-pulse, 32.64 meV, where it is 6 %
+  and 7 % wider than McStas in FF and FR.
+- **The outermost sub-pulses are narrower than every calculation.** At the first and the last
+  sub-pulse of 2 and 3 Å, and at the last two of 1 Å, the model is up to 29 % wider than McStas in
+  FF and FR. Those sub-pulses carry much less flux than the others, which suggests that the
+  bandwidth choppers cut them, and with them part of their time spread. This is not checked yet.
+  The first sub-pulse of 1 Å, 216.98 meV, is the exception: it is faint, but the model is within
+  7 % there.
 
-The model against McStas, in meV:
+The model against McStas at 2 Å, in meV:
 
---8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_model.txt"
+??? abstract "The FWHM of McStas and of the model at the 15 sub-pulses of 2 Å"
+
+    --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_model.txt"
 
 ## The ratio of the opening times, and the intensity
 
@@ -207,9 +275,10 @@ $$
 $$
 
 at which the two chopper terms of eq. (3) are equal: 12.3 for T-Rex. With the openings of the
-beam, at the sub-pulse nearest $\lambda_0$:
+beam, at the sub-pulse nearest $\lambda_0$ = 2 Å. The openings do not depend on $\lambda_0$, so
+the same table holds at 1 and 3 Å, but for the flux of McStas, which differs by at most 0.01:
 
---8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_lechner.txt"
+--8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_lechner.txt"
 
 - **FF and RR are above the optimum**, at 15.6 and 16.1: the pulse-shaping choppers are open a
   little too long for the monochromatic ones. With the openings of the slits, FF would be at 10.6,
@@ -252,7 +321,18 @@ beam, at the sub-pulse nearest $\lambda_0$:
 
 ## Making the figures
 
-The figures and the tables of this page are made with those of the
-[elastic resolution](elastic-resolution-incoherent-short.md#making-the-figures) page, by the same
-`analyze`. The calculations themselves need no McStas; the comparison needs the runs of every
-mode.
+The figures and the tables of each wavelength are made with those of its elastic resolution page,
+at [1 Å](elastic-resolution-incoherent-short.md#making-the-figures),
+[2 Å](elastic-resolution-incoherent-middle.md#making-the-figures) and
+[3 Å](elastic-resolution-incoherent-long.md#making-the-figures), by the same `analyze`. The
+calculations themselves need no McStas; the comparison needs the runs of every mode.
+
+The first figure, of all three wavelengths, reduces the runs of the three pages again, without
+McStas, as `pixi run docs-diagnostics` does:
+
+```bash
+pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_wavelengths
+```
+
+It saves the figure to `mcdgs_workspace/results/trex_elastic_resolution_wavelengths/`, or to the
+folder given as `--out`, in about a minute.
