@@ -14,15 +14,17 @@ their results.
 pixi run pytest --cov=mcdgs     # tests and coverage
 pixi run ruff check             # lint; CI also runs ruff format --check
 pixi run mypy src/mcdgs         # types
-pixi run pre-commit install     # once: ruff format on every commit
+pixi run pre-commit install     # once: ruff check, ruff format and mypy on every commit
 pixi run docs                   # preview the documentation site
 pixi run docs-diagnostics       # remake the files of the site, then commit them
+pixi run docs-diagnostics trex  # the same, for T-Rex only
 ```
 
 The files the site includes, such as the table of the chopper modes, the McStas drawings of
 T-Rex and the figures of its diagnostics, are committed: the site does not make them.
-`docs-diagnostics` runs every diagnostics module and writes the files of each to its own
-folder in `docs/instruments/<instrument>/figures/`, such as `trex/figures/source/`.
+`docs-diagnostics` runs every diagnostics module, in the order of the `PAGES` of its
+instrument, and writes the files of each to its own folder in
+`docs/instruments/<instrument>/figures/`, such as `trex/figures/source/`.
 
 ## Layout
 

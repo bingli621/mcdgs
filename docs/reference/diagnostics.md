@@ -42,6 +42,8 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.cli
 
+::: mcdgs.diagnostics.docs
+
 ::: mcdgs.diagnostics.drawing
 
 ::: mcdgs.diagnostics.phase_space

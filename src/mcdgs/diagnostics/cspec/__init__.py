@@ -1,6 +1,6 @@
 """The diagnostics of CSPEC, one module per page of its documentation.
 
-In the order of the beam, which is also the order ``pixi run docs-diagnostics`` runs them in:
+In the order of the beam, which is also the order of :data:`PAGES`:
 
 1. :mod:`.overview`: the printout, the instrument file and the drawings of CSPEC.
 2. :mod:`.source`: the source, at the entrance of the guide system.
@@ -21,3 +21,23 @@ In the order of the beam, which is also the order ``pixi run docs-diagnostics`` 
 
 :mod:`.sample_runs` reduces the runs split at the sample of the diagnostics with a sample.
 """
+
+# the modules of the pages, in the order above, with the folder of docs/instruments/cspec/figures/
+# each writes to: pixi run docs-diagnostics runs them one after the other
+PAGES: tuple[tuple[str, str], ...] = (
+    ("overview", "overview"),
+    ("source", "source"),
+    ("guides_diagnostics", "guides"),
+    ("beam_monitor", "beam-monitor"),
+    ("choppers", "choppers"),
+    ("time_distance", "time-distance"),
+    ("neutrons_on_sample", "neutrons-on-sample"),
+    ("masked_source", "masked-source"),
+    ("incident_energy", "incident-energy"),
+    ("elastic_resolution_incoherent_short", "elastic-resolution-incoherent-short"),
+    ("elastic_resolution_incoherent_long", "elastic-resolution-incoherent-long"),
+    ("diffraction", "diffraction"),
+    ("diffraction_scan", "diffraction-scan"),
+    ("powder_diffraction", "powder-diffraction"),
+    ("powder_magnon", "powder-magnon"),
+)

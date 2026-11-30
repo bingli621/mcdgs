@@ -1,36 +1,62 @@
 """The diagnostics of T-Rex, one module per page of its documentation.
 
-In the order of the beam, which is also the order ``pixi run docs-diagnostics`` runs them in:
+In the order of the beam, which is also the order of :data:`PAGES`:
 
 1. :mod:`.overview`: the printout, the instrument file and the drawings of T-Rex.
 2. :mod:`.source`: the source, at the entrance of guide 1.
 3. :mod:`.extraction`: the extraction guides up to the beam monitor, with the bender out.
 4. :mod:`.bender_scan`: the same with the bender in, and a scan of its rotation, at the sample
    monitor, every chopper parked.
-5. :mod:`.brilliance_transfer`: the brilliance transfer of the guides, in a window of position and
+5. :mod:`.guides_diagnostics`: the beam along the guides, with McStasScript's diagnostics.
+6. :mod:`.brilliance_transfer`: the brilliance transfer of the guides, in a window of position and
    divergence.
-6. :mod:`.beam_monitor`: the beam monitor after guide 4.
-7. :mod:`.choppers`: the disks and the chopper acceptance diagram.
-8. :mod:`.time_distance`: the time-distance diagram.
-9. :mod:`.neutrons_on_sample`: the neutrons at the sample monitor.
-10. :mod:`.masked_source`: the source masked by the choppers, against the plain one.
-11. :mod:`.incident_energy`: the incident energy of each sub-pulse.
-12. :mod:`.elastic_resolution_incoherent_short`: the elastic resolution of each sub-pulse, from
+7. :mod:`.beam_monitor`: the beam monitor after guide 4.
+8. :mod:`.choppers`: the disks and the chopper acceptance diagram.
+9. :mod:`.time_distance`: the time-distance diagram.
+10. :mod:`.neutrons_on_sample`: the neutrons at the sample monitor.
+11. :mod:`.masked_source`: the source masked by the choppers, against the plain one.
+12. :mod:`.incident_energy`: the incident energy of each sub-pulse.
+13. :mod:`.elastic_resolution_incoherent_short`: the elastic resolution of each sub-pulse, from
     vanadium, at 1 Å.
-13. :mod:`.elastic_resolution_incoherent_middle`: the same at 2 Å.
-14. :mod:`.elastic_resolution_incoherent_long`: the same at 3 Å, with the bender in.
-15. :mod:`.elastic_resolution_wavelengths`: the elastic resolution at the three wavelengths in one
+14. :mod:`.elastic_resolution_incoherent_middle`: the same at 2 Å.
+15. :mod:`.elastic_resolution_incoherent_long`: the same at 3 Å, with the bender in.
+16. :mod:`.elastic_resolution_wavelengths`: the elastic resolution at the three wavelengths in one
     figure, on the page of the analytic resolution.
-16. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in the horizontal plane. It writes the
+17. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in the horizontal plane. It writes the
     beam file that the next one reads.
-17. :mod:`.diffraction_scan`: a diffraction scan of that crystal, turned through its angles.
-18. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
-19. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
-20. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
-21. :mod:`.guides_diagnostics`: the beam along the guides, with McStasScript's diagnostics.
+18. :mod:`.diffraction_scan`: a diffraction scan of that crystal, turned through its angles.
+19. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
+20. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
+21. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
 
 The diagnostics share three modules that are not diagnostics of a page themselves:
 :mod:`.sample_runs`, which reduces the two parts of a run split at the sample;
 :mod:`.elastic_resolution_model`, the analytic elastic resolution; and :mod:`.solid_angles`, whose
 :func:`.solid_angles.detector_window` is the window the samples scatter into.
 """
+
+# the modules of the pages, in the order above, with the folder of docs/instruments/trex/figures/
+# each writes to: pixi run docs-diagnostics runs them one after the other
+PAGES: tuple[tuple[str, str], ...] = (
+    ("overview", "overview"),
+    ("source", "source"),
+    ("extraction", "extraction"),
+    ("bender_scan", "bender-scan"),
+    ("guides_diagnostics", "guides"),
+    ("brilliance_transfer", "brilliance-transfer"),
+    ("beam_monitor", "beam-monitor"),
+    ("choppers", "choppers"),
+    ("time_distance", "time-distance"),
+    ("neutrons_on_sample", "neutrons-on-sample"),
+    ("masked_source", "masked-source"),
+    ("incident_energy", "incident-energy"),
+    ("elastic_resolution_incoherent_short", "elastic-resolution-incoherent-short"),
+    ("elastic_resolution_incoherent_middle", "elastic-resolution-incoherent-middle"),
+    ("elastic_resolution_incoherent_long", "elastic-resolution-incoherent-long"),
+    ("elastic_resolution_wavelengths", "elastic-resolution-model"),
+    ("diffraction", "diffraction"),
+    ("diffraction_scan", "diffraction-scan"),
+    ("powder_diffraction", "powder-diffraction"),
+    ("powder_magnon_middle", "powder-magnon-middle"),
+    ("powder_magnon_long", "powder-magnon-long"),
+)

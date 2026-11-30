@@ -1,8 +1,6 @@
 import importlib
 import inspect
 import pkgutil
-import re
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -10,6 +8,7 @@ import pytest
 import mcdgs.diagnostics.cspec as cspec_diagnostics
 import mcdgs.diagnostics.trex as trex_diagnostics
 from mcdgs.core import Instrument
+from mcdgs.diagnostics import docs
 
 SHARED = {  # used by the diagnostics, not one itself
     "mcdgs.diagnostics.trex.sample_runs",
@@ -25,13 +24,64 @@ MODULES = sorted(
     for info in pkgutil.iter_modules(package.__path__)
     if not info.ispkg and (name := f"{package.__name__}.{info.name}") not in SHARED
 )
-PYPROJECT = Path(__file__).parents[2] / "pyproject.toml"
+ROOT = Path(__file__).parents[2]  # docs.DOCS is relative to it
 
 
-def test_docs_diagnostics_runs_every_diagnostic_and_nothing_else():
-    tasks = tomllib.loads(PYPROJECT.read_text())["tool"]["pixi"]["feature"]["mcstas"]["tasks"]
-    run = re.findall(r"python -m ([\w.]+)", tasks["docs-diagnostics"]["cmd"])
+def test_the_pages_run_every_diagnostic_and_nothing_else():
+    run = [command[2] for command in docs.commands(list(docs.INSTRUMENTS))]
+    assert len(run) == len(set(run))  # each once
     assert sorted(run) == MODULES
+
+
+@pytest.mark.parametrize("instrument", list(docs.INSTRUMENTS))
+def test_each_page_writes_to_a_folder_of_its_own_in_the_docs(instrument):
+    folders = [folder for _, folder in docs.INSTRUMENTS[instrument].PAGES]
+    assert len(folders) == len(set(folders))
+    for folder in folders:
+        assert (ROOT / docs.DOCS / instrument / "figures" / folder).is_dir()
+
+
+def test_docs_runs_the_pages_of_the_instruments_named_in_their_order(monkeypatch):
+    run = []
+    monkeypatch.setattr(
+        docs.subprocess,
+        "run",
+        lambda command, check: run.append(command) or docs.subprocess.CompletedProcess(command, 0),
+    )
+    assert docs.main(["cspec"]) == 0
+    assert [command[2] for command in run] == [
+        f"mcdgs.diagnostics.cspec.{module}" for module, _ in cspec_diagnostics.PAGES
+    ]
+    assert run[0][1:] == [
+        "-m",
+        "mcdgs.diagnostics.cspec.overview",
+        "--out",
+        "docs/instruments/cspec/figures/overview",
+    ]
+
+
+def test_docs_runs_every_instrument_without_arguments(monkeypatch):
+    run = []
+    monkeypatch.setattr(
+        docs.subprocess,
+        "run",
+        lambda command, check: run.append(command) or docs.subprocess.CompletedProcess(command, 0),
+    )
+    assert docs.main([]) == 0
+    assert len(run) == len(trex_diagnostics.PAGES) + len(cspec_diagnostics.PAGES)
+    assert run[0][2] == "mcdgs.diagnostics.trex.overview"
+
+
+def test_docs_stops_at_the_first_page_that_fails(monkeypatch):
+    run = []
+
+    def fail_the_second(command, check):
+        run.append(command)
+        return docs.subprocess.CompletedProcess(command, 3 if len(run) == 2 else 0)
+
+    monkeypatch.setattr(docs.subprocess, "run", fail_the_second)
+    assert docs.main(["trex"]) == 3
+    assert len(run) == 2
 
 
 @pytest.mark.parametrize("name", sorted(set(MODULES) - ANALYSES))
