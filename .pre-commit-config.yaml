@@ -1,6 +1,23 @@
 # Run on every commit: `pixi run pre-commit install` once; all files: `pixi run pre-commit run --all-files`
+# The hooks run the locked tools of the default pixi environment, so they check what CI checks, with
+# the same versions; by path, because git may call the hook without pixi or the environment on PATH.
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.3
+  - repo: local
     hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: .pixi/envs/default/bin/ruff check --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
       - id: ruff-format
+        name: ruff format
+        entry: .pixi/envs/default/bin/ruff format --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
+      # the whole package, as CI does: a change in one module can break the types of another
+      - id: mypy
+        name: mypy src/mcdgs
+        entry: .pixi/envs/default/bin/mypy src/mcdgs
+        language: system
+        files: ^src/mcdgs/
+        pass_filenames: false

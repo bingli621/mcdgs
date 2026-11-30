@@ -29,7 +29,7 @@ test = ["pytest>=9.2.0,<10", "pytest-cov>=7.1.0,<8"]
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
-platforms = [{ name = "macos-arm64", platform = "osx-arm64", macos = "14.0" }, "linux-64"]  # scipp 26 needs macOS 14
+platforms = [{ name = "macos-arm64", subdir = "osx-arm64", macos = "14.0" }, "linux-64"]  # scipp 26 needs macOS 14
 
 # only what [project] does not list: pixi also installs [project.dependencies],
 # taking a package from conda-forge when McStas already brings it, else from PyPI
@@ -50,6 +50,7 @@ mcstas = ">=3.10.2,<4"
 pythreejs = ">=2.4.2,<3"
 ipympl = ">=0.10.0,<0.11"
 python-graphviz = ">=0.21,<0.22"
+graphviz = ">=14.1.2,<15"  # else the solver prefers graphviz 12, on GTK 2
 
 [tool.pixi.feature.mcstas.activation]
 scripts = ["scripts/graphviz_plugins.sh"]  # registers the plugins of graphviz
