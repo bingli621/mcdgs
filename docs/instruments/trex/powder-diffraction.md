@@ -17,9 +17,9 @@ banana detector. Its control parameters are the defaults: mode `"FF"`, `lambda0`
 
 | | |
 | - | - |
-| Powder | Al2O3, McStas `PowderN` with the McStas reflection list `Al2O3_sapphire.laz`, a solid cylinder 20 mm across and 10 mm high |
-| Scattering | the Bragg cones of the list, ideal lines, and incoherent scattering, single scattering only |
-| Cell and cross-sections | from the header of the list: $V_c$ = 254.52 Å³ with 6 Al2O3 per cell, $\sigma_{abs}$ = 2.775 b and $\sigma_{inc}$ = 0.113 b per cell |
+| Powder | Al2O3, McStas `PowderN` with `Al2O3.cif`, the structure of corundum, a solid cylinder 20 mm across and 10 mm high |
+| Scattering | the Bragg cones of every reflection, ideal lines, and incoherent scattering, single scattering only |
+| Cell and cross-sections | computed by McStas from the structure: $V_c$ = 254.52 Å³ with 6 Al2O3 per cell, $\sigma_{abs}$ = 2.775 b and $\sigma_{inc}$ = 0.113 b per cell |
 | `d_phi` | 51.96°: each Bragg cone is spread only over the height of the detector, seen from the sample |
 | `SPLIT` | 10 |
 | `slit_mc` | closed to the size of the powder: 20 mm wide and 10 mm high, from 20.5 mm by 34.5 mm |
@@ -41,11 +41,11 @@ at the sample.
 `simulate` runs McStas in two parts, as for the
 [crystal](diffraction.md#two-runs-split-at-the-sample), with 1e9 rays from the masked source:
 
-1. **From the source to `sample_pos`**: 1.2 minutes on 18 cores. Through the closed slit, the
+1. **From the source to `sample_pos`**: 1.3 minutes on 18 cores. Through the closed slit, the
    beam file at `sample_pos` holds 2,211,316 neutrons, a third of the 6,629,716 of the crystal,
    whose slit is open. The beam before the sample goes through the closed slit, so it is not
    that of the crystal.
-2. **From that beam through the powder to the detector**: about 4 seconds.
+2. **From that beam through the powder to the detector**: a few seconds.
 
 ## The reduction
 
@@ -121,51 +121,58 @@ below the beam and 15° above, so the rings are cut off above.
 as a point with its error, joined to the next. The scale is linear, from 0 to just above the
 highest bin past the direct beam, |Q| > 0.2 Å⁻¹: the direct beam past the beamstop runs off the
 top. The first sub-pulse reaches |Q| = 9.07 Å⁻¹, the last 4.44 Å⁻¹. Between the lines, the
-incoherent scattering is about 8e-6 1/sr, below 1e-4 of the strongest line, 0.29 1/sr.
+incoherent scattering is about 2e-5 1/sr, below 1e-4 of the strongest line, (1 1 3), 0.31 1/sr
+in sub-pulse 5.
 
-Every sub-pulse puts each line at the same |Q|, but not with the same height. One strong line,
-integrated over |Q| from 3.30 to 3.62 Å⁻¹:
+Every sub-pulse puts each line at the same |Q|, but not with the same height. The line
+(1 0 4), integrated over |Q| from 2.38 to 2.55 Å⁻¹:
 
 | Sub-pulse | λi | Area | Center | Width |
 | --------- | -- | ---- | ------ | ----- |
-| 0 | 1.317 Å | 2.90e-2 ± 0.15e-2 | 3.454 Å⁻¹ | 0.098 Å⁻¹ |
-| 3 | 1.613 Å | 2.63e-2 ± 0.05e-2 | 3.448 Å⁻¹ | 0.100 Å⁻¹ |
-| 7 | 2.000 Å | 2.08e-2 ± 0.03e-2 | 3.446 Å⁻¹ | 0.090 Å⁻¹ |
-| 10 | 2.290 Å | 1.76e-2 ± 0.03e-2 | 3.446 Å⁻¹ | 0.083 Å⁻¹ |
-| 12 | 2.484 Å | 1.60e-2 ± 0.03e-2 | 3.442 Å⁻¹ | 0.073 Å⁻¹ |
+| 0 | 1.317 Å | 1.18e-3 ± 0.04e-3 | 2.465 Å⁻¹ | 0.074 Å⁻¹ |
+| 3 | 1.613 Å | 1.15e-3 ± 0.02e-3 | 2.466 Å⁻¹ | 0.073 Å⁻¹ |
+| 7 | 2.000 Å | 1.09e-3 ± 0.01e-3 | 2.467 Å⁻¹ | 0.070 Å⁻¹ |
+| 10 | 2.290 Å | 0.94e-3 ± 0.01e-3 | 2.466 Å⁻¹ | 0.070 Å⁻¹ |
+| 12 | 2.484 Å | 0.91e-3 ± 0.01e-3 | 2.465 Å⁻¹ | 0.067 Å⁻¹ |
+| 14 | 2.683 Å | 0.71e-3 ± 0.02e-3 | 2.468 Å⁻¹ | 0.066 Å⁻¹ |
 
 The area is in 1/sr Å⁻¹ per neutron at the pre-sample monitor, and the width is the area over
 the height of the line.
 
-- **The center** is the same to 0.4 %.
-- **The width** shrinks as λi grows: the spread in wavelength of a sub-pulse is a smaller part of
-  a longer wavelength, and at the same |Q| a longer wavelength scatters at a larger 2θ, where an
-  error in the angle shifts |Q| less. A line of the same area is then taller: that is most of the
-  difference in height between the sub-pulses.
-- **The area** falls too, by about 45 % from sub-pulse 0 to 12. With this normalization, per
-  steradian and per |Q|, the $\lambda^3$ of the strength of a powder line cancels, so the area
-  should be the same in every sub-pulse. It is not explained yet. It is not the beam spilling past
-  the powder: with `slit_mc` open, the area fell by about as much, 42 %. The attenuation in the
-  powder, whose Bragg cross-section grows with the wavelength, is the likeliest cause, and a
-  thinner cylinder would test it.
-
-The lines past sub-pulse 11, at the edge of the coverage of the detector, are left out of the
-table: their pixels do not see the whole line.
+- **The center** is the same to 0.2 %, against 2.464 Å⁻¹ for the d of the cell, 2.550 Å.
+- **The width** shrinks a little as λi grows, from 0.074 Å⁻¹ to 0.066 Å⁻¹: the spread in wavelength of a sub-pulse is a smaller part of a longer wavelength,
+  and at the same |Q| a longer wavelength scatters at a larger 2θ, where an error in the angle
+  shifts |Q| less.
+- **The area** falls, by 23 % from sub-pulse 0 to 12 and 40 % to 14, faster than the width, so
+  the line is lower at the longer wavelengths, from 0.016 to 0.011 1/sr. With this
+  normalization, per steradian and per |Q|, the $\lambda^3$ of the strength of a powder line
+  cancels, so the area should be the same in every sub-pulse. It is not explained yet. The
+  attenuation in the powder, whose Bragg cross-section grows with the wavelength, is the
+  likeliest cause, and a thinner cylinder would test it. With `slit_mc` open, a line of an
+  earlier reflection list fell by about as much as with the slit closed, so the beam spilling
+  past the powder is most likely not the cause.
 
 ## The reflection list
 
-The lines are those of `Al2O3_sapphire.laz`, but its d-spacings are not those of the corundum
-cell in its own header, a = 4.757 Å and c = 12.9877 Å:
+`Al2O3.cif` is the structure of corundum, R-3c, with the cell and the atoms of the header of the
+McStas list `Al2O3_sapphire.lau`: a = 4.757 Å, c = 12.9877 Å, Al at (0, 0, 0.35211) and O at
+(0.30626, 0, 1/4). McStas computes every reflection from it with cif2hkl, 1902 rows down to
+d = 0.5 Å, past the reach of the first sub-pulse, and the cell and the cross-sections from the
+atoms. The first lines:
 
-| hkl | d of the list | d of the cell |
-| --- | ------------- | ------------- |
-| 0 1 2 | 3.797 Å | 3.479 Å |
-| 1 0 4 | 2.575 Å | 2.550 Å |
-| 1 1 0 | 2.810 Å | 2.379 Å |
+| hkl | d | \|Q\| | Multiplicity | \|F\|² | Area, sub-pulse 7 |
+| --- | - | --- | ------------ | ---- | ----------------- |
+| 0 1 2 | 3.479 Å | 1.806 Å⁻¹ | 6 | 5.0 b | 1.7e-3 |
+| 1 0 4 | 2.550 Å | 2.464 Å⁻¹ | 6 | 5.8 b | 1.1e-3 |
+| 1 1 0 | 2.379 Å | 2.641 Å⁻¹ | 6 | 0.8 b | 0.1e-3 |
+| 0 0 6 | 2.165 Å | 2.903 Å⁻¹ | 2 | 53.3 b | 2.3e-3 |
+| 1 1 3 | 2.085 Å | 3.014 Å⁻¹ | 12 | 77.3 b | 20.1e-3 |
+| 0 2 4 | 1.739 Å | 3.612 Å⁻¹ | 6 | 27.9 b | 2.5e-3 |
+| 1 1 6 | 1.601 Å | 3.925 Å⁻¹ | 12 | 67.3 b | 9.8e-3 |
 
-So the patterns are not yet those of corundum, whose first strong lines are at |Q| = 1.806,
-2.464 and 2.642 Å⁻¹. The instrument and the reduction do not depend on it: every sub-pulse puts
-each line where the list has it.
+The (1 1 3) line is the strongest, 18 times the (1 0 4): for neutrons, its |F|² is 13 times
+larger, and it has twice the multiplicity. Past |Q| of about 5 Å⁻¹ the lines crowd together and
+overlap, as the patterns show.
 
 ## The sub-pulses
 
@@ -175,11 +182,11 @@ beam past the beamstop included:
 
 | Sub-pulse | λi | Ei | Flux | On the detector |
 | --------- | -- | -- | ---- | --------------- |
-| 0 | 1.317 Å | 47.17 meV | 2.8e5 n/s | 5.4 % |
-| 3 | 1.613 Å | 31.46 meV | 7.6e5 n/s | 8.2 % |
-| 7 | 2.000 Å | 20.45 meV | 5.8e5 n/s | 15.4 % |
-| 10 | 2.290 Å | 15.59 meV | 5.7e5 n/s | 24.5 % |
-| 14 | 2.683 Å | 11.36 meV | 1.5e5 n/s | 46.0 % |
+| 0 | 1.317 Å | 47.17 meV | 2.8e5 n/s | 4.2 % |
+| 3 | 1.613 Å | 31.46 meV | 7.6e5 n/s | 8.4 % |
+| 7 | 2.000 Å | 20.45 meV | 5.8e5 n/s | 18.9 % |
+| 10 | 2.290 Å | 15.59 meV | 5.7e5 n/s | 30.0 % |
+| 14 | 2.683 Å | 11.36 meV | 1.5e5 n/s | 51.8 % |
 
 ## Making the figures
 

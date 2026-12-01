@@ -13,7 +13,7 @@ def test_the_instrument_has_the_powder_the_panels_and_finer_bins_at_mc_monitor()
     assert names.index(MONITOR) < names.index("sample_pos") < names.index("sample")
     assert names.index("sample") < names.index("detector_panel_0")
     assert type(cspec.sample).__name__ == "PowderN"
-    assert cspec.sample.reflections == "Al2O3_sapphire.lau"
+    assert cspec.sample.reflections == "elastic/Al2O3.cif"
     assert cspec.sample.split == SAMPLE_SPLIT
     start, stop, n_bins = getattr(cspec, MONITOR).bin_limits["time"]
     assert (stop - start) / n_bins == pytest.approx(MC_MONITOR_TIME_RESOLUTION)
