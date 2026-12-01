@@ -104,7 +104,7 @@ def test_the_first_disk_of_each_chopper_is_where_the_definitions_have_it(placed,
 
 
 def test_the_sample_is_on_the_trajectory_of_the_last_guide(placed):
-    position, rotation = placed["guide_09_02"]
+    position, rotation = placed["guide_10_01"]
     offset = rotation @ (placed["sample_pos"][0] - position)
     np.testing.assert_allclose(offset[:2], 0, atol=2.5e-4)
     np.testing.assert_allclose(placed["sample_pos"][1], rotation, atol=1e-12)

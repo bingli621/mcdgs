@@ -2986,6 +2986,35 @@ guide_09_02:
   rotated: [0, 0.7448451336700711, 0]
   relative: arm_iscs
   position: [0.341233006, -0.422420856, 158.524732575]
+guide_10_01:
+  component: Guide_gravity
+  w1: 0.022600000000000002
+  h1: 0.049
+  w2: 0.022600000000000002
+  h2: 0.049
+  l: 0.75
+  mleft: 3.5
+  mright: 3.5
+  mtop: 3.5
+  mbottom: 3.5
+  R0: 0.995
+  Qc: 0.0218
+  alpha: 4.38
+  m: 1.0
+  W: 0.003
+  G: 0
+  aleft: -1
+  aright: -1
+  atop: -1
+  abottom: -1
+  wavy: 0
+  wavy_z: 0
+  wavy_tb: 0
+  wavy_lr: 0
+  at: [1.6956997783820738, -0.4224208564451449, 158.80160609100656]
+  rotated: [0, 0.7448451336700711, 0]
+  relative: arm_iscs
+  position: [0.342557741, -0.422420856, 158.834729745]
 sample_pos:
   component: Arm
   at: [1.7106400000000002, -0.42242, 159.96676000000002]

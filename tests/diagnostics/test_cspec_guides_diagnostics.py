@@ -16,7 +16,7 @@ POINTS = [
     "after source",
     "before bw1",
     "after guide_06_13",
-    "after guide_09_02",
+    "after guide_10_01",
     "before sample_pos",
 ]
 
@@ -56,7 +56,7 @@ def test_main_saves_the_diagnostics_the_transmission_and_the_diagram(tmp_path, m
         "source",
         "bw1",
         "guide_06_13",
-        "guide_09_02",
+        "guide_10_01",
         "sample_pos",
     ]
     assert analysis == ("cspec_guides_diagnostics_analysis", {"ncount": 1e4, "seed": 2})
@@ -74,6 +74,6 @@ def test_the_instrument_is_the_white_beam_with_every_chopper_parked():
 
 def test_the_points_are_the_ends_of_the_s_bender_and_of_the_straight_guide():
     components = list(guides_diagnostics.define_instrument().components)
-    bender_end, straight_end = components.index("guide_06_13"), components.index("guide_09_02")
+    bender_end, straight_end = components.index("guide_06_13"), components.index("guide_10_01")
     assert components.index("bw1") < bender_end < components.index("bw3")
     assert components[straight_end + 1] == "sample_pos"

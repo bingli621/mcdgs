@@ -33,7 +33,7 @@ POINT_NAMES = {
     "before sample_pos": "sample position",
 }
 # the sections of guide between consecutive points, and the whole way from two of them; the end
-# of the straight guide, after guide_09_02, is left out, as the beam reaches the sample unchanged
+# of the straight guide, after guide_10_01, is left out, as the beam reaches the sample unchanged
 SECTIONS = (
     ("after source", "before bw1"),
     ("before bw1", "after guide_06_13"),
@@ -95,7 +95,7 @@ def main(
     diag.add_point(after="source")
     diag.add_point(before="bw1")  # the first bandwidth chopper
     diag.add_point(after="guide_06_13")  # the end of the S-bender
-    diag.add_point(after="guide_09_02")  # the end of the straight guide
+    diag.add_point(after="guide_10_01")  # the end of the straight guide
     diag.add_point(before="sample_pos")  # the sample position
 
     diag.add_view("x", "y", bins=100)  # the beam profile

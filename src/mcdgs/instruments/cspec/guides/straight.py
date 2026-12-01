@@ -1,4 +1,4 @@
-"""The straight guides of CSPEC, rows 78 to 189, and the sample position.
+"""The straight guides of CSPEC, rows 78 to 191, and the sample position.
 
 Dimensions are from the Specification sheet of CSPEC_nl-specs_1.E.xlsx, in ``reference/``, whose
 rows and cells are named in the comments, in mm and deg as the sheet gives them. The values are the
@@ -10,8 +10,9 @@ the insert, so every element has the same angles. The sheet approximates the ell
 guide with straight tapered elements: diverging from row 78, converging in height from row 117,
 and converging in width from row 139 and in height from row 153.
 
-The guide exchanger of row 191 is not modeled: the sheet leaves it to be defined. The beam flies
-free from the exit of W03-09-02 to the sample position.
+The guide exchanger of row 191 is left to be defined by the sheet, which gives only its start. It
+is modeled as W03-10-01, a straight guide 750 mm long, 22.6 mm wide and 49 mm high, m = 3.5, none
+of it from the sheet. The beam flies free from its exit to the sample position.
 
 The gaps of bandwidth chopper 3, the pulse-shaping choppers and the monochromatic choppers are
 arms, for the choppers to be placed relative to.
@@ -999,6 +1000,22 @@ def guides_straight() -> list[dict[str, Component]]:
             mbottom=3.5,  # cell AC189
             mleft=3.5,  # cell AD189
             mright=3.5,  # cell AE189
+        ),
+        "guide_10_01": guide(  # row 191, the guide exchanger
+            x=158801.60609100657,  # cell H191
+            y=1695.6997783820736,  # cell I191
+            z=-422.42085644514486,  # cell J191
+            chi=0,  # cell F191
+            phi=-0.7448451336700711,  # cell G191
+            length=750,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            width_in=22.6,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            width_out=22.6,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            height_in=49,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            height_out=49,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            mtop=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            mbottom=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            mleft=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            mright=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         ),
     }
     return [to_bwc3, to_psc, to_mc, to_guide_exchanger]

@@ -5,8 +5,8 @@ CSPEC is modeled from the source to the sample position, as a chain of guides wi
 to the central wavelength `lambda0` (see [Chopper timing](#chopper-timing)). `sample_pos` is on
 the trajectory of the last guide, 160.0 m from the moderator along it. Six time and wavelength
 monitors follow the beam from the source to the sample (see [Monitors](#monitors)), and twelve
-detector panels surround the sample (see [Detectors](#detectors)). There is no beamstop or guide
-exchanger yet.
+detector panels surround the sample (see [Detectors](#detectors)). There is no beamstop yet,
+and the guide exchanger is a straight guide of assumed size.
 
 The dimensions are from CSPEC_nl-specs_1.E.xlsx unless noted. Numbers that are not in it are
 marked FIXME in the code, and listed under
@@ -139,9 +139,11 @@ elements.
 | W03-08-01 to 08-11 | 105.760 | 114.66 → 106.33 | 73.89 → 73.6 | 2 | 2.5 to 3 |
 | W03-08-12 to 08-26 | 128.736 | 106.33 → 27.54 | 73.6 → 49.86 | 2 to 3.5 | 3.5 |
 | W03-09-01, 09-02 | 157.975 | 27.44 → 22.58 | 49.84 → 49.0 | 3.5 | 3.5 |
+| W03-10-01, the guide exchanger (FIXME) | 158.835 | 22.6 | 49 | 3.5 | 3.5 |
 
-The guide exchanger after W03-09-02 is not modeled: CSPEC_nl-specs_1.E.xlsx leaves it to be defined.
-The beam flies free over the 1.2 m from the exit of W03-09-02 to `sample_pos`.
+CSPEC_nl-specs_1.E.xlsx leaves the guide exchanger to be defined, and gives only its start, 10 mm
+after the exit of W03-09-02. The model fills it with `guide_10_01`, a straight guide 750 mm long
+(FIXME). The beam flies free over the 0.42 m from its exit to `sample_pos`.
 
 ## Choppers
 
@@ -290,7 +292,7 @@ panels are one detector, `detector`, 3.5 m beyond the sample, where their neutro
 | Frequency of the pulse-shaping choppers | Half of `nu_mc` |
 | Monitors | At the places of those of drcspec; sizes and bins as in [Monitors](#monitors) |
 | Detector panels | Those of drcspec, as in [Detectors](#detectors) |
-| Guide exchanger | Not modeled |
+| Guide exchanger, W03-10-01 | Straight, 750 mm long, 22.6 × 49 mm, m 3.5 |
 
 ## Parameters file
 
