@@ -29,18 +29,17 @@ the other control parameters at their defaults: `nu_mc` = 224 Hz, `n` = 1 and
 As at 3 Å, `simulate` runs McStas in two parts, with `run_to_sample` and `run_from_sample` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
-1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 3.2 minutes.
-2. **From that beam through the vanadium to the panels**, in 12 seconds. 684,896 neutrons reach
-   them, on 108,495 pixels: 81 % of the 134,400 pixels of the panels, against 96 % at 3 Å. The
-   pixels left empty are spread over all twelve panels alike. With some 6 neutrons per pixel,
-   many pixels simply receive none.
+1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 3.6 minutes.
+2. **From that beam through the vanadium to the panels**, in 8 seconds. 801,269 neutrons reach
+   them, on 133,282 pixels: 99.2 % of the 134,400 pixels of the panels, against 99.9 % at 3 Å.
+   With some 6 neutrons per pixel, a few pixels receive none.
 
 The 14 sub-pulses bring 9.6 × 10⁶ n/s to `mc_monitor`, an eighth of the 7.9 × 10⁷ n/s at 3 Å.
 
 ## The reduction
 
 The reduction is that of [3 Å](elastic-resolution-incoherent-short.md#the-reduction). The pixels
-with neutrons are at $2\theta$ from 4.2° to 143.6°, as at 3 Å, and cover 2.03 sr. Three settings
+with neutrons are at $2\theta$ from 4.2° to 143.6°, as at 3 Å, and cover 2.49 sr. Three settings
 of `elastic_resolution_incoherent_long` differ:
 
 | | 3 Å | 8 Å | Why |
@@ -65,7 +64,7 @@ Two things of the reduction behave differently at 8 Å:
 intensity of the strongest. At 8 Å, one more patch follows the 14: at 8.780 Å, 1.06 meV, with
 1.8 × 10⁴ n/s, 1.9 % of the strongest. It is left out. Its elastic neutrons reach the panels at
 364.5 to 365.5 ms, inside the window of the last sub-pulse found, which gives them that
-sub-pulse's Ei and so E = 0.63 to 0.67 meV. They are 3,832 neutrons, 6.8 % of the intensity
+sub-pulse's Ei and so E = 0.63 to 0.67 meV. They are 3,082 neutrons, 4.1 % of the intensity
 of the last sub-pulse, at |Q| from 0.27 to 1.12 Å⁻¹. They show as a faint line on the
 [S(Q, E) map](#sq-e) of the last sub-pulse, and as a few points on its [spectrum](#the-spectra).
 Left in the fit, they pulled its Gaussian to an FWHM of 1.2 meV. With `FIT_RANGE` they are
@@ -80,21 +79,17 @@ kept out of the fit, but they remain in the maps, the spectra and the intensity.
 1 meV only (`MAP_RANGE`), around the lines; the arrival windows reach ±1.3 meV at the highest Ei.
 
 - **The color scale is lower than at 3 Å.** Its top is the 97th percentile (`MAP_PERCENTILE`)
-  of the bins with neutrons, about 0.04, against the 99.9th at 3 Å. In every map the lowest
-  |Q| bin, 0.05 to 0.1 Å⁻¹, is about a hundred times brighter than the line elsewhere: 6.7 per
-  steradian and meV for sub-pulse 7, against about 0.015 at higher |Q|. With the 99.9th
-  percentile, the line showed in that bin only. That bin now saturates. Why it is so bright has
-  not been studied.
+  of the bins with neutrons, about 0.04, against the 99.9th at 3 Å.
 - **Only the elastic line, and the 15th sub-pulse.** Each map holds one band at E = 0, from the
   smallest |Q| to the largest the panels reach at E = 0: 1.65 Å⁻¹ at 1.57 meV, 1.38 Å⁻¹ at
   1.09 meV. The rest of the coverage is reached but empty, except in the last map: the line of
   the [15th sub-pulse](#a-15th-sub-pulse) at E ≈ 0.66 meV.
 - **The line rises a little toward high |Q|**, as at 3 Å. Summed over E, the line of
-  sub-pulse 7, at `lambda0`, is about 0.00020 per steradian from 0.4 to 0.6 Å⁻¹ and 0.00028 near
+  sub-pulse 7, at `lambda0`, is about 0.00043 per steradian from 0.4 to 0.6 Å⁻¹ and 0.00061 near
   1.1 Å⁻¹.
 - **The line bends below E = 0 at high |Q|.** For sub-pulse 7, the mean E of its neutrons is
-  −0.002 meV below 40° of $2\theta$ and −0.007 meV from 120° to 144°, and the spread grows from
-  0.005 to 0.008 meV. The other sub-pulses do the same. The neutrons at high angle seem to gain a
+  −0.001 meV below 40° of $2\theta$ and −0.007 meV from 120° to 144°, and the spread grows from
+  0.006 to 0.008 meV. The other sub-pulses do the same. The neutrons at high angle seem to gain a
   little energy. This has not been studied.
 
 ## The spectra
@@ -109,7 +104,7 @@ As at 3 Å, the figure is linear and draws each sub-pulse over its whole arrival
 - **The last sub-pulse has a few more points**, at E ≈ 0.66 meV: the
   [15th sub-pulse](#a-15th-sub-pulse).
 - **The first sub-pulse is noisy.** It brings 3.2 × 10⁴ n/s to `mc_monitor`, 3.4 % of the
-  strongest, and 1,435 neutrons to the panels, against 27,554 to 63,672 for the others. At the
+  strongest, and 1,570 neutrons to the panels, against 33,699 to 72,544 for the others. At the
   high-Ei end of the band, the bandwidth choppers most likely cut it short, as the last
   sub-pulse at 3 Å; this has not been checked.
 
@@ -117,17 +112,18 @@ As at 3 Å, the figure is linear and draws each sub-pulse over its whole arrival
 
 `fit_elastic_lines` fits a Gaussian to the line of each sub-pulse against Ef, as at
 [3 Å](elastic-resolution-incoherent-short.md#the-gaussian-fits), over the bins of at least 20 % of
-the highest, now only within ±0.5 meV of E = 0. $\chi^2$ per degree of freedom is 0.4 to 1.8.
+the highest, now only within ±0.5 meV of E = 0. $\chi^2$ per degree of freedom is 0.6 to 2.0.
 `analyze` prints the table:
 
 --8<-- "docs/instruments/cspec/figures/elastic-resolution-incoherent-long/cspec_elastic_resolution_incoherent_long_lines.txt"
 
 At three decimals of a meV, the errors of the centers and widths round to 0.000 meV. Every
-center lies above its Ei, from 0.0055 meV, 0.35 %, at 1.57 meV down to 0.0008 meV, 0.07 %, at
-1.09 meV; in the middle of the band, at about 0.18 %. These fractions are close to those at 3 Å:
-0.38 % at the highest Ei, 0.08 % at the lowest and about 0.17 % in the middle. The
+center lies above its Ei, from 0.0069 meV, 0.44 %, at 1.57 meV down to 0.0033 meV, 0.31 %, at
+1.09 meV; in the middle of the band, at about 0.34 %. As a fraction of Ei the shift is about
+the same across the band, unlike at 3 Å, where it falls from 0.40 % at the highest Ei to 0.09 % at
+the lowest, and is about 0.16 % in the middle. The
 [bend toward high |Q|](#sq-e) adds to the shift, but it is not the whole of it: below 40° of
-$2\theta$, where most of the neutrons land, the line of sub-pulse 7 is already 0.0017 meV above
+$2\theta$, where most of the neutrons land, the line of sub-pulse 7 is already 0.0010 meV above
 its Ei. Where the rest comes from has not been studied yet.
 
 ## The resolution against Ei
@@ -137,9 +133,10 @@ its Ei. Where the rest comes from has not been studied yet.
 `plot_resolution` draws the same three panels as at
 [3 Å](elastic-resolution-incoherent-short.md#the-resolution-against-ei).
 
-- **The width grows with Ei**, from 0.0106 meV at 1.09 meV to 0.0212 meV at 1.57 meV, and faster
-  than Ei: as a fraction of Ei it goes from 0.97 % to 1.35 %. At 3 Å it goes from 2.6 % to 3.9 %
-  over the band, so at 8 Å the resolution is two to three times finer as a fraction of Ei.
+- **The width grows with Ei**, from 0.014 meV at 1.09 meV to 0.022 meV at 1.52 meV, a little
+  faster than Ei: as a fraction of Ei it goes from 1.3 % to 1.5 %. The first sub-pulse, at
+  1.57 meV, is narrower, 0.019 meV, 1.2 %. At 3 Å it goes from 2.7 % to 3.9 % over the band, so
+  at 8 Å the resolution is two to three times finer as a fraction of Ei.
 - **The flux peaks in the upper half of the band.** It is highest at 1.43 meV, 9.3 × 10⁵ n/s,
   and falls slowly to 3.9 × 10⁵ n/s at 1.09 meV, and quickly at the high-Ei end: 6.6 × 10⁵ n/s
   at 1.52 meV, and 3.2 × 10⁴ n/s for the [first sub-pulse](#the-spectra), whose width has the

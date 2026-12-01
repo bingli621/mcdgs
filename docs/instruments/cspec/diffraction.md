@@ -40,7 +40,7 @@ parts, with `run_to_sample` and `run_from_sample` of
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source. Its folder holds
    `mc_monitor` and the beam at `sample_pos`.
-2. **From that beam through the crystal to the panels.** 101,192 neutrons reach them, on 65,481
+2. **From that beam through the crystal to the panels.** 316,461 neutrons reach them, on 110,572
    pixels. It can run again, with another crystal or orientation, from the same beam.
 
 The second part runs in the frame of `sample_pos`: the sample is the origin, z is along the
@@ -76,10 +76,12 @@ The reduction is shared with the [elastic resolution](elastic-resolution-incoher
 `plot_plane` keeps the neutrons near the horizontal plane, |Qy| < 0.5 Å⁻¹, sums them over Qy and
 draws them in (Qx, Qz), as on [T-Rex](../trex/diffraction.md#the-plane): a log scale in turbo,
 below the highest bin beyond |Q| = 0.2 Å⁻¹. The scale is two decades deep, two fewer than on
-T-Rex: the beamstop leaves no direct beam above the arcs, so the highest bins, where the arcs of
-all the sub-pulses meet near the origin, are only about two decades above the incoherent arcs,
-and a deeper scale lifts those into cyan and green. With two they are dark blue, as on T-Rex, and
-the Bragg peaks and the meeting of the arcs stand out above them. A bin below the bottom of the
+T-Rex. No direct beam reaches the panels: CSPEC has no beamstop, and the beam passes through the
+gap of ±4° between the two panels closest to it. The highest bin is a Bragg peak, (−1 −1 6) of
+sub-pulse 0, about 4 per (0.02 Å⁻¹)². The arcs meet near the origin at about 0.2, and the
+incoherent arcs elsewhere are about 0.007, under the bottom of the scale: a deeper scale would
+lift them into cyan and green. With two they are dark blue, as on T-Rex, and the Bragg peaks and
+the meeting of the arcs stand out above them. A bin below the bottom of the
 scale takes its color.
 
 - **The arcs.** Each sub-pulse has its own ki, from 1.66 to 2.69 Å⁻¹. Its elastic neutrons lie
@@ -90,11 +92,11 @@ scale takes its color.
   the arcs stop short of the origin.
 - **Brightest near the origin, but not more intense.** All the arcs meet at the origin, so a bin
   of Q at small |Q| sums the pixels of many sub-pulses. Per steradian, the incoherent
-  scattering is the same at every angle, about 1.2 × 10⁴ n/s per steradian from 5° to 145°,
-  away from the Bragg peaks.
+  scattering is about the same at every angle, about 1.3 × 10⁴ n/s per steradian from 5° to
+  125°, away from the Bragg peaks.
 - **The Bragg peaks.** The strongest in the plane lie in one column at Qx ≈ −2.5 Å⁻¹, at
-  Qz ≈ 1.5, 2.0 and 2.55 Å⁻¹: the reflections (−1 −1 l), as on T-Rex, with l = 6, 8 and 10, which
-  are 2c* = 0.51 Å⁻¹ apart. Each lights up where the Ewald sphere of one sub-pulse crosses it.
+  Qz ≈ 1.5, 2.0, 2.55, 3.05 and 3.55 Å⁻¹: the reflections (−1 −1 l), as on T-Rex, with l = 6 to 14
+  in steps of 2, which are 2c* = 0.51 Å⁻¹ apart. Each lights up where the Ewald sphere of one sub-pulse crosses it.
   The column (−2 −1 l) of T-Rex, at Qx ≈ −3.8 Å⁻¹, is out of reach: $|Q_x| = k_f \sin 2\theta$ is at most $k_i$,
   and no sub-pulse has ki above 2.7 Å⁻¹.
 - **Nothing inside the arcs.** No neutron arrives
@@ -120,12 +122,14 @@ highest bin.
 - **The Bragg peaks in and out of the plane.** The row (−1 −1 l) of [The plane](#the-plane) is
   at Qy = −0.22 Å⁻¹, in sub-pulses 0 to 2. The other peaks lie out of the horizontal plane, at
   Qy ≈ 0.6 and −0.8 Å⁻¹, which the slice |Qy| < 0.5 Å⁻¹ of [The plane](#the-plane) leaves out.
-  The strongest, in sub-pulse 11 at (Qy, Qz) ≈ (0.58, 2.80) Å⁻¹, is the reflection that takes
-  most of what that sub-pulse scatters, as in [The sub-pulses](#the-sub-pulses).
+  The strongest, in sub-pulse 11 at (Qy, Qz) ≈ (0.60, 2.80) Å⁻¹, is the reflection that takes
+  most of what that sub-pulse scatters, as in [The sub-pulses](#the-sub-pulses). The next, in
+  sub-pulse 9 at (0.60, 3.06) Å⁻¹, takes almost half of what sub-pulse 9 scatters.
 - **Sub-pulse 13** is brighter than the others, with fewer neutrons. Its flux at `mc_monitor` is
   about 20 times lower than that of sub-pulse 12, so each of its neutrons carries about 20 times
   the weight per incident neutron.
-- **No direct beam.** The beamstop leaves none, so nothing marks Q = 0, unlike on T-Rex.
+- **No direct beam.** It passes through the gap between the two panels closest to it, so
+  nothing marks Q = 0, unlike on T-Rex.
 
 ## The sub-pulses
 
@@ -134,18 +138,21 @@ neutrons that the crystal scatters into the panels within its window. Some of th
 
 | Sub-pulse | λi | Ei | Flux | Scattered |
 | --------- | -- | -- | ---- | --------- |
-| 0 | 2.332 Å | 15.05 meV | 2.7e6 n/s | 0.028 % |
-| 6 | 3.000 Å | 9.09 meV | 7.1e6 n/s | 0.021 % |
-| 11 | 3.557 Å | 6.46 meV | 5.4e6 n/s | 0.072 % |
-| 12 | 3.669 Å | 6.08 meV | 4.0e6 n/s | 0.018 % |
-| 13 | 3.780 Å | 5.73 meV | 1.9e5 n/s | 0.027 % |
+| 0 | 2.332 Å | 15.05 meV | 2.7e6 n/s | 0.072 % |
+| 6 | 3.000 Å | 9.09 meV | 7.1e6 n/s | 0.052 % |
+| 9 | 3.334 Å | 7.36 meV | 6.4e6 n/s | 0.120 % |
+| 11 | 3.557 Å | 6.46 meV | 5.4e6 n/s | 0.126 % |
+| 12 | 3.669 Å | 6.08 meV | 4.0e6 n/s | 0.036 % |
+| 13 | 3.780 Å | 5.73 meV | 1.9e5 n/s | 0.038 % |
 
-The crystal scatters 0.016 to 0.028 % of each sub-pulse into the panels, except sub-pulse 11,
-0.072 %: 85 % of what it scatters goes into one Bragg reflection above the plane, at
-(Qx, Qy, Qz) ≈ (−1.30, 0.58, 2.80) Å⁻¹ and 2θ ≈ 126°, which the slice of the plane leaves out.
+The crystal scatters 0.035 to 0.072 % of each sub-pulse into the panels, except sub-pulses 9 and
+11, 0.120 and 0.126 %. Each sends much of what it scatters into one Bragg reflection above the
+plane, which the slice of the plane leaves out: 45 % for sub-pulse 9, at
+(Qx, Qy, Qz) ≈ (−1.33, 0.62, 3.06) Å⁻¹ and 2θ ≈ 129°, and 80 % for sub-pulse 11, at
+(−1.28, 0.62, 2.81) Å⁻¹ and 2θ ≈ 126°.
 On T-Rex the crystal scatters 0.03 to 0.5 % of each sub-pulse. One likely reason is the beam:
-at the sample of CSPEC it is about 45 mm wide and high, against 21 mm by 26 mm on T-Rex, so the
-5 mm cube catches a smaller part of it. This has not been checked.
+at the sample of CSPEC it is about 20 mm wide and 47 mm high (FWHM), against 21 mm by 26 mm on
+T-Rex, so the 5 mm cube catches a smaller part of it. This has not been checked.
 
 ## Making the figures
 

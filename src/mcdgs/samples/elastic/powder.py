@@ -11,8 +11,8 @@ def al2o3(**params: Any) -> PowderN:
     """Create an Al2O3 powder (corundum, R-3c) that gives its Debye-Scherrer rings.
 
     The vanadium cylinder of :func:`vanadium`: 20 mm across and 10 mm high. The reflections
-    are the McStas built-in list Al2O3_sapphire.laz, which needs no file. McStas reads the cell
-    and the cross-sections from its header: Vc 254.52 Å³, with 6 Al2O3 per cell, and per Al2O3
+    are the McStas built-in list Al2O3_sapphire.lau, which needs no file. McStas reads the cell,
+    the cross-sections and the columns of the list from its header: Vc 254.52 Å³, with 6 Al2O3 per cell, and per Al2O3
     a sigma_abs of 0.4625 barns and a sigma_inc of 0.0188 barns. They are left at 0 here, so
     McStas takes them from there: giving them would override the header, and McStas would still
     multiply them by the 6 Al2O3 of the header. The lines are ideal (no width) and each
@@ -35,7 +35,7 @@ def al2o3(**params: Any) -> PowderN:
     """
     return PowderN(
         **{
-            "reflections": "Al2O3_sapphire.laz",
+            "reflections": "Al2O3_sapphire.lau",
             "radius": 0.01,
             "yheight": 0.01,
             **params,

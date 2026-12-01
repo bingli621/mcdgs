@@ -16,7 +16,7 @@ bins of 5 µs, as on [Incident energy](incident-energy.md#the-setup), to time ea
 
 | | |
 | - | - |
-| Powder | Al2O3, McStas `PowderN` with the McStas reflection list `Al2O3_sapphire.laz`, a solid cylinder 20 mm across and 10 mm high |
+| Powder | Al2O3, McStas `PowderN` with the McStas reflection list `Al2O3_sapphire.lau`, a solid cylinder 20 mm across and 10 mm high |
 | Scattering | the Bragg cones of the list, ideal lines, and incoherent scattering, single scattering only |
 | `d_phi` | 55.13°: each Bragg cone is spread only over the height of the panels, seen from the sample |
 | `SPLIT` | 10 |
@@ -35,7 +35,7 @@ of the [crystal](diffraction.md), and `mc_monitor` counts the whole beam.
 
 The beam before the sample does not depend on the sample, so `simulate` runs only the part from
 `sample_pos` to the panels, from the beam file of [Diffraction (single-crystal)](diffraction.md):
-its 8,412,531 neutrons, in 13 seconds on 18 cores. The sub-pulses are those of the run of the
+its 7,490,527 neutrons, in 13 seconds on 18 cores. The sub-pulses are those of the run of the
 crystal to the sample.
 
 ## The reduction
@@ -87,34 +87,50 @@ the two panels closest to the direct beam, which passes through it.
 
 `plot_powder_patterns` draws the intensity in |Q| of every sub-pulse over each other, each bin
 as a point with its error, joined to the next, on a linear scale. The first sub-pulse reaches
-|Q| = 5.12 Å⁻¹, the last 3.16 Å⁻¹. Between the lines, the incoherent scattering is about
-1e-6 1/sr.
+|Q| = 5.12 Å⁻¹, the last 3.16 Å⁻¹, but the list has no line past 3.01 Å⁻¹ (see
+[below](#the-reflection-list)). Between the lines, the incoherent scattering is about
+6e-6 1/sr.
 
-One strong line, integrated over |Q| from 2.36 to 2.52 Å⁻¹:
+The line (1 0 4), integrated over |Q| from 2.38 to 2.55 Å⁻¹:
 
 | Sub-pulse | λi | Area | Center | Width |
 | --------- | -- | ---- | ------ | ----- |
-| 0 | 2.331 Å | 1.53e-3 ± 0.05e-3 | 2.443 Å⁻¹ | 0.045 Å⁻¹ |
-| 3 | 2.666 Å | 1.43e-3 ± 0.03e-3 | 2.443 Å⁻¹ | 0.037 Å⁻¹ |
-| 6 | 3.000 Å | 1.30e-3 ± 0.02e-3 | 2.443 Å⁻¹ | 0.033 Å⁻¹ |
-| 9 | 3.334 Å | 1.09e-3 ± 0.02e-3 | 2.444 Å⁻¹ | 0.028 Å⁻¹ |
-| 12 | 3.669 Å | 1.73e-3 ± 0.02e-3 | 2.443 Å⁻¹ | 0.023 Å⁻¹ |
-| 13 | 3.780 Å | 2.18e-3 ± 0.12e-3 | 2.443 Å⁻¹ | 0.016 Å⁻¹ |
+| 0 | 2.331 Å | 3.22e-4 ± 0.02e-4 | 2.461 Å⁻¹ | 0.057 Å⁻¹ |
+| 3 | 2.666 Å | 3.08e-4 ± 0.02e-4 | 2.462 Å⁻¹ | 0.051 Å⁻¹ |
+| 6 | 3.000 Å | 2.90e-4 ± 0.01e-4 | 2.463 Å⁻¹ | 0.046 Å⁻¹ |
+| 9 | 3.334 Å | 2.69e-4 ± 0.01e-4 | 2.463 Å⁻¹ | 0.043 Å⁻¹ |
+| 12 | 3.669 Å | 2.52e-4 ± 0.01e-4 | 2.464 Å⁻¹ | 0.038 Å⁻¹ |
+| 13 | 3.780 Å | 2.48e-4 ± 0.06e-4 | 2.464 Å⁻¹ | 0.027 Å⁻¹ |
 
 The area is in 1/sr Å⁻¹ per neutron at `mc_monitor`, and the width is the area over the height
 of the line.
 
-- **The center** is the same to 0.1 %.
-- **The width** shrinks as λi grows, by almost three times, as on
+- **The center** is the same to 0.1 %, 2.461 to 2.464 Å⁻¹, against 2.463 Å⁻¹ for the d of the
+  cell, 2.552 Å.
+- **The width** shrinks as λi grows, by about two times, as on
   [T-Rex](../trex/powder-diffraction.md#the-intensity-in-q): the line of sub-pulse 13 is the
   narrowest, so the tallest.
-- **The area** falls by about 30 % from sub-pulse 0 to 9, as on T-Rex, and is not explained yet.
-  The last two sub-pulses, 12 and 13, are above the rest. They are the tail of the pulse:
-  sub-pulse 13 has only 6,764 neutrons on the panels, and its intensity at `mc_monitor` is the
-  least certain.
+- **The area** falls steadily as λi grows, by 16 % from sub-pulse 0 to 9 and by 23 % to
+  sub-pulse 13. This is not explained yet. Sub-pulse 13, the tail of the pulse, has only 14,962
+  neutrons on the panels, and the largest error.
 
-The lines are those of the McStas list `Al2O3_sapphire.laz`, whose d-spacings are not those of
-the corundum cell in its header, as on [T-Rex](../trex/powder-diffraction.md#the-reflection-list).
+## The reflection list
+
+The lines are those of the McStas list `Al2O3_sapphire.lau`, whose d-spacings are those of the
+corundum cell in its header, a = 4.757 Å and c = 12.9877 Å. It holds five lines only, down to
+d = 2.086 Å, so no line lies past |Q| = 3.01 Å⁻¹:
+
+| hkl | d | \|Q\| | Area, sub-pulse 6 |
+| --- | - | --- | ----------------- |
+| 0 1 2 | 3.481 Å | 1.805 Å⁻¹ | 4.8e-4 |
+| 1 0 4 | 2.552 Å | 2.463 Å⁻¹ | 2.9e-4 |
+| 1 1 0 | 2.380 Å | 2.640 Å⁻¹ | 0.4e-4 |
+| 0 0 6 | 2.166 Å | 2.901 Å⁻¹ | 5.5e-4 |
+| 1 1 3 | 2.086 Å | 3.012 Å⁻¹ | 53e-4 |
+
+The list repeats every equivalent reflection on a row of its own, and `PowderN` counts each row
+once, with a multiplicity of 1. The (1 1 3) line is the strongest by far, 18 times the
+(1 0 4), from the |F|² of the list, 7726 fm² against 569 fm².
 
 ## The sub-pulses
 
@@ -123,12 +139,12 @@ neutrons that reach the panels within its window:
 
 | Sub-pulse | λi | Ei | Flux | On the panels |
 | --------- | -- | -- | ---- | ------------- |
-| 0 | 2.331 Å | 15.05 meV | 2.7e6 n/s | 0.64 % |
-| 3 | 2.666 Å | 11.51 meV | 7.2e6 n/s | 0.51 % |
-| 6 | 3.000 Å | 9.09 meV | 7.1e6 n/s | 0.51 % |
-| 9 | 3.334 Å | 7.36 meV | 6.4e6 n/s | 0.50 % |
-| 12 | 3.669 Å | 6.08 meV | 4.0e6 n/s | 0.38 % |
-| 13 | 3.780 Å | 5.73 meV | 1.9e5 n/s | 0.49 % |
+| 0 | 2.331 Å | 15.05 meV | 2.7e6 n/s | 0.31 % |
+| 3 | 2.666 Å | 11.51 meV | 7.2e6 n/s | 0.35 % |
+| 6 | 3.000 Å | 9.09 meV | 7.1e6 n/s | 0.41 % |
+| 9 | 3.334 Å | 7.36 meV | 6.4e6 n/s | 0.49 % |
+| 12 | 3.669 Å | 6.08 meV | 4.0e6 n/s | 0.65 % |
+| 13 | 3.780 Å | 5.73 meV | 1.9e5 n/s | 0.69 % |
 
 The direct beam passes between the two panels closest to it, so the fraction is the neutrons
 the powder scatters.

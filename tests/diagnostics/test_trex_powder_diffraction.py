@@ -10,7 +10,7 @@ def test_the_instrument_has_the_powder_before_the_banana_detector():
     names = list(trex.components)
     assert names.index("sample_pos") < names.index("sample") < names.index("banana_detector")
     assert type(trex.sample).__name__ == "PowderN"
-    assert trex.sample.reflections == "Al2O3_sapphire.laz"
+    assert trex.sample.reflections == "Al2O3_sapphire.lau"
     assert trex.sample.split == SAMPLE_SPLIT
     assert type(trex.source).__name__ == "Polygon_ESS_butterfly"
 

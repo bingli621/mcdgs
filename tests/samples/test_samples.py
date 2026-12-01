@@ -158,7 +158,7 @@ def test_al2o3_is_a_powder_sample_placed_like_any_component():
 def test_al2o3_is_the_vanadium_cylinder_with_the_mcstas_reflections_of_corundum():
     sample = al2o3()
     assert (sample.radius, sample.yheight) == (vanadium().radius, vanadium().yheight)
-    assert sample.mcstas_parameters()["reflections"] == "Al2O3_sapphire.laz"  # McStas's own
+    assert sample.mcstas_parameters()["reflections"] == "Al2O3_sapphire.lau"  # McStas's own
     # the cell and the cross-sections are left to the header of the reflections
     assert (sample.Vc, sample.sigma_abs, sample.sigma_inc, sample.nb_atoms) == (0, 0, 0, 1)
     assert (sample.delta_d_d, sample.DW) == (0, 0)

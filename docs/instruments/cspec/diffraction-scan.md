@@ -37,8 +37,8 @@ horizontal. Each angle brings other reflections of it onto the Ewald spheres of 
 `simulate` runs only the part from `sample_pos` to the panels, with `scan_from_sample` of
 [`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle
 starts from the beam file of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), the
-8,412,531 neutrons at `sample_pos` from 1e9 rays of the masked source: the beam before the
-sample does not depend on the crystal. The 31 angles take about a minute, and about 180 MB, in
+7,490,527 neutrons at `sample_pos` from 1e9 rays of the masked source: the beam before the
+sample does not depend on the crystal. The 31 angles take about a minute, and about 500 MB, in
 one file with one entry per angle.
 
 ## The reduction
@@ -49,7 +49,7 @@ one at a time, with `read_detector`. Each is reduced and normalized as there, pe
 and per steradian. Then `crystal_frame` turns its Q by the angle of the crystal, with the McStas
 rotation matrix of `ROTATED (0, omega, 0)`: Q is then in the frame of the crystal as it stands at
 omega = 0, and a reflection has the same Q at every angle. The neutrons with |Qy| < 0.5 Å⁻¹ in
-that frame go into one (Qx, Qz) map per angle, 56,000 to 98,000 neutrons each, and the maps of
+that frame go into one (Qx, Qz) map per angle, 164,000 to 258,000 neutrons each, and the maps of
 all angles add up.
 
 ## The map
@@ -63,7 +63,7 @@ appears as that region passes it. The color scale is that of
 [Diffraction (single-crystal)](diffraction.md#the-plane), logarithmic, in turbo, below the highest bin beyond the
 direct beam, here of the whole scan for every frame, so the map grows brighter as the angles add
 up. It is four decades deep, as on T-Rex, and two more than for one angle: the top of the scale
-is now a Bragg peak, about 200 per (0.02 Å⁻¹)², not the meeting of the arcs, about 0.5. Two
+is now a Bragg peak, about 330 per (0.02 Å⁻¹)², not the meeting of the arcs, about 1.4. Two
 decades below a Bragg peak would leave all the incoherent scattering at the bottom of the
 scale.
 
@@ -98,7 +98,7 @@ of T-Rex:
 - **The empty region.** An elastic neutron has its Q on the circle of its sub-pulse, of radius
   ki through the origin, and the smallest ki is 1.66 Å⁻¹. The region that lies inside that circle
   at every angle of the scan, near the origin and along c*, is out of reach of elastic neutrons.
-  Only neutrons that lost energy, with kf < ki, land inside it, and 6 % of its bins hold any.
+  Only neutrons that lost energy, with kf < ki, land inside it, and 9 % of its bins hold any.
 
 ## Making the figures
 

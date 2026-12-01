@@ -83,9 +83,9 @@ when the instrument starts, in both parts of the run, so the path is absolute.
 masked source, in the two parts of
 [Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md#two-runs-split-at-the-sample):
 
-1. **From the source to `sample_pos`**, with 5e9 rays, in 17.5 minutes.
-2. **From that beam through the powder to the panels**, in 22 seconds. Each neutron of the beam
-   goes through the powder 4 times, which gives 3.9 million detector events.
+1. **From the source to `sample_pos`**, with 5e9 rays, in 19 minutes.
+2. **From that beam through the powder to the panels**, in 17 seconds. Each neutron of the beam
+   goes through the powder 4 times, which gives 9.1 million detector events.
 
 `reduce_runs` is the reduction of the vanadium: the sub-pulses of `subpulse_timing` at
 `mc_monitor`, every pixel of the panels, the neutrons of each sub-pulse divided by the solid
@@ -140,7 +140,7 @@ upside down.
 
 The two sides test the instrument against each other, since the sample scatters the same on
 both. Inside the band, over the (|Q|, |E|) both sides reach, the mean S(Q, E) of the gain side is
-0.96 to 0.99 of that of the loss side for sub-pulses 0 to 7. They part where the instrument adds
+0.97 to 0.99 of that of the loss side for sub-pulses 0 to 7. They part where the instrument adds
 what the sample does not have, more than on T-Rex at 2 Å: the band reaches 8 meV, most of the Ei
 of the lower sub-pulses, which follow each other every 4.5 ms. Each FWHM below is that of the
 elastic line of the sub-pulse, fitted on
@@ -151,16 +151,16 @@ elastic line of the sub-pulse, fitted on
   reduction gives it the Ei of that one, and so a wrong energy transfer, anywhere across the
   window. Between the two bands, at least one FWHM of the elastic line from their edges, there is
   at most 0.1 % of the intensity of the band up to sub-pulse 6, then 0.7 % to 3.3 % for 7 to 11
-  and 6.5 % for 12. This leaves out |Q| below 0.2 Å⁻¹. These neutrons add to the loss side, and the gain side falls behind: 0.86, 0.74,
+  and 6.5 % for 12. This leaves out |Q| below 0.2 Å⁻¹. These neutrons add to the loss side, and the gain side falls behind: 0.85, 0.73,
   0.47 and 0.50 of it for 8 to 11.
 - **Frame overlap from later sub-pulses, at the top of the window.** A neutron of the next
   sub-pulse that gains 3 to 8 meV is fast enough to reach the detector at the very end of the
   window of the one before. The reduction gives it an energy loss of about 0.8 Ei, where a
   millisecond of arrival time spans the fewest meV, so these few neutrons pile up in the top
   bins. That is the bright stripe along the top of the maps of 7 to 12: its brightest row, within
-  0.5 meV of the top, is 2.5, 6.1, 11, 20, 21 and 2.3 times the mean of the 0.5 meV below it.
+  0.5 meV of the top, is 2.5, 6.0, 11, 20, 21 and 2.0 times the mean of the 0.5 meV below it.
 - **Sub-pulse 13, the last at 5.7 meV, is mostly frame overlap.** Between the bands it has 44 %
-  of the intensity of its band, and its gain side only 0.52 of its loss side. Its arrival window
+  of the intensity of its band, and its gain side only 0.47 of its loss side. Its arrival window
   overlaps that of sub-pulse 12, and a neutron in both goes to 13, so it also takes the neutrons
   of 12 that lose the most energy.
 - **Intensity past the gain band.** Beyond the outer edge of the band, at least one FWHM of the
@@ -173,7 +173,7 @@ elastic line of the sub-pulse, fitted on
   bin sees little of the detector. It has not been explained yet.
 
 Fewer of the neutrons that should scatter are lost than on T-Rex at 2 Å: McStas reports that
-3.4 % of them, 312,736 of 9.1 million, are transmitted instead, because it finds no (|Q|, E) of the table
+3.5 % of them, 750,609 of 21.2 million, are transmitted instead, because it finds no (|Q|, E) of the table
 that sends them towards the detector.
 
 ## Time-distance diagram

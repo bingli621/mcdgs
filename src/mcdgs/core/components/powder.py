@@ -23,8 +23,8 @@ class PowderN(Component):
     ``thickness`` makes the box, the cylinder or the sphere hollow.
 
     ``Vc``, ``sigma_abs``, ``sigma_inc``, ``DW`` and ``delta_d_d`` left at 0 are read from the
-    header of ``reflections`` if it has them, as a LAZ file of McStas does (e.g.
-    ``"Al2O3_sapphire.laz"``): a value given here overrides the header. The cross-sections and
+    header of ``reflections`` if it has them, as the LAZ and LAU files of McStas do (e.g.
+    ``"Al2O3_sapphire.lau"``): a value given here overrides the header. The cross-sections and
     ``Vc`` are per unit cell.
 
     Name and instance keywords (``name``, ``at``, ...) are as in :class:`.Component`. The McStas
@@ -112,10 +112,10 @@ class PowderN(Component):
     Examples
     --------
     >>> sample = PowderN(
-    ...     name="sample", reflections="Al2O3_sapphire.laz", radius=0.005, yheight=0.01, d_phi=30
+    ...     name="sample", reflections="Al2O3_sapphire.lau", radius=0.005, yheight=0.01, d_phi=30
     ... )
     >>> sample.mcstas_parameters()["reflections"]  # found by McStas in its data folder
-    'Al2O3_sapphire.laz'
+    'Al2O3_sapphire.lau'
     """
 
     reflections: str | None = None

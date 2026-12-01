@@ -481,8 +481,8 @@ def test_the_powder_sample_defaults_are_those_of_mcstas():
 def test_the_powder_reflections_name_a_cif_file_of_the_samples_by_its_full_path():
     path = PowderN(reflections="elastic/La2Ni7.cif").mcstas_parameters()["reflections"]
     assert path.endswith("samples/elastic/La2Ni7.cif") and path.startswith("/")
-    assert PowderN(reflections="Al2O3_sapphire.laz").mcstas_parameters()["reflections"] == (
-        "Al2O3_sapphire.laz"
+    assert PowderN(reflections="Al2O3_sapphire.lau").mcstas_parameters()["reflections"] == (
+        "Al2O3_sapphire.lau"
     )
 
 
