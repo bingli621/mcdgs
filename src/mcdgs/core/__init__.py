@@ -10,10 +10,18 @@ from :mod:`.components`.
 from .base import INSTRUMENTS, Instrument
 from .geometry import place_absolute, rotation
 from .params import InstrParam, param
-from .utils import bins_from_limits, evaluate, format_value, speed_from_wavelength
+from .utils import (
+    SE2V,
+    bins_from_limits,
+    evaluate,
+    format_value,
+    speed_from_energy,
+    speed_from_wavelength,
+)
 
 __all__ = [
     "INSTRUMENTS",
+    "SE2V",
     "InstrParam",
     "Instrument",
     "bins_from_limits",
@@ -22,5 +30,6 @@ __all__ = [
     "param",
     "place_absolute",
     "rotation",
+    "speed_from_energy",
     "speed_from_wavelength",
 ]

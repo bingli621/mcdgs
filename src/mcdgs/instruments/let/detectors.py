@@ -1,0 +1,49 @@
+"""The sample position and the detector of LET, as LET_vanad.instr has them.
+
+``sample_pos``, the arm at the sample, is 25 m from the moderator. LET_vanad.instr also has an
+arm there turned 90° about +y, ``detector_arm``, which nothing is placed on.
+
+The detector is a cylinder 3.5 m around the sample and 4 m high, from 5° to 140° in the
+horizontal plane, 0° along the beam, in 221 pixels by 136 in height, numbered from 0 as Mantid
+does. It lists every neutron that reaches it, with its pixel and time.
+"""
+
+from mcdgs.core.components import Arm, Monitor_nD
+
+from .layout import L_SAMPLE
+
+BANANA_RADIUS = 3.5  # m
+BANANA_HEIGHT = 4.0  # m
+BANANA_OPTIONS = (  # those of LET_vanad.instr
+    "mantid banana theta bins=221 limits=[5, 140] y bins=136, neutron pixel min=0 t, "
+    "list all neutrons"
+)
+
+
+def sample_pos() -> Arm:
+    """Create the arm at the sample position, ``L_SAMPLE`` from the moderator."""
+    return Arm(at=[0, 0, L_SAMPLE], relative="origin")
+
+
+def detector_arm() -> Arm:
+    """Create the arm of LET_vanad.instr at the sample, turned 90° about +y."""
+    return Arm(at=[0, 0, 0], rotated=[0, 90, 0], relative="sample_pos")
+
+
+def banana_detector() -> Monitor_nD:
+    """Create the detector, a cylinder of ``BANANA_RADIUS`` around the sample.
+
+    Returns
+    -------
+    :
+        A new monitor, relative to ``sample_pos``.
+    """
+    return Monitor_nD(
+        radius=BANANA_RADIUS,
+        yheight=BANANA_HEIGHT,
+        restore_neutron=1,
+        options=BANANA_OPTIONS,
+        filename="banana_detector",
+        at=[0, 0, 0],
+        relative="sample_pos",
+    )

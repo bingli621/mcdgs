@@ -6,12 +6,11 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import Instrument, speed_from_wavelength
+from mcdgs.core import SE2V, Instrument, speed_from_wavelength
 from mcdgs.core.components import Arm, Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.tof import beamline, build_tof
 from mcdgs.tof.acceptance import chopper_cascade
 from mcdgs.tof.isis import (
-    SE2V,
     band_energies,
     isis_pulse,
     read_moderator_table,

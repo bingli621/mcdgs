@@ -7,6 +7,7 @@ To add an instrument, add a package here like trex/, and import and export its c
 """
 
 from .cspec.model import CSPEC
+from .let.model import LET
 from .trex.model import TRex
 
-__all__ = ["CSPEC", "TRex"]
+__all__ = ["CSPEC", "LET", "TRex"]

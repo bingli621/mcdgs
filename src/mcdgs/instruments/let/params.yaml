@@ -1,0 +1,848 @@
+instrument: LET
+name: LET
+params:
+  ei: {value: 3.7, unit: meV, comment: incident energy the choppers are phased to}
+  de: {value: 1.1, unit: '', comment: the source simulates ei / de to ei * de}
+  ch3_speed: {value: 100.0, unit: Hz, comment: frequency of chopper 3}
+  ch5_speed: {value: 200.0, unit: Hz, comment: frequency of chopper 5}
+  ch2_phase: {value: 95000.0, unit: µs, comment: phase of chopper 2}
+  pha_offset: {value: 8.0e-05, unit: s, comment: time the neutrons of ei leave the moderator}
+  res: {value: HF, unit: '', comment: 'resolution: HR, I or HF'}
+  snout: {value: out, unit: '', comment: the snout in or out}
+  monitors_on: {value: 1, unit: '', comment: 1 records monitor1 to monitor6}
+  movable_monitors: {value: 0, unit: '', comment: 1 records the monitors at the movable guide}
+instr_params:
+  nu_chopper1_disk1: {value: 50.0, unit: Hz, comment: rotation frequency of chopper1_disk1}
+  delay_chopper1_disk1: {value: 0.009384172470713393, unit: s, comment: delay of chopper1_disk1}
+  nu_chopper1_disk2: {value: 50.0, unit: Hz, comment: rotation frequency of chopper1_disk2}
+  delay_chopper1_disk2: {value: -0.000603941769870775, unit: s, comment: delay of chopper1_disk2}
+  nu_chopper2: {value: 10.0, unit: Hz, comment: rotation frequency of chopper2}
+  delay_chopper2: {value: 0.1095, unit: s, comment: delay of chopper2}
+  nu_chopper3: {value: 100.0, unit: Hz, comment: rotation frequency of chopper3}
+  delay_chopper3: {value: 0.014044578737661174, unit: s, comment: delay of chopper3}
+  nu_chopper4: {value: 100.0, unit: Hz, comment: rotation frequency of chopper4}
+  delay_chopper4: {value: 0.01869785354895945, unit: s, comment: delay of chopper4}
+  nu_chopper5_disk1: {value: 200.0, unit: Hz, comment: rotation frequency of chopper5_disk1}
+  delay_chopper5_disk1: {value: 0.028004403171556013, unit: s, comment: delay of chopper5_disk1}
+  nu_chopper5_disk2: {value: 200.0, unit: Hz, comment: rotation frequency of chopper5_disk2}
+  delay_chopper5_disk2: {value: 0.025516288930971846, unit: s, comment: delay of chopper5_disk2}
+  monitors_on: {value: 1, unit: '', comment: 1 records monitor1 to monitor6}
+  movable_monitors: {value: 0, unit: '', comment: 1 records the monitors at the movable guide}
+origin:
+  component: Progress_bar
+  percent: 10
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: null
+  position: [0.0, 0.0, 0.0]
+source:
+  component: Commodus_I3
+  Face: Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas
+  E0: 3.3636363636363633
+  E1: 4.07
+  modPosition: 0
+  dist: 1.68
+  verbose: 0
+  beamcurrent: 1
+  modXsize: 0.12
+  modZsize: 0.12
+  xw: 0.04
+  yh: 0.09
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 0.0]
+shutter:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.09
+  w2: 0
+  h2: 0
+  l: 1.98
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 0
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 2
+  my: 3
+  nu: 0
+  phase: 0
+  at: [0, 0, 1.68]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 1.68]
+insert:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.09
+  w2: 0
+  h2: 0
+  l: 2.5
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 0
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 2
+  my: 3
+  nu: 0
+  phase: 0
+  at: [0, 0, 3.74]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 3.74]
+after_insert:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.09
+  w2: 0
+  h2: 0
+  l: 1.514
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 0
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 2
+  my: 3
+  nu: 0
+  phase: 0
+  at: [0, 0, 6.3]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 6.3]
+monitor1:
+  component: Monitor_nD
+  when: monitors_on == 1
+  xwidth: 0.06
+  yheight: 0.1
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: time limits=[0.008950047112019174 0.009837051823221093] bins=100
+  filename: monitor1
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 7.827]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 7.827]
+chopper1_disk1:
+  component: NXdisk_chopper
+  slit_edges: [-5.3110133677323015, 5.3110133677323015, 54.6889866322677, 65.3110133677323, 114.6889866322677, 125.3110133677323, 174.6889866322677, 185.3110133677323, 234.6889866322677, 245.3110133677323, 294.6889866322677, 305.3110133677323]
+  radius: 0.35
+  yheight: 0.095
+  xwidth: 0.0
+  nu: nu_chopper1_disk1
+  delay: delay_chopper1_disk1
+  park_angle: 0
+  beam_angle: 0
+  zero_angle: 0
+  jitter: 7.0e-07
+  abs_out: 1
+  verbose: 0
+  at: [0, 0, 7.828]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 7.828]
+chopper1_disk2:
+  component: NXdisk_chopper
+  slit_edges: [-5.3110133677323015, 5.3110133677323015, 54.6889866322677, 65.3110133677323, 114.6889866322677, 125.3110133677323, 174.6889866322677, 185.3110133677323, 234.6889866322677, 245.3110133677323, 294.6889866322677, 305.3110133677323]
+  radius: 0.35
+  yheight: 0.095
+  xwidth: 0.0
+  nu: nu_chopper1_disk2
+  delay: delay_chopper1_disk2
+  park_angle: 0
+  beam_angle: 180
+  zero_angle: 0
+  jitter: 7.0e-07
+  abs_out: 1
+  verbose: 0
+  at: [0, 0, 7.838]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 7.838]
+monitor2:
+  component: Monitor_nD
+  when: monitors_on == 1
+  xwidth: 0.06
+  yheight: 0.1
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: time limits=[0.008963646264356499 0.00985201089079215] bins=100
+  filename: monitor2
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 7.839]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 7.839]
+between_chop1_and_chop2:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.09
+  w2: 0
+  h2: 0
+  l: 0.312
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 0
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 2
+  my: 3
+  nu: 0
+  phase: 0
+  at: [0, 0, 7.852]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 7.852]
+chopper2:
+  component: NXdisk_chopper
+  slit_edges: [-46.28459269061398, 46.28459269061398]
+  radius: 0.6
+  yheight: 0.107
+  xwidth: 0.0
+  nu: nu_chopper2
+  delay: delay_chopper2
+  park_angle: 0
+  beam_angle: 0
+  zero_angle: 0
+  jitter: 7.0e-07
+  abs_out: 1
+  verbose: 0
+  at: [0, 0, 8.2]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 8.2]
+monitor3:
+  component: Monitor_nD
+  when: monitors_on == 1
+  xwidth: 0.06
+  yheight: 0.1
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: time limits=[0.009373887359865754 0.01030327609585233] bins=100
+  filename: monitor3
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 8.201]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 8.201]
+between_chop2_and_chop3:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.09
+  w2: 0
+  h2: 0
+  l: 3.499
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 0
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 2
+  my: 3
+  nu: 0
+  phase: 0
+  at: [0, 0, 8.236]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 8.236]
+chopper3:
+  component: NXdisk_chopper
+  slit_edges: [-4.374265157070616, 4.374265157070616, 175.62573484292938, 184.37426515707062]
+  radius: 0.34
+  yheight: 0.09
+  xwidth: 0.0
+  nu: nu_chopper3
+  delay: delay_chopper3
+  park_angle: 0
+  beam_angle: 0
+  zero_angle: 0
+  jitter: 7.0e-07
+  abs_out: 1
+  verbose: 0
+  at: [0, 0, 11.749]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 11.749]
+monitor4:
+  component: Monitor_nD
+  when: monitors_on == 1
+  xwidth: 0.06
+  yheight: 0.1
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: time limits=[0.013395836663629142 0.014727420329992058] bins=100
+  filename: monitor4
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 11.75]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 11.75]
+between_chop3_and_chop4:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.09
+  w2: 0
+  h2: 0
+  l: 3.886
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 0
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 2
+  my: 3
+  nu: 0
+  phase: 0
+  at: [0, 0, 11.765]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 11.765]
+chopper4:
+  component: NXdisk_chopper
+  slit_edges: [-4.404182367816226, 4.404182367816226, 55.595817632183774, 64.40418236781622, 115.59581763218378, 124.40418236781622, 175.59581763218378, 184.40418236781622, 235.59581763218378, 244.40418236781622, 295.59581763218375, 304.40418236781625]
+  radius: 0.338
+  yheight: 0.09
+  xwidth: 0.0
+  nu: nu_chopper4
+  delay: delay_chopper4
+  park_angle: 0
+  beam_angle: 0
+  zero_angle: 0
+  jitter: 7.0e-07
+  abs_out: 1
+  verbose: 0
+  at: [0, 0, 15.664]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 15.664]
+monitor5:
+  component: Monitor_nD
+  when: monitors_on == 1
+  xwidth: 0.06
+  yheight: 0.08
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: time limits=[0.017832560113680895 0.019607816125048985] bins=100
+  filename: monitor5
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 15.665]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 15.665]
+between_chop4_and_movable:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.09
+  w2: 0
+  h2: 0.0639
+  l: 5.8
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 0
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 2
+  my: 3
+  nu: 0
+  phase: 0
+  at: [0, 0, 15.681]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 15.681]
+movable_front_psd:
+  component: Monitor_nD
+  when: movable_monitors == 1
+  xwidth: 0.06
+  yheight: 0.08
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: x limits=[-0.03 0.03] bins=50, y limits=[-0.04 0.04] bins=50
+  filename: movable_front_psd
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 21.485]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 21.485]
+movable_front_divergence:
+  component: Monitor_nD
+  when: movable_monitors == 1
+  xwidth: 0.06
+  yheight: 0.08
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50
+  filename: movable_front_divergence
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 21.485]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 21.485]
+movable_guide:
+  component: Guide_channeled
+  w1: 0.04
+  h1: 0.0639
+  w2: 0.0311
+  h2: 0.05718
+  l: 0.8813
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 4
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 1
+  my: 1
+  nu: 0
+  phase: 0
+  at: [0, 0, 21.489]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 21.489]
+movable_back_psd:
+  component: Monitor_nD
+  when: movable_monitors == 1
+  xwidth: 0.06
+  yheight: 0.08
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: x limits=[-0.03 0.03] bins=100, y limits=[-0.04 0.04] bins=100
+  filename: movable_back_psd
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 22.372]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 22.372]
+movable_back_divergence:
+  component: Monitor_nD
+  when: movable_monitors == 1
+  xwidth: 0.06
+  yheight: 0.08
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50
+  filename: movable_back_divergence
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 22.372]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 22.372]
+funnel:
+  component: Guide_channeled
+  w1: 0.031
+  h1: 0.05711
+  w2: 0.02
+  h2: 0.04868
+  l: 1.107
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 4
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 1
+  my: 1
+  nu: 0
+  phase: 0
+  at: [0, 0, 22.373]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 22.373]
+chopper5_disk1:
+  component: NXdisk_chopper
+  slit_edges: [-2.5074907035872305, 2.5074907035872305]
+  radius: 0.35
+  yheight: 0.06
+  xwidth: 0.0
+  nu: nu_chopper5_disk1
+  delay: delay_chopper5_disk1
+  park_angle: 0
+  beam_angle: 0
+  zero_angle: 0
+  jitter: 7.0e-07
+  abs_out: 1
+  verbose: 0
+  at: [0, 0, 23.494]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 23.494]
+chopper5_disk2:
+  component: NXdisk_chopper
+  slit_edges: [-2.5074907035872305, 2.5074907035872305]
+  radius: 0.35
+  yheight: 0.06
+  xwidth: 0.0
+  nu: nu_chopper5_disk2
+  delay: delay_chopper5_disk2
+  park_angle: 0
+  beam_angle: 180
+  zero_angle: 0
+  jitter: 7.0e-07
+  abs_out: 1
+  verbose: 0
+  at: [0, 0, 23.504]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 23.504]
+monitor6:
+  component: Monitor_nD
+  when: monitors_on == 1
+  xwidth: 0.06
+  yheight: 0.06
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: time limits=[0.02671733964073217 0.02938107360480539] bins=100
+  filename: monitor6
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 23.505]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 23.505]
+tank_section:
+  component: Guide_channeled
+  w1: 0.02
+  h1: 0.0484
+  w2: 0.02
+  h2: 0.04
+  l: 1.1
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 4
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 1
+  my: 1
+  nu: 0
+  phase: 0
+  at: [0, 0, 23.52]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 23.52]
+snout:
+  component: Guide_channeled
+  w1: 0.02
+  h1: 0.04
+  w2: 0
+  h2: 0
+  l: 0.0
+  R0: 0.995
+  Qc: 0
+  alpha: 4.38
+  m: 4
+  nslit: 1
+  d: 0.0005
+  Qcx: 0.0218
+  Qcy: 0.0218
+  alphax: 4.38
+  alphay: 4.38
+  W: 0.003
+  mx: 1
+  my: 1
+  nu: 0
+  phase: 0
+  at: [0, 0, 24.622]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 24.622]
+sample_pos:
+  component: Arm
+  at: [0, 0, 25.0]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [0.0, 0.0, 25.0]
+sample_psd:
+  component: Monitor_nD
+  xwidth: 0.04
+  yheight: 0.06
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: x limits=[-0.02 0.02] bins=100, y limits=[-0.03 0.03] bins=100
+  filename: sample_psd
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: sample_pos
+  position: [0.0, 0.0, 25.0]
+sample_divergence:
+  component: Monitor_nD
+  xwidth: 0.06
+  yheight: 0.06
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50
+  filename: sample_divergence
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: sample_pos
+  position: [0.0, 0.0, 25.0]
+sample_tof:
+  component: Monitor_nD
+  xwidth: 0.04
+  yheight: 0.06
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: time limits=[0.029496454554184526 0.030092342524976137] bins=100
+  filename: sample_tof
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: sample_pos
+  position: [0.0, 0.0, 25.0]
+sample_energy:
+  component: Monitor_nD
+  xwidth: 0.04
+  yheight: 0.06
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 0
+  options: energy limits=[3.6411363636363636 3.817727272727273] bins=100
+  filename: sample_energy
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: sample_pos
+  position: [0.0, 0.0, 25.0]
+detector_arm:
+  component: Arm
+  at: [0, 0, 0]
+  rotated: [0, 90, 0]
+  relative: sample_pos
+  position: [0.0, 0.0, 25.0]
+banana_detector:
+  component: Monitor_nD
+  xwidth: 0
+  yheight: 4.0
+  zdepth: 0
+  xmin: 0
+  xmax: 0
+  ymin: 0
+  ymax: 0
+  zmin: 0
+  zmax: 0
+  bins: 0
+  min: -1.0e+40
+  max: 1.0e+40
+  restore_neutron: 1
+  radius: 3.5
+  options: mantid banana theta bins=221 limits=[5, 140] y bins=136, neutron pixel min=0 t, list all neutrons
+  filename: banana_detector
+  nowritefile: 0
+  nexus_bins: 0
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: sample_pos
+  position: [0.0, 0.0, 25.0]

@@ -45,14 +45,13 @@ import scipp as sc
 import tof
 from scipy.interpolate import BarycentricInterpolator
 
-from mcdgs.core import evaluate, speed_from_wavelength
+from mcdgs.core import SE2V, evaluate, speed_from_wavelength
 from mcdgs.core.components import Commodus_I3
 
 TABLES_FOLDER = Path("data", "ISIS_tables")  # in McStas's resources folder
 MEV_PER_MEV = 1e9  # meV in an MeV: the table gives energies in MeV
 US_PER_SHAKE = 1e-2  # µs in a shake: the table gives times in shakes, of 10 ns
 ANGSTROM2_MEV = 81.793936  # meV Å²: a negative E0 or E1 is a wavelength, E = ANGSTROM2_MEV / λ²
-SE2V = 437.393377  # m/s per √meV: McStas gives a neutron of energy E the speed SE2V √E
 POLYNOMIAL_REACH = 3  # bins on either side of a bin that its energy polynomial goes through
 WAVELENGTH_BINS = 200  # bins of the wavelength axis of the pulse
 SEGMENTS_PER_BIN = 4096  # straight segments of the energy polynomial across each energy bin

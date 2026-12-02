@@ -8,19 +8,27 @@ import pytest
 
 from mcdgs.core import INSTRUMENTS
 from mcdgs.core.components import ESS_butterfly, Polygon_ESS_butterfly
-from mcdgs.instruments import CSPEC, TRex, cspec, trex
+from mcdgs.instruments import CSPEC, LET, TRex, cspec, let, trex
 from mcdgs.io import load, read_yaml, to_dict
 from mcdgs.mcstas import build_mcstas
 from mcdgs.samples import aluminum, la2ni7, lead
 
 DOCS = Path(__file__).resolve().parents[2] / "docs" / "instruments"
 
-# each instrument with its parameters file and the folder of its pages
+# each instrument with its parameters file and the folder of its pages, if it has them yet
 CASES = [
     pytest.param(TRex, trex.PARAMS_FILE, "trex", id="TRex"),
     pytest.param(CSPEC, cspec.PARAMS_FILE, "cspec", id="CSPEC"),
+    pytest.param(LET, let.PARAMS_FILE, None, id="LET"),
 ]
-INSTRUMENT_CLASSES = [pytest.param(TRex, id="TRex"), pytest.param(CSPEC, id="CSPEC")]
+INSTRUMENT_CLASSES = [
+    pytest.param(TRex, id="TRex"),
+    pytest.param(CSPEC, id="CSPEC"),
+    pytest.param(LET, id="LET"),
+]
+# the instruments of ESS: a source that the choppers can mask, a central wavelength lambda0, and
+# pairs of disks ps1 and ps2, and mc1 and mc2
+ESS_INSTRUMENT_CLASSES = [pytest.param(TRex, id="TRex"), pytest.param(CSPEC, id="CSPEC")]
 
 
 def _close(a, b):
@@ -57,6 +65,8 @@ def test_params_yaml_is_the_default_instrument_saved(cls, params_file, _):
 def test_the_instr_file_of_the_docs_matches_the_default_model(cls, _, folder, tmp_path):
     # the files of the documentation are committed: if this fails, run
     # `pixi run docs-diagnostics` and commit what it changes
+    if folder is None:
+        pytest.skip(f"{cls.name} has no pages yet")
     instrument = cls()
     build_mcstas(instrument, input_path=tmp_path).write_full_instrument()
     fresh = (tmp_path / f"{instrument.name}.instr").read_text()
@@ -105,13 +115,13 @@ def test_the_given_sample_is_not_changed(cls):
     assert (crystal.name, crystal.relative) == (None, None)
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
+@pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
 def test_by_default_the_source_is_not_masked(cls):
     assert type(cls().source) is ESS_butterfly
 
 
 @pytest.mark.parametrize("masked", [False, True])
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
+@pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
 def test_a_new_lambda0_keeps_the_source_masked_or_not(cls, masked):
     instrument = cls(source_masked=masked)
     instrument.update_params(lambda0=4.0)
@@ -119,7 +129,7 @@ def test_a_new_lambda0_keeps_the_source_masked_or_not(cls, masked):
     assert instrument.source == cls(params=instrument.params, source_masked=masked).source
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
+@pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
 @pytest.mark.parametrize("pair", [("ps1", "ps2"), ("mc1", "mc2")])
 def test_the_disks_of_a_pair_cross_the_beam_in_opposite_directions(cls, pair):
     # NXdisk_chopper turns every disk in one sense about its spindle, so where the beam crosses

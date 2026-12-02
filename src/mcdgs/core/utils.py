@@ -4,7 +4,8 @@
 - :func:`evaluate` computes the number a component value stands for. A McStas expression of
   instrument parameters (``"-chi"``, ``"2.0*omega + 5"``) is parsed with ``ast`` and computed as
   McStas would. Only what McStas offers is allowed, and no code is run.
-- :func:`speed_from_wavelength` computes the speed of a neutron.
+- :func:`speed_from_wavelength` computes the speed of a neutron, and :func:`speed_from_energy` the
+  speed McStas gives a neutron of an energy.
 - :func:`bins_from_limits` gives an axis of bins of one width, such as that of a monitor.
 """
 
@@ -15,6 +16,8 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from scipy.constants import h, m_n
+
+SE2V = 437.393377  # m/s per √meV: McStas gives a neutron of energy E in meV the speed SE2V √E
 
 # what an expression may use: McStas's constants and its C math functions
 CONSTANTS: dict[str, float] = {"PI": math.pi, "DEG2RAD": math.pi / 180, "RAD2DEG": 180 / math.pi}
@@ -159,6 +162,30 @@ def speed_from_wavelength(wavelength: float) -> float:
     3956.034
     """
     return h / (m_n * wavelength * 1e-10)
+
+
+def speed_from_energy(energy: float) -> float:
+    """Compute the speed McStas gives a neutron of an energy, ``SE2V √E``.
+
+    McStas's own constant, not ``h`` and ``m_n``: an instrument that times its choppers with it in
+    McStas times them the same here.
+
+    Parameters
+    ----------
+    energy:
+        Energy, in meV.
+
+    Returns
+    -------
+    :
+        Speed, in m/s.
+
+    Examples
+    --------
+    >>> round(speed_from_energy(3.7), 3)
+    841.343
+    """
+    return SE2V * math.sqrt(energy)
 
 
 def bins_from_limits(limits: tuple[float, float], bin_width: float) -> tuple[float, float, int]:
