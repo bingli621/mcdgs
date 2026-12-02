@@ -34,7 +34,8 @@ T-Rex, and
 [Diffraction (single-crystal)](../instruments/cspec/diffraction.md),
 [Diffraction scan](../instruments/cspec/diffraction-scan.md),
 [Diffraction (powder)](../instruments/cspec/powder-diffraction.md) and
-[Powder magnon](../instruments/cspec/powder-magnon.md) for CSPEC.
+[Powder magnon](../instruments/cspec/powder-magnon.md) for CSPEC, and the [overview of
+LET](../instruments/let/index.md) for LET.
 [Run McStasScript's diagnostics](../how-to/run-mcstasscript-diagnostics.md) has the code of
 `guides_diagnostics`, and [Guide transmission](../instruments/trex/guides.md) its figures.
 
@@ -145,3 +146,5 @@ T-Rex, and
 ::: mcdgs.diagnostics.cspec.powder_diffraction
 
 ::: mcdgs.diagnostics.cspec.powder_magnon
+
+::: mcdgs.diagnostics.let.overview

@@ -1,0 +1,566 @@
+/********************************************************************************
+* 
+* McStas, neutron ray-tracing package
+*         Copyright (C) 1997-2008, All rights reserved
+*         Risoe National Laboratory, Roskilde, Denmark
+*         Institut Laue Langevin, Grenoble, France
+* 
+* This file was written by McStasScript, which is a 
+* python based McStas instrument generator written by 
+* Mads Bertelsen in 2019 while employed at the 
+* European Spallation Source Data Management and 
+* Software Centre
+* 
+* Instrument: LET
+* 
+* %Identification
+* Written by: Python McStas Instrument Generator
+* Date: 11:46:05 on December 02, 2026
+* Origin: ESS DMSC
+* %INSTRUMENT_SITE: Generated_instruments
+* 
+* !!Please write a short instrument description (1 line) here!!
+* 
+* %Description
+* Please write a longer instrument description here!
+* 
+* 
+* %Parameters
+* nu_chopper1_disk1: [unit] rotation frequency of chopper1_disk1
+* delay_chopper1_disk1: [unit] delay of chopper1_disk1
+* nu_chopper1_disk2: [unit] rotation frequency of chopper1_disk2
+* delay_chopper1_disk2: [unit] delay of chopper1_disk2
+* nu_chopper2: [unit] rotation frequency of chopper2
+* delay_chopper2: [unit] delay of chopper2
+* nu_chopper3: [unit] rotation frequency of chopper3
+* delay_chopper3: [unit] delay of chopper3
+* nu_chopper4: [unit] rotation frequency of chopper4
+* delay_chopper4: [unit] delay of chopper4
+* nu_chopper5_disk1: [unit] rotation frequency of chopper5_disk1
+* delay_chopper5_disk1: [unit] delay of chopper5_disk1
+* nu_chopper5_disk2: [unit] rotation frequency of chopper5_disk2
+* delay_chopper5_disk2: [unit] delay of chopper5_disk2
+* monitors_on: [unit] 1 records monitor1 to monitor6
+* movable_monitors: [unit] 1 records the monitors at the movable guide
+* 
+* %Link 
+* 
+* %End 
+********************************************************************************/
+
+DEFINE INSTRUMENT LET (
+nu_chopper1_disk1 = 50.0, // rotation frequency of chopper1_disk1
+delay_chopper1_disk1 = 0.009384172470713393, // delay of chopper1_disk1
+nu_chopper1_disk2 = 50.0, // rotation frequency of chopper1_disk2
+delay_chopper1_disk2 = -0.000603941769870775, // delay of chopper1_disk2
+nu_chopper2 = 10.0, // rotation frequency of chopper2
+delay_chopper2 = 0.1095, // delay of chopper2
+nu_chopper3 = 100.0, // rotation frequency of chopper3
+delay_chopper3 = 0.014044578737661174, // delay of chopper3
+nu_chopper4 = 100.0, // rotation frequency of chopper4
+delay_chopper4 = 0.01869785354895945, // delay of chopper4
+nu_chopper5_disk1 = 200.0, // rotation frequency of chopper5_disk1
+delay_chopper5_disk1 = 0.028004403171556013, // delay of chopper5_disk1
+nu_chopper5_disk2 = 200.0, // rotation frequency of chopper5_disk2
+delay_chopper5_disk2 = 0.025516288930971846, // delay of chopper5_disk2
+monitors_on = 1, // 1 records monitor1 to monitor6
+movable_monitors = 0 // 1 records the monitors at the movable guide
+)
+
+DECLARE 
+%{
+double chopper1_disk1_slit_edges[12] = {-5.3110133677323015,5.3110133677323015,54.6889866322677,65.3110133677323,114.6889866322677,125.3110133677323,174.6889866322677,185.3110133677323,234.6889866322677,245.3110133677323,294.6889866322677,305.3110133677323};
+double chopper1_disk2_slit_edges[12] = {-5.3110133677323015,5.3110133677323015,54.6889866322677,65.3110133677323,114.6889866322677,125.3110133677323,174.6889866322677,185.3110133677323,234.6889866322677,245.3110133677323,294.6889866322677,305.3110133677323};
+double chopper2_slit_edges[2] = {-46.28459269061398,46.28459269061398};
+double chopper3_slit_edges[4] = {-4.374265157070616,4.374265157070616,175.62573484292938,184.37426515707062};
+double chopper4_slit_edges[12] = {-4.404182367816226,4.404182367816226,55.595817632183774,64.40418236781622,115.59581763218378,124.40418236781622,175.59581763218378,184.40418236781622,235.59581763218378,244.40418236781622,295.59581763218375,304.40418236781625};
+double chopper5_disk1_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
+double chopper5_disk2_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
+%}
+
+INITIALIZE 
+%{
+// Start of initialize for generated LET
+%}
+
+TRACE 
+COMPONENT origin = Progress_bar(
+ percent = 10)
+AT (0, 0, 0) ABSOLUTE
+ROTATED (0, 0, 0) ABSOLUTE
+
+COMPONENT source = Commodus_I3(
+ Face = "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas", E0 = 3.3636363636363633,
+ E1 = 4.07, modPosition = 0,
+ dist = 1.68, verbose = 0,
+ beamcurrent = 1, modXsize = 0.12,
+ modZsize = 0.12, xw = 0.04,
+ yh = 0.09)
+AT (0, 0, 0) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT shutter = Guide_channeled(
+ w1 = 0.04, h1 = 0.09,
+ w2 = 0, h2 = 0,
+ l = 1.98, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 0, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 2, my = 3,
+ nu = 0, phase = 0)
+AT (0, 0, 1.68) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT insert = Guide_channeled(
+ w1 = 0.04, h1 = 0.09,
+ w2 = 0, h2 = 0,
+ l = 2.5, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 0, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 2, my = 3,
+ nu = 0, phase = 0)
+AT (0, 0, 3.74) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT after_insert = Guide_channeled(
+ w1 = 0.04, h1 = 0.09,
+ w2 = 0, h2 = 0,
+ l = 1.514, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 0, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 2, my = 3,
+ nu = 0, phase = 0)
+AT (0, 0, 6.3) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT monitor1 = Monitor_nD(
+ xwidth = 0.06, yheight = 0.1,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "time limits=[0.008950047112019174 0.009837051823221093] bins=100", filename = "monitor1",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (monitors_on == 1)
+AT (0, 0, 7.827) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT chopper1_disk1 = NXdisk_chopper(
+ slit_edges = chopper1_disk1_slit_edges, n_edges = 12,
+ radius = 0.35, yheight = 0.095,
+ xwidth = 0.0, nu = nu_chopper1_disk1,
+ delay = delay_chopper1_disk1, park_angle = 0,
+ beam_angle = 0, zero_angle = 0,
+ jitter = 7e-07, abs_out = 1,
+ verbose = 0)
+AT (0, 0, 7.828) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT chopper1_disk2 = NXdisk_chopper(
+ slit_edges = chopper1_disk2_slit_edges, n_edges = 12,
+ radius = 0.35, yheight = 0.095,
+ xwidth = 0.0, nu = nu_chopper1_disk2,
+ delay = delay_chopper1_disk2, park_angle = 0,
+ beam_angle = 180, zero_angle = 0,
+ jitter = 7e-07, abs_out = 1,
+ verbose = 0)
+AT (0, 0, 7.838) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT monitor2 = Monitor_nD(
+ xwidth = 0.06, yheight = 0.1,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "time limits=[0.008963646264356499 0.00985201089079215] bins=100", filename = "monitor2",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (monitors_on == 1)
+AT (0, 0, 7.839) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT between_chop1_and_chop2 = Guide_channeled(
+ w1 = 0.04, h1 = 0.09,
+ w2 = 0, h2 = 0,
+ l = 0.312, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 0, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 2, my = 3,
+ nu = 0, phase = 0)
+AT (0, 0, 7.852) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT chopper2 = NXdisk_chopper(
+ slit_edges = chopper2_slit_edges, n_edges = 2,
+ radius = 0.6, yheight = 0.107,
+ xwidth = 0.0, nu = nu_chopper2,
+ delay = delay_chopper2, park_angle = 0,
+ beam_angle = 0, zero_angle = 0,
+ jitter = 7e-07, abs_out = 1,
+ verbose = 0)
+AT (0, 0, 8.2) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT monitor3 = Monitor_nD(
+ xwidth = 0.06, yheight = 0.1,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "time limits=[0.009373887359865754 0.01030327609585233] bins=100", filename = "monitor3",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (monitors_on == 1)
+AT (0, 0, 8.201) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT between_chop2_and_chop3 = Guide_channeled(
+ w1 = 0.04, h1 = 0.09,
+ w2 = 0, h2 = 0,
+ l = 3.499, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 0, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 2, my = 3,
+ nu = 0, phase = 0)
+AT (0, 0, 8.236) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT chopper3 = NXdisk_chopper(
+ slit_edges = chopper3_slit_edges, n_edges = 4,
+ radius = 0.34, yheight = 0.09,
+ xwidth = 0.0, nu = nu_chopper3,
+ delay = delay_chopper3, park_angle = 0,
+ beam_angle = 0, zero_angle = 0,
+ jitter = 7e-07, abs_out = 1,
+ verbose = 0)
+AT (0, 0, 11.749) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT monitor4 = Monitor_nD(
+ xwidth = 0.06, yheight = 0.1,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "time limits=[0.013395836663629142 0.014727420329992058] bins=100", filename = "monitor4",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (monitors_on == 1)
+AT (0, 0, 11.75) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT between_chop3_and_chop4 = Guide_channeled(
+ w1 = 0.04, h1 = 0.09,
+ w2 = 0, h2 = 0,
+ l = 3.886, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 0, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 2, my = 3,
+ nu = 0, phase = 0)
+AT (0, 0, 11.765) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT chopper4 = NXdisk_chopper(
+ slit_edges = chopper4_slit_edges, n_edges = 12,
+ radius = 0.338, yheight = 0.09,
+ xwidth = 0.0, nu = nu_chopper4,
+ delay = delay_chopper4, park_angle = 0,
+ beam_angle = 0, zero_angle = 0,
+ jitter = 7e-07, abs_out = 1,
+ verbose = 0)
+AT (0, 0, 15.664) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT monitor5 = Monitor_nD(
+ xwidth = 0.06, yheight = 0.08,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "time limits=[0.017832560113680895 0.019607816125048985] bins=100", filename = "monitor5",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (monitors_on == 1)
+AT (0, 0, 15.665) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT between_chop4_and_movable = Guide_channeled(
+ w1 = 0.04, h1 = 0.09,
+ w2 = 0, h2 = 0.0639,
+ l = 5.8, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 0, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 2, my = 3,
+ nu = 0, phase = 0)
+AT (0, 0, 15.681) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT movable_front_psd = Monitor_nD(
+ xwidth = 0.06, yheight = 0.08,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "x limits=[-0.03 0.03] bins=50, y limits=[-0.04 0.04] bins=50", filename = "movable_front_psd",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (movable_monitors == 1)
+AT (0, 0, 21.485) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT movable_front_divergence = Monitor_nD(
+ xwidth = 0.06, yheight = 0.08,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50", filename = "movable_front_divergence",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (movable_monitors == 1)
+AT (0, 0, 21.485) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT movable_guide = Guide_channeled(
+ w1 = 0.04, h1 = 0.0639,
+ w2 = 0.0311, h2 = 0.05718,
+ l = 0.8813, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 4, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 1, my = 1,
+ nu = 0, phase = 0)
+AT (0, 0, 21.489) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT movable_back_psd = Monitor_nD(
+ xwidth = 0.06, yheight = 0.08,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "x limits=[-0.03 0.03] bins=100, y limits=[-0.04 0.04] bins=100", filename = "movable_back_psd",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (movable_monitors == 1)
+AT (0, 0, 22.372) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT movable_back_divergence = Monitor_nD(
+ xwidth = 0.06, yheight = 0.08,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50", filename = "movable_back_divergence",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (movable_monitors == 1)
+AT (0, 0, 22.372) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT funnel = Guide_channeled(
+ w1 = 0.031, h1 = 0.05711,
+ w2 = 0.02, h2 = 0.04868,
+ l = 1.107, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 4, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 1, my = 1,
+ nu = 0, phase = 0)
+AT (0, 0, 22.373) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT chopper5_disk1 = NXdisk_chopper(
+ slit_edges = chopper5_disk1_slit_edges, n_edges = 2,
+ radius = 0.35, yheight = 0.06,
+ xwidth = 0.0, nu = nu_chopper5_disk1,
+ delay = delay_chopper5_disk1, park_angle = 0,
+ beam_angle = 0, zero_angle = 0,
+ jitter = 7e-07, abs_out = 1,
+ verbose = 0)
+AT (0, 0, 23.494) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT chopper5_disk2 = NXdisk_chopper(
+ slit_edges = chopper5_disk2_slit_edges, n_edges = 2,
+ radius = 0.35, yheight = 0.06,
+ xwidth = 0.0, nu = nu_chopper5_disk2,
+ delay = delay_chopper5_disk2, park_angle = 0,
+ beam_angle = 180, zero_angle = 0,
+ jitter = 7e-07, abs_out = 1,
+ verbose = 0)
+AT (0, 0, 23.504) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT monitor6 = Monitor_nD(
+ xwidth = 0.06, yheight = 0.06,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "time limits=[0.02671733964073217 0.02938107360480539] bins=100", filename = "monitor6",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+WHEN (monitors_on == 1)
+AT (0, 0, 23.505) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT tank_section = Guide_channeled(
+ w1 = 0.02, h1 = 0.0484,
+ w2 = 0.02, h2 = 0.04,
+ l = 1.1, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 4, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 1, my = 1,
+ nu = 0, phase = 0)
+AT (0, 0, 23.52) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT snout = Guide_channeled(
+ w1 = 0.02, h1 = 0.04,
+ w2 = 0, h2 = 0,
+ l = 0.0, R0 = 0.995,
+ Qc = 0, alpha = 4.38,
+ m = 4, nslit = 1,
+ d = 0.0005, Qcx = 0.0218,
+ Qcy = 0.0218, alphax = 4.38,
+ alphay = 4.38, W = 0.003,
+ mx = 1, my = 1,
+ nu = 0, phase = 0)
+AT (0, 0, 24.622) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT sample_pos = Arm()
+AT (0, 0, 25.0) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+
+COMPONENT sample_psd = Monitor_nD(
+ xwidth = 0.04, yheight = 0.06,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "x limits=[-0.02 0.02] bins=100, y limits=[-0.03 0.03] bins=100", filename = "sample_psd",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+AT (0, 0, 0) RELATIVE sample_pos
+ROTATED (0, 0, 0) RELATIVE sample_pos
+
+COMPONENT sample_divergence = Monitor_nD(
+ xwidth = 0.06, yheight = 0.06,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50", filename = "sample_divergence",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+AT (0, 0, 0) RELATIVE sample_pos
+ROTATED (0, 0, 0) RELATIVE sample_pos
+
+COMPONENT sample_tof = Monitor_nD(
+ xwidth = 0.04, yheight = 0.06,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "time limits=[0.029496454554184526 0.030092342524976137] bins=100", filename = "sample_tof",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+AT (0, 0, 0) RELATIVE sample_pos
+ROTATED (0, 0, 0) RELATIVE sample_pos
+
+COMPONENT sample_energy = Monitor_nD(
+ xwidth = 0.04, yheight = 0.06,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 0,
+ options = "energy limits=[3.6411363636363636 3.817727272727273] bins=100", filename = "sample_energy",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+AT (0, 0, 0) RELATIVE sample_pos
+ROTATED (0, 0, 0) RELATIVE sample_pos
+
+COMPONENT detector_arm = Arm()
+AT (0, 0, 0) RELATIVE sample_pos
+ROTATED (0, 90, 0) RELATIVE sample_pos
+
+COMPONENT banana_detector = Monitor_nD(
+ xwidth = 0, yheight = 4.0,
+ zdepth = 0, xmin = 0,
+ xmax = 0, ymin = 0,
+ ymax = 0, zmin = 0,
+ zmax = 0, bins = 0,
+ min = -1e+40, max = 1e+40,
+ restore_neutron = 1, radius = 3.5,
+ options = "mantid banana theta bins=221 limits=[5, 140] y bins=136, neutron pixel min=0 t, list all neutrons", filename = "banana_detector",
+ geometry = "NULL", nowritefile = 0,
+ nexus_bins = 0)
+AT (0, 0, 0) RELATIVE sample_pos
+ROTATED (0, 0, 0) RELATIVE sample_pos
+
+FINALLY 
+%{
+// Start of finally for generated LET
+%}
+
+END

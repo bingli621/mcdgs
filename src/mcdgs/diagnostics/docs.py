@@ -1,7 +1,7 @@
 """Remake the files of the documentation, from the diagnostics of each page.
 
 ``pixi run docs-diagnostics [INSTRUMENT ...]`` runs ``python -m mcdgs.diagnostics.docs``: every
-module of the :data:`~mcdgs.diagnostics.trex.PAGES` of T-Rex, then of CSPEC, or of the instruments
+module of the :data:`~mcdgs.diagnostics.trex.PAGES` of T-Rex, then of CSPEC and LET, or of the instruments
 named, in that order, as ``python -m <module> --out docs/instruments/<instrument>/figures/<folder>``.
 Each runs in a process of its own, and the first that fails stops the rest, since one may read the
 files of another. Run it from the root of the repository, then commit what it changes.
@@ -15,9 +15,14 @@ from pathlib import Path
 from types import ModuleType
 
 import mcdgs.diagnostics.cspec as cspec_diagnostics
+import mcdgs.diagnostics.let as let_diagnostics
 import mcdgs.diagnostics.trex as trex_diagnostics
 
-INSTRUMENTS: dict[str, ModuleType] = {"trex": trex_diagnostics, "cspec": cspec_diagnostics}
+INSTRUMENTS: dict[str, ModuleType] = {
+    "trex": trex_diagnostics,
+    "cspec": cspec_diagnostics,
+    "let": let_diagnostics,
+}
 DOCS = Path("docs/instruments")  # from the root of the repository
 
 

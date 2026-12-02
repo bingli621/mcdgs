@@ -10,7 +10,7 @@ Dependencies point inwards, so an instrument never depends on how it is simulate
 | Package | Role |
 | ------- | ---- |
 | `core` | `Instrument`, the components, parameters and geometry. It imports nothing else from `mcdgs`. |
-| `instruments`, `samples` | The instruments, T-Rex and CSPEC, and ready-made samples, built on `core`. |
+| `instruments`, `samples` | The instruments, T-Rex, CSPEC and LET, and ready-made samples, built on `core`. |
 | `mcstas` | An adapter that works with any instrument: builds it with McStasScript, runs it with `mcrun`, reads the output. |
 | `tof` | An adapter that works with any instrument: builds its chopper cascade as a tof model, gives its disks as scippneutron disk choppers, draws its chopper acceptance and time-distance diagrams, and counts the neutrons of a run on the bins of a McStas monitor. |
 | `io` | An adapter that saves any instrument to a YAML parameters file and loads it back. It imports `instruments` only to know every instrument class a file may name. |
@@ -33,6 +33,7 @@ classDiagram
         <<package>>
         TRex
         CSPEC
+        LET
     }
     class samples {
         <<package>>

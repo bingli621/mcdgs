@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/bingli621/mcdgs/actions/workflows/ci.yml/badge.svg)](https://github.com/bingli621/mcdgs/actions/workflows/ci.yml)
 
-Monte Carlo (MC) simulation of the Direct Geometry Spectrometer (DGS) at the European Spallation
-Source. From McStas to S(Q,E).
+Monte Carlo (MC) simulation of the Direct Geometry Spectrometers (DGS) T-Rex and CSPEC at the
+European Spallation Source, and LET at ISIS. From McStas to S(Q,E).
 
-**Documentation: <https://bingli621.github.io/mcdgs/>**, including the T-Rex and CSPEC models and
-their results.
+**Documentation: <https://bingli621.github.io/mcdgs/>**, including the T-Rex, CSPEC and LET models
+and their results.
 
 ## Use
 
@@ -31,7 +31,7 @@ instrument, and writes the files of each to its own folder in
 ```
 src/mcdgs/
   core/          entities shared by any instrument: Instrument, components, params, geometry
-  instruments/   the instruments, one package each, T-Rex and CSPEC: their sources, guides,
+  instruments/   the instruments, one package each, T-Rex, CSPEC and LET: their sources, guides,
                  choppers, monitors and detectors
   samples/       ready-made samples
   io/            instruments to and from dicts and YAML files

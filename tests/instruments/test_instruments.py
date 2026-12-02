@@ -19,7 +19,7 @@ DOCS = Path(__file__).resolve().parents[2] / "docs" / "instruments"
 CASES = [
     pytest.param(TRex, trex.PARAMS_FILE, "trex", id="TRex"),
     pytest.param(CSPEC, cspec.PARAMS_FILE, "cspec", id="CSPEC"),
-    pytest.param(LET, let.PARAMS_FILE, None, id="LET"),
+    pytest.param(LET, let.PARAMS_FILE, "let", id="LET"),
 ]
 INSTRUMENT_CLASSES = [
     pytest.param(TRex, id="TRex"),

@@ -1,0 +1,76 @@
+LET 'LET'
+
+Params:
+param             value    unit    comment
+----------------  -------  ------  -------------------------------------------
+ei                3.7      meV     incident energy the choppers are phased to
+de                1.1              the source simulates ei / de to ei * de
+ch3_speed         100      Hz      frequency of chopper 3
+ch5_speed         200      Hz      frequency of chopper 5
+ch2_phase         95000    µs      phase of chopper 2
+pha_offset        8e-05    s       time the neutrons of ei leave the moderator
+res               HF               resolution: HR, I or HF
+snout             out              the snout in or out
+monitors_on       1                1 records monitor1 to monitor6
+movable_monitors  0                1 records the monitors at the movable guide
+
+Instrument parameters (McStas):
+name                  value         unit    comment
+--------------------  ------------  ------  -------------------------------------------
+nu_chopper1_disk1     50            Hz      rotation frequency of chopper1_disk1
+delay_chopper1_disk1  0.00938417    s       delay of chopper1_disk1
+nu_chopper1_disk2     50            Hz      rotation frequency of chopper1_disk2
+delay_chopper1_disk2  -0.000603942  s       delay of chopper1_disk2
+nu_chopper2           10            Hz      rotation frequency of chopper2
+delay_chopper2        0.1095        s       delay of chopper2
+nu_chopper3           100           Hz      rotation frequency of chopper3
+delay_chopper3        0.0140446     s       delay of chopper3
+nu_chopper4           100           Hz      rotation frequency of chopper4
+delay_chopper4        0.0186979     s       delay of chopper4
+nu_chopper5_disk1     200           Hz      rotation frequency of chopper5_disk1
+delay_chopper5_disk1  0.0280044     s       delay of chopper5_disk1
+nu_chopper5_disk2     200           Hz      rotation frequency of chopper5_disk2
+delay_chopper5_disk2  0.0255163     s       delay of chopper5_disk2
+monitors_on           1                     1 records monitor1 to monitor6
+movable_monitors      0                     1 records the monitors at the movable guide
+
+Components, in the order of the beam (m, deg):
+name                       component        at              rotated     relative    position
+-------------------------  ---------------  --------------  ----------  ----------  --------------
+origin                     Progress_bar     [0, 0, 0]       [0, 0, 0]   -           [0, 0, 0]
+source                     Commodus_I3      [0, 0, 0]       [0, 0, 0]   origin      [0, 0, 0]
+shutter                    Guide_channeled  [0, 0, 1.68]    [0, 0, 0]   origin      [0, 0, 1.68]
+insert                     Guide_channeled  [0, 0, 3.74]    [0, 0, 0]   origin      [0, 0, 3.74]
+after_insert               Guide_channeled  [0, 0, 6.3]     [0, 0, 0]   origin      [0, 0, 6.3]
+monitor1                   Monitor_nD       [0, 0, 7.827]   [0, 0, 0]   origin      [0, 0, 7.827]
+chopper1_disk1             NXdisk_chopper   [0, 0, 7.828]   [0, 0, 0]   origin      [0, 0, 7.828]
+chopper1_disk2             NXdisk_chopper   [0, 0, 7.838]   [0, 0, 0]   origin      [0, 0, 7.838]
+monitor2                   Monitor_nD       [0, 0, 7.839]   [0, 0, 0]   origin      [0, 0, 7.839]
+between_chop1_and_chop2    Guide_channeled  [0, 0, 7.852]   [0, 0, 0]   origin      [0, 0, 7.852]
+chopper2                   NXdisk_chopper   [0, 0, 8.2]     [0, 0, 0]   origin      [0, 0, 8.2]
+monitor3                   Monitor_nD       [0, 0, 8.201]   [0, 0, 0]   origin      [0, 0, 8.201]
+between_chop2_and_chop3    Guide_channeled  [0, 0, 8.236]   [0, 0, 0]   origin      [0, 0, 8.236]
+chopper3                   NXdisk_chopper   [0, 0, 11.749]  [0, 0, 0]   origin      [0, 0, 11.749]
+monitor4                   Monitor_nD       [0, 0, 11.75]   [0, 0, 0]   origin      [0, 0, 11.75]
+between_chop3_and_chop4    Guide_channeled  [0, 0, 11.765]  [0, 0, 0]   origin      [0, 0, 11.765]
+chopper4                   NXdisk_chopper   [0, 0, 15.664]  [0, 0, 0]   origin      [0, 0, 15.664]
+monitor5                   Monitor_nD       [0, 0, 15.665]  [0, 0, 0]   origin      [0, 0, 15.665]
+between_chop4_and_movable  Guide_channeled  [0, 0, 15.681]  [0, 0, 0]   origin      [0, 0, 15.681]
+movable_front_psd          Monitor_nD       [0, 0, 21.485]  [0, 0, 0]   origin      [0, 0, 21.485]
+movable_front_divergence   Monitor_nD       [0, 0, 21.485]  [0, 0, 0]   origin      [0, 0, 21.485]
+movable_guide              Guide_channeled  [0, 0, 21.489]  [0, 0, 0]   origin      [0, 0, 21.489]
+movable_back_psd           Monitor_nD       [0, 0, 22.372]  [0, 0, 0]   origin      [0, 0, 22.372]
+movable_back_divergence    Monitor_nD       [0, 0, 22.372]  [0, 0, 0]   origin      [0, 0, 22.372]
+funnel                     Guide_channeled  [0, 0, 22.373]  [0, 0, 0]   origin      [0, 0, 22.373]
+chopper5_disk1             NXdisk_chopper   [0, 0, 23.494]  [0, 0, 0]   origin      [0, 0, 23.494]
+chopper5_disk2             NXdisk_chopper   [0, 0, 23.504]  [0, 0, 0]   origin      [0, 0, 23.504]
+monitor6                   Monitor_nD       [0, 0, 23.505]  [0, 0, 0]   origin      [0, 0, 23.505]
+tank_section               Guide_channeled  [0, 0, 23.52]   [0, 0, 0]   origin      [0, 0, 23.52]
+snout                      Guide_channeled  [0, 0, 24.622]  [0, 0, 0]   origin      [0, 0, 24.622]
+sample_pos                 Arm              [0, 0, 25]      [0, 0, 0]   origin      [0, 0, 25]
+sample_psd                 Monitor_nD       [0, 0, 0]       [0, 0, 0]   sample_pos  [0, 0, 25]
+sample_divergence          Monitor_nD       [0, 0, 0]       [0, 0, 0]   sample_pos  [0, 0, 25]
+sample_tof                 Monitor_nD       [0, 0, 0]       [0, 0, 0]   sample_pos  [0, 0, 25]
+sample_energy              Monitor_nD       [0, 0, 0]       [0, 0, 0]   sample_pos  [0, 0, 25]
+detector_arm               Arm              [0, 0, 0]       [0, 90, 0]  sample_pos  [0, 0, 25]
+banana_detector            Monitor_nD       [0, 0, 0]       [0, 0, 0]   sample_pos  [0, 0, 25]

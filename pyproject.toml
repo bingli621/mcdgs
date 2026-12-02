@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "mcdgs"
 version = "0.1.0"
-description = "Monte Carlo simulation of the Direct Geometry Spectrometer (DGS) at the European Spallation Source (ESS). From McStas to S(Q,E)."
+description = "Monte Carlo simulation of the Direct Geometry Spectrometers (DGS) T-Rex and CSPEC at the European Spallation Source (ESS), and LET at ISIS. From McStas to S(Q,E)."
 readme = "README.md"
 license = "BSD-3-Clause"
 requires-python = ">=3.12"

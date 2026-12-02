@@ -1,6 +1,6 @@
 [project]
 site_name = "McDGS"
-site_description = "Monte Carlo simulation of the Direct Geometry Spectrometer (DGS) at the European Spallation Source (ESS). From McStas to S(Q,E)."
+site_description = "Monte Carlo simulation of the Direct Geometry Spectrometers (DGS) T-Rex and CSPEC at the European Spallation Source (ESS), and LET at ISIS. From McStas to S(Q,E)."
 site_author = "Bing Li"
 site_url = "https://bingli621.github.io/mcdgs/"
 repo_url = "https://github.com/bingli621/mcdgs"
@@ -63,6 +63,11 @@ nav = [
     { "Diffraction (powder)" = "instruments/cspec/powder-diffraction.md" },
     { "Powder magnon" = "instruments/cspec/powder-magnon.md" },
   ] },
+  { "LET" = [
+    { "Overview" = "instruments/let/index.md" },
+    { "Technical details" = "instruments/let/details.md" },
+    { "McStas instrument file" = "instruments/let/instr-file.md" },
+  ] },
   { "How-to guides" = [
     { "Run a McStas simulation" = "how-to/run-a-simulation.md" },
     { "Run McStasScript's diagnostics" = "how-to/run-mcstasscript-diagnostics.md" },
@@ -74,6 +79,7 @@ nav = [
     { "Components" = "reference/components.md" },
     { "T-Rex" = "reference/trex.md" },
     { "CSPEC" = "reference/cspec.md" },
+    { "LET" = "reference/let.md" },
     { "Samples" = "reference/samples.md" },
     { "McStas" = "reference/mcstas.md" },
     { "tof" = "reference/tof.md" },

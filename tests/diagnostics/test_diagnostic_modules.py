@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 import mcdgs.diagnostics.cspec as cspec_diagnostics
+import mcdgs.diagnostics.let as let_diagnostics
 import mcdgs.diagnostics.trex as trex_diagnostics
 from mcdgs.core import Instrument
 from mcdgs.diagnostics import docs
@@ -20,7 +21,7 @@ SHARED = {  # used by the diagnostics, not one itself
 ANALYSES = {"mcdgs.diagnostics.trex.elastic_resolution_wavelengths"}
 MODULES = sorted(
     name
-    for package in (trex_diagnostics, cspec_diagnostics)
+    for package in (trex_diagnostics, cspec_diagnostics, let_diagnostics)
     for info in pkgutil.iter_modules(package.__path__)
     if not info.ispkg and (name := f"{package.__name__}.{info.name}") not in SHARED
 )
@@ -68,7 +69,9 @@ def test_docs_runs_every_instrument_without_arguments(monkeypatch):
         lambda command, check: run.append(command) or docs.subprocess.CompletedProcess(command, 0),
     )
     assert docs.main([]) == 0
-    assert len(run) == len(trex_diagnostics.PAGES) + len(cspec_diagnostics.PAGES)
+    assert len(run) == sum(
+        len(p.PAGES) for p in (trex_diagnostics, cspec_diagnostics, let_diagnostics)
+    )
     assert run[0][2] == "mcdgs.diagnostics.trex.overview"
 
 

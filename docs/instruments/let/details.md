@@ -1,0 +1,235 @@
+# Technical details
+
+LET is modeled as
+[LET_vanad.instr](https://github.com/bingli621/md_norm/blob/main/runs/LET_vanad_medium/LET_vanad.instr)
+has it, with its values: every component, in its order and at its place, with the same
+parameters. The beamline is straight: every component is on the beam axis, along z from the
+moderator face. Three things differ in form, not in what McStas computes (see
+[Differences from LET_vanad.instr](#differences)): the choppers are `NXdisk_chopper`, the
+monitors `Monitor_nD`, and the chopper timings are computed in Python. Run in McStas at 10⁹ rays,
+the two models agree on every monitor and on the detector within the statistics.
+
+[LET](index.md) shows the whole model as McStas draws it. [Instrument layout](#instrument-layout)
+lists every component with its position. The code is in
+[`mcdgs.instruments.let`](../../reference/let.md).
+
+## Control parameters
+
+The instrument parameters of LET_vanad.instr, with its defaults.
+
+| Parameter | Default | Meaning |
+| --------- | ------- | ------- |
+| `ei` | 3.7 meV | Incident energy the choppers are phased to. |
+| `de` | 1.1 | The source simulates `ei / de` to `ei * de`. |
+| `ch3_speed` | 100 Hz | Frequency of Chopper 3. |
+| `ch5_speed` | 200 Hz | Frequency of Chopper 5. Chopper 4 turns at half of it, Chopper 1 at a half or a quarter, by `res`. |
+| `ch2_phase` | 95000 µs | Phase of Chopper 2. |
+| `pha_offset` | 80 µs | Time at which the neutrons of `ei` leave the moderator, for Chopper 1, 3, 4 and 5 and the time monitors. |
+| `res` | `HF` | Resolution: `HR`, `I` or `HF`, which set the slit of Chopper 5 and the frequency of Chopper 1. |
+| `snout` | `out` | The snout in or out. |
+| `monitors_on` | 1 | 1 records `monitor1` to `monitor6`. |
+| `movable_monitors` | 0 | 1 records the monitors at the movable guide. |
+
+`monitors_on` and `movable_monitors` reach McStas as they are. The others reach it through the
+frequency and delay of each disk, the band of the source, the limits of the monitors, the slit of
+Chopper 5 and the length of the snout. A new value, through `update_params`, gives each of these
+its new value, and keeps any other change made to the components.
+
+## Instrument layout
+
+`print(let)` lists the control parameters, the McStas instrument parameters they give, and every
+component in the order of the beam. For each component, `at` and `rotated` are its placement in
+the `.instr` file, relative to the component named under `relative`, or to the origin where that
+is `-`. `position` is where it ends up in the lab frame. Lengths are in m and angles in deg.
+
+??? abstract "print(let)"
+
+    ```text
+    --8<-- "docs/instruments/let/figures/overview/let_print.txt"
+    ```
+
+[`mcdgs.diagnostics.let.overview`](../../reference/diagnostics.md) makes the printout, and
+`pixi run docs-diagnostics` runs it.
+
+## Source
+
+`Commodus_I3`, the hydrogen moderator of ISIS target station 2, from its McStas table for LET,
+`Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas`. The table is an MCNP tally of the neutrons
+leaving the moderator toward the beamline: their intensity per energy and emission time, per µA
+of proton current. McStas draws each neutron from it and sends it from the moderator face toward
+the focusing rectangle, the entrance of the shutter.
+
+| Parameter | Value |
+| --------- | ----- |
+| Moderator face | 0.12 m × 0.12 m |
+| Focusing rectangle | 0.04 m × 0.09 m, 1.68 m on |
+| Energy band | `ei / de` to `ei * de`: 3.364 to 4.07 meV at the default |
+| Pulse frequency | 10 Hz, that of target station 2 |
+
+The band is in energy, around `ei`. At 3.7 meV it holds two energy bins of the table, which
+change at 3.594 meV: their time profiles, mixed, are the pulse of the band. tof draws the same
+pulse from the same table (see [`mcdgs.tof.isis`](../../reference/tof.md)).
+
+## Guides
+
+Every section is a `Guide_channeled` of one channel, straight or tapered, with $R_0$ = 0.995,
+$\alpha$ = 4.38 Å and $W$ = 0.003 Å⁻¹ on every side. Up to the movable guide, `m` is 0, which leaves
+the m-values of each pair of sides: 2 on the left and right, 3 on the top and bottom. From the
+movable guide on, `m` = 4 replaces them on every side. Positions are of the entrance, in m;
+widths and heights in mm.
+
+| Section | From, m | Length, m | Width in → out | Height in → out | m sides, top and bottom |
+| ------- | ------- | --------- | -------------- | --------------- | ----------------------- |
+| `shutter` | 1.680 | 1.980 | 40 | 90 | 2, 3 |
+| `insert` | 3.740 | 2.500 | 40 | 90 | 2, 3 |
+| `after_insert` | 6.300 | 1.514 | 40 | 90 | 2, 3 |
+| `between_chop1_and_chop2` | 7.852 | 0.312 | 40 | 90 | 2, 3 |
+| `between_chop2_and_chop3` | 8.236 | 3.499 | 40 | 90 | 2, 3 |
+| `between_chop3_and_chop4` | 11.765 | 3.886 | 40 | 90 | 2, 3 |
+| `between_chop4_and_movable` | 15.681 | 5.800 | 40 | 90 → 63.9 | 2, 3 |
+| `movable_guide` | 21.489 | 0.8813 | 40 → 31.1 | 63.9 → 57.18 | 4 |
+| `funnel` | 22.373 | 1.107 | 31 → 20 | 57.11 → 48.68 | 4 |
+| `tank_section` | 23.520 | 1.1 | 20 | 48.4 → 40 | 4 |
+| `snout` | 24.622 | 0.23 in, 0 out | 20 | 40 | 4 |
+
+Out, the snout is 0 m long, and its entrance, 20 mm by 40 mm, still limits the beam.
+
+## Choppers
+
+Five choppers, by ISIS's names. Chopper 1 and Chopper 5 are pairs of disks 10 mm apart,
+straddling their place: 7.833 m and 23.499 m. Each disk has its slits evenly spaced, the first
+centered on its zero mark.
+
+| Disk | Flight path, m | Slits | Radius, m | Slit height, m | Axle |
+| ---- | -------------- | ----- | --------- | -------------- | ---- |
+| `chopper1_disk1` | 7.828 | 6 of 10.622°, 60° apart | 0.35 | 0.095 | Below |
+| `chopper1_disk2` | 7.838 | 6 of 10.622°, 60° apart | 0.35 | 0.095 | Above |
+| `chopper2` | 8.200 | 1 of 92.569° | 0.6 | 0.107 | Below |
+| `chopper3` | 11.749 | 2 of 8.749°, 180° apart | 0.34 | 0.09 | Below |
+| `chopper4` | 15.664 | 6 of 8.808°, 60° apart | 0.338 | 0.09 | Below |
+| `chopper5_disk1` | 23.494 | 1 of 5.015° (`HF`) | 0.35 | 0.06 | Below |
+| `chopper5_disk2` | 23.504 | 1 of 5.015° (`HF`) | 0.35 | 0.06 | Above |
+
+LET_vanad.instr gives each disk the width of its slits, `xwidth`, where the beam crosses it:
+$r - h/2$ from the axle, for a disk of radius $r$ and slits $h$ high. The angle of the slit is
+the one that chord subtends there,
+
+$$
+\theta_0 = 2 \arcsin \frac{x_\text{width}}{2 (r - h/2)}.
+$$
+
+`res` sets the slit of Chopper 5: 15 mm for `HR`, 20 mm for `I` and 28 mm for `HF`, so 2.686°,
+3.582° and 5.015°. The disks have no beam window: the slit, not a window, sets how wide the beam
+passes. Every disk has a timing jitter of 0.7 µs, and absorbs what passes outside it.
+
+The second disk of each pair has its axle above the beam, the first below. Turning the same way,
+the two cross the beam in opposite directions: they open and close it faster than one disk.
+
+## Chopper timing
+
+Each disk takes its frequency and delay from the McStas instrument parameters `nu_<name>` and
+`delay_<name>`, computed as in LET_vanad.instr:
+
+| Disks | Frequency |
+| ----- | --------- |
+| `chopper1_disk1`, `chopper1_disk2` | `ch5_speed` / 4, or / 2 with `res` `HR`: 50 Hz |
+| `chopper2` | 10 Hz, the source frequency |
+| `chopper3` | `ch3_speed`: 100 Hz |
+| `chopper4` | `ch5_speed` / 2: 100 Hz |
+| `chopper5_disk1`, `chopper5_disk2` | `ch5_speed`: 200 Hz |
+
+Chopper 1, 3, 4 and 5 have the center of a slit on the beam when the neutrons of `ei`, leaving
+the moderator at `pha_offset`, reach them. They fly at $v = 437.393 \sqrt{E_i}$ m/s, with $E_i$
+in meV, McStas's own conversion: 841.343 m/s at 3.7 meV, a wavelength of 4.70 Å. The delay of
+a disk is when its zero mark passes the beam,
+
+$$
+\text{delay} = t_0 + \frac{L}{v} - \frac{\text{phase}}{360° \times \nu},
+$$
+
+with $t_0$ = `pha_offset`, $L$ the flight path, $\nu$ the frequency and phase the angle from the
+center of the first slit to the beam: 0° for a disk with its axle below, 180° for one with its
+axle above. Chopper 2 has its slit on the beam at `ch2_phase` + 14500 µs, 109.5 ms at the
+default, which is 9.5 ms into each 100 ms period.
+
+| Disk | Delay at the default, ms |
+| ---- | ------------------------ |
+| `chopper1_disk1` | 9.3842 |
+| `chopper1_disk2` | −0.6039 |
+| `chopper2` | 109.5 |
+| `chopper3` | 14.0446 |
+| `chopper4` | 18.6979 |
+| `chopper5_disk1` | 28.0044 |
+| `chopper5_disk2` | 25.5163 |
+
+The second disk of each pair is half a turn behind its first, from its axle above the beam: its
+delay is that of LET_vanad.instr less half a period, 10 ms for Chopper 1 and 2.5 ms for
+Chopper 5. Its slit is on the beam at the same time.
+
+The slit edges of each disk reach McStas as an array of their own, declared in the `.instr` file
+as `<name>_slit_edges`. See the [McStas instrument file](instr-file.md).
+
+## Monitors
+
+Each monitor is a `Monitor_nD` that records the same as the monitor of LET_vanad.instr at its
+place, over the same window and bins, and leaves the neutrons unchanged.
+
+| Monitor | At, m | Window, mm | Records | Records when |
+| ------- | ----- | ---------- | ------- | ------------ |
+| `monitor1` | 7.827, before Chopper 1 | 60 × 100 | time, 100 bins | `monitors_on` 1 |
+| `monitor2` | 7.839, after Chopper 1 | 60 × 100 | time, 100 bins | `monitors_on` 1 |
+| `monitor3` | 8.201, after Chopper 2 | 60 × 100 | time, 100 bins | `monitors_on` 1 |
+| `monitor4` | 11.750, after Chopper 3 | 60 × 100 | time, 100 bins | `monitors_on` 1 |
+| `monitor5` | 15.665, after Chopper 4 | 60 × 80 | time, 100 bins | `monitors_on` 1 |
+| `movable_front_psd`, `movable_front_divergence` | 21.485 | 60 × 80 | x, y, 50 × 50; divergence ±3°, 50 × 50 | `movable_monitors` 1 |
+| `movable_back_psd`, `movable_back_divergence` | 22.372 | 60 × 80 | x, y, 100 × 100; divergence ±3°, 50 × 50 | `movable_monitors` 1 |
+| `monitor6` | 23.505, after Chopper 5 | 60 × 60 | time, 100 bins | `monitors_on` 1 |
+| `sample_psd` | 25, before the sample | 40 × 60 | x, y, 100 × 100 | always |
+| `sample_divergence` | 25 | 60 × 60 | divergence ±3°, 50 × 50 | always |
+| `sample_tof` | 25 | 40 × 60 | time, 100 bins | always |
+| `sample_energy` | 25 | 40 × 60 | energy, 100 bins | always |
+
+Each time monitor spans the times the neutrons of the band reach it, from the moderator at
+`pha_offset`: from those of `ei * de` to those of `ei / de`. `sample_tof` spans 1 % either
+side of the arrival of `ei`, and `sample_energy` `ei` less a twelfth of the band to `ei` plus a
+sixth of it, 3.641 to 3.818 meV at the default.
+
+## Sample
+
+The model has no sample unless one is given. That of LET_vanad.instr is
+`vanadium_tube()` in [`mcdgs.instruments.let.samples`](../../reference/let.md): an `Incoherent`
+hollow cylinder 24 mm across and 4 mm high, with walls 0.25 mm thick, of vanadium. It scatters
+in every direction, a neutron interacts with a probability of 0.2, and it absorbs a neutron it
+does not scatter, so the direct beam does not reach the detector. `LET(sample=vanadium_tube())`
+puts it at `sample_pos`, after the monitors there.
+
+## Detector
+
+`banana_detector`, a `Monitor_nD` cylinder 3.5 m around the sample and 4 m high, centered on the
+beam. It spans 5° to 140° from the beam, in 221 pixels across by 136 in height, numbered from 0
+as Mantid does, and lists every neutron that reaches it, with its pixel and time. The arm
+`detector_arm` of LET_vanad.instr, at the sample and turned 90° about y, is kept, though nothing
+is placed on it.
+
+## Differences from LET_vanad.instr { #differences }
+
+What McStas computes is the same; how the file says it differs:
+
+- **Choppers.** Each `DiskChopper` is an `NXdisk_chopper` with the same slits, radius, height,
+  jitter and absorption, and no beam window, as `DiskChopper` has none. LET_vanad.instr turns
+  the second disk of each pair by 180° about the beam; here its `beam_angle` is 180°, which puts
+  its axle above the beam, with its delay half a turn earlier.
+- **Monitors.** Each `TOF_monitor`, `PSD_monitor`, `Divergence_monitor` and `E_monitor` is a
+  `Monitor_nD` over the same window, axis, limits and bins. The time monitors record in s, not
+  µs, and the position monitors in m, not cm.
+- **Timings.** LET_vanad.instr computes the delays, the band and the limits of the monitors in
+  its `INITIALIZE`, from its instrument parameters. Here they are computed in Python from the
+  control parameters, with the same formulas and McStas's own constants, and McStas takes the
+  results. `res` and `snout` must be one of the values of LET_vanad.instr, `HR`, `I` or `HF`, and
+  `in` or `out`.
+- **Names.** In the lower case of McDGS: `chopper1_disk1` for `LET_Chopper1_disk1`, `monitor1`
+  for `Monitor1`, `sample_pos` for the arm `sample`, `tank_section` and `movable_guide` for
+  `tanksection` and `moveable_guide`.
+
+The places of the monitors after a chopper and of the disks of a pair are sums of the distances
+of LET_vanad.instr, such as 8.200 + 0.001 m, rounded to 1 nm.
