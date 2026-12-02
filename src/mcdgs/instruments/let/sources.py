@@ -5,6 +5,7 @@
 The values are those of LET_vanad.instr.
 """
 
+from mcdgs.core import speed_from_energy, speed_from_wavelength
 from mcdgs.core.components import Commodus_I3
 
 TABLE = "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"  # one of McStas's ISIS tables
@@ -43,6 +44,39 @@ def energy_band(ei: float, de: float) -> tuple[float, float]:
     if ei <= 0 or de <= 1:
         raise ValueError(f"ei {ei} meV and de {de}: no band; ei must be positive and de above 1")
     return ei / de, ei * de
+
+
+def wavelength_band(ei: float, de: float) -> tuple[float, float]:
+    """Return the band the source simulates in wavelength, as McStas flies its neutrons.
+
+    The wavelength of a neutron of energy E is that of the speed McStas gives it,
+    ``SE2V √E``, as tof takes it.
+
+    Parameters
+    ----------
+    ei:
+        Incident energy, in meV.
+    de:
+        Factor from ``ei`` to each end of the band, above 1.
+
+    Returns
+    -------
+    :
+        The shortest wavelength, of ``ei * de``, and the longest, of ``ei / de``, in Å.
+
+    Raises
+    ------
+    ValueError
+        If the band is empty, as :func:`energy_band` says.
+
+    Examples
+    --------
+    >>> [round(wavelength, 4) for wavelength in wavelength_band(3.7, 1.1)]
+    [4.4832, 4.9315]
+    """
+    e_min, e_max = energy_band(ei, de)
+    h_over_m_n = speed_from_wavelength(1.0)  # m·Å/s: the speed of a neutron of 1 Å
+    return h_over_m_n / speed_from_energy(e_max), h_over_m_n / speed_from_energy(e_min)
 
 
 def source(e_min: float, e_max: float) -> Commodus_I3:

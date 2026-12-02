@@ -68,7 +68,8 @@ the focusing rectangle, the entrance of the shutter.
 
 The band is in energy, around `ei`. At 3.7 meV it holds two energy bins of the table, which
 change at 3.594 meV: their time profiles, mixed, are the pulse of the band. tof draws the same
-pulse from the same table (see [`mcdgs.tof.isis`](../../reference/tof.md)).
+pulse from the same table (see [`mcdgs.tof.isis`](../../reference/tof.md)), and [Source](source.md)
+compares the two at the entrance of the shutter.
 
 ## Guides
 

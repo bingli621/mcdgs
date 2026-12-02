@@ -1,0 +1,134 @@
+# Source
+
+`LETSource`, in
+[`mcdgs.diagnostics.let.source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/let/source.py),
+compares McStas and [tof](../../how-to/simulate-the-choppers-with-tof.md) at the entrance of the
+shutter, the first optics of LET. Nothing stands between the moderator and that point, so the two
+should see the same pulse there.
+
+Both draw it from the same table: the McStas table of the hydrogen moderator of ISIS target
+station 2 for LET, an MCNP tally of the neutrons leaving it, per energy and emission time. McStas
+draws each neutron from it with `Commodus_I3`. tof has no pulse of ISIS, so
+[`mcdgs.tof.isis`](../../reference/tof.md) reads the same table and gives tof the distribution
+`Commodus_I3` draws from: each energy bin of the band by its intensity, its own time profile, and
+the energies within it as McStas draws them.
+
+## The setup
+
+It is the smallest LET: three components and no McStas instrument parameters.
+
+| Component | What it is |
+| --------- | ---------- |
+| `origin` | The origin, the moderator face. |
+| `source` | The source of `LET`, `Commodus_I3` with its table, aimed at the entrance of the shutter. Its band is `ei / de` to `ei * de`, as in `LET`. |
+| `source_monitor` | A `Monitor_nD` that is the entrance of the shutter, 1.68 m from the moderator, 40 mm wide and 90 mm high: the focusing rectangle of the source. |
+
+The monitor records one 2D map of time against wavelength. Its wavelength axis is the band, in
+100 bins. Its time axis runs from the fastest neutron of the band, leaving at once, to the
+slowest, leaving 3.2 ms late, in bins of 20 µs: the moderator emits 99.9 % of its neutrons within
+3.2 ms. The monitor has `restore_neutron=1`, so it does not change the beam.
+
+`LETSource` has the two control parameters of `LET` that set its source, `ei` and `de`. It is
+defined like any instrument of mcdgs: a parameters class, then an `Instrument` subclass that
+creates its components in beam order, with their positions.
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/let/source.py:instrument"
+```
+<!-- fmt:on -->
+
+## Running both models
+
+The same `LETSource` object runs in McStas and in tof. McStasScript writes the instrument file,
+and McStas runs it and saves the monitor in its run folder:
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/let/source.py:run_mcstas"
+```
+<!-- fmt:on -->
+
+tof builds its model from the same components: the `Commodus_I3` becomes a tof source of the
+pulse of its table, at 10 Hz, at the moderator face, where McStas emits its neutrons; the
+`Monitor_nD` becomes a detector named `source_monitor`, 1.68 m on. `read_mcstas_maps` reads the
+map of McStas in n/s per bin and `read_tof_maps` counts the tof neutrons on the same bins:
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/let/source.py:run_tof"
+```
+<!-- fmt:on -->
+
+## Counts, intensity and error bars
+
+McStas sets the weights of its rays itself; each tof neutron has weight 1. tof takes its weight
+from McStas: the scale, the McStas total over the tof total, is the intensity each tof neutron
+stands for. Scaled, tof has the level of McStas, and the shape in time and wavelength of its own
+model: the comparison is of shapes, not of absolute flux. A bin of $N$ neutrons has the Poisson
+error $\sqrt{N}$. [Source of T-Rex](../trex/source.md#counts-and-intensity) explains both in full.
+
+The intensities of `Commodus_I3` are per µA of proton current, `beamcurrent` = 1: the figures
+give n/s at 1 µA.
+
+## The figures
+
+`main` runs both models with the same seed, 1e6 neutrons in each, reads each monitor on the same
+bins, and uses the functions of
+[`mcdgs.diagnostics.compare`](../../reference/diagnostics.md#mcdgs.diagnostics.compare) to scale
+tof, print the means and draw the figure. Run as a module, it makes two figures,
+`let_source_ei_3.7meV.png` and `let_source_1_to_10A.png`, in
+`mcdgs_workspace/results/let_source/`, or in the folder given with `--out`. Each has two rows:
+
+- **Top:** the time and wavelength map of McStas and of tof, side by side on one color scale.
+- **Bottom:** the wavelength spectrum, summed over time, and the time profile, summed over
+  wavelength, of both models on the same axes, with their error bars.
+
+### The band of LET at its default ei
+
+![McStas and tof at the entrance of the shutter of LET, over the band of ei = 3.7 meV: time and wavelength maps, the wavelength spectrum and the time profile](figures/source/let_source_ei_3.7meV.png)
+
+`ei` = 3.7 meV and `de` = 1.1, the defaults of `LET`: 3.364 to 4.07 meV, 4.483 to 4.932 Å. The
+total at the entrance of the shutter is 3.60e7 n/s, so each tof neutron stands for 36.0 n/s.
+
+| | McStas | tof |
+| --- | --- | --- |
+| Mean time | 2.345 ms | 2.344 ms |
+| Mean wavelength | 4.698 Å | 4.698 Å |
+
+The two models agree within their error bars. A neutron of 4.70 Å flies the 1.68 m in 2.00 ms,
+so the pulse adds 0.35 ms on average. The moderator emits most at 95 µs, and at half that or more
+from 38 to 163 µs; then the pulse decays slowly: half of the neutrons leave within 0.2 ms, but
+1 % after 2 ms. The spectrum falls by a quarter over the band.
+
+The table has two energy bins in this band, which meet at 3.594 meV, 4.771 Å. Each has its own
+time profile, and within a bin the time does not depend on the energy: the faint step across the
+map at 4.77 Å is where they meet, in both models alike.
+
+### From 1 to 10 Å
+
+![McStas and tof at the entrance of the shutter of LET, from 1 to 10 Å](figures/source/let_source_1_to_10A.png)
+
+A band of most of the wavelengths LET uses: `ei` = 8.18 meV and `de` = 10, which make it
+0.818 to 81.8 meV, 1 to 10 Å. The total is 7.04e8 n/s, so each tof neutron stands for 704 n/s.
+
+| | McStas | tof |
+| --- | --- | --- |
+| Mean time | 1.776 ms | 1.775 ms |
+| Mean wavelength | 3.471 Å | 3.471 Å |
+
+The two models agree within their error bars here too. The spectrum of the hydrogen moderator
+peaks at 2.5 Å, falls twentyfold by 8 Å, and rises again below 1.4 Å toward the thermal neutrons.
+In time, each wavelength arrives along the line of its flight time, with the long tail of the
+pulse behind it. The table has 12 energy bins in this band, which make small steps along the
+band of the map.
+
+The pulse is short against that of the ESS moderator, 2.86 ms long: at half its height or more
+it lasts 0.12 ms, though its tail runs on for ms.
+
+The figures need McStas, so they are not made with the site: `pixi run docs-diagnostics` makes
+them again, with the other files of the LET pages. To make both yourself, run:
+
+```bash
+pixi run python -m mcdgs.diagnostics.let.source
+```

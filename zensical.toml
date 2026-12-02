@@ -67,6 +67,7 @@ nav = [
     { "Overview" = "instruments/let/index.md" },
     { "Technical details" = "instruments/let/details.md" },
     { "McStas instrument file" = "instruments/let/instr-file.md" },
+    { "Source" = "instruments/let/source.md" },
   ] },
   { "How-to guides" = [
     { "Run a McStas simulation" = "how-to/run-a-simulation.md" },
