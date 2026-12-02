@@ -1,10 +1,15 @@
 """The neutron sources: the ESS butterfly moderator, and the moderators of ISIS."""
 
+import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from .base import Component
 
+# the pulse frequency of each ISIS target station, in Hz: TS1 takes 4 of the 5 pulses of the
+# 50 Hz synchrotron, TS2 the fifth
+ISIS_FREQUENCIES = {"TS1": 40.0, "TS2": 10.0}
 ESS_SOURCE_FREQUENCY = 14  # Hz, the pulse frequency
 ESS_SOURCE_LENGTH = 3.5e-3  # s, the pulse length
 # the widest band the source simulates: the band is clipped to it
@@ -193,3 +198,27 @@ class Commodus_I3(Component):
     modZsize: float = 0.12
     xw: float = 0.094
     yh: float = 0.094
+
+    @property
+    def target_station(self) -> str:
+        """The ISIS target station of the table, ``"TS1"`` or ``"TS2"``, from its file name.
+
+        Raises
+        ------
+        ValueError
+            If the file name of ``Face`` names neither target station, or both.
+        """
+        stations = set(re.findall(r"TS[12](?!\d)", Path(self.Face).name))
+        if len(stations) != 1:
+            raise ValueError(
+                f"{self.name}: the table {self.Face!r} names no one target station, TS1 or TS2"
+            )
+        return stations.pop()
+
+    @property
+    def frequency(self) -> float:
+        """Pulse frequency in Hz, of :attr:`target_station`, for an instrument's choppers.
+
+        It is read only, and no McStas parameter: McStas does not know it.
+        """
+        return ISIS_FREQUENCIES[self.target_station]

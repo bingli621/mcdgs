@@ -24,6 +24,7 @@ from scippneutron.chopper.disk_chopper import DiskChopper
 from scippneutron.tof.chopper_cascade import Chopper, FrameSequence
 
 from mcdgs.core import Instrument, evaluate, speed_from_wavelength
+from mcdgs.core.components import ESS_butterfly
 
 from .builder import beamline, get_choppers
 
@@ -62,8 +63,13 @@ def chopper_cascade(
     ValueError
         If the instrument has no ``ESS_butterfly`` or ``Polygon_ESS_butterfly``, or more than
         one; if a chopper is parked; or if the pulse ends before it starts.
+    TypeError
+        If the source is the ISIS moderator ``Commodus_I3``, which has no band in Å nor pulse
+        length yet.
     """
     source, _ = beamline(instrument)
+    if not isinstance(source, ESS_butterfly):
+        raise TypeError(f"{instrument.name}: no acceptance diagram of a {source.component_name}")
     params = instrument.numeric_instr_params()
     l_min = float(evaluate(source.Lmin, params) if wavelength_min is None else wavelength_min)
     l_max = float(evaluate(source.Lmax, params) if wavelength_max is None else wavelength_max)

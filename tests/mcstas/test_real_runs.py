@@ -13,6 +13,7 @@ import scipp as sc
 from mcdgs.core import InstrParam, Instrument, param
 from mcdgs.core.components import (
     Arm,
+    Commodus_I3,
     ESS_butterfly,
     Monitor_nD,
     NXdisk_chopper,
@@ -28,6 +29,8 @@ from mcdgs.mcstas import (
     read_mcstas_maps,
     read_pixels,
 )
+from mcdgs.reduction.binning import monitor_bins
+from mcdgs.tof import build_tof, read_tof_maps
 
 pytestmark = pytest.mark.skipif(shutil.which("mcrun") is None, reason="McStas is not on the PATH")
 
@@ -231,3 +234,62 @@ def test_trex_runs_through_with_its_choppers_turning(tmp_path, mode):
     trex.update_params(mode=mode)
     run = Simulation(trex, Workspace(tmp_path)).run(ncount=1e3, seed=1, mpi=None)
     assert run.data_file.is_file()
+
+
+@dataclass(frozen=True)
+class _NoParams:
+    pass
+
+
+class _Let(Instrument):
+    """The moderator of LET at 3.7 meV, and two monitors 1 m on.
+
+    A pencil beam, from a 1 mm moderator through a 1 mm window: the neutrons fly straight along
+    the beam, as in tof. Those of the moderator of LET, 12 cm by 12 cm, through its window of
+    4 cm by 9 cm 1.68 m on, fly about 0.06 % further, which makes the fastest arrive 4 % fewer in
+    the first 0.1 ms.
+    """
+
+    params_class = _NoParams
+    name = "let_moderator"
+
+    def __init__(self, params=None):
+        super().__init__(params)
+        self.origin = Progress_bar()
+        self.source = Commodus_I3(
+            Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas",
+            E0=3.7 / 1.1,
+            E1=3.7 * 1.1,
+            dist=1.68,
+            modXsize=0.001,
+            modZsize=0.001,
+            xw=0.001,
+            yh=0.001,
+        )
+        self.sample_pos = Arm(at=[0, 0, 1])
+        for name, options in [
+            ("wavelength_monitor", "lambda limits=[4.48 4.94] bins=23"),
+            ("time_monitor", "time limits=[0.0011 0.0041] bins=30"),
+        ]:
+            monitor = Monitor_nD(
+                xwidth=1, yheight=1, options=options, restore_neutron=1, at=[0, 0, 1]
+            )
+            setattr(self, name, monitor)
+
+
+def test_the_tof_pulse_of_an_isis_moderator_is_the_one_mcstas_draws(tmp_path):
+    let = _Let()
+    run = Simulation(let, Workspace(tmp_path)).run(ncount=1e6, seed=2, mpi=None)
+    tof_run = build_tof(let, neutrons=1_000_000, seed=2).run()
+    for name in ("wavelength_monitor", "time_monitor"):
+        bins = {name: monitor_bins(getattr(let, name).bin_limits)}
+        mcstas = read_mcstas_maps(run, bins)[name]
+        counted = read_tof_maps(tof_run, bins)[name]
+        # the shapes, each over its own sum, against the errors of both
+        mcstas_sum, tof_sum = mcstas.sum().value, counted.sum().value
+        difference = counted.values / tof_sum - mcstas.values / mcstas_sum
+        error = np.sqrt(counted.variances / tof_sum**2 + mcstas.variances / mcstas_sum**2)
+        z = difference / error
+        # over seeds, 0.8 to 1.4 for either; 1.9 once, with a tof sample of seed 1
+        assert np.mean(z**2) < 1.6, name
+        assert np.abs(z).max() < 4, name

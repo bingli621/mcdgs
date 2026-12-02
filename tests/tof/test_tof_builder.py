@@ -8,6 +8,7 @@ import tof
 from mcdgs.core import InstrParam, Instrument, evaluate, speed_from_wavelength
 from mcdgs.core.components import (
     Arm,
+    Commodus_I3,
     ESS_butterfly,
     Guide_gravity,
     Monitor_nD,
@@ -146,14 +147,18 @@ def test_an_instrument_without_monitors_gives_no_detectors():
     assert not build_tof(beamline, neutrons=1000).detectors
 
 
-@pytest.mark.parametrize("n_sources", [0, 2])
-def test_the_instrument_needs_one_source(n_sources):
+@pytest.mark.parametrize(
+    "second_source",
+    [None, ESS_butterfly(Lmin=1, Lmax=2), Commodus_I3(E0=1, E1=2)],
+    ids=["none", "ESS_butterfly", "Commodus_I3"],
+)
+def test_the_instrument_needs_one_source(second_source):
     beamline = _Beamline()
-    if n_sources == 0:
+    if second_source is None:
         beamline.source = None
     else:
-        beamline.second_source = ESS_butterfly(Lmin=1, Lmax=2)
-    with pytest.raises(ValueError, match="tof needs one ESS_butterfly or Polygon_ESS_butterfly"):
+        beamline.second_source = second_source
+    with pytest.raises(ValueError, match="tof needs one source, ESS_butterfly, Polygon_ESS_butt"):
         build_tof(beamline)
 
 

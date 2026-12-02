@@ -8,7 +8,7 @@ The time-distance diagnostic of each instrument gives its own control parameters
 from collections.abc import Sequence
 
 from mcdgs.core import Instrument, evaluate
-from mcdgs.core.components import NXdisk_chopper
+from mcdgs.core.components import ESS_butterfly, NXdisk_chopper
 from mcdgs.diagnostics import cli
 from mcdgs.tof import beamline
 
@@ -48,8 +48,15 @@ def parameters_table(
     -------
     :
         The tables, separated by blank lines.
+
+    Raises
+    ------
+    TypeError
+        If the source is the ISIS moderator ``Commodus_I3``, which has no band in Å yet.
     """
     source, after_source = beamline(instrument)
+    if not isinstance(source, ESS_butterfly):
+        raise TypeError(f"{instrument.name}: no table of the band of a {source.component_name}")
     params = instrument.numeric_instr_params()
     lmin = float(evaluate(source.Lmin, params))
     lmax = float(evaluate(source.Lmax, params))

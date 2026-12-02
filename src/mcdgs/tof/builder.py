@@ -4,8 +4,8 @@ tof follows each neutron along a single flight path from the source, through the
 the detectors. It has no optics: guides, benders and slits transmit everything. So the builder
 takes only the components tof understands, by type:
 
-- the ``ESS_butterfly``, or the ``Polygon_ESS_butterfly`` that extends it, becomes the
-  :class:`tof.Source`, which must be the only source;
+- the ``ESS_butterfly``, or the ``Polygon_ESS_butterfly`` that extends it, or the ISIS
+  moderator ``Commodus_I3``, becomes the :class:`tof.Source`, which must be the only source;
 - each ``NXdisk_chopper`` becomes a :class:`tof.Chopper`, through scippneutron's
   :class:`DiskChopper` (:func:`disk_chopper`), as both follow NeXus;
 - each ``Monitor_nD`` that histograms, a monitor, becomes a :class:`tof.Detector`, which records
@@ -36,6 +36,8 @@ which scippneutron can draw and :mod:`.acceptance` follows the pulse through.
 The source: tof has a pulse of the ESS moderator for each instrument, sampled at its beam port.
 The builder takes the one of the moderator's beam port, named by its ``sector`` and
 ``beamline`` (``"W7"``); a beam port it does not know gets tof's standard ESS pulse, ``"ess"``.
+tof has no pulse of ISIS: a ``Commodus_I3`` gets the one it draws from its own table, from
+:func:`.isis.isis_source`, at 0 m where McStas emits it.
 
 Distances: a component's distance is the straight line from the source to its position
 (:meth:`.Instrument.positions`). For T-Rex this is within 1 mm of the path along the curved
@@ -52,8 +54,17 @@ import tof
 from scippneutron.chopper.disk_chopper import DiskChopper
 
 from mcdgs.core import Instrument, evaluate
-from mcdgs.core.components import Component, ESS_butterfly, Monitor_nD, NXdisk_chopper
+from mcdgs.core.components import (
+    Commodus_I3,
+    Component,
+    ESS_butterfly,
+    Monitor_nD,
+    NXdisk_chopper,
+)
+from mcdgs.tof.isis import isis_source
 from mcdgs.tof.sample import inelastic_sample
+
+Source = ESS_butterfly | Commodus_I3  # the sources tof takes; Polygon_ESS_butterfly extends one
 
 # tof's pulse of the ESS moderator by beam port, ``sector`` and ``beamline``; else ``"ess"``
 TOF_SOURCES = {"W7": "ess-trex", "W3": "ess-cspec"}
@@ -164,8 +175,8 @@ def get_choppers(instrument: Instrument) -> dict[str, DiskChopper]:
     Raises
     ------
     ValueError
-        If the instrument has no ``ESS_butterfly`` or ``Polygon_ESS_butterfly``, or more than
-        one; or if a chopper is parked.
+        If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
+        ``Commodus_I3``, or more than one; or if a chopper is parked.
     """
     _, after_source = beamline(instrument)
     params = instrument.numeric_instr_params()
@@ -207,27 +218,15 @@ def build_tof(
     Raises
     ------
     ValueError
-        If the instrument has no ``ESS_butterfly`` or ``Polygon_ESS_butterfly``, or more than
-        one; if a chopper is parked; if the components of the detector are not all as far
+        If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
+        ``Commodus_I3``, or more than one; if a chopper is parked; if the components of the detector are not all as far
         from the sample, or not relative to a component after the source; or if a file of an
         ``Isotropic_Sqw`` is not an S(q, w) or a powder file.
     """
     source, after_source = beamline(instrument)
     distances = {name: distance for name, _, distance in after_source}
     params = instrument.numeric_instr_params()
-    # the pulse of the moderator's beam port, else tof's standard ESS pulse, where tof sampled
-    # it. cold_frac, yheight, the focusing and the performance factors are not used
-    model = tof.Model(
-        source=tof.Source(
-            facility=TOF_SOURCES.get(f"{source.sector}{source.beamline}", "ess"),
-            neutrons=neutrons,
-            pulses=n_pulses,
-            frequency=sc.scalar(float(source.frequency), unit="Hz"),
-            wmin=sc.scalar(float(evaluate(source.Lmin, params)), unit="angstrom"),
-            wmax=sc.scalar(float(evaluate(source.Lmax, params)), unit="angstrom"),
-            seed=seed,
-        )  # type: ignore
-    )
+    model = tof.Model(source=_tof_source(source, params, neutrons, n_pulses, seed))
     detector: float | None = None  # where the detector is, once its first component is found
     for name, component, distance in after_source:
         match component:
@@ -260,9 +259,28 @@ def build_tof(
     return model
 
 
+def _tof_source(
+    source: Source, params: dict[str, float], neutrons: int, n_pulses: int, seed: int | None
+) -> tof.Source:  # type: ignore
+    """Return the tof source of an instrument's source, at its current parameters."""
+    if isinstance(source, Commodus_I3):
+        return isis_source(source, params, neutrons=neutrons, pulses=n_pulses, seed=seed)
+    # the pulse of the moderator's beam port, else tof's standard ESS pulse, where tof sampled
+    # it. cold_frac, yheight, the focusing and the performance factors are not used
+    return tof.Source(
+        facility=TOF_SOURCES.get(f"{source.sector}{source.beamline}", "ess"),
+        neutrons=neutrons,
+        pulses=n_pulses,
+        frequency=sc.scalar(float(source.frequency), unit="Hz"),
+        wmin=sc.scalar(float(evaluate(source.Lmin, params)), unit="angstrom"),
+        wmax=sc.scalar(float(evaluate(source.Lmax, params)), unit="angstrom"),
+        seed=seed,
+    )  # type: ignore
+
+
 def beamline(
     instrument: Instrument,
-) -> tuple[ESS_butterfly, list[tuple[str, Component, float]]]:
+) -> tuple[Source, list[tuple[str, Component, float]]]:
     """Return the source of an instrument and the components after it, with their distances.
 
     Parameters
@@ -279,15 +297,17 @@ def beamline(
     Raises
     ------
     ValueError
-        If the instrument has no ``ESS_butterfly`` or ``Polygon_ESS_butterfly``, or more than
-        one.
+        If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
+        ``Commodus_I3``, or more than one.
     """
     components = instrument.components
-    sources = {name: c for name, c in components.items() if isinstance(c, ESS_butterfly)}
+    sources = {
+        name: c for name, c in components.items() if isinstance(c, ESS_butterfly | Commodus_I3)
+    }
     if len(sources) != 1:
         raise ValueError(
-            f"{instrument.name}: tof needs one ESS_butterfly or Polygon_ESS_butterfly, "
-            f"found {list(sources)}"
+            f"{instrument.name}: tof needs one source, ESS_butterfly, Polygon_ESS_butterfly or "
+            f"Commodus_I3, found {list(sources)}"
         )
     ((source_name, source),) = sources.items()
     after_source = list(components)[list(components).index(source_name) + 1 :]
