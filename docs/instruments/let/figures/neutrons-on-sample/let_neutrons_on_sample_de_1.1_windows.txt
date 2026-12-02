@@ -1,0 +1,3 @@
+| Sub-pulse | λi | Ei | At the sample | Window opens | Elastic | Window closes | To the next |
+| --------- | -- | -- | ------------- | ------------ | ------- | ------------- | ----------- |
+| 0 | 4.7013 Å | 3.701 meV | 29.790 ms | 32.890 ms | 33.949 ms | 39.090 ms | |

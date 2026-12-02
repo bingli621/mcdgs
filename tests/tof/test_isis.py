@@ -8,7 +8,8 @@ import scipp as sc
 
 from mcdgs.core import SE2V, Instrument, speed_from_wavelength
 from mcdgs.core.components import Arm, Commodus_I3, Monitor_nD, Progress_bar
-from mcdgs.tof import beamline, build_tof
+from mcdgs.diagnostics.time_distance import parameters_table
+from mcdgs.tof import beamline, build_tof, wavelength_band
 from mcdgs.tof.acceptance import chopper_cascade
 from mcdgs.tof.isis import (
     band_energies,
@@ -225,6 +226,28 @@ def test_the_same_seed_gives_the_same_isis_source(isis):
     assert sc.identical(first.data, second.data)
 
 
-def test_the_acceptance_diagram_does_not_take_an_isis_moderator_yet(isis):
-    with pytest.raises(TypeError, match="no acceptance diagram of a Commodus_I3"):
+def test_the_band_of_an_isis_moderator_is_that_of_the_speeds_mcstas_gives_its_energies(isis):
+    source, _ = beamline(isis)
+    l_min, l_max = wavelength_band(source, isis.numeric_instr_params())
+    h_over_m_n = speed_from_wavelength(1.0)
+    assert l_min == pytest.approx(h_over_m_n / (SE2V * np.sqrt(4.0)), rel=1e-12)
+    assert l_max == pytest.approx(h_over_m_n / (SE2V * np.sqrt(2.0)), rel=1e-12)
+
+
+def test_the_acceptance_diagram_of_an_isis_moderator_needs_the_end_of_its_pulse(isis):
+    with pytest.raises(ValueError, match="Commodus_I3 has no pulse length, give time_max"):
         chopper_cascade(isis)
+    frames, names = chopper_cascade(isis, time_max=0.001)
+    assert names == ["source"]  # no choppers
+    band = frames.frames[0].subframes[0].wavelength.to(unit="angstrom").values
+    assert [band.min(), band.max()] == pytest.approx(
+        list(wavelength_band(isis.source, isis.numeric_instr_params()))
+    )
+
+
+def test_the_table_of_a_time_distance_diagram_names_the_isis_pulse_and_its_band(isis):
+    table = parameters_table(
+        isis, [], neutrons=1000, seed=1, n_pulses=1, visible_rays=10, blocked_rays=10
+    )
+    assert "ISIS pulse of target station 2, from `TS2.mcstas`, at 10 Hz" in table
+    assert "4.522 to 6.395 Å" in table  # 4 and 2 meV

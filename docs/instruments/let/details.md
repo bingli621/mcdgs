@@ -3,11 +3,14 @@
 LET is modeled as
 [LET_vanad.instr](https://github.com/bingli621/md_norm/blob/main/runs/LET_vanad_medium/LET_vanad.instr)
 has it, with its values: every component, in its order and at its place, with the same
-parameters. The beamline is straight: every component is on the beam axis, along z from the
-moderator face. Three things differ in form, not in what McStas computes (see
+parameters. One default differs: the source simulates the widest band, 0.1 to 10 Å, where
+LET_vanad.instr simulates the band of one incident energy (see [Source](#source)). The beamline
+is straight: every component is on the beam axis, along z from the moderator face. Three things
+differ in form, not in what McStas computes (see
 [Differences from LET_vanad.instr](#differences)): the choppers are `NXdisk_chopper`, the
-monitors `Monitor_nD`, and the chopper timings are computed in Python. Run in McStas at 10⁹ rays,
-the two models agree on every monitor and on the detector within the statistics.
+monitors `Monitor_nD`, and the chopper timings are computed in Python. Run in McStas at 10⁹ rays
+with `de` = 1.1, the two models agree on every monitor and on the detector within the
+statistics.
 
 [LET](index.md) shows the whole model as McStas draws it. [Instrument layout](#instrument-layout)
 lists every component with its position. The code is in
@@ -20,7 +23,7 @@ The instrument parameters of LET_vanad.instr, with its defaults.
 | Parameter | Default | Meaning |
 | --------- | ------- | ------- |
 | `ei` | 3.7 meV | Incident energy the choppers are phased to. |
-| `de` | 1.1 | The source simulates `ei / de` to `ei * de`. |
+| `de` | `None` | The source simulates `ei / de` to `ei * de`. `None` is the widest band, 0.1 to 10 Å; LET_vanad.instr has 1.1. |
 | `ch3_speed` | 100 Hz | Frequency of Chopper 3. |
 | `ch5_speed` | 200 Hz | Frequency of Chopper 5. Chopper 4 turns at half of it, Chopper 1 at a half or a quarter, by `res`. |
 | `ch2_phase` | 95000 µs | Phase of Chopper 2. |
@@ -63,13 +66,19 @@ the focusing rectangle, the entrance of the shutter.
 | --------- | ----- |
 | Moderator face | 0.12 m × 0.12 m |
 | Focusing rectangle | 0.04 m × 0.09 m, 1.68 m on |
-| Energy band | `ei / de` to `ei * de`: 3.364 to 4.07 meV at the default |
+| Energy band | 0.1 to 10 Å, 0.818 to 8180 meV, at the default `de`, `None`; `ei / de` to `ei * de` with a number |
 | Pulse frequency | 10 Hz, that of target station 2 |
 
-The band is in energy, around `ei`. At 3.7 meV it holds two energy bins of the table, which
-change at 3.594 meV: their time profiles, mixed, are the pulse of the band. tof draws the same
-pulse from the same table (see [`mcdgs.tof.isis`](../../reference/tof.md)), and [Source](source.md)
-compares the two at the entrance of the shutter.
+With `de` `None`, the default, the source simulates the widest band, 0.1 to 10 Å, as T-Rex and
+CSPEC do: every incident energy the choppers pass within it reaches the sample, six at the
+default `ei` (see [Choppers](choppers.md#acceptance-diagrams)). The energies are those McStas
+gives the neutrons of 10 and 0.1 Å, from their speed. LET_vanad.instr has `de` = 1.1, a band in
+energy around `ei`, which holds the one incident energy `ei`: 3.364 to 4.07 meV at 3.7 meV. It
+holds two energy bins of the table, which change at 3.594 meV: their time profiles, mixed, are the
+pulse of the band.
+
+tof draws the same pulse from the same table (see [`mcdgs.tof.isis`](../../reference/tof.md)), and
+[Source](source.md) compares the two at the entrance of the shutter.
 
 ## Guides
 
@@ -170,6 +179,9 @@ Chopper 5. Its slit is on the beam at the same time.
 The slit edges of each disk reach McStas as an array of their own, declared in the `.instr` file
 as `<name>_slit_edges`. See the [McStas instrument file](instr-file.md).
 
+[Choppers](choppers.md) draws each disk and the acceptance diagrams of the cascade, and
+[Time-distance diagram](time-distance.md) follows the neutrons through it.
+
 ## Monitors
 
 Each monitor is a `Monitor_nD` that records the same as the monitor of LET_vanad.instr at its
@@ -191,9 +203,14 @@ place, over the same window and bins, and leaves the neutrons unchanged.
 | `sample_energy` | 25 | 40 × 60 | energy, 100 bins | always |
 
 Each time monitor spans the times the neutrons of the band reach it, from the moderator at
-`pha_offset`: from those of `ei * de` to those of `ei / de`. `sample_tof` spans 1 % either
-side of the arrival of `ei`, and `sample_energy` `ei` less a twelfth of the band to `ei` plus a
-sixth of it, 3.641 to 3.818 meV at the default.
+`pha_offset`: from those of the shortest wavelength to those of the longest. `sample_tof` spans
+1 % either side of the arrival of `ei`.
+
+`sample_energy` spans the whole band at the default `de`, `None`: 0.818 to 8180 meV, in bins of
+82 meV. With a number for `de`, it spans `ei` less a twelfth of the band to `ei` plus a sixth of
+it, as LET_vanad.instr: 3.641 to 3.818 meV at `de` = 1.1. That frames the sub-pulse the choppers
+pass, 3.670 to 3.785 meV, which reaches further above `ei` than below: the neutrons that leave the
+moderator later pass the choppers only if they are faster.
 
 ## Sample
 
@@ -214,7 +231,7 @@ is placed on it.
 
 ## Differences from LET_vanad.instr { #differences }
 
-What McStas computes is the same; how the file says it differs:
+With `de` = 1.1, what McStas computes is the same; how the file says it differs:
 
 - **Choppers.** Each `DiskChopper` is an `NXdisk_chopper` with the same slits, radius, height,
   jitter and absorption, and no beam window, as `DiskChopper` has none. LET_vanad.instr turns
@@ -228,6 +245,9 @@ What McStas computes is the same; how the file says it differs:
   control parameters, with the same formulas and McStas's own constants, and McStas takes the
   results. `res` and `snout` must be one of the values of LET_vanad.instr, `HR`, `I` or `HF`, and
   `in` or `out`.
+- **The band of the source.** `de` defaults to `None`, the widest band, 0.1 to 10 Å, where
+  LET_vanad.instr has 1.1; with `None`, `sample_energy` spans the whole band. With `de` = 1.1,
+  the model is that of LET_vanad.instr.
 - **Names.** In the lower case of McDGS: `chopper1_disk1` for `LET_Chopper1_disk1`, `monitor1`
   for `Monitor1`, `sample_pos` for the arm `sample`, `tank_section` and `movable_guide` for
   `tanksection` and `moveable_guide`.

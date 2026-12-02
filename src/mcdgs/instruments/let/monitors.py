@@ -12,13 +12,15 @@ and bins, and the neutron left unchanged.
   the position, and the divergence within ±3°. They record when ``movable_monitors`` is 1;
 - at the sample position, before the sample: the position, the divergence, the time of arrival
   within 1 % of that of ``ei``, and the energy, ``E_monitor``, from ``ei`` less a twelfth of the
-  band to ``ei`` plus a sixth of it. They always record.
+  band to ``ei`` plus a sixth of it, or the whole band with ``de`` ``None``
+  (:func:`sample_energy_limits`). They always record.
 """
 
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import Monitor_nD
 
 from .layout import CH1_5_HALFGAP, L_CH1, L_CH2, L_CH3, L_CH4, L_CH5, SMIDGE, distance
+from .sources import energy_band
 
 TIME_BINS = 100  # of every time monitor
 ENERGY_BINS = 100  # of the energy monitor
@@ -178,8 +180,41 @@ def _sample_monitor(name: str, width: float, height: float, options: str) -> Mon
     )
 
 
+def sample_energy_limits(ei: float, de: float | None) -> tuple[float, float]:
+    """Return the energies the energy monitor at the sample spans.
+
+    LET_vanad.instr spans ``ei`` less a twelfth of the band to ``ei`` plus a sixth of it: the
+    sub-pulse the choppers pass, which reaches further above ``ei`` than below. With ``de``
+    ``None`` the band is the widest one, and the monitor spans all of it.
+
+    Parameters
+    ----------
+    ei:
+        Incident energy, in meV.
+    de:
+        Factor from ``ei`` to each end of the band of the source, or ``None`` for the widest band.
+
+    Returns
+    -------
+    :
+        The lowest and the highest energy, in meV.
+
+    Examples
+    --------
+    >>> [round(e, 4) for e in sample_energy_limits(3.7, 1.1)]
+    [3.6411, 3.8177]
+    >>> [round(e, 3) for e in sample_energy_limits(3.7, None)]
+    [0.818, 8180.42]
+    """
+    e_min, e_max = energy_band(ei, de)
+    if de is None:
+        return e_min, e_max
+    band = e_max - e_min
+    return ei - band / 12, ei + band / 6
+
+
 def sample_monitors(
-    ei: float, e_min: float, e_max: float, pha_offset: float, sample_distance: float
+    ei: float, de: float | None, pha_offset: float, sample_distance: float
 ) -> dict[str, Monitor_nD]:
     """Create the monitors at the sample position, which record the beam reaching the sample.
 
@@ -187,8 +222,9 @@ def sample_monitors(
     ----------
     ei:
         Incident energy, in meV.
-    e_min, e_max:
-        The band of the source, in meV.
+    de:
+        Factor from ``ei`` to each end of the band of the source, or ``None`` for the widest band:
+        it sets the span of the energy monitor (:func:`sample_energy_limits`).
     pha_offset:
         When the neutrons leave the moderator, in s.
     sample_distance:
@@ -201,7 +237,7 @@ def sample_monitors(
         order, relative to ``sample_pos``.
     """
     arrival = sample_distance / speed_from_energy(ei) + pha_offset  # s, of the neutrons of ei
-    band = e_max - e_min
+    energies = sample_energy_limits(ei, de)
     return {
         "sample_psd": _sample_monitor("sample_psd", 0.04, 0.06, _psd_options(100, 0.04, 0.06)),
         "sample_divergence": _sample_monitor("sample_divergence", 0.06, 0.06, DIVERGENCE_OPTIONS),
@@ -220,6 +256,6 @@ def sample_monitors(
             "sample_energy",
             0.04,
             0.06,
-            _axis("energy", ei - band / 12, ei + band / 6, ENERGY_BINS),
+            _axis("energy", *energies, ENERGY_BINS),
         ),
     }

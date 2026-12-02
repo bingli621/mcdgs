@@ -2,7 +2,7 @@ instrument: LET
 name: LET
 params:
   ei: {value: 3.7, unit: meV, comment: incident energy the choppers are phased to}
-  de: {value: 1.1, unit: '', comment: the source simulates ei / de to ei * de}
+  de: {value: null, unit: '', comment: 'the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å'}
   ch3_speed: {value: 100.0, unit: Hz, comment: frequency of chopper 3}
   ch5_speed: {value: 200.0, unit: Hz, comment: frequency of chopper 5}
   ch2_phase: {value: 95000.0, unit: µs, comment: phase of chopper 2}
@@ -38,8 +38,8 @@ origin:
 source:
   component: Commodus_I3
   Face: Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas
-  E0: 3.3636363636363633
-  E1: 4.07
+  E0: 0.8180420472733168
+  E1: 8180.420472733168
   modPosition: 0
   dist: 1.68
   verbose: 0
@@ -147,7 +147,7 @@ monitor1:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: time limits=[0.008950047112019174 0.009837051823221093] bins=100
+  options: time limits=[0.0002778496642822763 0.01986496642822763] bins=100
   filename: monitor1
   nowritefile: 0
   nexus_bins: 0
@@ -208,7 +208,7 @@ monitor2:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: time limits=[0.008963646264356499 0.00985201089079215] bins=100
+  options: time limits=[0.00027815299837853126 0.019895299837853125] bins=100
   filename: monitor2
   nowritefile: 0
   nexus_bins: 0
@@ -277,7 +277,7 @@ monitor3:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: time limits=[0.009373887359865754 0.01030327609585233] bins=100
+  options: time limits=[0.0002873035769488882 0.02081035769488882] bins=100
   filename: monitor3
   nowritefile: 0
   nexus_bins: 0
@@ -346,7 +346,7 @@ monitor4:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: time limits=[0.013395836663629142 0.014727420329992058] bins=100
+  options: time limits=[0.00037701463591628296 0.029781463591628296] bins=100
   filename: monitor4
   nowritefile: 0
   nexus_bins: 0
@@ -415,7 +415,7 @@ monitor5:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: time limits=[0.017832560113680895 0.019607816125048985] bins=100
+  options: time limits=[0.00047597738481945293 0.03967773848194529] bins=100
   filename: monitor5
   nowritefile: 0
   nexus_bins: 0
@@ -654,7 +654,7 @@ monitor6:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: time limits=[0.02671733964073217 0.02938107360480539] bins=100
+  options: time limits=[0.0006741556610393388 0.05949556610393387] bins=100
   filename: monitor6
   nowritefile: 0
   nexus_bins: 0
@@ -808,7 +808,7 @@ sample_energy:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: energy limits=[3.6411363636363636 3.817727272727273] bins=100
+  options: energy limits=[0.8180420472733168 8180.420472733168] bins=100
   filename: sample_energy
   nowritefile: 0
   nexus_bins: 0

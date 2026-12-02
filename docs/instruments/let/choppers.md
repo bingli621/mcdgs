@@ -1,0 +1,196 @@
+# Choppers
+
+LET has five choppers, by ISIS's names: Chopper 1 and Chopper 5 are pairs of counter-rotating
+disks, Chopper 2, 3 and 4 single disks. This page gives how their frequencies and delays follow
+from the [control parameters](details.md#control-parameters), shows each disk as scippneutron
+draws it, and what the cascade lets through, in chopper acceptance diagrams. Pictures and
+diagrams are at the default parameters: `ei` = 3.7 meV, `de` `None`, the widest band, `res` =
+`HF`, `ch3_speed` = 100 Hz, `ch5_speed` = 200 Hz, `ch2_phase` = 95000 µs and `pha_offset` = 80 µs.
+
+## Frequencies
+
+| Chopper | Frequency | At the defaults | Slits | Openings per second |
+| ------- | --------- | --------------- | ----- | ------------------- |
+| Chopper 1 | `ch5_speed` / 4, or / 2 with `res` `HR` | 50 Hz | 6 | 300 |
+| Chopper 2 | 10 Hz, the source frequency | 10 Hz | 1 | 10 |
+| Chopper 3 | `ch3_speed` | 100 Hz | 2 | 200 |
+| Chopper 4 | `ch5_speed` / 2 | 100 Hz | 6 | 600 |
+| Chopper 5 | `ch5_speed` | 200 Hz | 1 | 200 |
+
+A chopper at a distance $L$ from the moderator that opens every $\tau$ passes, of the neutrons
+that leave the moderator together, wavelengths a step apart:
+
+$$
+\Delta\lambda = \frac{3956\ \text{m Å/s} \times \tau}{L}.
+$$
+
+Chopper 1, at 7.833 m, opens every 1/300 s, so the wavelengths it passes are 1.684 Å apart.
+Chopper 5, at 23.499 m, opens every 1/200 s: 0.842 Å apart, half as far. So of the neutrons that
+leave the moderator together, every other opening of Chopper 5 receives some: one incident
+energy each, which LET measures together. Chopper 4, at 15.664 m, opens every 1/600 s, 0.421 Å
+apart, so it passes them all.
+
+The neutrons that leave the moderator later fly in each opening of Chopper 1 with shorter
+wavelengths; those that leave 2.5 ms later would reach Chopper 5 at the opening in between.
+Chopper 3 and Chopper 4 cut them off: of what Chopper 1 passes, Chopper 3 keeps the neutrons that
+left within 1.2 ms, and Chopper 4 within 0.8 ms (see the [diagrams](#acceptance-diagrams)).
+Chopper 2 turns once per pulse of the source, with one slit of 93°: within a pulse, it passes
+almost all of what Chopper 1 does.
+
+Chopper 5 cuts each sub-pulse shortest. `res` sets how wide its slit is, 15 mm for `HR`, 20 mm
+for `I` and 28 mm for `HF`, and the higher `ch5_speed`, the shorter each opening.
+
+**Counter-rotation.** The two disks of Chopper 1, and of Chopper 5, turn the same way at the same
+frequency, the first with its axle below the beam (`beam_angle` 0°), the second with its axle
+above it (180°). Turning the same way from opposite sides, their slit edges cross the beam in
+opposite directions, so a pair opens and closes the beam faster than one disk.
+
+## Delays
+
+The delay of a disk is when its zero mark passes the beam. Chopper 1, 3, 4 and 5 are phased so
+that a slit is centered on the beam when the neutrons of `ei`, leaving the moderator at
+`pha_offset`, reach them. They fly at $v = 437.393 \sqrt{E_i}$ m/s, with $E_i$ in meV: 841.343 m/s
+at 3.7 meV, a wavelength of 4.70 Å. So
+
+$$
+\text{delay} = t_0 + \frac{L}{v} - \frac{\theta}{360° \times \nu},
+$$
+
+with $t_0$ = `pha_offset`, $L$ the flight path to the disk, $\nu$ its frequency and $\theta$ the
+angle the disk turns from its zero mark to put its first slit on the beam: 0° with the axle below
+the beam, 180° above, as the first slit is centered on the zero mark. Chopper 2 has its slit on
+the beam at `ch2_phase` + 14500 µs.
+
+| Disk | Flight path $L$ | `ei` arrives at | $\theta$ | Delay |
+| ---- | --------------- | --------------- | -------- | ----- |
+| `chopper1_disk1` | 7.828 m | 9.384 ms | 0° | 9.384 ms |
+| `chopper1_disk2` | 7.838 m | 9.396 ms | 180° | −0.604 ms |
+| `chopper2` | 8.200 m | | 0° | 109.5 ms |
+| `chopper3` | 11.749 m | 14.045 ms | 0° | 14.045 ms |
+| `chopper4` | 15.664 m | 18.698 ms | 0° | 18.698 ms |
+| `chopper5_disk1` | 23.494 m | 28.004 ms | 0° | 28.004 ms |
+| `chopper5_disk2` | 23.504 m | 28.016 ms | 180° | 25.516 ms |
+
+The second disk of each pair turns half a turn, 10 ms at 50 Hz and 2.5 ms at 200 Hz, from its
+zero mark to its slit. Chopper 2 turns once in 100 ms, so its delay of 109.5 ms is 9.5 ms into
+each period of the source. [Chopper timing](details.md#chopper-timing) gives where the flight
+paths come from.
+
+## The disks
+
+[`get_choppers`](../../reference/tof.md) turns each `NXdisk_chopper` of an instrument into a
+scippneutron `DiskChopper`, by name and in beam order, with the same slits, frequency, phase,
+radius and slit height. scippneutron draws it with `make_svg`:
+
+<!-- fmt:off -->
+```python
+from pathlib import Path
+
+from mcdgs.instruments.let.model import LET
+from mcdgs.tof import get_choppers
+
+folder = Path(".")  # where the pictures go
+--8<-- "src/mcdgs/diagnostics/let/choppers.py:draw_choppers"
+```
+<!-- fmt:on -->
+
+| Disk | Frequency | Beam crosses the disk | Slits |
+| ---- | --------- | --------------------- | ----- |
+| `chopper1_disk1` | 50 Hz | at the top | six of 10.622°, 60° apart |
+| `chopper1_disk2` | 50 Hz | at the bottom | six of 10.622°, 60° apart |
+| `chopper2` | 10 Hz | at the top | one of 92.569° |
+| `chopper3` | 100 Hz | at the top | two of 8.749°, 180° apart |
+| `chopper4` | 100 Hz | at the top | six of 8.808°, 60° apart |
+| `chopper5_disk1` | 200 Hz | at the top | one of 5.015° |
+| `chopper5_disk2` | 200 Hz | at the bottom | one of 5.015° |
+
+| `chopper1_disk1` | `chopper1_disk2` |
+| :---: | :---: |
+| ![The first disk of Chopper 1](figures/choppers/chopper1_disk1.svg) | ![The second disk of Chopper 1](figures/choppers/chopper1_disk2.svg) |
+
+| `chopper2` | `chopper3` | `chopper4` |
+| :---: | :---: | :---: |
+| ![The disk of Chopper 2](figures/choppers/chopper2.svg) | ![The disk of Chopper 3](figures/choppers/chopper3.svg) | ![The disk of Chopper 4](figures/choppers/chopper4.svg) |
+
+| `chopper5_disk1` | `chopper5_disk2` |
+| :---: | :---: |
+| ![The first disk of Chopper 5](figures/choppers/chopper5_disk1.svg) | ![The second disk of Chopper 5](figures/choppers/chopper5_disk2.svg) |
+
+Each disk is seen from the source, with its zero mark at the top (`TDC`, blue). The slits are
+cut out of the gray disk, with their edges labeled `begin` and `end`; the red line is where the
+beam crosses the disk, and the arrow the sense of rotation. The arrows of all the disks point the
+same way; the two disks of Chopper 1, and of Chopper 5, have the beam on opposite sides, which is
+their counter-rotation. The drawing does not turn the disk by its phase: it is the disk as built,
+not at any moment of the pulse.
+
+The disks have no beam window, as `DiskChopper` in LET_vanad.instr has none: the slit alone sets
+how much of the beam passes. The drawings, the acceptance diagrams and tof follow the beam axis
+only.
+
+## Acceptance diagrams
+
+The acceptance diagram follows the pulse, a rectangle in time and wavelength, through the
+choppers with scippneutron's chopper cascade. After each chopper, what is left is moved back to
+the source, so the diagram shows which times and wavelengths leaving the moderator each chopper
+accepts. See [Acceptance diagram of T-Rex](../trex/choppers.md#acceptance-diagram) for more.
+
+The moderator of LET has no pulse length: its pulse rises within 0.1 ms and tails off over ms
+(see [Source](source.md)). The rectangle runs from 0 to 3.2 ms, by when the moderator has emitted
+99.9 % of its neutrons, and `acceptance_diagram` needs that end, `time_max`, for an ISIS
+moderator.
+
+<!-- fmt:off -->
+```python
+from mcdgs.tof import acceptance_diagram
+
+--8<-- "src/mcdgs/diagnostics/let/choppers.py:acceptance"
+```
+<!-- fmt:on -->
+
+### Over the band of the source
+
+![The chopper acceptance diagram of LET at the default parameters, over the band of the source, 0.1 to 10 Å](figures/choppers/let_acceptance.png)
+
+The band of the source at the defaults, the widest, 0.1 to 10 Å. Each chopper is drawn over the
+ones before it, in turbo from the source to the last chopper. Chopper 1 and Chopper 2 keep a
+slanted stripe from each opening of Chopper 1; Chopper 2, open for 26 ms of each 100, passes
+almost all of what Chopper 1 does. Chopper 3 keeps of each stripe the neutrons that left the
+moderator within 1.2 ms, and Chopper 4 within 0.8 ms. Chopper 5 keeps a short piece of six of
+them, 1.684 Å apart, each of the neutrons that leave within 0.36 ms:
+
+| Sub-pulse | Wavelength | Incident energy |
+| --------- | ---------- | --------------- |
+| 1 | 1.284 to 1.354 Å | 47.0 meV |
+| 2 | 2.967 to 3.038 Å | 9.08 meV |
+| 3 | 4.649 to 4.721 Å, `ei` | 3.73 meV |
+| 4 | 6.334 to 6.405 Å | 2.02 meV |
+| 5 | 8.018 to 8.088 Å | 1.26 meV |
+| 6 | 9.702 to 9.771 Å | 0.86 meV |
+
+The incident energies are those of the middle of each piece. Below 1.28 Å nothing passes: the
+stripe of the next opening of Chopper 1 would be 1.684 Å shorter, below 0 Å.
+
+### With the band of LET_vanad.instr
+
+![The chopper acceptance diagram of LET with de = 1.1, the band of LET_vanad.instr](figures/choppers/let_acceptance_de_1.1.png)
+
+The same choppers with `de` = 1.1, as LET_vanad.instr has it: 3.364 to 4.07 meV, 4.483 to
+4.932 Å.
+
+- Chopper 1 and Chopper 2 keep two slanted stripes, one from each of two openings of Chopper 1.
+- Chopper 3 removes the second stripe, of the neutrons that leave the moderator late and fly in
+  the next opening of Chopper 1, and keeps of the first those that left within 0.81 ms; Chopper 4
+  within 0.79 ms.
+- Chopper 5 keeps a short piece of it: one sub-pulse, from 4.649 to 4.721 Å, of the neutrons
+  that leave the moderator within 0.36 ms. That is the incident energy, `ei`, at 4.70 Å.
+
+The next sub-pulses are 1.684 Å away, outside this band: at `de` = 1.1 the source simulates one
+incident energy only.
+
+The title is `let.running_conditions()`: `ei`, `res` and the frequencies of Chopper 1 to 5, those
+of the two disks of a pair joined by a slash. Unlike [tof](../../how-to/simulate-the-choppers-with-tof.md),
+the diagram follows no neutrons: it is exact and fast, but the pulse is a rectangle, not the shape
+of the pulse of the moderator.
+
+[`mcdgs.diagnostics.let.choppers`](../../reference/diagnostics.md) makes the pictures and the
+diagrams, and `pixi run docs-diagnostics` runs it.

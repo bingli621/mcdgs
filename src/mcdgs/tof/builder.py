@@ -61,7 +61,7 @@ from mcdgs.core.components import (
     Monitor_nD,
     NXdisk_chopper,
 )
-from mcdgs.tof.isis import isis_source
+from mcdgs.tof.isis import isis_source, source_wavelengths
 from mcdgs.tof.sample import inelastic_sample
 
 Source = ESS_butterfly | Commodus_I3  # the sources tof takes; Polygon_ESS_butterfly extends one
@@ -276,6 +276,28 @@ def _tof_source(
         wmax=sc.scalar(float(evaluate(source.Lmax, params)), unit="angstrom"),
         seed=seed,
     )  # type: ignore
+
+
+def wavelength_band(source: Source, params: dict[str, float]) -> tuple[float, float]:
+    """Return the band of a source in wavelength.
+
+    Parameters
+    ----------
+    source:
+        The source, from :func:`beamline`.
+    params:
+        The values of the instrument parameters, which the band may name.
+
+    Returns
+    -------
+    :
+        The shortest and the longest wavelength, in Å: ``Lmin`` and ``Lmax`` of an
+        ``ESS_butterfly``, and those of the energy band of a ``Commodus_I3``
+        (:func:`.isis.source_wavelengths`).
+    """
+    if isinstance(source, Commodus_I3):
+        return source_wavelengths(source, params)
+    return float(evaluate(source.Lmin, params)), float(evaluate(source.Lmax, params))
 
 
 def beamline(

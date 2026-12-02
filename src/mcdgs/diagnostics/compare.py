@@ -36,6 +36,10 @@ from matplotlib.collections import QuadMesh
 from matplotlib.colors import LogNorm, Normalize
 from matplotlib.figure import Figure
 
+# the log intensity axis of a profile goes at most this many decades below its top: McStas can
+# leave a ray of a vanishing weight, 1e-60 n/s, in a bin, which would squash the rest
+LOG_Y_DECADES = 6
+
 # how a coordinate of a map is shown, by its name: the label of its axis and its unit
 AXES: dict[str, tuple[str, str]] = {"toa": ("Time", "ms"), "wavelength": ("Wavelength", "Å")}
 
@@ -263,7 +267,7 @@ def plot_comparison(
         True joins the points of the spectrum and the profile with lines.
     log_y:
         True puts the intensity of the spectrum and the profile on a log axis, where the empty
-        bins are left out. False, a linear one from 0.
+        bins are left out, at most ``LOG_Y_DECADES`` deep. False, a linear one from 0.
 
     Returns
     -------
@@ -288,6 +292,8 @@ def plot_comparison(
         ax.legend()
         if log_y:  # the empty bins, and the error bars below 0, are left out
             ax.set_yscale("log", nonpositive="mask")
+            low, high = ax.get_ylim()
+            ax.set_ylim(bottom=max(low, high / 10**LOG_Y_DECADES))
         else:
             ax.set_ylim(bottom=0)
     return fig

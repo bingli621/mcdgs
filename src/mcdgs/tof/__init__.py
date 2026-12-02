@@ -11,7 +11,7 @@ The names below are imported from here, ``from mcdgs.tof import build_tof``.
 """
 
 from .acceptance import acceptance_diagram, chopper_cascade
-from .builder import beamline, build_tof, disk_chopper, get_choppers
+from .builder import beamline, build_tof, disk_chopper, get_choppers, wavelength_band
 from .reader import read_tof_maps
 from .sample import inelastic_sample
 from .time_distance import time_distance_diagram
@@ -26,4 +26,5 @@ __all__ = [
     "inelastic_sample",
     "read_tof_maps",
     "time_distance_diagram",
+    "wavelength_band",
 ]

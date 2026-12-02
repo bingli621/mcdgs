@@ -68,6 +68,9 @@ nav = [
     { "Technical details" = "instruments/let/details.md" },
     { "McStas instrument file" = "instruments/let/instr-file.md" },
     { "Source" = "instruments/let/source.md" },
+    { "Choppers" = "instruments/let/choppers.md" },
+    { "Time-distance diagram" = "instruments/let/time-distance.md" },
+    { "Neutrons on sample" = "instruments/let/neutrons-on-sample.md" },
   ] },
   { "How-to guides" = [
     { "Run a McStas simulation" = "how-to/run-a-simulation.md" },

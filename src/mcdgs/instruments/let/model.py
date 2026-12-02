@@ -44,7 +44,9 @@ class Params:
     ei:
         Incident energy the choppers are phased to, in meV.
     de:
-        The source simulates ``ei / de`` to ``ei * de``.
+        The source simulates ``ei / de`` to ``ei * de``, as LET_vanad.instr. ``None``, the
+        default, is the widest band, 0.1 to 10 Å, as for T-Rex and CSPEC: LET_vanad.instr has
+        1.1, the one incident energy of ``ei``.
     ch3_speed:
         Frequency of Chopper 3, in Hz.
     ch5_speed:
@@ -67,7 +69,9 @@ class Params:
     """
 
     ei: float = param(3.7, "meV", "incident energy the choppers are phased to")
-    de: float = param(1.1, "", "the source simulates ei / de to ei * de")
+    de: float | None = param(
+        None, "", "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å"
+    )
     ch3_speed: float = param(100.0, "Hz", "frequency of chopper 3")
     ch5_speed: float = param(200.0, "Hz", "frequency of chopper 5")
     ch2_phase: float = param(95000.0, "µs", "phase of chopper 2")
@@ -100,8 +104,8 @@ class LET(Instrument):
     ------
     ValueError
         If ``sample`` is relative to a component other than ``sample_pos``, or a parameter has
-        no value LET_vanad.instr can take: ``ei`` not positive, ``de`` not above 1, or ``res``
-        or ``snout`` not one of theirs.
+        no value LET can take: ``ei`` not positive, ``de`` neither ``None`` nor above 1, or
+        ``res`` or ``snout`` not one of those of LET_vanad.instr.
     """
 
     params_class = Params
@@ -150,7 +154,7 @@ class LET(Instrument):
         self.snout = snout(p.snout)
         # the sample position, the beam reaching it, the sample and the detector
         self.sample_pos: Arm = sample_pos()
-        self.add_components(sample_monitors(p.ei, e_min, e_max, p.pha_offset, L_SAMPLE))
+        self.add_components(sample_monitors(p.ei, p.de, p.pha_offset, L_SAMPLE))
         self.sample = None if sample is None else replace(sample, relative="sample_pos")
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
@@ -186,7 +190,7 @@ class LET(Instrument):
         if TIME_PARAMS & values.keys():
             for name in TIME_MONITORS:
                 setattr(self, name, time_monitor(name, e_min, e_max, new.pha_offset))
-            at_sample = sample_monitors(new.ei, e_min, e_max, new.pha_offset, L_SAMPLE)
+            at_sample = sample_monitors(new.ei, new.de, new.pha_offset, L_SAMPLE)
             self.sample_tof = at_sample["sample_tof"]
             self.sample_energy = at_sample["sample_energy"]
         if "res" in values:
@@ -199,19 +203,27 @@ class LET(Instrument):
     def running_conditions(self) -> str:
         """Describe the settings of LET in one line, such as the title of a figure.
 
+        The name, ``ei``, ``res``, and the frequencies of Chopper 1 to 5, in beam order, those of
+        the two disks of a pair joined by a slash.
+
         Returns
         -------
         :
-            Such as ``"LET · Ei = 3.7 meV · HF · Chopper 1 50/50 Hz · Chopper 2 10 Hz ·
-            Chopper 3 100 Hz · Chopper 4 100 Hz · Chopper 5 200/200 Hz"``.
+            Such as ``"LET · Ei = 3.7 meV · HF · Choppers 1–5 at 50/50, 10, 100, 100, 200/200
+            Hz"``.
         """
-        parts = [self.name, f"Ei = {self.params.ei:g} meV", self.params.res]
-        for number in range(1, 6):
-            frequencies = self.chopper_frequencies(f"chopper{number}")
-            parts.append(
-                f"Chopper {number} {'/'.join(f'{nu:g}' for nu in frequencies.values())} Hz"
-            )
-        return " · ".join(parts)
+        frequencies = [
+            "/".join(f"{nu:g}" for nu in self.chopper_frequencies(f"chopper{number}").values())
+            for number in range(1, 6)
+        ]
+        return " · ".join(
+            [
+                self.name,
+                f"Ei = {self.params.ei:g} meV",
+                self.params.res,
+                f"Choppers 1–5 at {', '.join(frequencies)} Hz",
+            ]
+        )
 
     @property
     def instr_params(self) -> list[InstrParam]:

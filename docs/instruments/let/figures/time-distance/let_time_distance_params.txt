@@ -1,0 +1,29 @@
+| tof run | Value |
+| ------- | ----- |
+| Source | ISIS pulse of target station 2, from `Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas`, at 10 Hz |
+| Band of the source | 0.100 to 10.000 Å |
+| `neutrons`, per pulse | 1,000,000 |
+| `n_pulses` | 1 |
+| `seed` | 1 |
+| `visible_rays`, per pulse | 2,000 |
+| `blocked_rays`, per pulse | 5,000 |
+
+| Control parameter | Value |
+| ----------------- | ----- |
+| `ei` | 3.7 meV |
+| `de` | `None`, the widest band |
+| `res` | `HF` |
+| `ch3_speed` | 100 Hz |
+| `ch5_speed` | 200 Hz |
+| `ch2_phase` | 95000 µs |
+| `pha_offset` | 80 µs |
+
+| Chopper | Distance from the source | Frequency | Delay |
+| ------- | ------------------------ | --------- | ----- |
+| `chopper1_disk1` | 7.828 m | 50 Hz | 9.384 ms |
+| `chopper1_disk2` | 7.838 m | 50 Hz | −0.604 ms |
+| `chopper2` | 8.200 m | 10 Hz | 109.500 ms |
+| `chopper3` | 11.749 m | 100 Hz | 14.045 ms |
+| `chopper4` | 15.664 m | 100 Hz | 18.698 ms |
+| `chopper5_disk1` | 23.494 m | 200 Hz | 28.004 ms |
+| `chopper5_disk2` | 23.504 m | 200 Hz | 25.516 ms |

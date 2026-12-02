@@ -304,7 +304,9 @@ def _let_on_the_axis():
     Its own beam, 4 cm across at Chopper 1, takes tens of µs to be swept by a slit, and its
     jitter of 0.7 µs blurs each edge, both of which tof leaves out.
     """
-    let = LET()
+    # the band of LET_vanad.instr: the widest band, the default, adds the epithermal neutrons of
+    # the first µs of the pulse, which test the table, not the choppers
+    let = LET(params=LET.params_class(de=1.1))
     let.source = replace(
         let.source, modXsize=1e-4, modZsize=1e-4, xw=1e-4, yh=1e-4, dist=let_layout.L_SAMPLE
     )

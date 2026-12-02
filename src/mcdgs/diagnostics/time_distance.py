@@ -6,11 +6,12 @@ The time-distance diagnostic of each instrument gives its own control parameters
 """
 
 from collections.abc import Sequence
+from pathlib import Path
 
 from mcdgs.core import Instrument, evaluate
-from mcdgs.core.components import ESS_butterfly, NXdisk_chopper
+from mcdgs.core.components import Commodus_I3, NXdisk_chopper
 from mcdgs.diagnostics import cli
-from mcdgs.tof import beamline
+from mcdgs.tof import beamline, wavelength_band
 
 
 def parameters_table(
@@ -48,23 +49,17 @@ def parameters_table(
     -------
     :
         The tables, separated by blank lines.
-
-    Raises
-    ------
-    TypeError
-        If the source is the ISIS moderator ``Commodus_I3``, which has no band in Å yet.
     """
     source, after_source = beamline(instrument)
-    if not isinstance(source, ESS_butterfly):
-        raise TypeError(f"{instrument.name}: no table of the band of a {source.component_name}")
     params = instrument.numeric_instr_params()
-    lmin = float(evaluate(source.Lmin, params))
-    lmax = float(evaluate(source.Lmax, params))
+    lmin, lmax = wavelength_band(source, params)
+    if isinstance(source, Commodus_I3):
+        table = Path(source.Face).name  # the name of its table, without the folder
+        pulse = f"ISIS pulse of target station {source.target_station[2]}, from `{table}`"
+    else:
+        pulse = f"ESS pulse of beam port {source.sector}{source.beamline}"
     run = [
-        (
-            "Source",
-            f"ESS pulse of beam port {source.sector}{source.beamline} at {source.frequency:g} Hz",
-        ),
+        ("Source", f"{pulse}, at {source.frequency:g} Hz"),
         ("Band of the source", f"{lmin:.3f} to {lmax:.3f} Å"),
         ("`neutrons`, per pulse", f"{neutrons:,}"),
         ("`n_pulses`", n_pulses),

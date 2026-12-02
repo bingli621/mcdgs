@@ -1,12 +1,14 @@
 """The source of LET: the hydrogen moderator of ISIS target station 2, from its McStas table.
 
-``Commodus_I3`` draws the neutrons from the MCNP table of the LET beamline, in the energy band
-``ei / de`` to ``ei * de`` (:func:`energy_band`), toward the opening of the shutter, 1.68 m on.
-The values are those of LET_vanad.instr.
+``Commodus_I3`` draws the neutrons from the MCNP table of the LET beamline, in an energy band
+(:func:`energy_band`), toward the opening of the shutter, 1.68 m on. The band is ``ei / de`` to
+``ei * de``, as LET_vanad.instr has it, or, with ``de`` ``None``, the widest band, ``L_MIN`` to
+``L_MAX`` in wavelength, as for T-Rex and CSPEC. The other values are those of LET_vanad.instr.
 """
 
-from mcdgs.core import speed_from_energy, speed_from_wavelength
+from mcdgs.core import SE2V, speed_from_energy, speed_from_wavelength
 from mcdgs.core.components import Commodus_I3
+from mcdgs.core.components.source import L_MAX, L_MIN
 
 TABLE = "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"  # one of McStas's ISIS tables
 MODERATOR_WIDTH = 0.12  # m
@@ -14,22 +16,46 @@ MODERATOR_HEIGHT = 0.12  # m
 FOCUS_DISTANCE = 1.68  # m, to the entrance of the shutter
 FOCUS_WIDTH = 0.04  # m, the entrance of the shutter
 FOCUS_HEIGHT = 0.09  # m, the entrance of the shutter
+FILE_DE = 1.1  # de of LET_vanad.instr: the band of one incident energy, ei
 
 
-def energy_band(ei: float, de: float) -> tuple[float, float]:
-    """Return the energy band the source simulates, ``emin`` and ``emax`` of LET_vanad.instr.
+def energy_of(wavelength: float) -> float:
+    """Return the energy McStas gives a neutron of a wavelength: that of its speed, ``SE2V √E``.
+
+    Parameters
+    ----------
+    wavelength:
+        In Å.
+
+    Returns
+    -------
+    :
+        In meV.
+
+    Examples
+    --------
+    >>> round(energy_of(10.0), 6)
+    0.818042
+    """
+    return (speed_from_wavelength(wavelength) / SE2V) ** 2
+
+
+def energy_band(ei: float, de: float | None) -> tuple[float, float]:
+    """Return the energy band the source simulates.
 
     Parameters
     ----------
     ei:
         Incident energy, in meV.
     de:
-        Factor from ``ei`` to each end of the band, above 1.
+        Factor from ``ei`` to each end of the band, above 1. ``None`` is the widest band, of
+        ``L_MAX`` to ``L_MIN``, whatever ``ei``.
 
     Returns
     -------
     :
-        ``ei / de`` and ``ei * de``, in meV.
+        ``ei / de`` and ``ei * de``, ``emin`` and ``emax`` of LET_vanad.instr, or the energies of
+        ``L_MAX`` and ``L_MIN``, in meV.
 
     Raises
     ------
@@ -40,13 +66,19 @@ def energy_band(ei: float, de: float) -> tuple[float, float]:
     --------
     >>> [round(e, 6) for e in energy_band(3.7, 1.1)]
     [3.363636, 4.07]
+    >>> [round(e, 3) for e in energy_band(3.7, None)]
+    [0.818, 8180.42]
     """
-    if ei <= 0 or de <= 1:
-        raise ValueError(f"ei {ei} meV and de {de}: no band; ei must be positive and de above 1")
+    if ei <= 0:
+        raise ValueError(f"ei {ei} meV is not positive")
+    if de is None:
+        return energy_of(L_MAX), energy_of(L_MIN)
+    if de <= 1:
+        raise ValueError(f"de {de}: no band; de must be above 1, or None for the widest band")
     return ei / de, ei * de
 
 
-def wavelength_band(ei: float, de: float) -> tuple[float, float]:
+def wavelength_band(ei: float, de: float | None) -> tuple[float, float]:
     """Return the band the source simulates in wavelength, as McStas flies its neutrons.
 
     The wavelength of a neutron of energy E is that of the speed McStas gives it,
@@ -57,12 +89,13 @@ def wavelength_band(ei: float, de: float) -> tuple[float, float]:
     ei:
         Incident energy, in meV.
     de:
-        Factor from ``ei`` to each end of the band, above 1.
+        Factor from ``ei`` to each end of the band, above 1, or ``None`` for the widest band.
 
     Returns
     -------
     :
-        The shortest wavelength, of ``ei * de``, and the longest, of ``ei / de``, in Å.
+        The shortest wavelength, of ``ei * de``, and the longest, of ``ei / de``, in Å; or
+        ``L_MIN`` and ``L_MAX``.
 
     Raises
     ------
@@ -73,8 +106,12 @@ def wavelength_band(ei: float, de: float) -> tuple[float, float]:
     --------
     >>> [round(wavelength, 4) for wavelength in wavelength_band(3.7, 1.1)]
     [4.4832, 4.9315]
+    >>> wavelength_band(3.7, None)
+    (0.1, 10.0)
     """
-    e_min, e_max = energy_band(ei, de)
+    e_min, e_max = energy_band(ei, de)  # also checks them
+    if de is None:
+        return L_MIN, L_MAX
     h_over_m_n = speed_from_wavelength(1.0)  # m·Å/s: the speed of a neutron of 1 Å
     return h_over_m_n / speed_from_energy(e_max), h_over_m_n / speed_from_energy(e_min)
 

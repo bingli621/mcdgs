@@ -12,21 +12,22 @@ from McStas, the total of McStas over that of tof (:func:`.rescale_tof_to_mcstas
 :func:`main` runs both models and reads the intensity of each on the bins of the monitor.
 :func:`.rescale_tof_to_mcstas` gives the scale of tof, :func:`.mcstas_vs_tof` puts both maps side by
 side in n/s, :func:`.print_means` prints their mean time and wavelength, and
-:func:`.plot_comparison` draws them. Run the module to do all of it, with the band of LET at its
-default ``ei``, 3.7 meV, and with a band of 1 to 10 Å::
+:func:`.plot_comparison` draws them. Run the module to do all of it, over the widest band, 0.1 to
+10 Å, the default of LET, and over the band of LET_vanad.instr, ``de`` = ``FILE_DE`` around the
+default ``ei``, 3.7 meV::
 
     pixi run python -m mcdgs.diagnostics.let.source
 """
 
-import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from mcdgs.core import SE2V, Instrument, param, speed_from_wavelength
+from mcdgs.core import Instrument, param
 from mcdgs.core.components import Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.let.sources import (
+    FILE_DE,
     FOCUS_DISTANCE,
     FOCUS_HEIGHT,
     FOCUS_WIDTH,
@@ -44,32 +45,6 @@ EMISSION_TIME = 3.2e-3  # s
 TIME_RESOLUTION = 2e-5  # s, the width of a time bin, 20 µs
 LAMBDA_BINS = 100  # over the band, whatever its width
 
-WIDE_BAND = (1.0, 10.0)  # Å, a band of most of the wavelengths LET uses
-
-
-def band_of_wavelengths(l_min: float, l_max: float) -> tuple[float, float]:
-    """Return the ``ei`` and ``de`` of the band from ``l_min`` to ``l_max``, as McStas flies it.
-
-    Parameters
-    ----------
-    l_min, l_max:
-        The band, in Å.
-
-    Returns
-    -------
-    :
-        ``ei``, in meV, and ``de``: ``ei * de`` is the energy of ``l_min`` and ``ei / de`` that
-        of ``l_max``, of the speed McStas gives a neutron, ``SE2V √E``.
-
-    Examples
-    --------
-    >>> ei, de = band_of_wavelengths(*WIDE_BAND)
-    >>> round(ei, 4), round(de, 9)
-    (8.1804, 10.0)
-    """
-    e_high, e_low = ((speed_from_wavelength(l) / SE2V) ** 2 for l in (l_min, l_max))
-    return math.sqrt(e_high * e_low), math.sqrt(e_high / e_low)
-
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
@@ -81,11 +56,14 @@ class LETSourceParams:
     ei:
         Incident energy, in meV.
     de:
-        The source simulates ``ei / de`` to ``ei * de``, as in ``LET``.
+        The source simulates ``ei / de`` to ``ei * de``, or with ``None`` the widest band, as
+        in ``LET``.
     """
 
     ei: float = param(3.7, "meV", "incident energy")
-    de: float = param(1.1, "", "the source simulates ei / de to ei * de")
+    de: float | None = param(
+        None, "", "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å"
+    )
 
 
 class LETSource(Instrument):
@@ -112,26 +90,45 @@ class LETSource(Instrument):
         ei, de = self.params.ei, self.params.de
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source(*energy_band(ei, de))
-        band = wavelength_band(ei, de)
-        time_limits = monitor_time_limits(FOCUS_DISTANCE, band, EMISSION_TIME)
-        self.source_monitor = Monitor_nD(
-            xwidth=FOCUS_WIDTH,
-            yheight=FOCUS_HEIGHT,
-            restore_neutron=1,
-            options=time_lambda_options(
-                FOCUS_DISTANCE,
-                time_limits,
-                band,
-                (band[1] - band[0]) / LAMBDA_BINS,
-                TIME_RESOLUTION,
-            ),
-            filename="source_monitor",
-            at=[0, 0, FOCUS_DISTANCE],
-            relative="origin",
-        )
+        self.source_monitor = shutter_monitor(ei, de)
 
 
-def define_instrument(ei: float = 3.7, de: float = 1.1) -> LETSource:
+def shutter_monitor(ei: float, de: float | None) -> Monitor_nD:
+    """Create the time and wavelength monitor at the entrance of the shutter.
+
+    It is the entrance of the shutter, 1.68 m from the moderator, 40 mm wide and 90 mm high: the
+    focusing rectangle of the source of LET. Its wavelength axis is the band of the source in
+    ``LAMBDA_BINS`` bins; its time axis runs from the fastest neutron of the band, leaving at
+    once, to the slowest, leaving ``EMISSION_TIME`` late, in bins of ``TIME_RESOLUTION``.
+
+    Parameters
+    ----------
+    ei:
+        Incident energy, in meV.
+    de:
+        The source simulates ``ei / de`` to ``ei * de``, or with ``None`` the widest band.
+
+    Returns
+    -------
+    :
+        A new monitor named ``source_monitor`` in McStas, relative to ``origin``.
+    """
+    band = wavelength_band(ei, de)
+    time_limits = monitor_time_limits(FOCUS_DISTANCE, band, EMISSION_TIME)
+    return Monitor_nD(
+        xwidth=FOCUS_WIDTH,
+        yheight=FOCUS_HEIGHT,
+        restore_neutron=1,
+        options=time_lambda_options(
+            FOCUS_DISTANCE, time_limits, band, (band[1] - band[0]) / LAMBDA_BINS, TIME_RESOLUTION
+        ),
+        filename="source_monitor",
+        at=[0, 0, FOCUS_DISTANCE],
+        relative="origin",
+    )
+
+
+def define_instrument(ei: float = 3.7, de: float | None = None) -> LETSource:
     """Return the instrument of this diagnostic.
 
     Parameters
@@ -139,7 +136,8 @@ def define_instrument(ei: float = 3.7, de: float = 1.1) -> LETSource:
     ei:
         Incident energy, in meV.
     de:
-        The source simulates ``ei / de`` to ``ei * de``.
+        The source simulates ``ei / de`` to ``ei * de``. If ``None``, the widest band, 0.1 to
+        10 Å.
 
     Returns
     -------
@@ -159,7 +157,7 @@ def main(
     neutrons: int = 1_000_000,
     seed: int = 1,
     ei: float = 3.7,
-    de: float = 1.1,
+    de: float | None = None,
     folder_name: str = "let_source",
 ) -> Path:
     """Run both models of :class:`LETSource`, print their means and save the figure.
@@ -178,7 +176,7 @@ def main(
     ei:
         Incident energy, in meV.
     de:
-        The source simulates ``ei / de`` to ``ei * de``.
+        The source simulates ``ei / de`` to ``ei * de``. If ``None``, the widest band.
     folder_name:
         Name of the McStas run folder, and file name of the figure, without ``.png``.
 
@@ -219,8 +217,8 @@ def main(
 
     # top row: the time and wavelength map of each model, on one color scale; bottom row: the
     # wavelength spectrum and the time profile of both, with their error bars
-    e_min, e_max = energy_band(ei, de)
-    title = f"LET flux at the entrance of the shutter, {e_min:.3g} to {e_max:.3g} meV"
+    l_min, l_max = wavelength_band(ei, de)
+    title = f"LET flux at the entrance of the shutter, {l_min:.3g} to {l_max:.3g} Å"
     fig = compare.plot_comparison(comparison, title)
 
     return cli.save_figure(fig, cli.output_folder(out, "let_source") / f"{mcstas_run.name}.png")
@@ -228,8 +226,7 @@ def main(
 
 if __name__ == "__main__":
     out_folder = cli.parse_out(__doc__)
-    # the band of LET at its default ei, 3.7 meV
-    main(out=out_folder, folder_name="let_source_ei_3.7meV")
-    # 1 to 10 Å
-    wide_ei, wide_de = band_of_wavelengths(*WIDE_BAND)
-    main(out=out_folder, ei=wide_ei, de=wide_de, folder_name="let_source_1_to_10A")
+    # the widest band, the default of LET
+    main(out=out_folder, folder_name="let_source")
+    # the band of LET_vanad.instr around the default ei, 3.7 meV
+    main(out=out_folder, de=FILE_DE, folder_name="let_source_de_1.1")

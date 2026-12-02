@@ -1,0 +1,43 @@
+<svg
+    version="1.1"
+    width="300"
+    height="300"
+    viewBox="0 0 300 300"
+    xmlns="http://www.w3.org/2000/svg">
+<path d="M160.309 39.103 L157.511 69.204 A81.145 81.145 0 0 0 142.489 69.204 L139.691 39.103 A111.375 111.375 0 0 0 59.115 85.624 L83.784 103.097 A81.145 81.145 0 0 0 76.273 116.106 L48.806 103.480 A111.375 111.375 0 0 0 48.806 196.520 L76.273 183.894 A81.145 81.145 0 0 0 83.784 196.903 L59.115 214.376 A111.375 111.375 0 0 0 139.691 260.897 L142.489 230.796 A81.145 81.145 0 0 0 157.511 230.796 L160.309 260.897 A111.375 111.375 0 0 0 240.885 214.376 L216.216 196.903 A81.145 81.145 0 0 0 223.727 183.894 L251.194 196.520 A111.375 111.375 0 0 0 251.194 103.480 L223.727 116.106 A81.145 81.145 0 0 0 216.216 103.097 L240.885 85.624 A111.375 111.375 0 0 0 160.309 39.103" fill="#e0e0e0" stroke="#a0a0a0" stroke-width="2"/>
+<path d="M150 150 L157.511 69.204" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="160.3090909090909" y="39.103141299547644" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin0</text>
+<path d="M150 150 L142.489 69.204" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="139.6909090909091" y="39.103141299547644" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end0</text>
+<path d="M150 150 L83.784 103.097" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="59.11504862006035" y="85.62363603257788" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin1</text>
+<path d="M150 150 L76.273 116.106" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="48.80595771096945" y="103.47950526696977" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end1</text>
+<path d="M150 150 L76.273 183.894" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="48.80595771096945" y="196.52049473303026" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin2</text>
+<path d="M150 150 L83.784 196.903" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="59.11504862006035" y="214.37636396742212" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end2</text>
+<path d="M150 150 L142.489 230.796" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="139.69090909090906" y="260.89685870045236" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin3</text>
+<path d="M150 150 L157.511 230.796" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="160.3090909090909" y="260.89685870045236" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end3</text>
+<path d="M150 150 L216.216 196.903" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="240.88495137993965" y="214.3763639674221" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin4</text>
+<path d="M150 150 L223.727 183.894" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="251.19404228903053" y="196.52049473303026" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end4</text>
+<path d="M150 150 L223.727 116.106" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="251.19404228903056" y="103.47950526696977" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin5</text>
+<path d="M150 150 L216.216 103.097" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="240.88495137993965" y="85.62363603257785" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end5</text>
+<path d="M150 150 L150.0 38.625" stroke="#0065ac" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="150.0" y="27.625" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" fill="#0065ac">TDC</text>
+<g id="rotation-arrow" transform="matrix(0.75,0,0,0.75,0,20)">
+<path fill="#606060"
+ d="m 190.46289,4.140625 c -19.2285,0.9736749 -38.20846,4.7790001 -56.32617,11.292969 l 0.89453,2.490234 C 152.90409,11.497902 171.62709,7.7437179 190.5957,6.7832031 Z"/>
+<path fill="#606060" stroke-linecap="round"
+ d="m 138.29883,5.5019531 a 1.322835,1.322835 0 0 0 -0.75,0.6816406 l -5.34766,11.3515623 11.35156,5.347656 A 1.322835,1.322835 0 0 0 145.3125,22.25 1.322835,1.322835 0 0 0 144.67969,20.488281 l -8.95703,-4.21875 4.21875,-8.9589841 a 1.322835,1.322835 0 0 0 -0.63282,-1.7597657 1.322835,1.322835 0 0 0 -1.00976,-0.048828 z"/>
+</g>
+<path d="M150 150 L150.0 261.375" stroke="#c83737" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="150.0" y="261.375" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" fill="#c83737">beam position</text>
+<circle cx="150.0" cy="150.0" r="5"/>
+</svg>

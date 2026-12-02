@@ -2,9 +2,9 @@ LET 'LET'
 
 Params:
 param             value    unit    comment
-----------------  -------  ------  -------------------------------------------
+----------------  -------  ------  --------------------------------------------------------------------------
 ei                3.7      meV     incident energy the choppers are phased to
-de                1.1              the source simulates ei / de to ei * de
+de                None             the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å
 ch3_speed         100      Hz      frequency of chopper 3
 ch5_speed         200      Hz      frequency of chopper 5
 ch2_phase         95000    µs      phase of chopper 2

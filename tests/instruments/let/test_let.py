@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from mcdgs.core import SE2V
+from mcdgs.core import SE2V, speed_from_wavelength
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -108,8 +108,24 @@ def test_the_components_are_those_of_the_file_in_its_order_and_places():
         assert positions[name] == pytest.approx([0, 0, z], abs=1e-12), name
 
 
-def test_the_source_is_the_moderator_of_let_over_the_band_of_ei():
+def _file_let():
+    """LET with the de of LET_vanad.instr, 1.1: its band, around ei."""
+    return LET(params=LET.params_class(de=1.1))
+
+
+def _energy(wavelength):
+    """The energy McStas gives a neutron of a wavelength in Å, in meV."""
+    return (speed_from_wavelength(wavelength) / SE2V) ** 2
+
+
+def test_by_default_the_source_simulates_the_widest_band():
     source = LET().source
+    assert LET().params.de is None
+    assert (source.E0, source.E1) == (pytest.approx(_energy(10.0)), pytest.approx(_energy(0.1)))
+
+
+def test_the_source_is_the_moderator_of_let_over_the_band_of_ei():
+    source = _file_let().source
     assert isinstance(source, Commodus_I3)
     assert source.Face == "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"
     assert (source.E0, source.E1) == (pytest.approx(3.7 / 1.1), pytest.approx(3.7 * 1.1))
@@ -194,14 +210,13 @@ def test_the_frequencies_are_those_of_the_file():
 
 def test_the_running_conditions_name_ei_the_resolution_and_the_frequencies():
     assert LET().running_conditions() == (
-        "LET · Ei = 3.7 meV · HF · Chopper 1 50/50 Hz · Chopper 2 10 Hz · Chopper 3 100 Hz · "
-        "Chopper 4 100 Hz · Chopper 5 200/200 Hz"
+        "LET · Ei = 3.7 meV · HF · Choppers 1–5 at 50/50, 10, 100, 100, 200/200 Hz"
     )
 
 
 @pytest.mark.parametrize("number", range(1, 7))
 def test_each_time_monitor_spans_the_arrivals_of_the_band_as_in_the_file(number):
-    monitor = LET().components[f"monitor{number}"]
+    monitor = _file_let().components[f"monitor{number}"]
     z = FILE_ORDER[f"monitor{number}"]
     start, stop, bins = monitor.bin_limits["time"]
     assert start == pytest.approx(z / SE2V / math.sqrt(3.7 * 1.1) + 8e-5, rel=1e-12)
@@ -209,6 +224,14 @@ def test_each_time_monitor_spans_the_arrivals_of_the_band_as_in_the_file(number)
     assert bins == 100
     assert monitor.when == "monitors_on == 1"
     assert monitor.xwidth == 0.06
+
+
+@pytest.mark.parametrize("number", range(1, 7))
+def test_by_default_each_time_monitor_spans_the_arrivals_of_the_widest_band(number):
+    start, stop, _ = LET().components[f"monitor{number}"].bin_limits["time"]
+    z = FILE_ORDER[f"monitor{number}"]
+    assert start == pytest.approx(z / speed_from_wavelength(0.1) + 8e-5, rel=1e-9)
+    assert stop == pytest.approx(z / speed_from_wavelength(10.0) + 8e-5, rel=1e-9)
 
 
 def test_the_monitors_at_the_movable_guide_record_only_when_asked():
@@ -220,7 +243,7 @@ def test_the_monitors_at_the_movable_guide_record_only_when_asked():
 
 
 def test_the_sample_monitors_span_ei_as_in_the_file():
-    let = LET()
+    let = _file_let()
     arrival = 25 / SE2V / math.sqrt(3.7) + 8e-5
     start, stop, _ = let.sample_tof.bin_limits["time"]
     assert (start, stop) == (pytest.approx(arrival * 0.99), pytest.approx(arrival * 1.01))
@@ -232,6 +255,11 @@ def test_the_sample_monitors_span_ei_as_in_the_file():
         for n in FILE_ORDER
         if n.startswith("sample_") and n != "sample_pos"
     )
+
+
+def test_by_default_the_energy_monitor_spans_the_widest_band():
+    start, stop, _ = LET().sample_energy.bin_limits["energy"]
+    assert (start, stop) == (pytest.approx(_energy(10.0)), pytest.approx(_energy(0.1)))
 
 
 def test_the_sample_of_the_file_is_a_thin_vanadium_tube_that_absorbs_what_it_does_not_scatter():
@@ -283,7 +311,7 @@ def test_a_new_resolution_gives_chopper5_its_slit_and_a_new_snout_its_length():
     [
         ({"res": "XX"}, "res 'XX'"),
         ({"snout": "half"}, "snout 'half'"),
-        ({"ei": 0.0}, "no band"),
+        ({"ei": 0.0}, "is not positive"),
         ({"de": 1.0}, "no band"),
     ],
 )

@@ -8,7 +8,9 @@ Copley, https://doi.org/10.1016/S0168-9002(03)01731-5).
 
 It takes the same choppers at the same distances as :func:`.build_tof`, through
 :func:`.get_choppers`. The pulse is a rectangle: from 0 to the source's pulse length, over the
-source's band, ``Lmin`` to ``Lmax``, unless given, and repeated for ``n_pulses``, 1 by default.
+source's band (:func:`.wavelength_band`), unless given, and repeated for ``n_pulses``, 1 by
+default. An ISIS moderator has no pulse length: its pulse tails off over ms, so the time it ends
+must be given.
 Unlike tof it has no neutrons, so it is exact and fast, but it does not show the shape of the
 pulse.
 """
@@ -23,10 +25,10 @@ from matplotlib.patches import Polygon
 from scippneutron.chopper.disk_chopper import DiskChopper
 from scippneutron.tof.chopper_cascade import Chopper, FrameSequence
 
-from mcdgs.core import Instrument, evaluate, speed_from_wavelength
+from mcdgs.core import Instrument, speed_from_wavelength
 from mcdgs.core.components import ESS_butterfly
 
-from .builder import beamline, get_choppers
+from .builder import beamline, get_choppers, wavelength_band
 
 
 def chopper_cascade(
@@ -45,10 +47,10 @@ def chopper_cascade(
     instrument:
         The instrument, at its current parameters.
     wavelength_min, wavelength_max:
-        Band of the pulse, in Å. ``None`` takes the source's ``Lmin`` or ``Lmax``.
+        Band of the pulse, in Å. ``None`` takes the source's (:func:`.wavelength_band`).
     time_min, time_max:
-        Times at the source the pulse starts and ends, in s. ``None`` takes 0 or the source's
-        ``pulse_length``.
+        Times at the source the pulse starts and ends, in s. ``None`` takes 0 or the
+        ``pulse_length`` of an ``ESS_butterfly``; an ISIS moderator needs ``time_max``.
     n_pulses:
         Number of pulses, one source period apart.
 
@@ -61,21 +63,25 @@ def chopper_cascade(
     Raises
     ------
     ValueError
-        If the instrument has no ``ESS_butterfly`` or ``Polygon_ESS_butterfly``, or more than
-        one; if a chopper is parked; or if the pulse ends before it starts.
-    TypeError
-        If the source is the ISIS moderator ``Commodus_I3``, which has no band in Å nor pulse
-        length yet.
+        If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
+        ``Commodus_I3``, or more than one; if a chopper is parked; if the source is a
+        ``Commodus_I3`` and ``time_max`` is not given; or if the pulse ends before it starts.
     """
     source, _ = beamline(instrument)
-    if not isinstance(source, ESS_butterfly):
-        raise TypeError(f"{instrument.name}: no acceptance diagram of a {source.component_name}")
     params = instrument.numeric_instr_params()
-    l_min = float(evaluate(source.Lmin, params) if wavelength_min is None else wavelength_min)
-    l_max = float(evaluate(source.Lmax, params) if wavelength_max is None else wavelength_max)
+    band = wavelength_band(source, params)
+    l_min = band[0] if wavelength_min is None else float(wavelength_min)
+    l_max = band[1] if wavelength_max is None else float(wavelength_max)
     frequency = sc.scalar(float(source.frequency), unit="Hz")
     t_min = 0.0 if time_min is None else float(time_min)
-    t_max = source.pulse_length if time_max is None else float(time_max)
+    if time_max is not None:
+        t_max = float(time_max)
+    elif isinstance(source, ESS_butterfly):
+        t_max = source.pulse_length
+    else:
+        raise ValueError(
+            f"{instrument.name}: the {source.component_name} has no pulse length, give time_max"
+        )
     if t_max <= t_min:
         raise ValueError(f"the pulse ends at {t_max} s, not after it starts at {t_min} s")
 
@@ -160,10 +166,10 @@ def acceptance_diagram(
     instrument:
         The instrument, at its current parameters.
     wavelength_min, wavelength_max:
-        Band of the pulse, in Å. ``None`` takes the source's ``Lmin`` or ``Lmax``.
+        Band of the pulse, in Å. ``None`` takes the source's (:func:`.wavelength_band`).
     time_min, time_max:
-        Times at the source the pulse starts and ends, in s. ``None`` takes 0 or the source's
-        ``pulse_length``.
+        Times at the source the pulse starts and ends, in s. ``None`` takes 0 or the
+        ``pulse_length`` of an ``ESS_butterfly``; an ISIS moderator needs ``time_max``.
     n_pulses:
         Number of pulses, one source period apart.
 
@@ -175,8 +181,9 @@ def acceptance_diagram(
     Raises
     ------
     ValueError
-        If the instrument has no ``ESS_butterfly`` or ``Polygon_ESS_butterfly``, or more than
-        one; if a chopper is parked; or if the pulse ends before it starts.
+        If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
+        ``Commodus_I3``, or more than one; if a chopper is parked; if the source is a
+        ``Commodus_I3`` and ``time_max`` is not given; or if the pulse ends before it starts.
     """
     frames, names = chopper_cascade(
         instrument,
@@ -200,7 +207,7 @@ def acceptance_diagram(
     ax.autoscale_view()
     ax.set_xlabel("Time at the source (ms)")
     ax.set_ylabel("Wavelength (Å)")
-    ax.set_title(instrument.running_conditions())
+    ax.set_title(instrument.running_conditions(), wrap=True)  # a long one on two lines
     ax.grid(True, linewidth=0.5, alpha=0.5)
     ax.legend(loc="center left", bbox_to_anchor=(1, 0.5), frameon=False)
     return fig

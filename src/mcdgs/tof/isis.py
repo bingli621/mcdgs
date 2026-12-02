@@ -264,6 +264,28 @@ def _polynomial(cumulative: np.ndarray, energies: np.ndarray, i: int) -> Barycen
     return BarycentricInterpolator(cumulative[first : last + 1], energies[first : last + 1])
 
 
+def source_wavelengths(source: Commodus_I3, params: dict[str, float]) -> tuple[float, float]:
+    """Return the band of a ``Commodus_I3`` in wavelength, as McStas flies its neutrons.
+
+    Parameters
+    ----------
+    source:
+        The moderator.
+    params:
+        The values of the instrument parameters, which ``E0`` and ``E1`` may name.
+
+    Returns
+    -------
+    :
+        The shortest and the longest wavelength, in Å: those of the speeds McStas gives the
+        highest and the lowest energy of the band.
+    """
+    e_min, e_max = band_energies(
+        float(evaluate(source.E0, params)), float(evaluate(source.E1, params))
+    )
+    return float(_wavelength(np.array(e_max))), float(_wavelength(np.array(e_min)))
+
+
 def isis_source(
     source: Commodus_I3,
     params: dict[str, float],
