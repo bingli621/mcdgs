@@ -2,7 +2,7 @@
 
 import json
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import h5py
 import mcstasscript as ms
@@ -20,6 +20,8 @@ from mcdgs.core.components import (
     Polygon_ESS_butterfly,
     Progress_bar,
 )
+from mcdgs.instruments import LET
+from mcdgs.instruments.let import layout as let_layout
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import (
     Run,
@@ -293,3 +295,42 @@ def test_the_tof_pulse_of_an_isis_moderator_is_the_one_mcstas_draws(tmp_path):
         # over seeds, 0.8 to 1.4 for either; 1.9 once, with a tof sample of seed 1
         assert np.mean(z**2) < 1.6, name
         assert np.abs(z).max() < 4, name
+
+
+def _let_on_the_axis():
+    """LET with a beam 0.1 mm across, aimed at the sample, and disks without jitter.
+
+    tof follows the neutrons on the beam axis, with disks that open on time: so does this LET.
+    Its own beam, 4 cm across at Chopper 1, takes tens of µs to be swept by a slit, and its
+    jitter of 0.7 µs blurs each edge, both of which tof leaves out.
+    """
+    let = LET()
+    let.source = replace(
+        let.source, modXsize=1e-4, modZsize=1e-4, xw=1e-4, yh=1e-4, dist=let_layout.L_SAMPLE
+    )
+    for name, disk in let.choppers.items():
+        setattr(let, name, replace(disk, jitter=0.0))
+    return let
+
+
+def test_the_tof_choppers_of_let_pass_what_mcstas_passes_on_the_axis(tmp_path):
+    let = _let_on_the_axis()
+    run = Simulation(let, Workspace(tmp_path)).run(ncount=1e7, seed=1, mpi=None)
+    tof_run = build_tof(let, neutrons=2_000_000, seed=1).run()
+    # before Chopper 1, then after Choppers 2 to 5. monitor2, 1 mm after Chopper 1, sees its
+    # edges so sharp that the 0.1 mm of the beam shows in the first and the last bin
+    for name in ("monitor1", "monitor3", "monitor4", "monitor5", "monitor6", "sample_tof"):
+        bins = {name: monitor_bins(let.components[name].bin_limits)}
+        mcstas = read_mcstas_maps(run, bins)[name]
+        counted = read_tof_maps(tof_run, bins)[name]
+        mcstas_sum, tof_sum = mcstas.sum().value, counted.sum().value
+        difference = counted.values / tof_sum - mcstas.values / mcstas_sum
+        error = np.sqrt(counted.variances / tof_sum**2 + mcstas.variances / mcstas_sum**2)
+        z = difference[error > 0] / error[error > 0]
+        # over seeds 1 to 3: 0.17 to 1.86 per bin, |z| at most 2.9, the means 0.35 µs apart
+        assert np.mean(z**2) < 2.5, name
+        assert np.abs(z).max() < 5, name
+        # the mean time of arrival, within 0.5 µs
+        times = sc.midpoints(mcstas.coords["toa"]).values
+        means = [(m.values * times).sum() / m.sum().value for m in (mcstas, counted)]
+        assert means[1] == pytest.approx(means[0], abs=0.5e-6), name
