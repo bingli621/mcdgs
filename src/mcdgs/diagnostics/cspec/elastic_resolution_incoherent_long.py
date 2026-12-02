@@ -9,10 +9,8 @@ a seventh of the Ei of those at 3 Å, and their elastic lines are some 0.01 meV 
 tenth of those at 3 Å, so the spectra and the S(Q, E) maps are binned in E by ``ENERGY_STEP``, a
 fiftieth of the 3 Å bins. The Gaussians are fitted within ``FIT_RANGE`` of E = 0 only: the
 elastic neutrons of a 15th sub-pulse, too weak for :func:`.sample_runs.subpulse_timing`, fall in
-the window of the last one found, near E = 0.66 meV. The S(Q, E) maps
-are drawn within ``MAP_RANGE`` of E = 0, where the lines are, with the top of their color scale
-at the ``MAP_PERCENTILE`` percentile, about 0.04: the lowest |Q| bin is a hundred times
-brighter than the line elsewhere, and saturates.
+the window of the last one found, near E = 0.66 meV. The S(Q, E) maps are drawn within
+``MAP_RANGE`` of E = 0, where the lines are.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
@@ -53,7 +51,6 @@ LAMBDA0 = 8.0  # Å, the central wavelength
 ENERGY_STEP = 0.001  # meV, the bin width in E of the spectra and maps: the lines are ~0.01 meV
 FIT_RANGE = 0.5  # meV, the fits keep the bins of |E| up to this
 MAP_RANGE = 1.0  # meV, the maps are drawn for |E| up to this
-MAP_PERCENTILE = 97.0  # the top of the color scale of the maps, of the bins with neutrons
 
 
 # --8<-- [start:instrument]
@@ -183,7 +180,6 @@ def analyze(out: Path | None = None) -> list[Path]:
     fig = plot_q_e_maps(
         maps["energy_transfer", -zoom:zoom],
         f"CSPEC, vanadium: S(Q, E) of each sub-pulse\n{conditions}",
-        percentile=MAP_PERCENTILE,
     )
     files.append(cli.save_figure(fig, folder / f"{NAME}_sqe.png"))
     fig = plot_resolution(

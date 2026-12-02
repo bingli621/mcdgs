@@ -78,8 +78,9 @@ kept out of the fit, but they remain in the maps, the spectra and the intensity.
 0.05 Å⁻¹, and divides each bin by its coverage, as at 3 Å. The maps are drawn for E from −1 to
 1 meV only (`MAP_RANGE`), around the lines; the arrival windows reach ±1.3 meV at the highest Ei.
 
-- **The color scale is lower than at 3 Å.** Its top is the 97th percentile (`MAP_PERCENTILE`)
-  of the bins with neutrons, about 0.04, against the 99.9th at 3 Å.
+- **The color scale is that of 3 Å.** Its top is the 99.9th percentile of the bins with
+  neutrons, about 0.1. The line shows in cyan and green; only the bins of the noisy
+  [first sub-pulse](#the-spectra) reach the red end.
 - **Only the elastic line, and the 15th sub-pulse.** Each map holds one band at E = 0, from the
   smallest |Q| to the largest the panels reach at E = 0: 1.65 Å⁻¹ at 1.57 meV, 1.38 Å⁻¹ at
   1.09 meV. The rest of the coverage is reached but empty, except in the last map: the line of
