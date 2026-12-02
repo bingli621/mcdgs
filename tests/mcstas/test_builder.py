@@ -1,6 +1,6 @@
 import shutil
 import subprocess
-from dataclasses import dataclass, fields
+from dataclasses import MISSING, dataclass, fields
 from pathlib import Path
 
 import pytest
@@ -8,8 +8,10 @@ import pytest
 from mcdgs.core import InstrParam, Instrument
 from mcdgs.core.components import (
     Arm,
+    Commodus_I3,
     Component,
     ESS_butterfly,
+    Guide_channeled,
     Monitor_nD,
     Polygon_ESS_butterfly,
     Progress_bar,
@@ -241,6 +243,34 @@ def test_every_field_of_the_incoherent_sample_is_a_mcstas_parameter(tmp_path):
     assert own == set(sample.parameter_names)
     assert (sample.sigma_abs, sample.sigma_inc, sample.Vc) == (5.08, 5.08, 13.827)
     assert sample.geometry == '"NULL"'  # no shape file
+
+
+@pytest.mark.parametrize(
+    "component",
+    [Commodus_I3(E0=3.36, E1=4.07), Guide_channeled(w1=0.04, h1=0.09, l=1.98)],
+    ids=lambda c: c.component_name,
+)
+def test_the_fields_and_defaults_are_those_of_the_mcstas_component(tmp_path, component):
+    beamline = _Beamline()
+    beamline.part = component
+    built = build_mcstas(beamline, input_path=tmp_path).get_component("part")
+    own = {f.name: f for f in fields(component) if f.name not in Component.KEYWORDS}
+    assert list(own) == built.parameter_names  # every McStas parameter, in McStas's order
+    for name, f in own.items():
+        default = built.parameter_defaults[name]  # None where McStas requires the parameter
+        if built.parameter_types[name] == "string":
+            default = default.strip('"')
+        assert f.default == default or (f.default is MISSING and default is None), name
+
+
+def test_the_table_of_the_isis_moderator_is_quoted_and_its_band_is_not(tmp_path):
+    beamline = _Beamline()
+    beamline.source = Commodus_I3(
+        Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas", E0="omega", E1=4.07
+    )
+    source = build_mcstas(beamline, input_path=tmp_path).get_component("source")
+    assert source.Face == '"Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"'
+    assert (source.E0, source.E1) == ("omega", 4.07)
 
 
 @pytest.mark.skipif(shutil.which("mcrun") is None, reason="McStas is not on the PATH")

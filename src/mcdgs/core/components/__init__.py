@@ -17,18 +17,20 @@ from .incoherent import Incoherent
 from .masked_source import Polygon_ESS_butterfly
 from .misc import Arm, Progress_bar
 from .monitors import Monitor_nD
-from .optics import Beamstop, Guide_gravity, Pol_bender, Slit
+from .optics import Beamstop, Guide_channeled, Guide_gravity, Pol_bender, Slit
 from .phonon import Phonon_simple
 from .powder import PowderN
-from .source import ESS_butterfly
+from .source import Commodus_I3, ESS_butterfly
 from .sqw import Isotropic_Sqw
 
 __all__ = [
     "COMPONENTS",
     "Arm",
     "Beamstop",
+    "Commodus_I3",
     "Component",
     "ESS_butterfly",
+    "Guide_channeled",
     "Guide_gravity",
     "Incoherent",
     "Isotropic_Sqw",

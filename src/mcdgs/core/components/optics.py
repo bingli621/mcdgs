@@ -90,6 +90,84 @@ class Guide_gravity(Component):
     wavy_lr: float = 0
 
 
+@dataclass(kw_only=True, repr=False)  # repr: Component's
+class Guide_channeled(Component):
+    """A straight or tapered guide of one or more channels, as McStas ``Guide_channeled``.
+
+    Name and instance keywords (``name``, ``at``, ...) are as in :class:`.Component`.
+
+    Parameters
+    ----------
+    w1, h1:
+        Width and height at the entrance in m.
+    w2, h2:
+        Width and height at the exit in m. 0 is the same as at the entrance.
+    l:
+        Length in m.
+    R0:
+        Low-angle reflectivity.
+    Qc, alpha, m:
+        Critical scattering vector in 1/Å, slope of the reflectivity in Å and m-value of every
+        mirror. Each, unless 0, replaces its own per pair of mirrors: ``Qcx`` and ``Qcy``,
+        ``alphax`` and ``alphay``, ``mx`` and ``my``. ``m`` 0 keeps ``mx`` and ``my``, so it is
+        not an absorbing guide.
+    nslit:
+        Number of channels, at least 1.
+    d:
+        Thickness of the absorbing walls between the channels in m.
+    Qcx, Qcy:
+        Critical scattering vector in 1/Å of the left and right, and of the top and bottom
+        mirrors.
+    alphax, alphay:
+        Slope of the reflectivity in Å of the left and right, and of the top and bottom mirrors.
+    W:
+        Width of the supermirror cut-off in 1/Å, of every mirror.
+    mx, my:
+        m-value of the left and right, and of the top and bottom mirrors. 0 is completely
+        absorbing.
+    nu:
+        Rotation frequency in Hz, of a straight guide turning as a Fermi chopper. 0 is static.
+    phase:
+        Phase of that rotation in deg.
+
+    Notes
+    -----
+    ``w1``, ``h1`` and ``l`` are required, as in McStas. Every default is McStas's: unlike
+    ``Guide_gravity``, ``Qc``, ``alpha`` and ``m`` are 0, so ``Qcx``, ``Qcy``, ``alphax``,
+    ``alphay``, ``mx`` and ``my`` apply. McStas warns that it is wrong with gravity.
+
+    Examples
+    --------
+    >>> funnel = Guide_channeled(
+    ...     name="funnel", w1=0.031, h1=0.05711, w2=0.02, h2=0.04868, l=1.107, alpha=4.38, m=4
+    ... )
+    >>> parameters = funnel.mcstas_parameters()
+    >>> parameters["m"], parameters["mx"], parameters["nslit"]
+    (4, 1, 1)
+    """
+
+    w1: float
+    h1: float
+    w2: float = 0
+    h2: float = 0
+    l: float
+    R0: float = 0.995
+    Qc: float = 0
+    alpha: float = 0
+    m: float = 0
+    nslit: int = 1
+    d: float = 0.0005
+    Qcx: float = 0.0218
+    Qcy: float = 0.0218
+    alphax: float = 4.38
+    alphay: float = 4.38
+    W: float = 0.003
+    mx: float = 1
+    my: float = 1
+    nu: float = 0
+    phase: float = 0
+
+
 def _default_mirror() -> list[float]:
     """Return McStas's default mirror parameters of ``Pol_bender``: R0, Qc, alpha, m, W."""
     return [0.99, 0.0219, 6.07, 2.0, 0.003]

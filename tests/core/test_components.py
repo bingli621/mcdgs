@@ -6,8 +6,10 @@ import pytest
 from mcdgs.core.components import (
     COMPONENTS,
     Arm,
+    Commodus_I3,
     Component,
     ESS_butterfly,
+    Guide_channeled,
     Guide_gravity,
     Incoherent,
     Isotropic_Sqw,
@@ -260,6 +262,20 @@ def test_guide_gravity_needs_only_its_entrance_and_length():
     assert (guide.w2, guide.h2, guide.mleft) == (0, 0, -1)  # McStas's defaults
     with pytest.raises(TypeError, match="'l'"):
         Guide_gravity(w1=0.05, h1=0.1)
+
+
+def test_guide_channeled_needs_only_its_entrance_and_length():
+    guide = Guide_channeled(w1=0.04, h1=0.09, l=1.98)
+    assert (guide.w2, guide.h2, guide.m, guide.mx, guide.my) == (0, 0, 0, 1, 1)  # McStas's
+    with pytest.raises(TypeError, match="'l'"):
+        Guide_channeled(w1=0.04, h1=0.09)
+
+
+def test_commodus_i3_needs_only_its_energy_band():
+    source = Commodus_I3(E0=3.36, E1=4.07)
+    assert (source.Face, source.dist, source.beamcurrent) == ("TS1_S04_Merlin.mcstas", 1.7, 1)
+    with pytest.raises(TypeError, match="'E1'"):
+        Commodus_I3(E0=3.36)
 
 
 def test_monitor_nd():
