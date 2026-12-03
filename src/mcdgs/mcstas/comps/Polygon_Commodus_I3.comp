@@ -66,6 +66,9 @@
 * own estimate next to it: the rays emitted over the energies TRACE drew, whose number
 * per ray is geometric, of mean `1 / region_acceptance`.
 *
+* The mean of that factor over the rays is the share of the intensity of E0 to E1 the
+* source emits: what the choppers let through, as the acceptance of Polygon_ESS_butterfly.
+*
 * <b>A guide that is not a straight line: `path_spread_fraction`</b>
 *
 * As in Polygon_ESS_butterfly: the extra flight path a ray may have, as a fraction of each
@@ -82,7 +85,9 @@
 *
 * `save_polygons=1` writes `{filename}.json`, as Polygon_ESS_butterfly: the sampled
 * rectangle, which covers every ray of E0 to E1, and the polygons of the region. Its
-* acceptance is the area share, which this component does not use.
+* acceptance is the area share, which this component does not use. It also writes
+* `{filename}_sampling.json`: the energy bins, `bin_fraction`, `region_acceptance` with its
+* error and the run's own estimate, and `acceptance`, the mean factor of the weights.
 *
 * %P
 * INPUT PARAMETERS:
@@ -92,7 +97,7 @@
 * filename: [str]                     the base name of any output file, replaced by NAME_CURRENT_COMP if missing
 * path_spread_fraction: [1]           extra flight path available to a ray, as a fraction of each disc's own path
 * acceptance_draws: [1]               the rays drawn in INITIALIZE to estimate region_acceptance
-* save_polygons: [1]                  output the transmitted region as {filename}.json
+* save_polygons: [1]                  output the transmitted region as {filename}.json, and the sampling as {filename}_sampling.json
 *
 * %L
 * chopper-lib: https://github.com/mcdotstar/mcstas-chopper-lib
@@ -348,6 +353,7 @@ DECLARE INHERIT Commodus_I3 EXTEND %{
   double region_acceptance_error;
   double rays_emitted;
   double rays_drawn;
+  double weight_factors;
 %}
 INITIALIZE INHERIT Commodus_I3 EXTEND %{
   if (modPosition) {
@@ -508,6 +514,7 @@ INITIALIZE INHERIT Commodus_I3 EXTEND %{
   );
   rays_emitted = 0.0;
   rays_drawn = 0.0;
+  weight_factors = 0.0;
 
   if (!strcmp(filename, "\0")) sprintf(filename, "%s", NAME_CURRENT_COMP);
 %}
@@ -545,18 +552,22 @@ TRACE INHERIT Commodus_I3 EXTEND %{
   Tval = polygon_commodus_time(&TS, k, R);
   t = Tval - table_offset / vz;
 
+  double weight_factor = bin_fraction * region_acceptance * windows_total
+                         / (TS.EInt[k + 1] - TS.EInt[k]);
   rays_emitted += 1;
-  p *= bin_fraction * region_acceptance * windows_total / (TS.EInt[k + 1] - TS.EInt[k]);
+  weight_factors += weight_factor;
+  p *= weight_factor;
 %}
 SAVE %{
   /* SAVE runs on every MPI node, so the sum is reached everywhere; only master writes. The
    * counters are reduced from a copy, since SAVE may run more than once. */
-  double counters[2];
+  double counters[3];
   counters[0] = rays_emitted;
   counters[1] = rays_drawn;
+  counters[2] = weight_factors;
 #ifdef USE_MPI
   if (mpi_node_count > 1) {
-    mc_MPI_Sum(counters, 2);
+    mc_MPI_Sum(counters, 3);
   }
 #endif
   MPI_MASTER(
@@ -568,6 +579,23 @@ SAVE %{
     if (save_polygons) {
       chopper_write_polygons_to_file(dirname, filename, ".json", MC_PATHSEP_S,
                                      &region.set, &sampled_rectangle);
+      char sampling_path[2048];
+      snprintf(sampling_path, sizeof(sampling_path), "%s%s%s_sampling.json",
+               dirname ? dirname : ".", MC_PATHSEP_S, filename);
+      FILE * sampling = fopen(sampling_path, "w");
+      if (sampling) {
+        fprintf(sampling, "{\n  \"energy_bins\": %d,\n  \"bin_fraction\": %.17g,\n"
+                          "  \"region_acceptance\": %.17g,\n"
+                          "  \"region_acceptance_error\": %.17g,\n"
+                          "  \"run_region_acceptance\": %.17g,\n  \"rays\": %.17g,\n"
+                          "  \"energies\": %.17g,\n  \"acceptance\": %.17g\n}\n",
+                bin_count, bin_fraction, region_acceptance, region_acceptance_error,
+                counters[1] > 0 ? counters[0] / counters[1] : 0.0, counters[0], counters[1],
+                counters[0] > 0 ? counters[2] / counters[0] : 0.0);
+        fclose(sampling);
+      } else {
+        fprintf(stderr, "%s: cannot write %s\n", NAME_CURRENT_COMP, sampling_path);
+      }
     }
   );
 %}

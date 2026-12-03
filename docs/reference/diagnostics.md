@@ -158,3 +158,5 @@ T-Rex, and
 ::: mcdgs.diagnostics.let.time_distance
 
 ::: mcdgs.diagnostics.let.neutrons_on_sample
+
+::: mcdgs.diagnostics.let.masked_source

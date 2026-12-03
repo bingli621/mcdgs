@@ -3,8 +3,10 @@
 Both runs of an instrument are the same but for the source: ``ESS_butterfly``, and
 ``Polygon_ESS_butterfly``, which emits only where the choppers let neutrons through and
 multiplies each ray's weight by the acceptance, the share of the sampled (inverse velocity,
-emission time) plane the choppers leave open. Both should give the sample the same intensity, the
-masked source from many more rays that reach it.
+emission time) plane the choppers leave open; or, at ISIS, ``Commodus_I3`` and
+``Polygon_Commodus_I3``, whose acceptance is the share of the intensity of its table it emits,
+the mean factor of its weights. Both should give the sample the same intensity, the masked
+source from many more rays that reach it.
 
 :func:`run_source` runs one source and reads its sample monitor, ``MONITOR``, as a
 :class:`SourceRun`. :func:`summary_table` lists, for each source, the total at the sample monitor
@@ -32,7 +34,7 @@ from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
 from mcdgs.core import Instrument
-from mcdgs.core.components import Monitor_nD
+from mcdgs.core.components import Component, Monitor_nD
 from mcdgs.diagnostics import cli, compare
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -64,7 +66,8 @@ class SourceRun:
         wavelength bins), with its bin edges, ``"toa"`` and ``"wavelength"``, evenly spaced, and
         its errors as variances.
     acceptance:
-        The acceptance of the masked source, from its region file, or ``None`` for the plain one.
+        The acceptance of the masked source, from the file it writes (:func:`read_acceptance`),
+        or ``None`` for the plain one.
     """
 
     component: str
@@ -97,6 +100,35 @@ class SourceRun:
     def figure_of_merit(self) -> float:
         """One over the relative error squared times the time, in 1/s."""
         return 1 / (self.relative_error**2 * self.seconds)
+
+
+def read_acceptance(folder: Path, source: Component) -> float | None:
+    """Read the acceptance a masked source writes into its run folder.
+
+    ``Polygon_ESS_butterfly`` writes it in ``<name>.json``, with its region: the share of the
+    sampled plane the region covers. ``Polygon_Commodus_I3`` writes there the same share, which
+    it does not use, and in ``<name>_sampling.json`` the mean factor of its weights: the share of
+    the intensity of its table it emits.
+
+    Parameters
+    ----------
+    folder:
+        The run folder.
+    source:
+        The source of the run.
+
+    Returns
+    -------
+    :
+        The acceptance, or ``None`` for a source that writes none, or did not write it.
+    """
+    suffix = {"Polygon_ESS_butterfly": "", "Polygon_Commodus_I3": "_sampling"}.get(
+        source.component_name
+    )
+    path = folder / f"{source.name}{suffix}.json"
+    if suffix is None or not path.is_file():
+        return None
+    return float(json.loads(path.read_text())["acceptance"])
 
 
 def run_source(instrument: Instrument, folder_name: str, ncount: float, seed: int) -> SourceRun:
@@ -134,8 +166,7 @@ def run_source(instrument: Instrument, folder_name: str, ncount: float, seed: in
     seconds = time.perf_counter() - start
     bins = {MONITOR: monitor_bins(monitor.bin_limits)}
     sample_map = read_mcstas_maps(run, bins)[MONITOR]
-    region = run.folder / f"{source.name}.json"  # the masked source writes its region
-    acceptance = json.loads(region.read_text())["acceptance"] if region.is_file() else None
+    acceptance = read_acceptance(run.folder, source)
     return SourceRun(source.component_name, run.folder, seconds, sample_map, acceptance)
 
 

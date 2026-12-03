@@ -1,0 +1,5 @@
+| Source | Rays | At the sample | Relative error | Time | Figure of merit |
+| ------ | ---- | ------------- | -------------- | ---- | --------------- |
+| `Commodus_I3` | 1e+08 | 6.468e+04 n/s | 1.07% | 7 s | 1.29e+03 /s |
+| `Polygon_Commodus_I3`, acceptance 0.01063 | 1e+08 | 6.389e+04 n/s | 0.17% | 41 s | 8.29e+03 /s |
+| Masked over plain | | 0.9877 | 0.161 | 5.96 | 6.45 |
