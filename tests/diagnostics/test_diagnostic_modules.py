@@ -16,6 +16,7 @@ SHARED = {  # used by the diagnostics, not one itself
     "mcdgs.diagnostics.trex.elastic_resolution_model",
     "mcdgs.diagnostics.trex.solid_angles",
     "mcdgs.diagnostics.cspec.sample_runs",
+    "mcdgs.diagnostics.let.sample_runs",
 }
 # diagnostics that reduce the runs of others, with no instrument of their own
 ANALYSES = {"mcdgs.diagnostics.trex.elastic_resolution_wavelengths"}

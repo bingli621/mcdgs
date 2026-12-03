@@ -398,15 +398,18 @@ def q_e_maps(
     window: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
     energy_step: float = ENERGY_STEP,
     q_step: float = MAP_Q_STEP,
+    energy_limit: float | None = None,
+    q_limit: float | None = None,
 ) -> sc.DataArray:
     """Return S(Q, E) of each sub-pulse: its neutrons in |Q| and E, over the coverage of each bin.
 
     Every sub-pulse has the same bins, so that all the maps span the same range: in E those of
     :func:`energy_spectra`, wide enough for the arrival window of the highest Ei, and in |Q|
-    from 0 to the largest |Q| the detector reaches, at the largest 2θ and the highest Ei. Each
-    neutron is divided by its kf/ki, :func:`.kf_over_ki`, which the cross section holds on top of
-    S(Q, E): it is 1 at E = 0, above 1 where the neutron gains energy and below where it loses
-    it. In each bin, the fraction of the incident neutrons of the sub-pulse scattered into it is
+    from 0 to the largest |Q| the detector reaches, at the largest 2θ and the highest Ei; or
+    narrower, to ``energy_limit`` and ``q_limit``, where the sub-pulses span many times the
+    range of interest, as on LET. Each neutron is divided by its kf/ki, :func:`.kf_over_ki`,
+    which the cross section holds on top of S(Q, E): it is 1 at E = 0, above 1 where the neutron
+    gains energy and below where it loses it. In each bin, the fraction of the incident neutrons of the sub-pulse scattered into it is
     then divided by its coverage from :func:`.q_e_coverage`: the solid angle of every pixel times
     the length in E of its trajectory inside the bin. That is S(Q, E) per steradian and per meV,
     whatever the part of the detector that sees the bin: the normalization of MDNorm, in |Q|.
@@ -425,6 +428,12 @@ def q_e_maps(
         :func:`.arrival_window`.
     energy_step, q_step:
         The bin widths, in meV and in 1/Å.
+    energy_limit:
+        The maps run from ``-energy_limit`` to ``energy_limit``, in meV. If ``None``, the arrival
+        window of the highest Ei, rounded up to a whole meV.
+    q_limit:
+        The maps run from 0 to ``q_limit``, in 1/Å. If ``None``, the largest |Q| the detector
+        reaches, rounded up to a whole 1/Å.
 
     Returns
     -------
@@ -436,12 +445,14 @@ def q_e_maps(
     """
     energies = pulses.coords["incident_energy"].to(unit="meV")
     highest = float(energies.max().value)
-    limit = np.ceil(max(map(abs, window)) * highest)
-    energy = bin_edges("energy_transfer", -limit, limit, energy_step, unit="meV")
-    # the largest |Q| of all: at the largest 2θ, and the largest kf, of the highest Ei
-    largest = float(two_theta.to(unit="deg").max().value)
-    reach = float(momentum_transfer(highest, window[0] * highest, largest))
-    q = bin_edges("Q", 0.0, float(np.ceil(reach)), q_step, unit="1/Å")
+    if energy_limit is None:
+        energy_limit = float(np.ceil(max(map(abs, window)) * highest))
+    energy = bin_edges("energy_transfer", -energy_limit, energy_limit, energy_step, unit="meV")
+    if q_limit is None:
+        # the largest |Q| of all: at the largest 2θ, and the largest kf, of the highest Ei
+        largest = float(two_theta.to(unit="deg").max().value)
+        q_limit = float(np.ceil(momentum_transfer(highest, window[0] * highest, largest)))
+    q = bin_edges("Q", 0.0, q_limit, q_step, unit="1/Å")
     fractions = scattered_fractions(events, pulses)
     fractions.coords["Q"] = events.coords["Q"].to(unit="1/Å")
     grouped = fractions.group(sc.arange("subpulse", pulses.sizes["subpulse"]))

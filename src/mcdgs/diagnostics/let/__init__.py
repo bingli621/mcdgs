@@ -8,6 +8,11 @@ In the order of the beam, which is also the order of :data:`PAGES`:
 4. :mod:`.time_distance`: the time-distance diagrams.
 5. :mod:`.neutrons_on_sample`: the neutrons at the sample position.
 6. :mod:`.masked_source`: the plain and the masked source, at the sample monitor.
+7. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in Q.
+8. :mod:`.powder_magnon`: S(Q, E) of a powder of a magnon.
+
+:mod:`.sample_runs` is what the last two share, the reduction of a run split at the sample; it
+is not a page.
 """
 
 # the modules of the pages, in the order above, with the folder of docs/instruments/let/figures/
@@ -19,4 +24,6 @@ PAGES: tuple[tuple[str, str], ...] = (
     ("time_distance", "time-distance"),
     ("neutrons_on_sample", "neutrons-on-sample"),
     ("masked_source", "masked-source"),
+    ("diffraction", "diffraction"),
+    ("powder_magnon", "powder-magnon"),
 )

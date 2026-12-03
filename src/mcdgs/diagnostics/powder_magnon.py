@@ -22,7 +22,7 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
 from mcdgs.core import Instrument
-from mcdgs.diagnostics.elastic_resolution import MAP_PERCENTILE, plot_q_e_maps
+from mcdgs.diagnostics.elastic_resolution import MAP_COLUMNS, MAP_PERCENTILE, plot_q_e_maps
 from mcdgs.samples.inelastic.powder import MAGNON_A, magnon_band
 from mcdgs.tof import time_distance_diagram
 from mcdgs.tof.builder import DETECTOR
@@ -46,6 +46,7 @@ def plot_magnon_maps(
     gap: float,
     a: float = MAGNON_A,
     percentile: float = MAP_PERCENTILE,
+    columns: int = MAP_COLUMNS,
 ) -> Figure:
     """Draw the S(Q, E) of every sub-pulse, with the edges of the band of the model over it.
 
@@ -69,13 +70,15 @@ def plot_magnon_maps(
         The magnon of the powder, as :func:`.magnon_energies`.
     percentile:
         The top of the color scale, as :func:`.plot_q_e_maps`.
+    columns:
+        The panels in each row, as :func:`.plot_q_e_maps`.
 
     Returns
     -------
     :
         The figure.
     """
-    fig = plot_q_e_maps(maps, title, percentile=percentile)
+    fig = plot_q_e_maps(maps, title, columns=columns, percentile=percentile)
     q_edges = maps.coords["Q"].to(unit="1/Å").values
     q = np.linspace(q_edges[0], q_edges[-1], 400)
     low, high = magnon_band(q, a=a, js=js, gap=gap)

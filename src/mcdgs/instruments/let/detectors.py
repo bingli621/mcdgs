@@ -17,9 +17,13 @@ from .layout import L_SAMPLE
 
 BANANA_RADIUS = 3.5  # m
 BANANA_HEIGHT = 4.0  # m
-BANANA_OPTIONS = (  # those of LET_vanad.instr, but over -40 to 140 deg
-    "mantid banana theta bins=295 limits=[-40, 140] y bins=136, neutron pixel min=0 t, "
-    "list all neutrons"
+BANANA_THETA_LIMITS = (-40, 140)  # deg, from the beam, positive toward +x
+BANANA_THETA_BINS = 295  # each 0.61 deg wide, as those of LET_vanad.instr
+BANANA_Y_BINS = 136
+BANANA_OPTIONS = (  # those of LET_vanad.instr, but over BANANA_THETA_LIMITS
+    f"mantid banana theta bins={BANANA_THETA_BINS} "
+    f"limits=[{BANANA_THETA_LIMITS[0]}, {BANANA_THETA_LIMITS[1]}] y bins={BANANA_Y_BINS}, "
+    "neutron pixel min=0 t, list all neutrons"
 )
 
 

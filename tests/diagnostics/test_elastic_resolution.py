@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.diagnostics.elastic_resolution import scattered_fractions
+from mcdgs.diagnostics.elastic_resolution import q_e_maps, scattered_fractions
 
 
 def test_each_neutron_is_its_fraction_of_the_beam_divided_by_kf_over_ki():
@@ -22,3 +22,46 @@ def test_each_neutron_is_its_fraction_of_the_beam_divided_by_kf_over_ki():
     assert fractions.unit == sc.units.one
     # elastic: as it is; kf/ki = 1/2 on the loss side, 2 on the gain side, with the Ei of 10 meV
     assert fractions.values == pytest.approx(np.array([1.0, 2.0, 0.5]))
+
+
+def _one_pixel_run() -> tuple[sc.DataArray, sc.DataArray, sc.Variable, sc.Variable]:
+    events = sc.DataArray(
+        sc.array(dims=["event"], values=[1.0], unit="1/sr"),
+        coords={
+            "subpulse": sc.array(dims=["event"], values=[0]),
+            "energy_transfer": sc.array(dims=["event"], values=[0.0], unit="meV"),
+            "Q": sc.array(dims=["event"], values=[1.0], unit="1/Å"),
+            "solid_angle": sc.array(dims=["event"], values=[0.1], unit="sr"),
+        },
+    )
+    pulses = sc.DataArray(
+        sc.ones(dims=["subpulse"], shape=[1]),
+        coords={
+            "incident_energy": sc.array(dims=["subpulse"], values=[20.0], unit="meV"),
+            "incident_wavelength": sc.array(dims=["subpulse"], values=[2.02], unit="Å"),
+        },
+    )
+    two_theta = sc.array(dims=["pixel"], values=[90.0], unit="deg")
+    solid_angle = sc.array(dims=["pixel"], values=[0.1], unit="sr")
+    return events, pulses, two_theta, solid_angle
+
+
+def test_the_maps_span_the_limits_when_given_and_the_reach_of_the_highest_ei_when_not():
+    events, pulses, two_theta, solid_angle = _one_pixel_run()
+    reach = q_e_maps(events, pulses, two_theta, solid_angle, energy_step=0.5, q_step=0.5)
+    assert reach.coords["energy_transfer"].values[-1] > 3.0
+    assert reach.coords["Q"].values[-1] > 3.0
+    limited = q_e_maps(
+        events,
+        pulses,
+        two_theta,
+        solid_angle,
+        energy_step=0.5,
+        q_step=0.5,
+        energy_limit=3.0,
+        q_limit=2.0,
+    )
+    energy, q = limited.coords["energy_transfer"].values, limited.coords["Q"].values
+    assert (energy[0], energy[-1]) == pytest.approx((-3.0, 3.0))
+    assert (q[0], q[-1]) == pytest.approx((0.0, 2.0))
+    assert limited.sizes == {"subpulse": 1, "energy_transfer": 12, "Q": 4}
