@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: Python McStas Instrument Generator
-* Date: 09:16:49 on December 03, 2026
+* Date: 09:30:26 on December 03, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: Generated_instruments
 * 
@@ -525,56 +525,28 @@ AT (0, 0, 25.0) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
 COMPONENT sample_psd = Monitor_nD(
- xwidth = 0.04, yheight = 0.06,
+ xwidth = 0.08, yheight = 0.1,
  zdepth = 0, xmin = 0,
  xmax = 0, ymin = 0,
  ymax = 0, zmin = 0,
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "x limits=[-0.02 0.02] bins=100, y limits=[-0.03 0.03] bins=100", filename = "sample_psd",
+ options = "x limits=[-0.04 0.04] bins=100, y limits=[-0.05 0.05] bins=100", filename = "sample_psd",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 AT (0, 0, 0) RELATIVE sample_pos
 ROTATED (0, 0, 0) RELATIVE sample_pos
 
-COMPONENT sample_divergence = Monitor_nD(
- xwidth = 0.06, yheight = 0.06,
+COMPONENT sample_monitor = Monitor_nD(
+ xwidth = 0.08, yheight = 0.1,
  zdepth = 0, xmin = 0,
  xmax = 0, ymin = 0,
  ymax = 0, zmin = 0,
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50", filename = "sample_divergence",
- geometry = "NULL", nowritefile = 0,
- nexus_bins = 0)
-AT (0, 0, 0) RELATIVE sample_pos
-ROTATED (0, 0, 0) RELATIVE sample_pos
-
-COMPONENT sample_tof = Monitor_nD(
- xwidth = 0.04, yheight = 0.06,
- zdepth = 0, xmin = 0,
- xmax = 0, ymin = 0,
- ymax = 0, zmin = 0,
- zmax = 0, bins = 0,
- min = -1e+40, max = 1e+40,
- restore_neutron = 1, radius = 0,
- options = "time limits=[0.029496454554184526 0.030092342524976137] bins=100", filename = "sample_tof",
- geometry = "NULL", nowritefile = 0,
- nexus_bins = 0)
-AT (0, 0, 0) RELATIVE sample_pos
-ROTATED (0, 0, 0) RELATIVE sample_pos
-
-COMPONENT sample_energy = Monitor_nD(
- xwidth = 0.04, yheight = 0.06,
- zdepth = 0, xmin = 0,
- xmax = 0, ymin = 0,
- ymax = 0, zmin = 0,
- zmax = 0, bins = 0,
- min = -1e+40, max = 1e+40,
- restore_neutron = 1, radius = 0,
- options = "energy limits=[0.8180420472733168 8180.420472733168] bins=100", filename = "sample_energy",
+ options = "time limits=[0.0006319460338644318 0.06640194603386444] bins=6577 lambda limits=[0.1 10.0] bins=400", filename = "sample_monitor",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 AT (0, 0, 0) RELATIVE sample_pos

@@ -61,9 +61,7 @@ FILE_ORDER = {
     "snout": 24.622,
     "sample_pos": 25.0,
     "sample_psd": 25.0,
-    "sample_divergence": 25.0,
-    "sample_tof": 25.0,
-    "sample_energy": 25.0,
+    "sample_monitor": 25.0,
     "sample": 25.0,
     "detector_arm": 25.0,
     "banana_detector": 25.0,
@@ -350,24 +348,38 @@ def test_the_monitors_at_the_movable_guide_record_only_when_asked():
     assert _instr_params(let)["movable_monitors"] == 0
 
 
-def test_the_sample_monitors_span_ei_as_in_the_file():
-    let = _file_let()
-    arrival = 25 / SE2V / math.sqrt(3.7) + 8e-5
-    start, stop, _ = let.sample_tof.bin_limits["time"]
-    assert (start, stop) == (pytest.approx(arrival * 0.99), pytest.approx(arrival * 1.01))
-    band = 3.7 * 1.1 - 3.7 / 1.1
-    start, stop, _ = let.sample_energy.bin_limits["energy"]
-    assert (start, stop) == (pytest.approx(3.7 - band / 12), pytest.approx(3.7 + band / 6))
-    assert all(
-        let.components[n].when is None
-        for n in FILE_ORDER
-        if n.startswith("sample_") and n != "sample_pos"
-    )
+def test_at_the_sample_are_only_the_position_and_a_time_and_wavelength_map():
+    let = LET()
+    at_sample = [n for n, c in let.components.items() if isinstance(c, Monitor_nD)]
+    at_sample = [n for n in at_sample if let.components[n].relative == "sample_pos"]
+    assert at_sample == ["sample_psd", "sample_monitor", "banana_detector"]
+    assert let.sample_psd.when is None and let.sample_monitor.when is None  # always record
 
 
-def test_by_default_the_energy_monitor_spans_the_widest_band():
-    start, stop, _ = LET().sample_energy.bin_limits["energy"]
-    assert (start, stop) == (pytest.approx(_energy(10.0)), pytest.approx(_energy(0.1)))
+@pytest.mark.parametrize("name", ["sample_psd", "sample_monitor"])
+def test_each_monitor_at_the_sample_is_80_by_100_mm_wider_than_the_beam(name):
+    monitor = LET().components[name]
+    assert (monitor.xwidth, monitor.yheight) == (0.08, 0.1)
+
+
+def test_the_position_monitor_at_the_sample_maps_all_of_it():
+    limits = LET().sample_psd.bin_limits
+    assert limits["x"] == pytest.approx((-0.04, 0.04, 100))
+    assert limits["y"] == pytest.approx((-0.05, 0.05, 100))
+
+
+@pytest.mark.parametrize(("de", "band"), [(None, (0.1, 10.0)), (1.1, (4.4832, 4.9315))])
+def test_the_time_and_wavelength_map_spans_the_band_and_its_arrivals(de, band):
+    limits = LET(params=LET.params_class(de=de)).sample_monitor.bin_limits
+    assert limits["lambda"][:2] == pytest.approx(band, abs=1e-4)
+    assert limits["lambda"][2] == 400
+    # from the fastest neutron leaving at once to the slowest leaving 3.2 ms late, in bins of
+    # 10 µs: the last bin ends at or after it
+    start, stop, bins = limits["time"]
+    assert start == pytest.approx(25 / speed_from_wavelength(band[0]), rel=1e-4)
+    slowest = 25 / speed_from_wavelength(band[1]) + 3.2e-3
+    assert slowest - 1e-9 <= stop < slowest + 1e-5
+    assert (stop - start) / bins == pytest.approx(1e-5)
 
 
 def test_the_sample_of_the_file_is_a_thin_vanadium_tube_that_absorbs_what_it_does_not_scatter():
@@ -397,13 +409,13 @@ def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_res
     let = LET()
     let.monitor1.restore_neutron = 0  # a change of the user's, to a monitor of the band
     let.shutter.R0 = 0.99  # and to a component the band does not touch
-    let.update_params(ei=5.0)
+    let.update_params(ei=5.0, de=1.1)
     fresh = LET(params=let.params)
     assert let.source == fresh.source
     assert all(
         let.components[f"monitor{n}"] == fresh.components[f"monitor{n}"] for n in range(1, 7)
     )
-    assert (let.sample_tof, let.sample_energy) == (fresh.sample_tof, fresh.sample_energy)
+    assert let.sample_monitor == fresh.sample_monitor != LET().sample_monitor
     assert let.shutter.R0 == 0.99
 
 

@@ -17,6 +17,8 @@ FOCUS_DISTANCE = 1.68  # m, to the entrance of the shutter
 FOCUS_WIDTH = 0.04  # m, the entrance of the shutter
 FOCUS_HEIGHT = 0.09  # m, the entrance of the shutter
 FILE_DE = 1.1  # de of LET_vanad.instr: the band of one incident energy, ei
+# the moderator emits 99.9 % of its neutrons within this long after the start of the pulse
+EMISSION_TIME = 3.2e-3  # s
 
 
 def energy_of(wavelength: float) -> float:

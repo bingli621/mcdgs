@@ -28,7 +28,6 @@ from .guides import (
     snout,
     tank_section,
 )
-from .layout import L_SAMPLE
 from .monitors import TIME_MONITORS, movable_monitors, sample_monitors, time_monitor
 from .sources import energy_band, source
 
@@ -85,8 +84,8 @@ class Params:
 
 DEFAULT_PARAMS = Params()  # frozen, so one shared default is safe
 
-BAND_PARAMS = {"ei", "de"}  # change the band of the source
-TIME_PARAMS = {"ei", "de", "pha_offset"}  # change the limits of the time and energy monitors
+BAND_PARAMS = {"ei", "de"}  # change the band of the source and the axes of sample_monitor
+TIME_PARAMS = {"ei", "de", "pha_offset"}  # change the limits of monitor1 to monitor6
 CHOPPER_GROUPS = ("ps", "fo", "pr", "cr", "res")  # the start of the disk names, in beam order
 
 
@@ -160,7 +159,7 @@ class LET(Instrument):
         self.snout = snout(p.snout)
         # the sample position, the beam reaching it, the sample and the detector
         self.sample_pos: Arm = sample_pos()
-        self.add_components(sample_monitors(p.ei, p.de, p.pha_offset, L_SAMPLE))
+        self.add_components(sample_monitors(p.ei, p.de))
         self.sample = None if sample is None else replace(sample, relative="sample_pos")
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
@@ -169,10 +168,10 @@ class LET(Instrument):
     def update_params(self, **values: Any) -> None:
         """Change control parameters, and what they set.
 
-        A new ``ei`` or ``de`` gives the source its band; a new ``ei``, ``de`` or
-        ``pha_offset`` creates the time monitors, and the time and energy monitors at the
-        sample, again with their limits; a new ``res`` gives the resolution choppers their slits; a new
-        ``snout`` gives the snout its length. Each keeps its other values.
+        A new ``ei`` or ``de`` gives the source its band, and creates ``sample_monitor`` again
+        with its axes; a new ``ei``, ``de`` or ``pha_offset`` creates ``monitor1`` to
+        ``monitor6`` again with their limits; a new ``res`` gives the resolution choppers their
+        slits; a new ``snout`` gives the snout its length. Each keeps its other values.
 
         Parameters
         ----------
@@ -193,12 +192,10 @@ class LET(Instrument):
         super().update_params(**values)
         if BAND_PARAMS & values.keys():
             self.source = replace(self.source, E0=e_min, E1=e_max)
+            self.sample_monitor = sample_monitors(new.ei, new.de)["sample_monitor"]
         if TIME_PARAMS & values.keys():
             for name in TIME_MONITORS:
                 setattr(self, name, time_monitor(name, e_min, e_max, new.pha_offset))
-            at_sample = sample_monitors(new.ei, new.de, new.pha_offset, L_SAMPLE)
-            self.sample_tof = at_sample["sample_tof"]
-            self.sample_energy = at_sample["sample_energy"]
         if "res" in values:
             for name in RESOLUTION_CHOPPERS:
                 disk: NXdisk_chopper = getattr(self, name)

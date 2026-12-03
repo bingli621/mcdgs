@@ -12,13 +12,11 @@ cross the sample position. It follows [Neutrons on sample of CSPEC](../cspec/neu
 ## The setup
 
 `LETToSample` is `LET` up to the sample: without a sample, and without the detector and the arm
-of LET_vanad.instr after it. Its control parameters are those of `LET`. It has two time and
-wavelength monitors that LET does not:
-
-- `source_monitor`, right after the source: the entrance of the shutter, as on [Source](source.md),
-  where both models see the same beam;
-- `sample_monitor`, at `sample_pos`, after the monitors of LET there, 0.1 m × 0.1 m, wider than
-  the beam.
+of LET_vanad.instr after it. Its control parameters are those of `LET`. It has one time and
+wavelength monitor that LET does not, `source_monitor`, right after the source: the entrance of
+the shutter, as on [Source](source.md), where both models see the same beam. At the sample it
+reads `sample_monitor`, the time and wavelength monitor of LET there (see
+[Monitors](details.md#at-the-sample)).
 
 <!-- fmt:off -->
 ```python
@@ -26,13 +24,13 @@ wavelength monitors that LET does not:
 ```
 <!-- fmt:on -->
 
-`sample_monitor` records one 2D map of time against wavelength. Its wavelength axis is the band
-of the source in 400 bins; its time axis runs from the fastest neutron of the band, leaving at
-once, to the slowest, leaving 3.2 ms late, in bins of 10 µs. A new `ei`, `de` or `pha_offset`
+`sample_monitor`, 80 mm × 100 mm, records one 2D map of time against wavelength. Its wavelength
+axis is the band of the source in 400 bins; its time axis runs from the fastest neutron of the
+band, leaving at once, to the slowest, leaving 3.2 ms late, in bins of 10 µs. A new `ei` or `de`
 gives both monitors their axes again.
 
 Where the neutrons cross the sample position is in `sample_psd`, the position monitor of LET
-there: 40 mm × 60 mm, in 100 × 100 bins.
+there: 80 mm × 100 mm, in 100 × 100 bins, wider than the beam.
 
 `main` runs the setup twice, with 1e8 McStas neutrons and 1e7 tof neutrons and seed 1: at the
 default parameters, over the widest band, 0.1 to 10 Å, and with `de` = 1.1, the band of
@@ -114,10 +112,10 @@ The map of `sample_psd`, in n/s per bin, with both axes to the same scale, and i
 summed over y, against x, and summed over x, against y, with the errors of McStas. tof has no x
 and y, so this figure is of McStas alone.
 
-The beam is centered on the axis, with a full width at half maximum of 36.9 mm in x and 36.8 mm
+The beam is centered on the axis, with a full width at half maximum of 37.3 mm in x and 37.6 mm
 in y: the double funnel widens it back to 40 mm, the width Bewley et al. (2011) give at the
-sample. It fills `sample_psd`, 40 mm × 60 mm, the monitor of LET_vanad.instr, in x, so its edges
-in x are at the edges of the map. The last guide, the tank section, ends 0.38 m before the
+sample. All of it is within `sample_psd`, 80 mm × 100 mm: it reaches ±30 mm in x and ±40 mm in
+y, where `sample_psd` of LET_vanad.instr, 40 mm × 60 mm, would cut it in x. The last guide, the tank section, ends 0.38 m before the
 sample, its two channels 40 mm wide together and 40 mm high, and the snout, out, is 0 m long:
 the beam spreads from there.
 

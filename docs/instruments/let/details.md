@@ -232,8 +232,9 @@ as `<name>_slit_edges`. See the [McStas instrument file](instr-file.md).
 
 ## Monitors
 
-Each monitor is a `Monitor_nD` that records the same as the monitor of LET_vanad.instr at its
-place, over the same window and bins, and leaves the neutrons unchanged.
+Each monitor is a `Monitor_nD` that leaves the neutrons unchanged. Up to the resolution choppers
+each records the same as the monitor of LET_vanad.instr at its place, over the same window and
+bins; at the sample there are two of a different kind (see [below](#at-the-sample)).
 
 | Monitor | At, m | Window, mm | Records | Records when |
 | ------- | ----- | ---------- | ------- | ------------ |
@@ -245,20 +246,29 @@ place, over the same window and bins, and leaves the neutrons unchanged.
 | `movable_front_psd`, `movable_front_divergence` | 21.485 | 60 × 80 | x, y, 50 × 50; divergence ±3°, 50 × 50 | `movable_monitors` 1 |
 | `movable_back_psd`, `movable_back_divergence` | 22.372 | 60 × 80 | x, y, 100 × 100; divergence ±3°, 50 × 50 | `movable_monitors` 1 |
 | `monitor6` | 23.505, after `res2` | 60 × 60 | time, 100 bins | `monitors_on` 1 |
-| `sample_psd` | 25, before the sample | 40 × 60 | x, y, 100 × 100 | always |
-| `sample_divergence` | 25 | 60 × 60 | divergence ±3°, 50 × 50 | always |
-| `sample_tof` | 25 | 40 × 60 | time, 100 bins | always |
-| `sample_energy` | 25 | 40 × 60 | energy, 100 bins | always |
+| `sample_psd` | 25, before the sample | 80 × 100 | x, y, 100 × 100 | always |
+| `sample_monitor` | 25 | 80 × 100 | time against wavelength, 10 µs × 400 bins | always |
 
 Each time monitor spans the times the neutrons of the band reach it, from the moderator at
-`pha_offset`: from those of the shortest wavelength to those of the longest. `sample_tof` spans
-1 % either side of the arrival of `ei`.
+`pha_offset`: from those of the shortest wavelength to those of the longest.
 
-`sample_energy` spans the whole band at the default `de`, `None`: 0.818 to 8180 meV, in bins of
-82 meV. With a number for `de`, it spans `ei` less a twelfth of the band to `ei` plus a sixth of
-it, as LET_vanad.instr: 3.641 to 3.818 meV at `de` = 1.1. That frames the sub-pulse the choppers
-pass, 3.670 to 3.785 meV, which reaches further above `ei` than below: the neutrons that leave the
-moderator later pass the choppers only if they are faster.
+### At the sample
+
+Two monitors record the beam that reaches the sample, where it is, its time of arrival and its
+wavelength:
+
+- `sample_psd`, the position, as the `PSD_monitor` of LET_vanad.instr there, in 100 × 100 bins;
+- `sample_monitor`, a map of the time of arrival against the wavelength. Its wavelength axis is
+  the band of the source in 400 bins: 0.1 to 10 Å at the default `de`, `None`, and 4.483 to
+  4.932 Å at `de` = 1.1. Its time axis runs from the fastest neutron of the band, leaving the
+  moderator at once, to the slowest, leaving 3.2 ms late, by when the moderator has emitted
+  99.9 % of its neutrons, in bins of 10 µs. A new `ei` or `de` gives it its axes again.
+
+Both are 80 mm × 100 mm, wider than the beam, 40 mm × 40 mm at the end of the double funnel and
+spreading from there; LET_vanad.instr has 40 mm × 60 mm, which with the double funnel would cut
+the beam at its edges. LET_vanad.instr also has a `Divergence_monitor`, a `TOF_monitor` of the
+arrival of `ei` and an `E_monitor` there, which are left out: `sample_monitor` gives the time of
+arrival and the wavelength of every neutron of the band.
 
 ## Sample
 
@@ -283,15 +293,16 @@ is placed on it.
 
 ## Differences from LET_vanad.instr { #differences }
 
-Besides the double funnel, the two slits of the resolution choppers and the detector, with
+Besides the double funnel, the two slits of the resolution choppers, the detector and the
+monitors at the sample, with
 `de` = 1.1, what McStas computes is the same; how the file says it differs:
 
 - **Choppers.** Each `DiskChopper` is an `NXdisk_chopper` with the same slits, radius, height,
   jitter and absorption, and no beam window, as `DiskChopper` has none. LET_vanad.instr turns
   the second disk of each pair by 180° about the beam; here its `beam_angle` is 180°, which puts
   its axle above the beam, with its delay half a turn earlier.
-- **Monitors.** Each `TOF_monitor`, `PSD_monitor`, `Divergence_monitor` and `E_monitor` is a
-  `Monitor_nD` over the same window, axis, limits and bins. The time monitors record in s, not
+- **Monitors.** Each `TOF_monitor`, `PSD_monitor` and `Divergence_monitor` up to the
+  resolution choppers is a `Monitor_nD` over the same window, axis, limits and bins. The time monitors record in s, not
   µs, and the position monitors in m, not cm.
 - **Timings.** LET_vanad.instr computes the delays, the band and the limits of the monitors in
   its `INITIALIZE`, from its instrument parameters. Here they are computed in Python from the
@@ -299,8 +310,7 @@ Besides the double funnel, the two slits of the resolution choppers and the dete
   results. `res` and `snout` must be one of the values of LET_vanad.instr, `HR`, `I` or `HF`, and
   `in` or `out`.
 - **The band of the source.** `de` defaults to `None`, the widest band, 0.1 to 10 Å, where
-  LET_vanad.instr has 1.1; with `None`, `sample_energy` spans the whole band. With `de` = 1.1,
-  the model is that of LET_vanad.instr.
+  LET_vanad.instr has 1.1. With `de` = 1.1, the model is that of LET_vanad.instr.
 - **Names.** The choppers by their role, from `ps1` and `ps2` for `LET_Chopper1_disk1` and
   `LET_Chopper1_disk2` to `res1` and `res2` for those of Chopper 5, and the control parameters
   after them: `pr_speed`, `res_speed` and `fo_phase` for `ch3_speed`, `ch5_speed` and `ch2_phase`.

@@ -1,11 +1,11 @@
 """The neutrons that reach the sample of LET, from McStas and from tof.
 
 :class:`LETToSample` is :class:`.LET` up to the sample, without a sample, and without the
-detector after it. Its control parameters are those of :class:`.LET`. It has two time and
-wavelength monitors that LET does not: ``source_monitor``, at the entrance of the shutter, from
-:func:`.source.shutter_monitor`, and ``sample_monitor``, at ``sample_pos`` after the monitors of
-LET there (:func:`sample_monitor`). Where the neutrons cross the sample position is in
-``sample_psd``, the position monitor of LET there: :func:`.read_xy_map` reads its map from the
+detector after it. Its control parameters are those of :class:`.LET`. It has one time and
+wavelength monitor that LET does not: ``source_monitor``, at the entrance of the shutter, from
+:func:`.source.shutter_monitor`. At ``sample_pos`` it reads the two monitors of LET there
+(:func:`.monitors.sample_monitors`): ``sample_monitor``, the time and wavelength map, and
+``sample_psd``, where the neutrons cross the sample position: :func:`.read_xy_map` reads its map from the
 McStas run and :func:`.plot_xy_map` draws it. tof has no x and y, so the map is that of McStas
 alone.
 
@@ -42,9 +42,8 @@ import scipp as sc
 import tof
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 from mcdgs.diagnostics import cli, compare
-from mcdgs.diagnostics.let.source import EMISSION_TIME, shutter_monitor
+from mcdgs.diagnostics.let.source import shutter_monitor
 from mcdgs.diagnostics.neutrons_on_sample import (
     elastic_arrival,
     plot_patches,
@@ -53,9 +52,8 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     windows_table,
 )
 from mcdgs.instruments.let.detectors import BANANA_RADIUS
-from mcdgs.instruments.let.layout import L_SAMPLE
-from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, TIME_PARAMS, Params
-from mcdgs.instruments.let.sources import FILE_DE, wavelength_band
+from mcdgs.instruments.let.model import BAND_PARAMS, DEFAULT_PARAMS, LET, Params
+from mcdgs.instruments.let.sources import FILE_DE
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.incident_energy import incident_flight
@@ -65,55 +63,14 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 LOG_DECADES = 3  # the log color scale of the maps spans this many decades below the highest bin
 MONITOR = "sample_monitor"  # gives the incident energy, and when the sub-pulses reach the sample
-SAMPLE_MONITOR_SIZE = 0.1  # m, wide and high: wider than the beam, 20 mm by 40 mm at the snout
-SAMPLE_TIME_RESOLUTION = 1e-5  # s, the width of a time bin, 10 µs
-SAMPLE_LAMBDA_BINS = 400  # over the band of the source
-
-
-def sample_monitor(ei: float, de: float | None) -> Monitor_nD:
-    """Create the time and wavelength monitor at the sample position.
-
-    Its wavelength axis is the band of the source in ``SAMPLE_LAMBDA_BINS`` bins; its time axis
-    runs from the fastest neutron of the band, leaving at once, to the slowest, leaving
-    ``EMISSION_TIME`` late, in bins of ``SAMPLE_TIME_RESOLUTION``.
-
-    Parameters
-    ----------
-    ei:
-        Incident energy, in meV.
-    de:
-        The source simulates ``ei / de`` to ``ei * de``, or with ``None`` the widest band.
-
-    Returns
-    -------
-    :
-        A new monitor, relative to ``sample_pos``, ``SAMPLE_MONITOR_SIZE`` wide and high.
-    """
-    band = wavelength_band(ei, de)
-    time_limits = monitor_time_limits(L_SAMPLE, band, EMISSION_TIME)
-    return Monitor_nD(
-        xwidth=SAMPLE_MONITOR_SIZE,
-        yheight=SAMPLE_MONITOR_SIZE,
-        restore_neutron=1,
-        options=time_lambda_options(
-            L_SAMPLE,
-            time_limits,
-            band,
-            (band[1] - band[0]) / SAMPLE_LAMBDA_BINS,
-            SAMPLE_TIME_RESOLUTION,
-        ),
-        filename=MONITOR,
-        relative="sample_pos",
-    )
 
 
 # --8<-- [start:instrument]
 class LETToSample(LET):
-    """LET from the source to the sample, without a sample, with two more monitors.
+    """LET from the source to the sample, without a sample, with one more monitor.
 
     The detector and the arm of LET_vanad.instr at the sample are left out. The time and
-    wavelength monitors :func:`.source.shutter_monitor`, right after the source, and
-    :func:`sample_monitor`, after the monitors of LET at ``sample_pos``, are added.
+    wavelength monitor :func:`.source.shutter_monitor` is added right after the source.
 
     Parameters
     ----------
@@ -124,7 +81,7 @@ class LETToSample(LET):
     name = "let_to_sample"  # the McStas instrument name
 
     source_monitor: Monitor_nD
-    sample_monitor: Monitor_nD
+    sample_monitor: Monitor_nD  # of LET, set by name
     sample_psd: Monitor_nD  # of LET, set by name
 
     def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
@@ -138,14 +95,12 @@ class LETToSample(LET):
             delattr(self, name)
         self.source_monitor = shutter_monitor(self.params.ei, self.params.de)
         self.add_components(dict(after_source))
-        self.sample_monitor = sample_monitor(self.params.ei, self.params.de)
 
     def update_params(self, **values: Any) -> None:
-        """Change control parameters as :class:`.LET` does, and the two monitors with the band."""
+        """Change control parameters as :class:`.LET` does, and the source monitor with the band."""
         super().update_params(**values)
-        if TIME_PARAMS & values.keys():
+        if BAND_PARAMS & values.keys():
             self.source_monitor = shutter_monitor(self.params.ei, self.params.de)
-            self.sample_monitor = sample_monitor(self.params.ei, self.params.de)
 
 
 def define_instrument() -> LETToSample:

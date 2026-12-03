@@ -10,20 +10,23 @@ and bins, and the neutron left unchanged.
   They record when the instrument parameter ``monitors_on`` is 1;
 - at the entrance and the exit of the movable guide, ``PSD_monitor`` and ``Divergence_monitor``:
   the position, and the divergence within ±3°. They record when ``movable_monitors`` is 1;
-- at the sample position, before the sample: the position, the divergence, the time of arrival
-  within 1 % of that of ``ei``, and the energy, ``E_monitor``, from ``ei`` less a twelfth of the
-  band to ``ei`` plus a sixth of it, or the whole band with ``de`` ``None``
-  (:func:`sample_energy_limits`). They always record.
+- at the sample position, before the sample, two monitors that always record
+  (:func:`sample_monitors`): ``sample_psd``, the position, as the ``PSD_monitor`` of
+  LET_vanad.instr there, and ``sample_monitor``, a map of the time of arrival against the
+  wavelength over the whole band. Both are ``SAMPLE_WIDTH`` by ``SAMPLE_HEIGHT``, wider than the
+  40 mm by 40 mm beam the double funnel brings there, where LET_vanad.instr has 40 mm by 60 mm.
+  LET_vanad.instr also has a ``Divergence_monitor``, a ``TOF_monitor`` and an ``E_monitor``
+  there, which are left out.
 """
 
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import Monitor_nD
+from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 
-from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, SMIDGE, distance
-from .sources import energy_band
+from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, L_SAMPLE, PAIR_HALFGAP, SMIDGE, distance
+from .sources import EMISSION_TIME, wavelength_band
 
 TIME_BINS = 100  # of every time monitor
-ENERGY_BINS = 100  # of the energy monitor
 TOF_WIDTH = 0.06  # m, of monitor1 to monitor6
 MOVABLE_FRONT = 21.485  # m, the monitors at the entrance of the movable guide
 MOVABLE_BACK = 22.372  # m, the monitors at its exit
@@ -31,7 +34,11 @@ MOVABLE_WIDTH = 0.06  # m
 MOVABLE_HEIGHT = 0.08  # m
 MAX_DIVERGENCE = 3.0  # deg, either way, of every divergence monitor
 DIVERGENCE_BINS = 50  # each way, of every divergence monitor
-SAMPLE_TIME_WINDOW = 0.01  # the time monitor at the sample spans that of ei, 1 % either way
+SAMPLE_WIDTH = 0.08  # m, of both monitors at the sample, across the beam
+SAMPLE_HEIGHT = 0.1  # m
+PSD_BINS = 100  # each way, of the position monitor at the sample
+SAMPLE_TIME_RESOLUTION = 1e-5  # s, the width of a time bin of sample_monitor, 10 µs
+SAMPLE_LAMBDA_BINS = 400  # of sample_monitor, over the band of the source
 
 MONITORS_ON = "monitors_on == 1"  # when monitor1 to monitor6 record
 MOVABLE_ON = "movable_monitors == 1"  # when the monitors at the movable guide record
@@ -167,11 +174,11 @@ def movable_monitors() -> dict[str, dict[str, Monitor_nD]]:
     }
 
 
-def _sample_monitor(name: str, width: float, height: float, options: str) -> Monitor_nD:
-    """Create a monitor at ``sample_pos``."""
+def _sample_monitor(name: str, options: str) -> Monitor_nD:
+    """Create a monitor at ``sample_pos``, ``SAMPLE_WIDTH`` by ``SAMPLE_HEIGHT``."""
     return Monitor_nD(
-        xwidth=width,
-        yheight=height,
+        xwidth=SAMPLE_WIDTH,
+        yheight=SAMPLE_HEIGHT,
         restore_neutron=1,
         options=options,
         filename=name,
@@ -180,43 +187,10 @@ def _sample_monitor(name: str, width: float, height: float, options: str) -> Mon
     )
 
 
-def sample_energy_limits(ei: float, de: float | None) -> tuple[float, float]:
-    """Return the energies the energy monitor at the sample spans.
-
-    LET_vanad.instr spans ``ei`` less a twelfth of the band to ``ei`` plus a sixth of it: the
-    sub-pulse the choppers pass, which reaches further above ``ei`` than below. With ``de``
-    ``None`` the band is the widest one, and the monitor spans all of it.
-
-    Parameters
-    ----------
-    ei:
-        Incident energy, in meV.
-    de:
-        Factor from ``ei`` to each end of the band of the source, or ``None`` for the widest band.
-
-    Returns
-    -------
-    :
-        The lowest and the highest energy, in meV.
-
-    Examples
-    --------
-    >>> [round(e, 4) for e in sample_energy_limits(3.7, 1.1)]
-    [3.6411, 3.8177]
-    >>> [round(e, 3) for e in sample_energy_limits(3.7, None)]
-    [0.818, 8180.42]
-    """
-    e_min, e_max = energy_band(ei, de)
-    if de is None:
-        return e_min, e_max
-    band = e_max - e_min
-    return ei - band / 12, ei + band / 6
-
-
-def sample_monitors(
-    ei: float, de: float | None, pha_offset: float, sample_distance: float
-) -> dict[str, Monitor_nD]:
+def sample_monitors(ei: float, de: float | None) -> dict[str, Monitor_nD]:
     """Create the monitors at the sample position, which record the beam reaching the sample.
+
+    Both are ``SAMPLE_WIDTH`` by ``SAMPLE_HEIGHT``, wider than the beam.
 
     Parameters
     ----------
@@ -224,38 +198,29 @@ def sample_monitors(
         Incident energy, in meV.
     de:
         Factor from ``ei`` to each end of the band of the source, or ``None`` for the widest band:
-        it sets the span of the energy monitor (:func:`sample_energy_limits`).
-    pha_offset:
-        When the neutrons leave the moderator, in s.
-    sample_distance:
-        From the moderator to the sample, in m.
+        it sets the axes of ``sample_monitor``.
 
     Returns
     -------
     :
-        ``sample_psd``, ``sample_divergence``, ``sample_tof`` and ``sample_energy``, in that
-        order, relative to ``sample_pos``.
+        ``sample_psd``, the position in ``PSD_BINS`` by ``PSD_BINS``, and ``sample_monitor``, the
+        time of arrival against the wavelength, in that order, relative to ``sample_pos``. Its
+        wavelength axis is the band of the source in ``SAMPLE_LAMBDA_BINS`` bins; its time axis
+        runs from the fastest neutron of the band, leaving the moderator at once, to the slowest,
+        leaving ``EMISSION_TIME`` late, in bins of ``SAMPLE_TIME_RESOLUTION``.
     """
-    arrival = sample_distance / speed_from_energy(ei) + pha_offset  # s, of the neutrons of ei
-    energies = sample_energy_limits(ei, de)
+    band = wavelength_band(ei, de)
+    time_limits = monitor_time_limits(L_SAMPLE, band, EMISSION_TIME)
+    options = time_lambda_options(
+        L_SAMPLE,
+        time_limits,
+        band,
+        (band[1] - band[0]) / SAMPLE_LAMBDA_BINS,
+        SAMPLE_TIME_RESOLUTION,
+    )
     return {
-        "sample_psd": _sample_monitor("sample_psd", 0.04, 0.06, _psd_options(100, 0.04, 0.06)),
-        "sample_divergence": _sample_monitor("sample_divergence", 0.06, 0.06, DIVERGENCE_OPTIONS),
-        "sample_tof": _sample_monitor(
-            "sample_tof",
-            0.04,
-            0.06,
-            _axis(
-                "time",
-                arrival * (1 - SAMPLE_TIME_WINDOW),
-                arrival * (1 + SAMPLE_TIME_WINDOW),
-                TIME_BINS,
-            ),
+        "sample_psd": _sample_monitor(
+            "sample_psd", _psd_options(PSD_BINS, SAMPLE_WIDTH, SAMPLE_HEIGHT)
         ),
-        "sample_energy": _sample_monitor(
-            "sample_energy",
-            0.04,
-            0.06,
-            _axis("energy", *energies, ENERGY_BINS),
-        ),
+        "sample_monitor": _sample_monitor("sample_monitor", options),
     }

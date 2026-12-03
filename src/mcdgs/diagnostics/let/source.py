@@ -27,6 +27,7 @@ from mcdgs.core.components import Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.let.sources import (
+    EMISSION_TIME,
     FILE_DE,
     FOCUS_DISTANCE,
     FOCUS_HEIGHT,
@@ -39,9 +40,8 @@ from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
-# the moderator of LET emits 99.9 % of its neutrons within 3.2 ms: the time axis of the monitor
-# runs from the fastest neutron leaving at 0 to the slowest leaving that late
-EMISSION_TIME = 3.2e-3  # s
+# the time axis of the monitor runs from the fastest neutron leaving at 0 to the slowest leaving
+# EMISSION_TIME late, by when the moderator of LET has emitted 99.9 % of its neutrons
 TIME_RESOLUTION = 2e-5  # s, the width of a time bin, 20 µs
 LAMBDA_BINS = 100  # over the band, whatever its width
 

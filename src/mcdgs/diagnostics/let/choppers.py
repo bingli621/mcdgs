@@ -8,8 +8,8 @@
   band, 0.1 to 10 Å, from :func:`.acceptance_diagram`;
 - ``let_acceptance_de_1.1.png``: the same over the band of LET_vanad.instr, ``de`` = ``FILE_DE``.
 
-The pulse of the diagram runs from 0 to ``PULSE_END``: the moderator of LET has no pulse length,
-its pulse tails off over ms. It needs only mcdgs and scippneutron. Run the module for them::
+The pulse of the diagram runs from 0 to ``EMISSION_TIME``, by when the moderator has emitted
+99.9 % of its neutrons: the moderator of LET has no pulse length, its pulse tails off over ms. It needs only mcdgs and scippneutron. Run the module for them::
 
     pixi run python -m mcdgs.diagnostics.let.choppers --out docs/instruments/let/figures/choppers
 """
@@ -18,10 +18,8 @@ from pathlib import Path
 
 from mcdgs.diagnostics import cli
 from mcdgs.instruments.let.model import LET, Params
-from mcdgs.instruments.let.sources import FILE_DE
+from mcdgs.instruments.let.sources import EMISSION_TIME, FILE_DE
 from mcdgs.tof import acceptance_diagram, get_choppers
-
-PULSE_END = 3.2e-3  # s, the moderator emits 99.9 % of its neutrons by then
 
 
 # --8<-- [start:instrument]
@@ -59,10 +57,10 @@ def main(out: Path | None = None) -> list[Path]:
     # --8<-- [end:draw_choppers]
 
     # --8<-- [start:acceptance]
-    figure = acceptance_diagram(let, time_max=PULSE_END)
+    figure = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(figure, folder / "let_acceptance.png"))
     let.update_params(de=FILE_DE)  # the band of LET_vanad.instr, the choppers as they were
-    narrow = acceptance_diagram(let, time_max=PULSE_END)
+    narrow = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(narrow, folder / "let_acceptance_de_1.1.png"))
     # --8<-- [end:acceptance]
     return paths
