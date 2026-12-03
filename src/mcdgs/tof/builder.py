@@ -7,7 +7,9 @@ takes only the components tof understands, by type:
 - the ``ESS_butterfly``, or the ``Polygon_ESS_butterfly`` that extends it, or the ISIS
   moderator ``Commodus_I3``, becomes the :class:`tof.Source`, which must be the only source;
 - each ``NXdisk_chopper`` becomes a :class:`tof.Chopper`, through scippneutron's
-  :class:`DiskChopper` (:func:`disk_chopper`), as both follow NeXus;
+  :class:`DiskChopper` (:func:`disk_chopper`), as both follow NeXus, with the slits the
+  instrument gives tof on the beam axis, :meth:`.Instrument.tof_slit_edges`: its own, but for a
+  disk whose slits are off the axis, such as the resolution choppers of LET;
 - each ``Monitor_nD`` that histograms, a monitor, becomes a :class:`tof.Detector`, which records
   the neutrons reaching it. A curved one is centered on its position: its detector is its radius
   further on.
@@ -46,7 +48,7 @@ the tof source stays where tof sampled its pulse, 5 cm from it: its times are th
 neutrons there, so putting it at 0 m would add the flight over those 5 cm twice.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import scipp as sc
@@ -96,7 +98,10 @@ def sample_to_detector(component: Monitor_nD, params: Mapping[str, float]) -> fl
 
 
 def disk_chopper(
-    component: NXdisk_chopper, distance: float, params: Mapping[str, float]
+    component: NXdisk_chopper,
+    distance: float,
+    params: Mapping[str, float],
+    slit_edges: Sequence[float] | None = None,
 ) -> DiskChopper:
     """Return the scippneutron disk chopper of a McStas disk chopper.
 
@@ -122,6 +127,9 @@ def disk_chopper(
     params:
         Instrument parameter values, for ``nu``, ``delay`` and ``beam_angle`` given as
         expressions.
+    slit_edges:
+        The slit edges to take, in deg, as :meth:`.Instrument.tof_slit_edges` gives them. If
+        ``None``, those of ``component``.
 
     Returns
     -------
@@ -144,7 +152,7 @@ def disk_chopper(
     if nu == 0:
         raise ValueError(f"{component.name}: a parked disk (nu = 0) cannot be modeled in tof")
     delay = float(evaluate(component.delay, params))
-    edges = np.array(component.slit_edges, float)
+    edges = np.array(component.slit_edges if slit_edges is None else slit_edges, float)
     n_slits = len(edges) // 2
     slit_height = component.yheight if component.yheight > 0 else component.radius
     return DiskChopper(
@@ -159,13 +167,16 @@ def disk_chopper(
     )
 
 
-def get_choppers(instrument: Instrument) -> dict[str, DiskChopper]:
+def get_choppers(instrument: Instrument, *, as_built: bool = False) -> dict[str, DiskChopper]:
     """Return the scippneutron disk choppers of an instrument, through :func:`disk_chopper`.
 
     Parameters
     ----------
     instrument:
         The instrument, at its current parameters.
+    as_built:
+        If ``True``, each disk with its own slits, as McStas has it, to draw it. If ``False``,
+        with the slits tof takes, :meth:`.Instrument.tof_slit_edges`.
 
     Returns
     -------
@@ -181,7 +192,12 @@ def get_choppers(instrument: Instrument) -> dict[str, DiskChopper]:
     _, after_source = beamline(instrument)
     params = instrument.numeric_instr_params()
     return {
-        name: disk_chopper(component, distance, params)
+        name: disk_chopper(
+            component,
+            distance,
+            params,
+            None if as_built else instrument.tof_slit_edges(name, component),
+        )
         for name, component, distance in after_source
         if isinstance(component, NXdisk_chopper)
     }
@@ -232,7 +248,8 @@ def build_tof(
         match component:
             case NXdisk_chopper():
                 # tof's conversion turns the signed frequency into a direction, and the phase
-                disk = disk_chopper(component, distance, params)
+                edges = instrument.tof_slit_edges(name, component)
+                disk = disk_chopper(component, distance, params, edges)
                 model.add(tof.Chopper.from_diskchopper(disk, name=name))
             case Monitor_nD() if component.lists_pixels:  # part of the detector
                 if component.relative not in distances:

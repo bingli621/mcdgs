@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: Python McStas Instrument Generator
-* Date: 08:22:07 on December 03, 2026
+* Date: 09:16:49 on December 03, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: Generated_instruments
 * 
@@ -74,8 +74,8 @@ double ps2_slit_edges[12] = {-5.3110133677323015,5.3110133677323015,54.688986632
 double fo_slit_edges[2] = {-46.28459269061398,46.28459269061398};
 double pr_slit_edges[4] = {-4.374265157070616,4.374265157070616,175.62573484292938,184.37426515707062};
 double cr_slit_edges[12] = {-4.404182367816226,4.404182367816226,55.595817632183774,64.40418236781622,115.59581763218378,124.40418236781622,175.59581763218378,184.40418236781622,235.59581763218378,244.40418236781622,295.59581763218375,304.40418236781625};
-double res1_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
-double res2_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
+double res1_slit_edges[4] = {-3.043355764166712,-0.5364654523254271,0.5364654523254271,3.043355764166712};
+double res2_slit_edges[4] = {-3.043355764166712,-0.5364654523254271,0.5364654523254271,3.043355764166712};
 %}
 
 INITIALIZE 
@@ -359,7 +359,7 @@ ROTATED (0, 0, 0) RELATIVE origin
 
 COMPONENT movable_guide = Guide_channeled(
  w1 = 0.04, h1 = 0.0639,
- w2 = 0.0311, h2 = 0.05718,
+ w2 = 0, h2 = 0.05718,
  l = 0.8813, R0 = 0.995,
  Qc = 0, alpha = 4.38,
  m = 4, nslit = 1,
@@ -401,22 +401,42 @@ WHEN (movable_monitors == 1)
 AT (0, 0, 22.372) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT funnel = Guide_channeled(
- w1 = 0.031, h1 = 0.05711,
- w2 = 0.02, h2 = 0.04868,
+COMPONENT funnel_left = Guide_gravity(
+ w1 = 0.02, h1 = 0.05711,
+ w2 = 0.01, h2 = 0.04868,
  l = 1.107, R0 = 0.995,
- Qc = 0, alpha = 4.38,
- m = 4, nslit = 1,
- d = 0.0005, Qcx = 0.0218,
- Qcy = 0.0218, alphax = 4.38,
- alphay = 4.38, W = 0.003,
- mx = 1, my = 1,
- nu = 0, phase = 0)
-AT (0, 0, 22.373) RELATIVE origin
+ Qc = 0.0218, alpha = 4.38,
+ m = 3.8, W = 0.003,
+ mleft = -1, mright = -1,
+ mtop = -1, mbottom = -1,
+ G = 0, aleft = -1,
+ aright = -1, atop = -1,
+ abottom = -1, wavy = 0,
+ wavy_z = 0, wavy_tb = 0,
+ wavy_lr = 0)
+AT (0.01, 0, 22.373) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
+GROUP funnel
+
+COMPONENT funnel_right = Guide_gravity(
+ w1 = 0.02, h1 = 0.05711,
+ w2 = 0.01, h2 = 0.04868,
+ l = 1.107, R0 = 0.995,
+ Qc = 0.0218, alpha = 4.38,
+ m = 3.8, W = 0.003,
+ mleft = -1, mright = -1,
+ mtop = -1, mbottom = -1,
+ G = 0, aleft = -1,
+ aright = -1, atop = -1,
+ abottom = -1, wavy = 0,
+ wavy_z = 0, wavy_tb = 0,
+ wavy_lr = 0)
+AT (-0.01, 0, 22.373) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+GROUP funnel
 
 COMPONENT res1 = NXdisk_chopper(
- slit_edges = res1_slit_edges, n_edges = 2,
+ slit_edges = res1_slit_edges, n_edges = 4,
  radius = 0.35, yheight = 0.06,
  xwidth = 0.0, nu = nu_res1,
  delay = delay_res1, park_angle = 0,
@@ -427,7 +447,7 @@ AT (0, 0, 23.494) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
 COMPONENT res2 = NXdisk_chopper(
- slit_edges = res2_slit_edges, n_edges = 2,
+ slit_edges = res2_slit_edges, n_edges = 4,
  radius = 0.35, yheight = 0.06,
  xwidth = 0.0, nu = nu_res2,
  delay = delay_res2, park_angle = 0,
@@ -452,22 +472,42 @@ WHEN (monitors_on == 1)
 AT (0, 0, 23.505) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT tank_section = Guide_channeled(
- w1 = 0.02, h1 = 0.0484,
+COMPONENT tank_section_left = Guide_gravity(
+ w1 = 0.01, h1 = 0.0484,
  w2 = 0.02, h2 = 0.04,
  l = 1.1, R0 = 0.995,
- Qc = 0, alpha = 4.38,
- m = 4, nslit = 1,
- d = 0.0005, Qcx = 0.0218,
- Qcy = 0.0218, alphax = 4.38,
- alphay = 4.38, W = 0.003,
- mx = 1, my = 1,
- nu = 0, phase = 0)
-AT (0, 0, 23.52) RELATIVE origin
+ Qc = 0.0218, alpha = 4.38,
+ m = 3.8, W = 0.003,
+ mleft = -1, mright = -1,
+ mtop = -1, mbottom = -1,
+ G = 0, aleft = -1,
+ aright = -1, atop = -1,
+ abottom = -1, wavy = 0,
+ wavy_z = 0, wavy_tb = 0,
+ wavy_lr = 0)
+AT (0.01, 0, 23.52) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
+GROUP tank_section
+
+COMPONENT tank_section_right = Guide_gravity(
+ w1 = 0.01, h1 = 0.0484,
+ w2 = 0.02, h2 = 0.04,
+ l = 1.1, R0 = 0.995,
+ Qc = 0.0218, alpha = 4.38,
+ m = 3.8, W = 0.003,
+ mleft = -1, mright = -1,
+ mtop = -1, mbottom = -1,
+ G = 0, aleft = -1,
+ aright = -1, atop = -1,
+ abottom = -1, wavy = 0,
+ wavy_z = 0, wavy_tb = 0,
+ wavy_lr = 0)
+AT (-0.01, 0, 23.52) RELATIVE origin
+ROTATED (0, 0, 0) RELATIVE origin
+GROUP tank_section
 
 COMPONENT snout = Guide_channeled(
- w1 = 0.02, h1 = 0.04,
+ w1 = 0.04, h1 = 0.04,
  w2 = 0, h2 = 0,
  l = 0.0, R0 = 0.995,
  Qc = 0, alpha = 4.38,
@@ -552,7 +592,7 @@ COMPONENT banana_detector = Monitor_nD(
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 3.5,
- options = "mantid banana theta bins=221 limits=[5, 140] y bins=136, neutron pixel min=0 t, list all neutrons", filename = "banana_detector",
+ options = "mantid banana theta bins=295 limits=[-40, 140] y bins=136, neutron pixel min=0 t, list all neutrons", filename = "banana_detector",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 AT (0, 0, 0) RELATIVE sample_pos

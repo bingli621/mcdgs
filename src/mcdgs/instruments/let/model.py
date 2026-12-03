@@ -9,12 +9,13 @@ from mcdgs.core.components import (
     Commodus_I3,
     Component,
     Guide_channeled,
+    Guide_gravity,
     Monitor_nD,
     NXdisk_chopper,
     Progress_bar,
 )
 
-from .choppers import chopper, chopper_timings, disks
+from .choppers import RESOLUTION_CHOPPERS, chopper, chopper_timings, disks, one_opening
 from .detectors import banana_detector, detector_arm, sample_pos
 from .guides import (
     funnel,
@@ -58,8 +59,8 @@ class Params:
         Time at which the neutrons of ``ei`` leave the moderator, in s, for every chopper but
         the frame-overlap chopper, and for the time monitors.
     res:
-        Resolution: ``"HR"``, ``"I"`` or ``"HF"``, which set the slit of the resolution choppers
-        and the frequency of the pulse-shaping choppers.
+        Resolution: ``"HR"``, ``"I"`` or ``"HF"``, which set the slits of the resolution
+        choppers and the frequency of the pulse-shaping choppers.
     snout:
         ``"in"`` or ``"out"``.
     monitors_on:
@@ -90,7 +91,11 @@ CHOPPER_GROUPS = ("ps", "fo", "pr", "cr", "res")  # the start of the disk names,
 
 
 class LET(Instrument):
-    """The LET instrument of ISIS, as LET_vanad.instr.
+    """The LET instrument of ISIS, as LET_vanad.instr, with the double funnel of LET.
+
+    Around the resolution choppers the beam runs in the two channels of the double funnel, and
+    the disks have a slit for each (:mod:`.guides`, :mod:`.choppers`). tof, on the beam axis,
+    takes each as having one slit as wide as the two (:meth:`tof_slit_edges`).
 
     Parameters
     ----------
@@ -114,7 +119,7 @@ class LET(Instrument):
 
     if TYPE_CHECKING:  # the guides and the monitors are set by name: see add_components
 
-        def __getattr__(self, name: str) -> Guide_channeled | Monitor_nD:
+        def __getattr__(self, name: str) -> Guide_channeled | Guide_gravity | Monitor_nD:
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
@@ -147,11 +152,11 @@ class LET(Instrument):
         self.add_components(movable["front"])
         self.movable_guide = movable_guide()
         self.add_components(movable["back"])
-        self.funnel = funnel()
+        self.add_components(funnel())
         self.res1 = chopper("res1", p.res)
         self.res2 = chopper("res2", p.res)
         self.monitor6 = time_monitor("monitor6", e_min, e_max, p.pha_offset)
-        self.tank_section = tank_section()
+        self.add_components(tank_section())
         self.snout = snout(p.snout)
         # the sample position, the beam reaching it, the sample and the detector
         self.sample_pos: Arm = sample_pos()
@@ -166,7 +171,7 @@ class LET(Instrument):
 
         A new ``ei`` or ``de`` gives the source its band; a new ``ei``, ``de`` or
         ``pha_offset`` creates the time monitors, and the time and energy monitors at the
-        sample, again with their limits; a new ``res`` gives the resolution choppers their slit; a new
+        sample, again with their limits; a new ``res`` gives the resolution choppers their slits; a new
         ``snout`` gives the snout its length. Each keeps its other values.
 
         Parameters
@@ -195,11 +200,34 @@ class LET(Instrument):
             self.sample_tof = at_sample["sample_tof"]
             self.sample_energy = at_sample["sample_energy"]
         if "res" in values:
-            for name in ("res1", "res2"):
+            for name in RESOLUTION_CHOPPERS:
                 disk: NXdisk_chopper = getattr(self, name)
                 setattr(self, name, replace(disk, slit_edges=list(designs[name].slit_edges)))
         if "snout" in values:
             self.snout = replace(self.snout, l=new_snout.l)
+
+    def tof_slit_edges(self, name: str, chopper: NXdisk_chopper) -> list[float]:
+        """Return the slit edges tof takes for a disk: for a resolution chopper, one opening.
+
+        tof follows the beam axis, which the two slits of a resolution chopper are on either side
+        of. It takes the disk as having one slit, as wide as the two together and centered
+        between them (:func:`.one_opening`); every other disk with its own slits.
+
+        Parameters
+        ----------
+        name:
+            The name of the disk.
+        chopper:
+            The disk.
+
+        Returns
+        -------
+        :
+            Opening and closing edge of each slit from the disk's zero mark, in deg.
+        """
+        if name in RESOLUTION_CHOPPERS:
+            return list(one_opening(chopper.slit_edges))
+        return super().tof_slit_edges(name, chopper)
 
     def running_conditions(self) -> str:
         """Describe the settings of LET in one line, such as the title of a figure.

@@ -53,9 +53,9 @@ $$
 | --- | --- | --- |
 | McStas at `source_monitor` | 9.501e8 n/s | 3.600e7 n/s |
 | Scale, per tof neutron | 95.01 n/s | 3.603 n/s |
-| McStas at `sample_monitor` | 1.159e5 n/s, 1.22e-4 of the source | 3.230e4 n/s, 9.0e-4 of the source |
-| tof neutrons at `sample_monitor` | 34,725 of 1e7 | 172,456 of 1e7 |
-| $T$ | 0.0351 | 0.0520 |
+| McStas at `sample_monitor` | 6.468e4 n/s, 6.81e-5 of the source | 1.792e4 n/s, 4.98e-4 of the source |
+| tof neutrons at `sample_monitor` | 34,718 of 1e7 | 172,412 of 1e7 |
+| $T$ | 0.0196 | 0.0289 |
 
 The intensities are per µA of proton current, as those of `Commodus_I3`.
 
@@ -67,22 +67,22 @@ The intensities are per µA of proton current, as those of `Commodus_I3`.
 
 The maps of both models on one linear color scale, then the wavelength spectrum and the time
 profile of both, with error bars and the points joined by lines. Six sub-pulses reach the sample,
-10.64 ms and 1.68 Å apart, one for each opening of the pulse-shaping choppers whose neutrons the resolution choppers pass (see
-[Choppers](choppers.md#frequencies)). On the maps each is a dot; in the spectrum and the profile, a
+10.64 ms and 1.68 Å apart, one for each opening of the pulse-shaping choppers whose neutrons
+the resolution choppers pass (see [Choppers](choppers.md#frequencies)). On the maps each is a dot; in the spectrum and the profile, a
 spike.
 
 | Sub-pulse | At the sample | Wavelength | McStas | tof | McStas / tof |
 | --------- | ------------- | ---------- | ------ | --- | ------------ |
-| 1 | 8.52 ms | 1.34 Å | 5.51e3 n/s | 2.80e4 n/s | 0.20 |
-| 2 | 19.15 ms | 3.02 Å | 4.83e4 n/s | 5.59e4 n/s | 0.86 |
-| 3 | 29.79 ms | 4.69 Å, `ei` | 3.27e4 n/s | 2.15e4 n/s | 1.52 |
-| 4 | 40.43 ms | 6.37 Å | 1.72e4 n/s | 6.99e3 n/s | 2.46 |
-| 5 | 51.07 ms | 8.05 Å | 7.77e3 n/s | 2.50e3 n/s | 3.11 |
-| 6 | 61.71 ms | 9.73 Å | 4.42e3 n/s | 1.02e3 n/s | 4.34 |
+| 1 | 8.52 ms | 1.34 Å | 3.87e3 n/s | 1.56e4 n/s | 0.25 |
+| 2 | 19.15 ms | 3.02 Å | 2.65e4 n/s | 3.12e4 n/s | 0.85 |
+| 3 | 29.79 ms | 4.69 Å, `ei` | 1.84e4 n/s | 1.20e4 n/s | 1.53 |
+| 4 | 40.43 ms | 6.37 Å | 9.25e3 n/s | 3.91e3 n/s | 2.37 |
+| 5 | 51.07 ms | 8.05 Å | 4.22e3 n/s | 1.40e3 n/s | 3.03 |
+| 6 | 61.71 ms | 9.73 Å | 2.41e3 n/s | 568 n/s | 4.25 |
 
-The two models agree in the time and the wavelength of every sub-pulse, to 4 µs and 0.003 Å, but
+The two models agree in the time and the wavelength of every sub-pulse, to 5 µs and 0.003 Å, but
 not in how the intensity is spread over the band: McStas has more of the long wavelengths, by a
-factor that grows from 0.20 at 1.34 Å to 4.3 at 9.7 Å. The single transmission of 0.0351 is thus
+factor that grows from 0.25 at 1.34 Å to 4.3 at 9.7 Å. The single transmission of 0.0196 is thus
 an average. The guides pass more of the long wavelengths than of the short ones, as guides do,
 since the largest angle a supermirror reflects grows with the wavelength, and tof has no guides.
 Which guides of LET cut the short wavelengths most has not been studied yet.
@@ -114,10 +114,12 @@ The map of `sample_psd`, in n/s per bin, with both axes to the same scale, and i
 summed over y, against x, and summed over x, against y, with the errors of McStas. tof has no x
 and y, so this figure is of McStas alone.
 
-The beam is centered on the axis, with a full width at half maximum of 20.4 mm in x and 38.6 mm
-in y. It is wider than `sample_psd`, 40 mm × 60 mm, the monitor of LET_vanad.instr, so its edges
-are outside the map. The last guide, the tank section, ends 0.38 m before the sample, 20 mm wide
-and 40 mm high, and the snout, out, is 0 m long: the beam spreads from there.
+The beam is centered on the axis, with a full width at half maximum of 36.9 mm in x and 36.8 mm
+in y: the double funnel widens it back to 40 mm, the width Bewley et al. (2011) give at the
+sample. It fills `sample_psd`, 40 mm × 60 mm, the monitor of LET_vanad.instr, in x, so its edges
+in x are at the edges of the map. The last guide, the tank section, ends 0.38 m before the
+sample, its two channels 40 mm wide together and 40 mm high, and the snout, out, is 0 m long:
+the beam spreads from there.
 
 ## With the band of LET_vanad.instr
 
@@ -127,16 +129,21 @@ and 40 mm high, and the snout, out, is 0 m long: the beam spreads from there.
 ![McStas and tof at the sample monitor of LET with de = 1.1, on linear scales](figures/neutrons-on-sample/let_neutrons_on_sample_de_1.1.png)
 
 One sub-pulse reaches the sample, 29.79 ms after the pulse, from 4.65 to 4.72 Å, its mean at
-4.694 Å in McStas and 4.692 Å in tof: the incident energy `ei`, 3.7 meV, with 3.23e4 n/s, as at
+4.694 Å in McStas and 4.692 Å in tof: the incident energy `ei`, 3.7 meV, with 1.79e4 n/s, as at
 the defaults. In time it is under 0.1 ms long, the opening of the resolution choppers.
 
 Its wavelength and time are slanted on the map: the shorter wavelengths left the moderator
 later, and reach the sample at the same time as the longer ones. McStas has less of the short
-wavelengths than tof, and its time profile is narrower and higher. The beam of LET is 2 to 4 cm
-wide at the choppers, and in McStas the two disks of a pair overlap for less time away from the
-axis; tof follows the axis alone. With a beam 0.1 mm across, the two models agree within the
-statistics at every monitor after the choppers (`test_the_tof_choppers_of_let_pass_what_mcstas_passes_on_the_axis`
-in the tests).
+wavelengths than tof, and its time profile is narrower and higher: 12 µs RMS, where tof has
+23 µs. tof follows the beam axis and takes each resolution chopper as one slit as wide as its
+two, 28 mm at `HF` (see [Choppers](details.md#choppers)), where McStas sends the neutrons
+through the two channels of the double funnel, each crossed by a slit 14 mm wide: on the middle
+of a channel the pair is open half as long as tof's, and less away from it. The beam of LET is
+also 4 cm wide at the other choppers, and in McStas the two disks of a pair overlap for less time
+away from the axis. With a beam 0.1 mm across on the axis, the two models agree within the
+statistics at every monitor up to the contaminant-removal chopper
+(`test_the_tof_choppers_of_let_pass_what_mcstas_passes_on_the_axis` in the tests); on the axis,
+McStas has the wall between the channels after it.
 
 ![McStas and tof at the sample monitor of LET with de = 1.1, on log scales](figures/neutrons-on-sample/let_neutrons_on_sample_de_1.1_log.png)
 

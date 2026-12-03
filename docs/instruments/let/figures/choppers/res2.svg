@@ -4,11 +4,15 @@
     height="300"
     viewBox="0 0 300 300"
     xmlns="http://www.w3.org/2000/svg">
-<path d="M154.873 38.732 L154.037 57.806 A92.282 92.282 0 0 0 145.963 57.806 L145.127 38.732 A111.375 111.375 0 1 0 154.873 38.732" fill="#e0e0e0" stroke="#a0a0a0" stroke-width="2"/>
-<path d="M150 150 L154.037 57.806" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
-<text x="154.87265625" y="38.73164040901236" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin0</text>
-<path d="M150 150 L145.963 57.806" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
-<text x="145.12734375" y="38.73164040901236" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end0</text>
+<path d="M155.913 38.782 L154.899 57.848 A92.282 92.282 0 0 0 150.864 57.722 L151.043 38.630 A111.375 111.375 0 0 0 148.957 38.630 L149.136 57.722 A92.282 92.282 0 0 0 145.101 57.848 L144.087 38.782 A111.375 111.375 0 1 0 155.913 38.782" fill="#e0e0e0" stroke="#a0a0a0" stroke-width="2"/>
+<path d="M150 150 L154.899 57.848" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="155.91307750569203" y="38.78207815548933" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin0</text>
+<path d="M150 150 L150.864 57.722" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="151.04279874119584" y="38.62988194409883" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end0</text>
+<path d="M150 150 L149.136 57.722" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="148.95720125880416" y="38.62988194409883" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin1</text>
+<path d="M150 150 L145.101 57.848" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="144.08692249430797" y="38.78207815548933" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end1</text>
 <path d="M150 150 L150.0 38.625" stroke="#0065ac" stroke-width="2" stroke-dasharray="5,5"/>
 <text x="150.0" y="27.625" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" fill="#0065ac">TDC</text>
 <g id="rotation-arrow" transform="matrix(0.75,0,0,0.75,0,20)">

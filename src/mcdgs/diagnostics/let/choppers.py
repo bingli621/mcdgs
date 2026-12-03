@@ -2,8 +2,8 @@
 
 :func:`main` writes, at the default control parameters:
 
-- ``<name>.svg``: scippneutron's drawing of each disk, from :func:`.get_choppers`, such as
-  ``ps1.svg``;
+- ``<name>.svg``: scippneutron's drawing of each disk as built, from :func:`.get_choppers`, such
+  as ``ps1.svg``: each resolution chopper with its two slits;
 - ``let_acceptance.png``: the chopper acceptance diagram over the band of the source, the widest
   band, 0.1 to 10 Å, from :func:`.acceptance_diagram`;
 - ``let_acceptance_de_1.1.png``: the same over the band of LET_vanad.instr, ``de`` = ``FILE_DE``.
@@ -53,7 +53,7 @@ def main(out: Path | None = None) -> list[Path]:
 
     # --8<-- [start:draw_choppers]
     let = define_instrument()
-    for name, chopper in get_choppers(let).items():
+    for name, chopper in get_choppers(let, as_built=True).items():
         svg = chopper.make_svg(image_size=300)
         paths.append(cli.save_text(svg, folder / f"{name}.svg"))
     # --8<-- [end:draw_choppers]

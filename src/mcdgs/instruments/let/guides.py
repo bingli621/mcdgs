@@ -1,10 +1,19 @@
-"""The guides of LET: straight and tapered sections of ``Guide_channeled``, as LET_vanad.instr.
+"""The guides of LET: straight and tapered sections, as LET_vanad.instr, and the double funnel.
 
-Each section starts at its distance from the moderator, on the beam axis, relative to
-``origin``. Up to the movable guide the sections are 40 mm wide, with m = 2 on the sides and
-m = 3 on the top and bottom (``m`` 0 leaves ``mx`` and ``my``); the last one tapers in height.
-From the movable guide on, they focus onto the sample, with m = 4 on every side. The snout is
-0.23 m long when it is in; out, it is 0 m long, and its entrance still limits the beam.
+Each section starts at its distance from the moderator, relative to ``origin``. Up to the
+movable guide the sections are ``Guide_channeled``, 40 mm wide, with m = 2 on the sides and m = 3
+on the top and bottom (``m`` 0 leaves ``mx`` and ``my``); the last one tapers in height. The
+movable guide and the snout have m = 4 on every side, as in LET_vanad.instr. The snout is 0.23 m
+long when it is in; out, it is 0 m long, and its entrance still limits the beam.
+
+Around the resolution choppers the beam runs in two channels, as Bewley et al. (2011) and Klenø
+et al. (2014) describe LET, where LET_vanad.instr has one funnel to 20 mm: the double funnel.
+The funnel splits the 40 mm of the movable guide into two channels that narrow from 20 to 10 mm,
+10 mm apart at the resolution choppers; the tank section widens them back to 20 mm each, 40 mm
+together at the snout. Each channel is a ``Guide_gravity`` without gravity, ``CHANNEL_X`` to
+the left (+x) or the right (-x) of the beam axis, with m = 3.8 on every side, as Bewley et al.
+(2011) give it; the two of a section are a McStas GROUP, so each neutron goes through the one it
+enters, and those that enter neither are absorbed. The heights are those of LET_vanad.instr.
 
 The sections, in beam order, with the components between them in :class:`.LET`: the shutter,
 the insert and the section after it, before the pulse-shaping choppers; one section between
@@ -15,9 +24,13 @@ the snout, before the sample.
 
 from typing import NamedTuple
 
-from mcdgs.core.components import Guide_channeled
+from mcdgs.core.components import Guide_channeled, Guide_gravity
+
+from .layout import CHANNEL_X
 
 SNOUT_LENGTHS = {"out": 0.0, "in": 0.23}  # m, by ``snout``
+CHANNELS = {"left": CHANNEL_X, "right": -CHANNEL_X}  # m, x of each channel of the double funnel
+DOUBLE_FUNNEL_M = 3.8  # m-value of every mirror of the double funnel, Bewley et al. (2011)
 
 
 class Coating(NamedTuple):
@@ -92,18 +105,57 @@ def guide_cr_to_movable() -> Guide_channeled:
 
 
 def movable_guide() -> Guide_channeled:
-    """Create the movable guide."""
-    return _section(21.489, 0.04, 0.0639, 0.0311, 0.05718, 0.8813, FOCUSING)
+    """Create the movable guide, 40 mm wide, up to the double funnel."""
+    return _section(21.489, 0.04, 0.0639, 0, 0.05718, 0.8813, FOCUSING)
 
 
-def funnel() -> Guide_channeled:
-    """Create the funnel, from the movable guide to the resolution choppers."""
-    return _section(22.373, 0.031, 0.05711, 0.02, 0.04868, 1.107, FOCUSING)
+def _channels(
+    group: str, z: float, w1: float, h1: float, w2: float, h2: float, l: float
+) -> dict[str, Guide_gravity]:
+    """Create the two channels of a section of the double funnel, by name, as one GROUP."""
+    return {
+        f"{group}_{side}": Guide_gravity(
+            w1=w1,
+            h1=h1,
+            w2=w2,
+            h2=h2,
+            l=l,
+            R0=0.995,
+            Qc=0.0218,
+            alpha=4.38,
+            m=DOUBLE_FUNNEL_M,
+            W=3e-3,
+            G=0,
+            at=[x, 0, z],
+            relative="origin",
+            group=group,
+        )
+        for side, x in CHANNELS.items()
+    }
 
 
-def tank_section() -> Guide_channeled:
-    """Create the tank section, after the resolution choppers."""
-    return _section(23.52, 0.02, 0.0484, 0.020, 0.04, 1.1, FOCUSING)
+def funnel() -> dict[str, Guide_gravity]:
+    """Create the funnel, from the movable guide to the resolution choppers.
+
+    Returns
+    -------
+    :
+        ``funnel_left`` and ``funnel_right``, each narrowing from 20 to 10 mm: together 40 mm
+        wide at the entrance, two channels 10 mm apart at the exit.
+    """
+    return _channels("funnel", 22.373, 0.02, 0.05711, 0.01, 0.04868, 1.107)
+
+
+def tank_section() -> dict[str, Guide_gravity]:
+    """Create the tank section, from the resolution choppers to the snout.
+
+    Returns
+    -------
+    :
+        ``tank_section_left`` and ``tank_section_right``, each widening from 10 to 20 mm: two
+        channels 10 mm apart at the entrance, together 40 mm wide at the exit.
+    """
+    return _channels("tank_section", 23.52, 0.01, 0.0484, 0.02, 0.04, 1.1)
 
 
 def snout(position: str) -> Guide_channeled:
@@ -126,4 +178,4 @@ def snout(position: str) -> Guide_channeled:
     """
     if position not in SNOUT_LENGTHS:
         raise ValueError(f"snout {position!r}: 'in' or 'out'")
-    return _section(24.622, 0.02, 0.04, 0, 0, SNOUT_LENGTHS[position], FOCUSING)
+    return _section(24.622, 0.04, 0.04, 0, 0, SNOUT_LENGTHS[position], FOCUSING)

@@ -1,4 +1,8 @@
-"""LET against LET_vanad.instr: its components, their values and the timing of its choppers."""
+"""LET against LET_vanad.instr: its components, their values and the timing of its choppers.
+
+Where LET departs from the file, after Bewley et al. (2011): the double funnel and the two slits
+of the resolution choppers, and the detector over -40 to 140 deg.
+"""
 
 import math
 
@@ -9,17 +13,19 @@ from mcdgs.core.components import (
     Arm,
     Commodus_I3,
     Guide_channeled,
+    Guide_gravity,
     Incoherent,
     Monitor_nD,
     NXdisk_chopper,
 )
 from mcdgs.instruments import LET
-from mcdgs.instruments.let.choppers import slit_angle
+from mcdgs.instruments.let.choppers import channel_angle, slit_angle
 from mcdgs.instruments.let.samples import vanadium_tube
-from mcdgs.tof import build_tof
+from mcdgs.tof import build_tof, get_choppers
 
 # the components of LET_vanad.instr, in its order, by their names here, with where each is
-# from the moderator: the AT of the file
+# from the moderator: the AT of the file. The funnel and the tank section of the file are here
+# each two channels, of the double funnel
 FILE_ORDER = {
     "origin": 0.0,
     "source": 0.0,
@@ -45,11 +51,13 @@ FILE_ORDER = {
     "movable_guide": 21.489,
     "movable_back_psd": 22.372,
     "movable_back_divergence": 22.372,
-    "funnel": 22.373,
+    "funnel_left": 22.373,
+    "funnel_right": 22.373,
     "res1": 23.494,
     "res2": 23.504,
     "monitor6": 23.505,
-    "tank_section": 23.52,
+    "tank_section_left": 23.52,
+    "tank_section_right": 23.52,
     "snout": 24.622,
     "sample_pos": 25.0,
     "sample_psd": 25.0,
@@ -61,7 +69,15 @@ FILE_ORDER = {
     "banana_detector": 25.0,
 }
 
-# each section of guide: w1, h1, w2, h2, l, m, mx, my
+CHANNELS_X = {  # m, where the channels of the double funnel are across the beam
+    "funnel_left": 0.01,
+    "funnel_right": -0.01,
+    "tank_section_left": 0.01,
+    "tank_section_right": -0.01,
+}
+
+# each section of guide of the file: w1, h1, w2, h2, l, m, mx, my. The movable guide stays 40 mm
+# wide, and the snout is 40 mm wide, for the double funnel
 GUIDES = {
     "shutter": (0.04, 0.09, 0, 0, 1.980, 0, 2, 3),
     "insert": (0.04, 0.09, 0, 0, 2.500, 0, 2, 3),
@@ -70,14 +86,19 @@ GUIDES = {
     "between_fo_and_pr": (0.04, 0.09, 0, 0, 3.499, 0, 2, 3),
     "between_pr_and_cr": (0.04, 0.09, 0, 0, 3.886, 0, 2, 3),
     "between_cr_and_movable": (0.04, 0.09, 0, 0.0639, 5.800, 0, 2, 3),
-    "movable_guide": (0.04, 0.0639, 0.0311, 0.05718, 0.8813, 4, 1, 1),
-    "funnel": (0.031, 0.05711, 0.02, 0.04868, 1.107, 4, 1, 1),
-    "tank_section": (0.02, 0.0484, 0.020, 0.04, 1.1, 4, 1, 1),
-    "snout": (0.02, 0.04, 0, 0, 0.0, 4, 1, 1),
+    "movable_guide": (0.04, 0.0639, 0, 0.05718, 0.8813, 4, 1, 1),
+    "snout": (0.04, 0.04, 0, 0, 0.0, 4, 1, 1),
+}
+
+# each channel of the double funnel: w1, h1, w2, h2, l; the heights those of the file
+DOUBLE_FUNNEL = {
+    "funnel": (0.02, 0.05711, 0.01, 0.04868, 1.107),
+    "tank_section": (0.01, 0.0484, 0.02, 0.04, 1.1),
 }
 
 # each DiskChopper of the file: nslit, radius, yheight, xwidth, and whether it is turned 180°
-# about the beam, the second disk of a pair
+# about the beam, the second disk of a pair. The resolution choppers have two slits each here,
+# each half as wide as the one of the file
 DISK_CHOPPERS = {
     "ps1": (6, 0.350, 0.095, 0.056, False),
     "ps2": (6, 0.350, 0.095, 0.056, True),
@@ -87,6 +108,8 @@ DISK_CHOPPERS = {
     "res1": (1, 0.350, 0.06, 0.028, False),
     "res2": (1, 0.350, 0.06, 0.028, True),
 }
+FILE_DISKS = ["ps1", "ps2", "fo", "pr", "cr"]  # as the file has them
+RESOLUTION_DISKS = ["res1", "res2"]
 
 
 def _instr_params(instrument):
@@ -105,7 +128,7 @@ def test_the_components_are_those_of_the_file_in_its_order_and_places():
     assert list(let.components) == list(FILE_ORDER)
     positions = let.positions()
     for name, z in FILE_ORDER.items():
-        assert positions[name] == pytest.approx([0, 0, z], abs=1e-12), name
+        assert positions[name] == pytest.approx([CHANNELS_X.get(name, 0), 0, z], abs=1e-12), name
 
 
 def _file_let():
@@ -146,11 +169,44 @@ def test_each_guide_is_that_of_the_file(name):
     assert (guide.alphax, guide.alphay, guide.W, guide.nu, guide.phase) == (4.38, 4.38, 3e-3, 0, 0)
 
 
+@pytest.mark.parametrize("section", DOUBLE_FUNNEL)
+def test_the_double_funnel_has_two_channels_in_a_group(section):
+    let = LET()
+    for side in ("left", "right"):
+        guide = let.components[f"{section}_{side}"]
+        assert isinstance(guide, Guide_gravity)
+        assert (guide.w1, guide.h1, guide.w2, guide.h2, guide.l) == DOUBLE_FUNNEL[section]
+        assert (guide.m, guide.R0, guide.Qc, guide.alpha, guide.W, guide.G) == (
+            3.8,
+            0.995,
+            0.0218,
+            4.38,
+            3e-3,
+            0,
+        )
+        assert (guide.mleft, guide.mright, guide.mtop, guide.mbottom) == (-1, -1, -1, -1)
+        assert guide.group == section
+
+
+def test_the_funnel_splits_40_mm_into_two_channels_10_mm_apart_and_back():
+    let = LET()
+    left, right = let.funnel_left, let.funnel_right
+    # the entrance: 40 mm together, no wall between them
+    assert (right.at[0] - right.w1 / 2, left.at[0] - left.w1 / 2) == (-0.02, 0.0)
+    assert left.at[0] + left.w1 / 2 == 0.02
+    # the exit, at the resolution choppers: 10 mm each, 10 mm apart
+    assert left.at[0] - left.w2 / 2 - (right.at[0] + right.w2 / 2) == pytest.approx(0.01)
+    # back to 40 mm at the snout
+    tank = let.tank_section_left
+    assert tank.at[0] + tank.w2 / 2 == pytest.approx(0.02)
+    assert let.snout.w1 == 0.04
+
+
 def test_the_snout_in_is_0_23_m_long():
     assert LET(params=LET.params_class(snout="in")).snout.l == 0.23
 
 
-@pytest.mark.parametrize("name", DISK_CHOPPERS)
+@pytest.mark.parametrize("name", FILE_DISKS)
 def test_each_disk_is_the_disk_chopper_of_the_file(name):
     disk = LET().components[name]
     assert isinstance(disk, NXdisk_chopper)
@@ -169,31 +225,81 @@ def test_each_disk_is_the_disk_chopper_of_the_file(name):
     assert (disk.nu, disk.delay) == (f"nu_{name}", f"delay_{name}")
 
 
+@pytest.mark.parametrize("name", RESOLUTION_DISKS)
+def test_each_resolution_disk_is_that_of_the_file_with_a_slit_for_each_channel(name):
+    disk = LET().components[name]
+    _, radius, yheight, xwidth, turned = DISK_CHOPPERS[name]
+    width = slit_angle(xwidth / 2, radius, yheight)  # half as wide as the file's slit
+    offset = channel_angle(radius, yheight)
+    expected = [-offset - width / 2, -offset + width / 2, offset - width / 2, offset + width / 2]
+    assert disk.slit_edges == pytest.approx(expected)
+    assert (disk.radius, disk.yheight, disk.xwidth) == (radius, yheight, 0.0)
+    assert disk.beam_angle == (180 if turned else 0)
+    assert (disk.jitter, disk.abs_out, disk.zero_angle) == (7e-7, 1, 0)
+
+
+def _beam_offset(disk, x):
+    """How far round the disk from the beam crossing the ray ``x`` across the beam crosses it,
+    as McStas NXdisk_chopper measures it: about the axle, below the beam with ``beam_angle``
+    0, above it with 180, and ``radius - yheight / 2`` from the beam crossing."""
+    spindle = disk.radius - disk.yheight / 2
+    sign = 1 if disk.beam_angle == 0 else -1
+    return sign * math.degrees(math.atan2(x, spindle))
+
+
+def _angles_on_rays(disk, nu, delay, t, rays):
+    """The disk's own angle under each ray ``x`` across the beam, at ``t``, as McStas has it."""
+    turned = 360 * nu * (t - delay)
+    return [(disk.beam_angle + _beam_offset(disk, x) - turned) % 360 for x in rays]
+
+
+def _on_a_slit(angle, disk):
+    centers = [(a + b) / 2 for a, b in zip(disk.slit_edges[::2], disk.slit_edges[1::2])]
+    return min(abs((angle - c + 180) % 360 - 180) for c in centers)
+
+
 @pytest.mark.parametrize("name", DISK_CHOPPERS)
-def test_each_disk_has_a_slit_on_the_beam_when_the_file_has_it(name):
+def test_each_disk_opens_its_beam_when_the_file_has_its_slit_on_the_beam(name):
     values = _instr_params(LET())
     nu, delay = values[f"nu_{name}"], values[f"delay_{name}"]
     disk = LET().components[name]
-    # where the zero mark is when the file's disk has its slit centered on the beam
-    turned = 360 * nu * (_file_delay(name) - delay)
-    on_beam = (disk.beam_angle - turned) % 360  # the disk's own angle on the beam
-    centers = [(a + b) / 2 for a, b in zip(disk.slit_edges[::2], disk.slit_edges[1::2])]
-    assert min(abs((on_beam - c + 180) % 360 - 180) for c in centers) == pytest.approx(0, abs=1e-9)
+    # the beam axis, or the middle of each channel of the double funnel
+    rays = [0.01, -0.01] if name in RESOLUTION_DISKS else [0.0]
+    for angle in _angles_on_rays(disk, nu, delay, _file_delay(name), rays):
+        assert _on_a_slit(angle, disk) == pytest.approx(0, abs=1e-9)
+
+
+def test_tof_takes_each_resolution_disk_as_one_slit_as_wide_as_its_two():
+    let = LET()
+    choppers = get_choppers(let)
+    for name in RESOLUTION_DISKS:
+        width = 2 * slit_angle(0.014, 0.35, 0.06)  # HF: the file's one slit of 28 mm
+        assert choppers[name].slit_begin.values.tolist() == pytest.approx([-width / 2])
+        assert choppers[name].slit_end.values.tolist() == pytest.approx([width / 2])
+        assert choppers[name].beam_position.value == let.components[name].beam_angle
+        # as built, to draw it, with its two slits
+        built = get_choppers(let, as_built=True)[name]
+        assert built.slit_begin.values.tolist() == pytest.approx(
+            let.components[name].slit_edges[::2]
+        )
+    # every other disk with its own slits
+    assert choppers["ps1"].slit_begin.values.tolist() == pytest.approx(let.ps1.slit_edges[::2])
 
 
 @pytest.mark.parametrize(
-    ("res", "ps_speed", "res_slit"), [("HR", 100.0, 0.015), ("I", 50.0, 0.02), ("HF", 50.0, 0.028)]
+    ("res", "ps_speed", "res_slit"),
+    [("HR", 100.0, 0.0075), ("I", 50.0, 0.01), ("HF", 50.0, 0.014)],
 )
-def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slit(
+def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slits(
     res, ps_speed, res_slit
 ):
     let = LET(params=LET.params_class(res=res))
     values = _instr_params(let)
     assert values["nu_ps1"] == values["nu_ps2"] == ps_speed
     width = slit_angle(res_slit, 0.35, 0.06)
-    for name in ("res1", "res2"):
-        low, high = let.components[name].slit_edges
-        assert high - low == pytest.approx(width)
+    for name in RESOLUTION_DISKS:
+        edges = let.components[name].slit_edges
+        assert [b - a for a, b in zip(edges[::2], edges[1::2])] == pytest.approx([width, width])
 
 
 def test_the_frequencies_are_those_of_the_file():
@@ -273,15 +379,17 @@ def test_the_sample_of_the_file_is_a_thin_vanadium_tube_that_absorbs_what_it_doe
     assert sample.relative == "sample_pos"
 
 
-def test_the_detector_is_the_banana_of_the_file():
+def test_the_detector_is_the_banana_of_the_file_over_minus_40_to_140_degrees():
     let = LET()
     banana = let.banana_detector
     assert isinstance(banana, Monitor_nD)
     assert (banana.radius, banana.yheight, banana.relative) == (3.5, 4.0, "sample_pos")
     assert banana.options == (
-        "mantid banana theta bins=221 limits=[5, 140] y bins=136, neutron pixel min=0 t, "
+        "mantid banana theta bins=295 limits=[-40, 140] y bins=136, neutron pixel min=0 t, "
         "list all neutrons"
     )
+    # pixels as wide as those of the file, 135 deg in 221
+    assert 180 / 295 == pytest.approx(135 / 221, rel=2e-3)
     assert isinstance(let.detector_arm, Arm) and let.detector_arm.rotated == [0, 90, 0]
 
 
@@ -299,7 +407,7 @@ def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_res
     assert let.shutter.R0 == 0.99
 
 
-def test_a_new_resolution_gives_the_resolution_choppers_their_slit_and_a_new_snout_its_length():
+def test_a_new_resolution_gives_the_resolution_choppers_their_slits_and_a_new_snout_its_length():
     let = LET()
     let.update_params(res="HR", snout="in")
     fresh = LET(params=let.params)

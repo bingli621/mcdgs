@@ -3,13 +3,25 @@
 LET is modeled as
 [LET_vanad.instr](https://github.com/bingli621/md_norm/blob/main/runs/LET_vanad_medium/LET_vanad.instr)
 has it, with its values: every component, in its order and at its place, with the same
-parameters. One default differs: the source simulates the widest band, 0.1 to 10 Å, where
+parameters, but for three parts, which follow LET as
+[Bewley et al. (2011)](https://doi.org/10.1016/j.nima.2011.01.173) and
+[Klenø et al. (2014)](https://doi.org/10.3233/JNR-140010) describe it:
+
+- the **double funnel**: around the resolution choppers the beam runs in two channels, where
+  LET_vanad.instr has one funnel to 20 mm (see [Guides](#guides));
+- the resolution choppers have **two slits** each, one for each channel (see
+  [Choppers](#choppers));
+- the **detector** spans −40° to 140°, where LET_vanad.instr has 5° to 140° (see
+  [Detector](#detector)).
+
+One default differs too: the source simulates the widest band, 0.1 to 10 Å, where
 LET_vanad.instr simulates the band of one incident energy (see [Source](#source)). The beamline
-is straight: every component is on the beam axis, along z from the moderator face. Three things
-differ in form, not in what McStas computes (see
-[Differences from LET_vanad.instr](#differences)): the choppers are `NXdisk_chopper`, the
-monitors `Monitor_nD`, and the chopper timings are computed in Python. Run in McStas at 10⁹ rays
-with `de` = 1.1, the two models agree on every monitor and on the detector within the
+is straight: every component is on the beam axis, along z from the moderator face, but for the
+two channels of the double funnel. Three more things differ in form, not in what McStas
+computes (see [Differences from LET_vanad.instr](#differences)): the choppers are
+`NXdisk_chopper`, the monitors `Monitor_nD`, and the chopper timings are computed in Python.
+Before the double funnel, the two slits and the detector, run in McStas at 10⁹ rays with `de` =
+1.1, the model agreed with LET_vanad.instr on every monitor and on the detector within the
 statistics.
 
 [LET](index.md) shows the whole model as McStas draws it. [Instrument layout](#instrument-layout)
@@ -28,13 +40,13 @@ The instrument parameters of LET_vanad.instr, with its defaults.
 | `res_speed` | 200 Hz | Frequency of the resolution choppers. The contaminant-removal chopper turns at half of it, the pulse-shaping choppers at a half or a quarter, by `res`. |
 | `fo_phase` | 95000 µs | Phase of the frame-overlap chopper. |
 | `pha_offset` | 80 µs | Time at which the neutrons of `ei` leave the moderator, for every chopper but the frame-overlap chopper, and for the time monitors. |
-| `res` | `HF` | Resolution: `HR`, `I` or `HF`, which set the slit of the resolution choppers and the frequency of the pulse-shaping choppers. |
+| `res` | `HF` | Resolution: `HR`, `I` or `HF`, which set the slits of the resolution choppers and the frequency of the pulse-shaping choppers. |
 | `snout` | `out` | The snout in or out. |
 | `monitors_on` | 1 | 1 records `monitor1` to `monitor6`. |
 | `movable_monitors` | 0 | 1 records the monitors at the movable guide. |
 
 `monitors_on` and `movable_monitors` reach McStas as they are. The others reach it through the
-frequency and delay of each disk, the band of the source, the limits of the monitors, the slit of
+frequency and delay of each disk, the band of the source, the limits of the monitors, the slits of
 the resolution choppers and the length of the snout. A new value, through `update_params`, gives each of these
 its new value, and keeps any other change made to the components.
 
@@ -82,11 +94,11 @@ tof draws the same pulse from the same table (see [`mcdgs.tof.isis`](../../refer
 
 ## Guides
 
-Every section is a `Guide_channeled` of one channel, straight or tapered, with $R_0$ = 0.995,
-$\alpha$ = 4.38 Å and $W$ = 0.003 Å⁻¹ on every side. Up to the movable guide, `m` is 0, which leaves
-the m-values of each pair of sides: 2 on the left and right, 3 on the top and bottom. From the
-movable guide on, `m` = 4 replaces them on every side. Positions are of the entrance, in m;
-widths and heights in mm.
+Every section is straight or tapered, with $R_0$ = 0.995, $\alpha$ = 4.38 Å and $W$ = 0.003 Å⁻¹
+on every side. The sections of LET_vanad.instr are each a `Guide_channeled` of one channel. Up to
+the movable guide, `m` is 0, which leaves the m-values of each pair of sides: 2 on the left and
+right, 3 on the top and bottom. The movable guide and the snout have `m` = 4 on every side.
+Positions are of the entrance, in m; widths and heights in mm.
 
 | Section | From, m | Length, m | Width in → out | Height in → out | m sides, top and bottom |
 | ------- | ------- | --------- | -------------- | --------------- | ----------------------- |
@@ -97,12 +109,31 @@ widths and heights in mm.
 | `between_fo_and_pr` | 8.236 | 3.499 | 40 | 90 | 2, 3 |
 | `between_pr_and_cr` | 11.765 | 3.886 | 40 | 90 | 2, 3 |
 | `between_cr_and_movable` | 15.681 | 5.800 | 40 | 90 → 63.9 | 2, 3 |
-| `movable_guide` | 21.489 | 0.8813 | 40 → 31.1 | 63.9 → 57.18 | 4 |
-| `funnel` | 22.373 | 1.107 | 31 → 20 | 57.11 → 48.68 | 4 |
-| `tank_section` | 23.520 | 1.1 | 20 | 48.4 → 40 | 4 |
-| `snout` | 24.622 | 0.23 in, 0 out | 20 | 40 | 4 |
+| `movable_guide` | 21.489 | 0.8813 | 40 | 63.9 → 57.18 | 4 |
+| `funnel_left`, `funnel_right` | 22.373 | 1.107 | 20 → 10 each | 57.11 → 48.68 | 3.8 |
+| `tank_section_left`, `tank_section_right` | 23.520 | 1.1 | 10 → 20 each | 48.4 → 40 | 3.8 |
+| `snout` | 24.622 | 0.23 in, 0 out | 40 | 40 | 4 |
 
-Out, the snout is 0 m long, and its entrance, 20 mm by 40 mm, still limits the beam.
+Out, the snout is 0 m long, and its entrance, 40 mm by 40 mm, still limits the beam.
+
+### The double funnel
+
+LET compresses the beam into two channels at the resolution choppers, so that their slits can be
+narrow without losing the flux of a wide beam (Bewley et al. 2011, Fig. 3). Around the
+resolution choppers, the model follows that design:
+
+- the movable guide stays 40 mm wide, where LET_vanad.instr narrows it to 31.1 mm;
+- the funnel splits the 40 mm into two channels, `funnel_left` at x = +10 mm and
+  `funnel_right` at x = −10 mm, each narrowing from 20 to 10 mm. At the entrance they touch;
+  at the exit, at the resolution choppers, they are 10 mm apart;
+- the tank section widens them back, `tank_section_left` and `tank_section_right`, each from 10
+  to 20 mm: 40 mm together at the snout, which is 40 mm wide, where LET_vanad.instr has 20 mm.
+  So the beam at the sample is 40 mm wide, as Bewley et al. give it.
+
+Each channel is a `Guide_gravity`, without gravity, with m = 3.8 on every side, as Bewley et al.
+give the funnel. The heights are those of LET_vanad.instr. The two channels of a section are a
+McStas `GROUP`: a neutron goes through the one whose entrance it reaches, and one that reaches
+neither, on the wall between them or outside them, is absorbed.
 
 ## Choppers
 
@@ -111,8 +142,8 @@ Five choppers, named by their role as in
 order of ISIS: the pulse-shaping choppers `ps1` and `ps2`, the frame-overlap chopper `fo`, the
 pulse-removal chopper `pr`, the contaminant-removal chopper `cr`, and the resolution choppers
 `res1` and `res2`. The pulse-shaping and the resolution choppers are pairs of disks 10 mm apart,
-straddling their place: 7.833 m and 23.499 m. Each disk has its slits evenly spaced, the first
-centered on its zero mark.
+straddling their place: 7.833 m and 23.499 m. Each disk but the resolution choppers has its
+slits evenly spaced, the first centered on its zero mark.
 
 | Disk | Flight path, m | Slits | Radius, m | Slit height, m | Axle |
 | ---- | -------------- | ----- | --------- | -------------- | ---- |
@@ -121,8 +152,8 @@ centered on its zero mark.
 | `fo` | 8.200 | 1 of 92.569° | 0.6 | 0.107 | Below |
 | `pr` | 11.749 | 2 of 8.749°, 180° apart | 0.34 | 0.09 | Below |
 | `cr` | 15.664 | 6 of 8.808°, 60° apart | 0.338 | 0.09 | Below |
-| `res1` | 23.494 | 1 of 5.015° (`HF`) | 0.35 | 0.06 | Below |
-| `res2` | 23.504 | 1 of 5.015° (`HF`) | 0.35 | 0.06 | Above |
+| `res1` | 23.494 | 2 of 2.507° (`HF`), at ±1.790° | 0.35 | 0.06 | Below |
+| `res2` | 23.504 | 2 of 2.507° (`HF`), at ±1.790° | 0.35 | 0.06 | Above |
 
 LET_vanad.instr gives each disk the width of its slits, `xwidth`, where the beam crosses it:
 $r - h/2$ from the axle, for a disk of radius $r$ and slits $h$ high. The angle of the slit is
@@ -132,9 +163,22 @@ $$
 \theta_0 = 2 \arcsin \frac{x_\text{width}}{2 (r - h/2)}.
 $$
 
-`res` sets the slit of the resolution choppers: 15 mm for `HR`, 20 mm for `I` and 28 mm for `HF`, so 2.686°,
-3.582° and 5.015°. The disks have no beam window: the slit, not a window, sets how wide the beam
-passes. Every disk has a timing jitter of 0.7 µs, and absorbs what passes outside it.
+The disks have no beam window: the slit, not a window, sets how wide the beam passes. Every disk
+has a timing jitter of 0.7 µs, and absorbs what passes outside it.
+
+**The resolution choppers.** LET_vanad.instr gives each one slit, 15 mm wide for `HR`, 20 mm
+for `I` and 28 mm for `HF`. Here each has two, one for each channel of the double funnel, as the
+disks of LET have (Klenø et al. 2014, Fig. 4), each half as wide: 7.5, 10 and 14 mm, so 1.343°,
+1.791° and 2.507°. The two pass as wide a beam together as the one slit of the file. They are
+centered on either side of the zero mark, at the angle where each channel, 10 mm to the side,
+crosses the disk 0.32 m from the axle: $\arctan(10/320)$ = 1.790°. When the zero mark is on the
+beam, both slits are on their channels, on both disks.
+
+tof follows the beam axis, where the wall between the two channels is. It takes each resolution
+chopper as having one slit, centered on the zero mark, as wide as the two together: 5.014° at
+`HF`, the slit of LET_vanad.instr. On one ray, the pair is open while both slits cover it, so tof
+opens for the 28 mm of that slit, where McStas opens for the 14 mm of one slit on the middle of
+a channel, and for 9 mm averaged over the channel: the sub-pulses of tof are longer.
 
 The second disk of each pair has its axle above the beam, the first below. Turning the same way,
 the two cross the beam in opposite directions: they open and close it faster than one disk.
@@ -228,14 +272,19 @@ puts it at `sample_pos`, after the monitors there.
 ## Detector
 
 `banana_detector`, a `Monitor_nD` cylinder 3.5 m around the sample and 4 m high, centered on the
-beam. It spans 5° to 140° from the beam, in 221 pixels across by 136 in height, numbered from 0
-as Mantid does, and lists every neutron that reaches it, with its pixel and time. The arm
+beam. It spans −40° to 140° from the beam, positive toward +x, as Bewley et al. (2011) give
+LET, where LET_vanad.instr has 5° to 140°. It has 295 pixels across, each 0.610° wide, as wide
+as the 221 of LET_vanad.instr over 135°, by 136 in height, numbered from 0 as Mantid does. 4 m
+high, it reaches ±29.7° above and below the beam, the ±30° of LET. It is one bank: a neutron
+that goes straight through the sample reaches it near 0°, unless the sample absorbs it, as the
+vanadium tube does. It lists every neutron that reaches it, with its pixel and time. The arm
 `detector_arm` of LET_vanad.instr, at the sample and turned 90° about y, is kept, though nothing
 is placed on it.
 
 ## Differences from LET_vanad.instr { #differences }
 
-With `de` = 1.1, what McStas computes is the same; how the file says it differs:
+Besides the double funnel, the two slits of the resolution choppers and the detector, with
+`de` = 1.1, what McStas computes is the same; how the file says it differs:
 
 - **Choppers.** Each `DiskChopper` is an `NXdisk_chopper` with the same slits, radius, height,
   jitter and absorption, and no beam window, as `DiskChopper` has none. LET_vanad.instr turns
@@ -256,8 +305,9 @@ With `de` = 1.1, what McStas computes is the same; how the file says it differs:
   `LET_Chopper1_disk2` to `res1` and `res2` for those of Chopper 5, and the control parameters
   after them: `pr_speed`, `res_speed` and `fo_phase` for `ch3_speed`, `ch5_speed` and `ch2_phase`.
   The rest in the lower case of McDGS: `monitor1`
-  for `Monitor1`, `sample_pos` for the arm `sample`, `tank_section` and `movable_guide` for
-  `tanksection` and `moveable_guide`.
+  for `Monitor1`, `sample_pos` for the arm `sample`, `tank_section_left` and
+  `tank_section_right` for the two channels in place of `tanksection`, and `movable_guide` for
+  `moveable_guide`.
 
 The places of the monitors after a chopper and of the disks of a pair are sums of the distances
 of LET_vanad.instr, such as 8.200 + 0.001 m, rounded to 1 nm.

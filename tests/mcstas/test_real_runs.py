@@ -301,14 +301,19 @@ def _let_on_the_axis():
     """LET with a beam 0.1 mm across, aimed at the sample, and disks without jitter.
 
     tof follows the neutrons on the beam axis, with disks that open on time: so does this LET.
-    Its own beam, 4 cm across at the pulse-shaping choppers, takes tens of µs to be swept by a slit, and its
-    jitter of 0.7 µs blurs each edge, both of which tof leaves out.
+    Its own beam, 4 cm across at the pulse-shaping choppers, takes tens of µs to be swept by a
+    slit, and its jitter of 0.7 µs blurs each edge, both of which tof leaves out.
     """
     # the band of LET_vanad.instr: the widest band, the default, adds the epithermal neutrons of
     # the first µs of the pulse, which test the table, not the choppers
     let = LET(params=LET.params_class(de=1.1))
     let.source = replace(
-        let.source, modXsize=1e-4, modZsize=1e-4, xw=1e-4, yh=1e-4, dist=let_layout.L_SAMPLE
+        let.source,
+        modXsize=1e-4,
+        modZsize=1e-4,
+        xw=1e-4,
+        yh=1e-4,
+        dist=let_layout.L_SAMPLE,
     )
     for name, disk in let.choppers.items():
         setattr(let, name, replace(disk, jitter=0.0))
@@ -319,9 +324,11 @@ def test_the_tof_choppers_of_let_pass_what_mcstas_passes_on_the_axis(tmp_path):
     let = _let_on_the_axis()
     run = Simulation(let, Workspace(tmp_path)).run(ncount=1e7, seed=1, mpi=None)
     tof_run = build_tof(let, neutrons=2_000_000, seed=1).run()
-    # before ps1, then after fo, pr, cr and res2. monitor2, 1 mm after ps2, sees its
-    # edges so sharp that the 0.1 mm of the beam shows in the first and the last bin
-    for name in ("monitor1", "monitor3", "monitor4", "monitor5", "monitor6", "sample_tof"):
+    # before ps1, then after fo, pr and cr. monitor2, 1 mm after ps2, sees its edges so sharp
+    # that the 0.1 mm of the beam shows in the first and the last bin. Not past the funnel: on
+    # the beam axis McStas has the wall between the two channels of the double funnel, and tof
+    # takes the two slits of each resolution chopper as one, as wide as both
+    for name in ("monitor1", "monitor3", "monitor4", "monitor5"):
         bins = {name: monitor_bins(let.components[name].bin_limits)}
         mcstas = read_mcstas_maps(run, bins)[name]
         counted = read_tof_maps(tof_run, bins)[name]

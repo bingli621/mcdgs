@@ -503,7 +503,7 @@ movable_guide:
   component: Guide_channeled
   w1: 0.04
   h1: 0.0639
-  w2: 0.0311
+  w2: 0
   h2: 0.05718
   l: 0.8813
   R0: 0.995
@@ -575,35 +575,69 @@ movable_back_divergence:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 22.372]
-funnel:
-  component: Guide_channeled
-  w1: 0.031
+funnel_left:
+  component: Guide_gravity
+  group: funnel
+  w1: 0.02
   h1: 0.05711
-  w2: 0.02
+  w2: 0.01
   h2: 0.04868
   l: 1.107
+  mleft: -1
+  mright: -1
+  mtop: -1
+  mbottom: -1
   R0: 0.995
-  Qc: 0
+  Qc: 0.0218
   alpha: 4.38
-  m: 4
-  nslit: 1
-  d: 0.0005
-  Qcx: 0.0218
-  Qcy: 0.0218
-  alphax: 4.38
-  alphay: 4.38
+  m: 3.8
   W: 0.003
-  mx: 1
-  my: 1
-  nu: 0
-  phase: 0
-  at: [0, 0, 22.373]
+  G: 0
+  aleft: -1
+  aright: -1
+  atop: -1
+  abottom: -1
+  wavy: 0
+  wavy_z: 0
+  wavy_tb: 0
+  wavy_lr: 0
+  at: [0.01, 0, 22.373]
   rotated: [0, 0, 0]
   relative: origin
-  position: [0.0, 0.0, 22.373]
+  position: [0.01, 0.0, 22.373]
+funnel_right:
+  component: Guide_gravity
+  group: funnel
+  w1: 0.02
+  h1: 0.05711
+  w2: 0.01
+  h2: 0.04868
+  l: 1.107
+  mleft: -1
+  mright: -1
+  mtop: -1
+  mbottom: -1
+  R0: 0.995
+  Qc: 0.0218
+  alpha: 4.38
+  m: 3.8
+  W: 0.003
+  G: 0
+  aleft: -1
+  aright: -1
+  atop: -1
+  abottom: -1
+  wavy: 0
+  wavy_z: 0
+  wavy_tb: 0
+  wavy_lr: 0
+  at: [-0.01, 0, 22.373]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [-0.01, 0.0, 22.373]
 res1:
   component: NXdisk_chopper
-  slit_edges: [-2.5074907035872305, 2.5074907035872305]
+  slit_edges: [-3.043355764166712, -0.5364654523254271, 0.5364654523254271, 3.043355764166712]
   radius: 0.35
   yheight: 0.06
   xwidth: 0.0
@@ -621,7 +655,7 @@ res1:
   position: [0.0, 0.0, 23.494]
 res2:
   component: NXdisk_chopper
-  slit_edges: [-2.5074907035872305, 2.5074907035872305]
+  slit_edges: [-3.043355764166712, -0.5364654523254271, 0.5364654523254271, 3.043355764166712]
   radius: 0.35
   yheight: 0.06
   xwidth: 0.0
@@ -662,35 +696,69 @@ monitor6:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 23.505]
-tank_section:
-  component: Guide_channeled
-  w1: 0.02
+tank_section_left:
+  component: Guide_gravity
+  group: tank_section
+  w1: 0.01
   h1: 0.0484
   w2: 0.02
   h2: 0.04
   l: 1.1
+  mleft: -1
+  mright: -1
+  mtop: -1
+  mbottom: -1
   R0: 0.995
-  Qc: 0
+  Qc: 0.0218
   alpha: 4.38
-  m: 4
-  nslit: 1
-  d: 0.0005
-  Qcx: 0.0218
-  Qcy: 0.0218
-  alphax: 4.38
-  alphay: 4.38
+  m: 3.8
   W: 0.003
-  mx: 1
-  my: 1
-  nu: 0
-  phase: 0
-  at: [0, 0, 23.52]
+  G: 0
+  aleft: -1
+  aright: -1
+  atop: -1
+  abottom: -1
+  wavy: 0
+  wavy_z: 0
+  wavy_tb: 0
+  wavy_lr: 0
+  at: [0.01, 0, 23.52]
   rotated: [0, 0, 0]
   relative: origin
-  position: [0.0, 0.0, 23.52]
+  position: [0.01, 0.0, 23.52]
+tank_section_right:
+  component: Guide_gravity
+  group: tank_section
+  w1: 0.01
+  h1: 0.0484
+  w2: 0.02
+  h2: 0.04
+  l: 1.1
+  mleft: -1
+  mright: -1
+  mtop: -1
+  mbottom: -1
+  R0: 0.995
+  Qc: 0.0218
+  alpha: 4.38
+  m: 3.8
+  W: 0.003
+  G: 0
+  aleft: -1
+  aright: -1
+  atop: -1
+  abottom: -1
+  wavy: 0
+  wavy_z: 0
+  wavy_tb: 0
+  wavy_lr: 0
+  at: [-0.01, 0, 23.52]
+  rotated: [0, 0, 0]
+  relative: origin
+  position: [-0.01, 0.0, 23.52]
 snout:
   component: Guide_channeled
-  w1: 0.02
+  w1: 0.04
   h1: 0.04
   w2: 0
   h2: 0
@@ -838,7 +906,7 @@ banana_detector:
   max: 1.0e+40
   restore_neutron: 1
   radius: 3.5
-  options: mantid banana theta bins=221 limits=[5, 140] y bins=136, neutron pixel min=0 t, list all neutrons
+  options: mantid banana theta bins=295 limits=[-40, 140] y bins=136, neutron pixel min=0 t, list all neutrons
   filename: banana_detector
   nowritefile: 0
   nexus_bins: 0
