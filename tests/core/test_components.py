@@ -17,6 +17,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Phonon_simple,
     Pol_bender,
+    Polygon_Commodus_I3,
     Polygon_ESS_butterfly,
     PowderN,
     Progress_bar,
@@ -38,13 +39,13 @@ def test_every_component_class_is_one_mcstas_component():
     import mcdgs.instruments.trex.model  # noqa: F401  (defines its components: none subclassed)
 
     # only the class of a McStas component that extends another subclasses that one
-    extends = {Polygon_ESS_butterfly: ESS_butterfly}
+    extends = {Polygon_ESS_butterfly: ESS_butterfly, Polygon_Commodus_I3: Commodus_I3}
     assert all(c.__bases__ == (extends.get(c, Component),) for c in COMPONENTS.values())
     assert {
         c.__name__: [s.__name__ for s in c.__subclasses__()]
         for c in COMPONENTS.values()
         if c.__subclasses__()
-    } == {"ESS_butterfly": ["Polygon_ESS_butterfly"]}
+    } == {"ESS_butterfly": ["Polygon_ESS_butterfly"], "Commodus_I3": ["Polygon_Commodus_I3"]}
 
 
 def test_by_default_a_component_is_at_the_absolute_origin_with_no_instance_keyword():

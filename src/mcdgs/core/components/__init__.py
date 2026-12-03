@@ -14,7 +14,7 @@ from .base import Component
 from .choppers import NXdisk_chopper
 from .crystal import Single_crystal
 from .incoherent import Incoherent
-from .masked_source import Polygon_ESS_butterfly
+from .masked_source import Polygon_Commodus_I3, Polygon_ESS_butterfly
 from .misc import Arm, Progress_bar
 from .monitors import Monitor_nD
 from .optics import Beamstop, Guide_channeled, Guide_gravity, Pol_bender, Slit
@@ -38,6 +38,7 @@ __all__ = [
     "NXdisk_chopper",
     "Phonon_simple",
     "Pol_bender",
+    "Polygon_Commodus_I3",
     "Polygon_ESS_butterfly",
     "PowderN",
     "Progress_bar",

@@ -11,8 +11,13 @@ McStas positions are relative to earlier components. Each component is:
   and passed by that name. McStas 3.10.2 sizes a vector written in place by its first instance,
   so the edges of a second chopper with more slits would overflow.
 
-The chopper train of a ``Polygon_ESS_butterfly`` is an array of chopper-lib's
-``chopper_parameters``, which McStas takes as a ``vector``: see :func:`_declare_chopper_train`.
+The chopper train of a masked source (``Polygon_ESS_butterfly``, ``Polygon_Commodus_I3``) is an
+array of chopper-lib's ``chopper_parameters``, which McStas takes as a ``vector``: see
+:func:`_declare_chopper_train`.
+
+A component McStas does not have, such as ``Polygon_Commodus_I3``, is a ``.comp`` file of mcdgs,
+in :data:`LOCAL_COMPONENTS`. The build copies the ones the instrument uses into the build folder,
+where McStasScript reads them and mcrun compiles them: see :func:`_copy_local_components`.
 
 A field McStas does not know is left out, since the component only computes from it. A computed
 parameter McStas does not know raises.
@@ -20,6 +25,7 @@ parameter McStas does not know raises.
 Coordinate system: McStas, z along the beam, y up, x to the left of the beam.
 """
 
+import shutil
 from dataclasses import asdict, fields
 from pathlib import Path
 from typing import Any
@@ -27,8 +33,11 @@ from typing import Any
 from mcstasscript.interface import instr
 
 from mcdgs.core import InstrParam, Instrument
-from mcdgs.core.components import Component, Polygon_ESS_butterfly
+from mcdgs.core.components import Component
+from mcdgs.core.components.masked_source import MaskedSource
 from mcdgs.mcstas.workspace import Workspace
+
+LOCAL_COMPONENTS = Path(__file__).parent / "comps"  # the .comp files of mcdgs
 
 
 def _instr_parameter(param: InstrParam) -> dict[str, Any]:
@@ -52,16 +61,35 @@ def _instr_parameter(param: InstrParam) -> dict[str, Any]:
     return asdict(param)
 
 
-def _declare_chopper_train(
-    mcstas_instr: instr.McStas_instr, component: Polygon_ESS_butterfly
-) -> str | int:
-    """Declare the chopper train of a ``Polygon_ESS_butterfly``, and return what McStas takes.
+def _copy_local_components(instrument: Instrument, input_path: Path) -> None:
+    """Copy the ``.comp`` files of mcdgs that an instrument uses into its build folder.
+
+    McStasScript reads the components of its ``input_path`` before those of McStas, and mcrun
+    finds them next to the ``.instr``. Only the ones the instrument uses are copied, so a build
+    holds no other.
+
+    Parameters
+    ----------
+    instrument:
+        The instrument.
+    input_path:
+        Its build folder.
+    """
+    for component_name in {c.component_name for c in instrument.components.values()}:
+        local = LOCAL_COMPONENTS / f"{component_name}.comp"
+        if local.is_file():
+            shutil.copyfile(local, input_path / local.name)
+
+
+def _declare_chopper_train(mcstas_instr: instr.McStas_instr, component: MaskedSource) -> str | int:
+    """Declare the chopper train of a masked source, and return what McStas takes.
 
     McStas takes the train as a ``vector``, a ``double *``: the address of an array of
     chopper-lib's ``chopper_parameters``. DECLARE holds the edges of each disk, the array
     ``<component>_choppers`` and the pointer ``<component>_choppers_pointer``. INITIALIZE fills
     the array, since a disk's ``speed`` and ``delay`` may be instrument parameters, and points
-    the pointer at it: McStas runs it before the INITIALIZE of the components.
+    the pointer at it: McStas runs it before the INITIALIZE of the components. The source is one
+    of :data:`.MaskedSource`, which have the same ``choppers``.
 
     Both are C code inside ``#ifdef CHOPPER_LIB_VERSION``, which the SHARE of the source
     defines, before DECLARE: a run from ``sample_pos`` leaves the source out, and with it the
@@ -72,7 +100,7 @@ def _declare_chopper_train(
     mcstas_instr:
         The McStasScript instrument, to declare the arrays in.
     component:
-        The source.
+        The source, one of :data:`.MaskedSource`.
 
     Returns
     -------
@@ -131,12 +159,12 @@ def _parameter_value(
         One of:
 
         - a list: the array ``<component>_<parameter>`` it is declared as, passed by that name
-          (for the chopper train of a ``Polygon_ESS_butterfly``, what
+          (for the chopper train of a masked source, what
           :func:`_declare_chopper_train` returns);
         - a value of a McStas ``string``: in C quotes, with ``None`` as McStas's ``"NULL"``;
         - anything else, such as a number or an expression: unchanged.
     """
-    if isinstance(component, Polygon_ESS_butterfly) and name == "choppers":
+    if isinstance(component, MaskedSource) and name == "choppers":
         return _declare_chopper_train(mcstas_instr, component)
     if isinstance(value, list):  # a vector: declared, not written in place
         return mcstas_instr.add_declare_var(
@@ -217,6 +245,7 @@ def build_mcstas(
     """
     input_path = Path(input_path or Workspace.find().build_folder(instrument.name))
     input_path.mkdir(parents=True, exist_ok=True)
+    _copy_local_components(instrument, input_path)  # before McStasScript reads the components
 
     mcstas_instr = instr.McStas_instr(instrument.name, input_path=str(input_path))
     # a run sets its own values with `set_parameters`

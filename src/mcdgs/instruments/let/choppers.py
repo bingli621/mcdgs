@@ -32,16 +32,21 @@ of it, and the pulse-shaping choppers at a half or a quarter of it, by the resol
 which also sets the slits of the resolution choppers (:data:`RESOLUTIONS`). The pulse-removal
 chopper turns at ``pr_speed``. The frame-overlap chopper turns at 10 Hz, with the source, and
 takes its delay from ``fo_phase``.
+
+The masked source takes the disks as chopper-lib's chopper train (:func:`masked_chopper_train`),
+each with the angle the beam spans on it: as wide as the guide there (:data:`BEAM_WIDTHS`), since
+the disks have no beam window.
 """
 
 import math
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import Disk
+from mcdgs.core.components.masked_source import ChopperTrainParameters, chopper_train
 
 from .layout import CHANNEL_X, L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 
@@ -50,6 +55,19 @@ RESOLUTION_CHOPPERS = ("res1", "res2")  # two slits each, one for each channel
 FO_SPEED = 10.0  # Hz, the frame-overlap chopper
 FO_OFFSET = 14500.0  # µs, added to fo_phase for the delay of the frame-overlap chopper
 US_PER_S = 1e6  # µs in a second
+# m, the width of the beam at each disk, for the masked source: the guide there, 40 mm, and at the
+# resolution choppers the two channels of the double funnel, 10 mm wide each, CHANNEL_X to either
+# side of the beam axis
+UPSTREAM_BEAM_WIDTH = 0.04
+BEAM_WIDTHS = {
+    "ps1": UPSTREAM_BEAM_WIDTH,
+    "ps2": UPSTREAM_BEAM_WIDTH,
+    "fo": UPSTREAM_BEAM_WIDTH,
+    "pr": UPSTREAM_BEAM_WIDTH,
+    "cr": UPSTREAM_BEAM_WIDTH,
+    "res1": 2 * CHANNEL_X + 0.01,
+    "res2": 2 * CHANNEL_X + 0.01,
+}
 
 
 class Resolution(NamedTuple):
@@ -364,3 +382,41 @@ def chopper(name: str, res: str) -> NXdisk_chopper:
         at=[0, 0, disk.z],
         relative=disk.gap_arm,
     )
+
+
+def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:
+    """Describe the disks to chopper-lib, as the masked source takes them.
+
+    Each disk is :func:`.chopper_train`'s, with its flight path from the moderator face, its
+    distance from ``origin``, and the angle the beam spans on it: that of a beam window as wide
+    as :data:`BEAM_WIDTHS` and as high as its slits (:func:`.aperture`). The disks themselves
+    have no window, and pass a neutron by where it crosses them. A resolution chopper keeps its
+    two slits, the beam spanning both channels: a neutron is in the region if some part of that
+    beam could pass it.
+
+    Parameters
+    ----------
+    choppers:
+        The disks of :func:`disks`, by name, each placed from ``origin``.
+
+    Returns
+    -------
+    :
+        One entry per disk, in the order of ``choppers``.
+
+    Raises
+    ------
+    ValueError
+        If a disk is not placed from ``origin``, or is not one of :data:`BEAM_WIDTHS`.
+    TypeError
+        If a disk's distance, or its ``beam_angle``, is an instrument parameter.
+    """
+    train = []
+    for name, disk in choppers.items():
+        if disk.relative != "origin" or name not in BEAM_WIDTHS:
+            raise ValueError(f"{name}: not a disk of LET placed from 'origin'")
+        path = disk.at[2]
+        if isinstance(path, str):
+            raise TypeError(f"{name}: its distance {path!r} is not a number")
+        train.append((replace(disk, xwidth=BEAM_WIDTHS[name]), path))
+    return chopper_train(train)

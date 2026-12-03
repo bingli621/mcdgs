@@ -1,13 +1,22 @@
 """The source of LET: the hydrogen moderator of ISIS target station 2, from its McStas table.
 
+:func:`source` is the moderator; :func:`masked_source` the same, masked by the choppers.
+
 ``Commodus_I3`` draws the neutrons from the MCNP table of the LET beamline, in an energy band
 (:func:`energy_band`), toward the opening of the shutter, 1.68 m on. The band is ``ei / de`` to
 ``ei * de``, as LET_vanad.instr has it, or, with ``de`` ``None``, the widest band, ``L_MIN`` to
 ``L_MAX`` in wavelength, as for T-Rex and CSPEC. The other values are those of LET_vanad.instr.
+
+``Polygon_Commodus_I3``, the masked source, emits only what the choppers would pass: each ray is
+drawn from the table again, its emission time only within the times every disk is open for it,
+and its weight carries the share of the table it is drawn from.
 """
 
+from typing import Any
+
 from mcdgs.core import SE2V, speed_from_energy, speed_from_wavelength
-from mcdgs.core.components import Commodus_I3
+from mcdgs.core.components import Commodus_I3, Polygon_Commodus_I3
+from mcdgs.core.components.masked_source import ChopperTrainParameters
 from mcdgs.core.components.source import L_MAX, L_MIN
 
 TABLE = "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"  # one of McStas's ISIS tables
@@ -19,6 +28,9 @@ FOCUS_HEIGHT = 0.09  # m, the entrance of the shutter
 FILE_DE = 1.1  # de of LET_vanad.instr: the band of one incident energy, ei
 # the moderator emits 99.9 % of its neutrons within this long after the start of the pulse
 EMISSION_TIME = 3.2e-3  # s
+# extra flight path a neutron may have, as a fraction of each disk's path: the guides are not a
+# straight line. FIXME, not from LET: Polygon_ESS_butterfly's "realistic figure", as for T-Rex
+PATH_SPREAD_FRACTION = 1e-4
 
 
 def energy_of(wavelength: float) -> float:
@@ -118,6 +130,25 @@ def wavelength_band(ei: float, de: float | None) -> tuple[float, float]:
     return h_over_m_n / speed_from_energy(e_max), h_over_m_n / speed_from_energy(e_min)
 
 
+def _source(e_min: float, e_max: float) -> dict[str, Any]:
+    """Return the values of :func:`source` and :func:`masked_source`, by McStas parameter."""
+    return {
+        "Face": TABLE,
+        "E0": e_min,
+        "E1": e_max,
+        "modPosition": 0,
+        "dist": FOCUS_DISTANCE,
+        "verbose": 0,
+        "beamcurrent": 1,
+        "modXsize": MODERATOR_WIDTH,
+        "modZsize": MODERATOR_HEIGHT,
+        "xw": FOCUS_WIDTH,
+        "yh": FOCUS_HEIGHT,
+        "at": [0, 0, 0],
+        "relative": "origin",
+    }
+
+
 def source(e_min: float, e_max: float) -> Commodus_I3:
     """Create the source of LET.
 
@@ -131,18 +162,33 @@ def source(e_min: float, e_max: float) -> Commodus_I3:
     :
         A new source, at the origin.
     """
-    return Commodus_I3(
-        Face=TABLE,
-        E0=e_min,
-        E1=e_max,
-        modPosition=0,
-        dist=FOCUS_DISTANCE,
-        verbose=0,
-        beamcurrent=1,
-        modXsize=MODERATOR_WIDTH,
-        modZsize=MODERATOR_HEIGHT,
-        xw=FOCUS_WIDTH,
-        yh=FOCUS_HEIGHT,
-        at=[0, 0, 0],
-        relative="origin",
+    return Commodus_I3(**_source(e_min, e_max))
+
+
+def masked_source(
+    choppers: list[ChopperTrainParameters], e_min: float, e_max: float
+) -> Polygon_Commodus_I3:
+    """Create the source of LET masked by its choppers.
+
+    It is :func:`source` emitting only where the disks of ``choppers`` let neutrons through, with
+    :data:`PATH_SPREAD_FRACTION`. Every ray then reaches the choppers in a window they are open
+    in, with its weight multiplied by the share of the table it is drawn from.
+
+    Parameters
+    ----------
+    choppers:
+        The chopper train, as :func:`.masked_chopper_train` describes the disks of the
+        instrument.
+    e_min, e_max:
+        Energy band, in meV, from :func:`energy_band`.
+
+    Returns
+    -------
+    :
+        A new source, at the origin.
+    """
+    return Polygon_Commodus_I3(
+        **_source(e_min, e_max),
+        choppers=choppers,
+        path_spread_fraction=PATH_SPREAD_FRACTION,
     )

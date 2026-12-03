@@ -1,0 +1,583 @@
+/*******************************************************************************
+* Component: Polygon_Commodus_I3
+*
+* %I
+* Written by: mcdgs, after Polygon_ESS_butterfly by Gregory Tucker
+* Date: 2026
+* Origin: European Spallation Source ERIC
+*
+* A Commodus_I3 ISIS moderator that emits only where a chopper train lets neutrons
+* through, using the exact transmitted region of chopper-lib.
+*
+* %D
+* <b>What this is, next to Polygon_ESS_butterfly</b>
+*
+* Polygon_ESS_butterfly draws (inverse velocity, emission time) uniformly, so it can draw
+* a ray again from inside the region the train transmits, and correct its weight by the
+* region's share of the sampled area. Commodus_I3 draws them from the MCNP table of its
+* moderator instead, which is not uniform, so no area share corrects the weight. This
+* component draws from the table as Commodus_I3 does, the emission time only inside the
+* region.
+*
+* <b>The transmitted region</b>
+*
+* As in Polygon_ESS_butterfly, chopper-lib's `chopper_polygon_set_transmit_train` gives the
+* region of (inverse velocity, emission time) the disks of `choppers` let through, a union
+* of convex polygons. The inverse velocity here is that along the beam, `1/vz`: a neutron
+* emitted at `t` reaches the plane of a disk at path `L` at `t + L/vz`, also along a
+* straight guide, whose reflections keep `vz`. The emission time is the `t` Commodus_I3
+* gives the neutron at the moderator face, the origin of this component, from which each
+* disk's `path` is measured.
+*
+* <b>How Commodus_I3 draws, and how this draws</b>
+*
+* Commodus_I3 (`getPoint` of ViewModISIS) draws an energy bin of its table by its
+* intensity; an energy within the bin, interpolated from the cumulative intensity of up to
+* three bins on either side; and, independently, an emission time from the time profile of
+* the bin, by inverting its cumulative intensity, linear within each time bin. Its search
+* of that profile sets the first entry of the bin's cumulative row to 0 the first time it
+* reads it, which INITIALIZE does for every bin, so that the profile is the one Commodus_I3
+* draws from all along.
+*
+* TRACE keeps the point and the direction Commodus_I3 drew, and draws again:
+*
+* - an energy bin, by its intensity, among the bins whose energies can reach the region:
+*   those of its bands of inverse velocity, from `cos * 1/vz` to `1/vz` in `1/v`, `cos` the
+*   smallest direction cosine of a flight from the moderator face to the focusing
+*   rectangle, and one bin more on either side, for the interpolation;
+* - an energy within the bin, as Commodus_I3, and so the ray's `1/vz`;
+* - the emission times the region has at that `1/vz`: a few windows, one per polygon it
+*   crosses. If the bin has no intensity in them, the energy is drawn again, from the bin
+*   again;
+* - an emission time from the time profile of the bin, inside the windows, as Commodus_I3
+*   inverts it.
+*
+* The ray's weight is then that of Commodus_I3 times
+*
+*     bin_fraction * region_acceptance * window_fraction
+*
+* `bin_fraction`, the intensity of the bins over that of E0 to E1, is exact, as is
+* `window_fraction`, the share of the bin's intensity in the windows. `region_acceptance`
+* is the probability that a ray drawn from the bins crosses the region where its bin has
+* intensity, which depends on the interpolated energy and on the direction, so has no
+* closed form: INITIALIZE estimates it from `acceptance_draws` rays drawn as TRACE draws
+* them, and prints it with its standard error. It is one number for the whole run, so its
+* error is a systematic error of the intensity, of the size printed. SAVE prints the run's
+* own estimate next to it: the rays emitted over the energies TRACE drew, whose number
+* per ray is geometric, of mean `1 / region_acceptance`.
+*
+* <b>A guide that is not a straight line: `path_spread_fraction`</b>
+*
+* As in Polygon_ESS_butterfly: the extra flight path a ray may have, as a fraction of each
+* disk's own path. A ray is passed if some path in `[path, path * (1 +
+* path_spread_fraction)]` would have got it through.
+*
+* <b>What it refuses</b>
+*
+* `modPosition` 1 starts the neutrons at the shutter insert, from which the disks' paths
+* are not measured, so INITIALIZE refuses it. OpenACC is refused when compiling: the
+* look-ups of the region are not copied to the device.
+*
+* <b>Output</b>
+*
+* `save_polygons=1` writes `{filename}.json`, as Polygon_ESS_butterfly: the sampled
+* rectangle, which covers every ray of E0 to E1, and the polygons of the region. Its
+* acceptance is the area share, which this component does not use.
+*
+* %P
+* INPUT PARAMETERS:
+*
+* choppers: [chopper_parameters,...]  information about the chopper train, as for Polygon_ESS_butterfly
+* chopper_count: [1]                  the number of choppers described
+* filename: [str]                     the base name of any output file, replaced by NAME_CURRENT_COMP if missing
+* path_spread_fraction: [1]           extra flight path available to a ray, as a fraction of each disc's own path
+* acceptance_draws: [1]               the rays drawn in INITIALIZE to estimate region_acceptance
+* save_polygons: [1]                  output the transmitted region as {filename}.json
+*
+* %L
+* chopper-lib: https://github.com/mcdotstar/mcstas-chopper-lib
+*
+* %E
+*******************************************************************************/
+DEFINE COMPONENT Polygon_Commodus_I3
+INHERIT Commodus_I3
+DEFINITION PARAMETERS ()
+SETTING PARAMETERS (
+  vector choppers,
+  int chopper_count,
+  string filename=0,
+  path_spread_fraction=0.0,
+  acceptance_draws=1e6,
+  int save_polygons=1
+)
+OUTPUT PARAMETERS ()
+SHARE INHERIT Commodus_I3 EXTEND %{
+  %include "chopper-lib"
+
+#if !defined(CHOPPER_LIB_VERSION) || CHOPPER_LIB_VERSION < 40400
+#error "Polygon_Commodus_I3 needs chopper-lib 4.4.0 or newer"
+#endif
+#ifdef OPENACC
+#error "Polygon_Commodus_I3 runs on the CPU only: the look-ups of its region are not copied to the device"
+#endif
+
+  /* The region of (1/vz, emission time), with what TRACE looks up in it: the polygons by
+   * inverse velocity, in buckets, and room for the windows of one ray. */
+  typedef struct {
+    chopper_polygon_set set;
+    double bucket_min;      // s/m, the low edge of the first bucket
+    double bucket_width;    // s/m
+    int bucket_count;
+    int * bucket_start;     // bucket_count + 1 offsets into bucket_polygons
+    int * bucket_polygons;  // the polygons each bucket's inverse velocities cross
+    int window_capacity;    // the most polygons of one bucket
+    double * window_low;    // per window: the cumulative intensity at its ends
+    double * window_high;
+  } polygon_commodus_region;
+
+  /* The emission times a convex polygon has at inverse velocity `a`, if any. */
+  int polygon_commodus_slice(const chopper_polygon * polygon, double a,
+                             double * time_low, double * time_high) {
+    int found = 0;
+    for (unsigned vi = 0; vi < polygon->count; ++vi) {
+      chopper_point p0 = polygon->vertex[vi];
+      chopper_point p1 = polygon->vertex[(vi + 1) % polygon->count];
+      double a0 = p0.inverse_velocity, a1 = p1.inverse_velocity;
+      if ((a < a0 && a < a1) || (a > a0 && a > a1)) continue;
+      double times[2];
+      int n = 0;
+      if (a0 == a1) {
+        times[n++] = p0.time;
+        times[n++] = p1.time;
+      } else {
+        times[n++] = p0.time + (p1.time - p0.time) * (a - a0) / (a1 - a0);
+      }
+      for (int ti = 0; ti < n; ++ti) {
+        if (!found || times[ti] < *time_low) *time_low = times[ti];
+        if (!found || times[ti] > *time_high) *time_high = times[ti];
+        found = 1;
+      }
+    }
+    return found && *time_high > *time_low;
+  }
+
+  /* Index the polygons of a region by inverse velocity. Returns 0 if memory ran out. */
+  int polygon_commodus_index(polygon_commodus_region * region, int bucket_count) {
+    double a_min = 0, a_max = 0;
+    for (unsigned pi = 0; pi < region->set.count; ++pi) {
+      double low, high;
+      chopper_polygon_extent(&region->set.polygon[pi], 1.0, 0.0, &low, &high);
+      if (pi == 0 || low < a_min) a_min = low;
+      if (pi == 0 || high > a_max) a_max = high;
+    }
+    region->bucket_count = bucket_count;
+    region->bucket_min = a_min;
+    region->bucket_width = (a_max - a_min) / bucket_count;
+    if (region->bucket_width <= 0) region->bucket_width = 1;
+    region->bucket_start = (int *) calloc(bucket_count + 1, sizeof(int));
+    if (!region->bucket_start) return 0;
+    /* twice over the polygons: count, then fill */
+    for (int pass = 0; pass < 2; ++pass) {
+      int * filled = NULL;
+      if (pass == 1) {
+        for (int bi = 0; bi < bucket_count; ++bi) {
+          region->bucket_start[bi + 1] += region->bucket_start[bi];
+        }
+        region->bucket_polygons = (int *) calloc(region->bucket_start[bucket_count] + 1, sizeof(int));
+        filled = (int *) calloc(bucket_count, sizeof(int));
+        if (!region->bucket_polygons || !filled) return 0;
+      }
+      for (unsigned pi = 0; pi < region->set.count; ++pi) {
+        double low, high;
+        chopper_polygon_extent(&region->set.polygon[pi], 1.0, 0.0, &low, &high);
+        int first = (int) floor((low - a_min) / region->bucket_width);
+        int last = (int) floor((high - a_min) / region->bucket_width);
+        if (first < 0) first = 0;
+        if (last > bucket_count - 1) last = bucket_count - 1;
+        for (int bi = first; bi <= last; ++bi) {
+          if (pass == 0) {
+            region->bucket_start[bi + 1]++;
+          } else {
+            region->bucket_polygons[region->bucket_start[bi] + filled[bi]++] = (int) pi;
+          }
+        }
+      }
+      if (filled) free(filled);
+    }
+    region->window_capacity = 1;
+    for (int bi = 0; bi < bucket_count; ++bi) {
+      int count = region->bucket_start[bi + 1] - region->bucket_start[bi];
+      if (count > region->window_capacity) region->window_capacity = count;
+    }
+    region->window_low = (double *) calloc(region->window_capacity, sizeof(double));
+    region->window_high = (double *) calloc(region->window_capacity, sizeof(double));
+    return region->window_low && region->window_high;
+  }
+
+  /* The cumulative intensity of energy bin `k` up to table time `T`, as getPoint inverts it:
+   * linear within each time bin, from the bin's row of Flux, whose first entry getPoint sets
+   * to 0, clipped to the bin's own intensity, EInt[k] to EInt[k + 1]. */
+  double polygon_commodus_cumulative(const Source_ViewMod * TS, int k, double T) {
+    const double * row = TS->Flux[k];
+    const double * times = TS->TimeBin;
+    int n = TS->nTime;
+    double low = TS->EInt[k], high = TS->EInt[k + 1];
+    double value;
+    if (T <= times[0]) {
+      value = row[0];
+    } else if (T >= times[n - 1]) {
+      value = row[n - 1];
+    } else {
+      int jlo = 0, jhi = n - 1;  // times[jlo] < T <= times[jhi]
+      while (jhi - jlo > 1) {
+        int jm = (jlo + jhi) >> 1;
+        if (times[jm] < T) jlo = jm; else jhi = jm;
+      }
+      value = row[jlo] + (row[jhi] - row[jlo]) * (T - times[jlo]) / (times[jhi] - times[jlo]);
+    }
+    return value < low ? low : (value > high ? high : value);
+  }
+
+  /* The table time of cumulative intensity `R` of energy bin `k`, as getPoint gives it. */
+  double polygon_commodus_time(const Source_ViewMod * TS, int k, double R) {
+    const double * row = TS->Flux[k];
+    int npts = TS->nTime - 1;  // getPoint searches the first nTime - 1 entries
+    int j;
+    if (R > row[npts - 1]) {
+      j = npts;
+    } else {
+      int klo = 0, khi = npts - 1;
+      while (khi - klo > 1) {
+        int km = (khi + klo) >> 1;
+        if (row[km] > R) khi = km; else klo = km;
+      }
+      j = khi;
+    }
+    double spread = row[j] - row[j - 1];
+    double fraction = spread > 0 ? (R - row[j - 1]) / spread : 0.0;
+    return TS->TimeBin[j - 1] + (TS->TimeBin[j] - TS->TimeBin[j - 1]) * fraction;
+  }
+
+  /* An energy within bin `k`, as getPoint draws it, from a uniform deviate. */
+  double polygon_commodus_energy(Source_ViewMod * TS, int k, double deviate) {
+    int Epnt = k + 1;
+    double R1 = TS->EInt[k] + (TS->EInt[k + 1] - TS->EInt[k]) * deviate;
+    int iStart = Epnt > 3 ? Epnt - 3 : 0;
+    int iEnd = TS->nEnergy > Epnt + 3 ? Epnt + 3 : TS->nEnergy - 1;
+    return polInterp(TS->EInt + iStart, TS->EnergyBin + iStart, 1 + iEnd - iStart, R1);
+  }
+
+  /* The windows of the region at inverse velocity `a`, as cumulative intensity of bin `k`,
+   * a table time being an emission time plus `shift`. Returns their intensity. */
+  double polygon_commodus_windows(polygon_commodus_region * region, const Source_ViewMod * TS,
+                                  int k, double a, double shift, int * window_count) {
+    *window_count = 0;
+    int bi = (int) floor((a - region->bucket_min) / region->bucket_width);
+    if (bi < 0 || bi >= region->bucket_count) return 0.0;
+    double total = 0.0;
+    for (int ii = region->bucket_start[bi]; ii < region->bucket_start[bi + 1]; ++ii) {
+      double time_low, time_high;
+      if (!polygon_commodus_slice(&region->set.polygon[region->bucket_polygons[ii]], a,
+                                  &time_low, &time_high)) continue;
+      double low = polygon_commodus_cumulative(TS, k, time_low + shift);
+      double high = polygon_commodus_cumulative(TS, k, time_high + shift);
+      if (high <= low) continue;
+      /* in order of their low ends */
+      int wi = *window_count;
+      while (wi > 0 && region->window_low[wi - 1] > low) {
+        region->window_low[wi] = region->window_low[wi - 1];
+        region->window_high[wi] = region->window_high[wi - 1];
+        wi--;
+      }
+      region->window_low[wi] = low;
+      region->window_high[wi] = high;
+      (*window_count)++;
+    }
+    /* The polygons may overlap: the openings of one disk do, where its beam is wider than
+     * the bar between them. Merge the windows, so that no time is counted twice. */
+    int merged = 0;
+    for (int wi = 0; wi < *window_count; ++wi) {
+      if (merged > 0 && region->window_low[wi] <= region->window_high[merged - 1]) {
+        if (region->window_high[wi] > region->window_high[merged - 1]) {
+          region->window_high[merged - 1] = region->window_high[wi];
+        }
+      } else {
+        region->window_low[merged] = region->window_low[wi];
+        region->window_high[merged] = region->window_high[wi];
+        merged++;
+      }
+    }
+    *window_count = merged;
+    for (int wi = 0; wi < merged; ++wi) total += region->window_high[wi] - region->window_low[wi];
+    return total;
+  }
+
+  /* The energy bins whose energies can reach the region, and one more on either side: a
+   * mark per bin. Returns how many. */
+  int polygon_commodus_bins(range_set inverse_velocities, double cos_min,
+                            const Source_ViewMod * TS, char * marked) {
+    int bins = TS->nEnergy - 1;
+    for (int k = 0; k < bins; ++k) marked[k] = 0;
+    for (unsigned ri = 0; ri < inverse_velocities.count; ++ri) {
+      double slowest = inverse_velocities.ranges[ri].maximum;  // 1/vz, s/m
+      double fastest = inverse_velocities.ranges[ri].minimum * cos_min;  // 1/v, s/m
+      double e_low = 1.0 / (slowest * SE2V) / (slowest * SE2V);
+      double e_high = fastest > 0 ? 1.0 / (fastest * SE2V) / (fastest * SE2V) : TS->EnergyBin[bins];
+      for (int k = 0; k < bins; ++k) {
+        if (TS->EnergyBin[k + 1] >= e_low && TS->EnergyBin[k] <= e_high) {
+          marked[k] = 1;
+          if (k > 0) marked[k - 1] = 1;
+          if (k + 1 < bins) marked[k + 1] = 1;
+        }
+      }
+    }
+    int count = 0;
+    for (int k = 0; k < bins; ++k) count += marked[k];
+    return count;
+  }
+%}
+DECLARE INHERIT Commodus_I3 EXTEND %{
+  polygon_commodus_region region;
+  chopper_polygon sampled_rectangle;
+  int bin_count;
+  int * bins;
+  double * bin_cumulative;
+  double bin_fraction;
+  double table_offset;
+  double region_acceptance;
+  double region_acceptance_error;
+  double rays_emitted;
+  double rays_drawn;
+%}
+INITIALIZE INHERIT Commodus_I3 EXTEND %{
+  if (modPosition) {
+    fprintf(stderr, "%s: modPosition=%g starts the neutrons at the shutter insert; the "
+                    "disks' paths are from the moderator face, modPosition=0\n",
+            NAME_CURRENT_COMP, modPosition);
+    exit(1);
+  }
+  if (path_spread_fraction < 0.0) {
+    fprintf(stderr, "%s: path_spread_fraction is a length over a length, so it has no sign; "
+                    "given %g\n", NAME_CURRENT_COMP, path_spread_fraction);
+    exit(1);
+  }
+  if (acceptance_draws < 1) {
+    fprintf(stderr, "%s: acceptance_draws=%g; region_acceptance needs draws\n",
+            NAME_CURRENT_COMP, acceptance_draws);
+    exit(1);
+  }
+
+  chopper_parameters * chop_pars = (chopper_parameters *) choppers;
+  for (int ci = 0; ci < chopper_count; ++ci) {
+    if (chop_pars[ci].edge_count < 2 || chop_pars[ci].edge_count % 2
+        || chop_pars[ci].edges == NULL) {
+      fprintf(stderr, "%s: chopper %d has %u edges at %p; each opening needs two\n",
+              NAME_CURRENT_COMP, ci, chop_pars[ci].edge_count, (void *) chop_pars[ci].edges);
+      exit(1);
+    }
+  }
+
+  /* The time profile of every energy bin as getPoint draws from it: its search sets the
+   * first entry of the row to 0 the first time it reads it. */
+  for (int k = 0; k < TS.nEnergy - 1; ++k) {
+    if (TS.Flux[k][0] > 0.0) TS.Flux[k][0] = 0.0;
+  }
+
+  /* The smallest direction cosine of a flight from the moderator face to the focusing
+   * rectangle, as TRACE draws them: 1/vz is 1/v over it at the most. */
+  double half_x = (TS.XAxis + focus_xw) / 2.0;
+  double half_y = (TS.ZAxis + focus_yh) / 2.0;
+  double cos_min = fabs(dist) / sqrt(dist * dist + half_x * half_x + half_y * half_y);
+
+  /* The rectangle every ray of E0 to E1 is in: 1/vz, and the emission time, a table time
+   * less table_offset / vz. Padded, since the weights do not use it. */
+  table_offset = TS.rdumMid - TS.timeOffset;
+  double inverse_velocity_min = 1.0 / (SE2V * sqrt(rtE1));
+  double inverse_velocity_max = 1.0 / (SE2V * sqrt(rtE0) * cos_min);
+  double shift_a = -table_offset * inverse_velocity_min;
+  double shift_b = -table_offset * inverse_velocity_max;
+  double time_min = TS.TimeBin[0] + (shift_a < shift_b ? shift_a : shift_b);
+  double time_max = TS.TimeBin[TS.nTime - 1] + (shift_a > shift_b ? shift_a : shift_b);
+  double inverse_velocity_pad = 1e-6 * (inverse_velocity_max - inverse_velocity_min);
+  double time_pad = 1e-6 * (time_max - time_min);
+  sampled_rectangle = chopper_polygon_rectangle(
+      inverse_velocity_min - inverse_velocity_pad,
+      inverse_velocity_max - inverse_velocity_min + 2 * inverse_velocity_pad,
+      time_min - time_pad, time_max - time_min + 2 * time_pad);
+
+  region.set = chopper_polygon_set_empty();
+  if (!chopper_polygon_set_add(&region.set, &sampled_rectangle)) {
+    fprintf(stderr, "Out of memory in %s!\n", NAME_CURRENT_COMP);
+    exit(1);
+  }
+  double * path_spreads = NULL;
+  if (path_spread_fraction > 0.0) {
+    path_spreads = (double *) calloc((size_t) chopper_count, sizeof(double));
+    if (path_spreads == NULL) {
+      fprintf(stderr, "Out of memory in %s!\n", NAME_CURRENT_COMP);
+      exit(1);
+    }
+    for (int ci = 0; ci < chopper_count; ++ci) {
+      path_spreads[ci] = path_spread_fraction * chop_pars[ci].path;
+    }
+  }
+  int transmitted = chopper_polygon_set_transmit_train(&region.set, (unsigned) chopper_count,
+                                                       chop_pars, path_spreads);
+  if (path_spreads) free(path_spreads);
+  if (!transmitted) {
+    fprintf(stderr, "%s: the transmitted region could not be computed; chopper-lib has said "
+                    "why above\n", NAME_CURRENT_COMP);
+    exit(1);
+  }
+  if (region.set.count == 0 || chopper_polygon_set_area(&region.set) <= 0.0) {
+    fprintf(stderr, "Choppers allow no transmission from %s!\n", NAME_CURRENT_COMP);
+    exit(1);
+  }
+  if (!polygon_commodus_index(&region, 4096)) {
+    fprintf(stderr, "Out of memory in %s!\n", NAME_CURRENT_COMP);
+    exit(1);
+  }
+
+  /* The energy bins a ray of the region can come from. */
+  range_set inverse_velocities = chopper_polygon_set_inverse_velocity_ranges(&region.set);
+  char * marked = (char *) calloc(TS.nEnergy, sizeof(char));
+  bins = (int *) calloc(TS.nEnergy, sizeof(int));
+  bin_cumulative = (double *) calloc(TS.nEnergy, sizeof(double));
+  if (!marked || !bins || !bin_cumulative) {
+    fprintf(stderr, "Out of memory in %s!\n", NAME_CURRENT_COMP);
+    exit(1);
+  }
+  polygon_commodus_bins(inverse_velocities, cos_min, &TS, marked);
+  if (inverse_velocities.ranges) free(inverse_velocities.ranges);
+  double bin_total = 0.0;
+  bin_count = 0;
+  for (int k = 0; k < TS.nEnergy - 1; ++k) {
+    double intensity = TS.EInt[k + 1] - TS.EInt[k];
+    if (!marked[k] || intensity <= 0) continue;
+    bin_total += intensity;
+    bins[bin_count] = k;
+    bin_cumulative[bin_count] = bin_total;
+    bin_count++;
+  }
+  free(marked);
+  if (bin_count == 0) {
+    fprintf(stderr, "%s: the region has no energy of E0 to E1\n", NAME_CURRENT_COMP);
+    exit(1);
+  }
+  bin_fraction = bin_total / TS.Total;
+
+  /* region_acceptance, from rays drawn as TRACE draws them: a point of the moderator face,
+   * one of the focusing rectangle, a bin and an energy, and whether the bin has intensity
+   * in the windows of the region at the ray's 1/vz. */
+  double hits = 0.0;
+  for (double di = 0; di < acceptance_draws; di += 1) {
+    double x0 = TS.XAxis * (0.5 - rand01());
+    double y0 = TS.ZAxis * (0.5 - rand01());
+    double x1 = focus_xw * (0.5 - rand01());
+    double y1 = focus_yh * (0.5 - rand01());
+    double distance = sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + dist * dist);
+    double draw = rand01() * bin_total;
+    int bi = 0;
+    while (bi < bin_count - 1 && draw >= bin_cumulative[bi]) bi++;
+    double energy = polygon_commodus_energy(&TS, bins[bi], rand01());
+    if (energy <= 0) continue;
+    double speed_z = SE2V * sqrt(energy) * fabs(dist) / distance;
+    int window_count;
+    if (polygon_commodus_windows(&region, &TS, bins[bi], 1.0 / speed_z, table_offset / speed_z,
+                                 &window_count) > 0) {
+      hits += 1;
+    }
+  }
+  if (hits == 0) {
+    fprintf(stderr, "%s: none of %g rays drawn from the energy bins crosses the region; "
+                    "raise acceptance_draws\n", NAME_CURRENT_COMP, acceptance_draws);
+    exit(1);
+  }
+  region_acceptance = hits / acceptance_draws;
+  region_acceptance_error = sqrt(region_acceptance * (1 - region_acceptance) / acceptance_draws);
+  MPI_MASTER(
+    printf("%s: %d energy bin(s), %.6g of the intensity of E0 to E1; %u polygon(s); region "
+           "acceptance %.6g +- %.2g, from %g draws\n", NAME_CURRENT_COMP, bin_count,
+           bin_fraction, region.set.count, region_acceptance, region_acceptance_error,
+           acceptance_draws);
+    if (region_acceptance_error > 0.01 * region_acceptance) {
+      printf("%s: region acceptance is known to %.2g %%, a systematic error of the "
+             "intensity; raise acceptance_draws\n", NAME_CURRENT_COMP,
+             100 * region_acceptance_error / region_acceptance);
+    }
+  );
+  rays_emitted = 0.0;
+  rays_drawn = 0.0;
+
+  if (!strcmp(filename, "\0")) sprintf(filename, "%s", NAME_CURRENT_COMP);
+%}
+TRACE INHERIT Commodus_I3 EXTEND %{
+  /* Commodus_I3 has drawn the ray. Keep its point and direction; draw its energy again
+   * until the region has windows at its 1/vz where its bin has intensity, then its emission
+   * time inside them. */
+  int k, window_count;
+  double windows_total = 0.0;
+  do {
+    double draw = rand01() * bin_cumulative[bin_count - 1];
+    int bi = 0;
+    while (bi < bin_count - 1 && draw >= bin_cumulative[bi]) bi++;
+    k = bins[bi];
+    Eval = polygon_commodus_energy(&TS, k, rand01());
+    rays_drawn += 1;
+    if (Eval <= 0) continue;
+    v = SE2V * sqrt(Eval);
+    vz = v * fabs(dist) / r;
+    windows_total = polygon_commodus_windows(&region, &TS, k, 1.0 / vz, table_offset / vz,
+                                             &window_count);
+  } while (windows_total <= 0);
+  vy = v * dy / r;
+  vx = v * dx / r;
+
+  /* a window by its intensity, then a point of the cumulative intensity in it */
+  double draw = rand01() * windows_total;
+  int wi = 0;
+  while (wi < window_count - 1 && draw >= region.window_high[wi] - region.window_low[wi]) {
+    draw -= region.window_high[wi] - region.window_low[wi];
+    wi++;
+  }
+  double R = region.window_low[wi] + draw;
+  if (R > region.window_high[wi]) R = region.window_high[wi];
+  Tval = polygon_commodus_time(&TS, k, R);
+  t = Tval - table_offset / vz;
+
+  rays_emitted += 1;
+  p *= bin_fraction * region_acceptance * windows_total / (TS.EInt[k + 1] - TS.EInt[k]);
+%}
+SAVE %{
+  /* SAVE runs on every MPI node, so the sum is reached everywhere; only master writes. The
+   * counters are reduced from a copy, since SAVE may run more than once. */
+  double counters[2];
+  counters[0] = rays_emitted;
+  counters[1] = rays_drawn;
+#ifdef USE_MPI
+  if (mpi_node_count > 1) {
+    mc_MPI_Sum(counters, 2);
+  }
+#endif
+  MPI_MASTER(
+    if (counters[1] > 0) {
+      printf("%s: region acceptance %.6g +- %.2g from INITIALIZE, %.6g from the run, %g rays "
+             "over %g energies\n", NAME_CURRENT_COMP, region_acceptance,
+             region_acceptance_error, counters[0] / counters[1], counters[0], counters[1]);
+    }
+    if (save_polygons) {
+      chopper_write_polygons_to_file(dirname, filename, ".json", MC_PATHSEP_S,
+                                     &region.set, &sampled_rectangle);
+    }
+  );
+%}
+FINALLY %{
+  chopper_polygon_set_free(&region.set);
+  free(region.bucket_start);
+  free(region.bucket_polygons);
+  free(region.window_low);
+  free(region.window_high);
+  free(bins);
+  free(bin_cumulative);
+%}
+END
