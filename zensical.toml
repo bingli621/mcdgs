@@ -72,6 +72,7 @@ nav = [
     { "Time-distance diagram" = "instruments/let/time-distance.md" },
     { "Neutrons on sample" = "instruments/let/neutrons-on-sample.md" },
     { "Masked source" = "instruments/let/masked-source.md" },
+    { "Elastic resolution" = "instruments/let/elastic-resolution.md" },
     { "Diffraction (single-crystal)" = "instruments/let/diffraction.md" },
     { "Diffraction scan" = "instruments/let/diffraction-scan.md" },
     { "Powder magnon" = "instruments/let/powder-magnon.md" },

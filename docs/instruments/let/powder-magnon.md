@@ -101,8 +101,9 @@ its intensity per meV is the highest of the map. The same pattern stands at nega
 down.
 
 - **Sub-pulse 0, at 45.9 meV, shows no band.** Its map holds only 3 meV on each side of the
-  elastic line, 7 % of its Ei. Its resolution has not been measured here, but most likely it
-  blurs the band of 2.2 meV away. It has few neutrons, so the map is noise.
+  elastic line, 7 % of its Ei. Its elastic line is 2.1 meV wide (see
+  [Elastic resolution](elastic-resolution.md)), as wide as the band of 2.2 meV, so it most likely
+  blurs the band away. It has few neutrons, so the map is noise.
 - **Sub-pulses 1 and 2, at 9.0 and 3.7 meV, see the whole band on both sides**, 1 up to
   |Q| = 4 Å⁻¹ and 2 up to about 3 Å⁻¹. Both draw the Vs, the arches and the gap sharply, 2 the
   sharpest.
@@ -117,9 +118,10 @@ absolute scale agrees between sub-pulses too: the loss side, summed over E at |Q
 1.11 × 10⁻³ for sub-pulse 2. Over the bins of the band that sub-pulses 2 and 3 both reach, the
 mean of 3 is 1.01 that of 2.
 
-LET has no page of the elastic resolution yet, so the margins below are not one FWHM of the
-elastic line, as on CSPEC, but 3 % of Ei, at least 0.05 meV, from the edges of the band; they
-leave out |Q| below 0.2 Å⁻¹.
+The margins below are not one FWHM of the elastic line, as on CSPEC, but 3 % of Ei, at least
+0.05 meV, from the edges of the band; they leave out |Q| below 0.2 Å⁻¹. They were chosen before
+[Elastic resolution](elastic-resolution.md), where the FWHM is 3.0 % of Ei for sub-pulse 1 and
+2.1 % for sub-pulse 2, so they are at least one FWHM for both.
 
 - **Little between the bands, up to sub-pulse 3.** Between the two bands there is 2.1 % of the
   mean intensity of the band for sub-pulse 1, likely its resolution, wider than the margin of

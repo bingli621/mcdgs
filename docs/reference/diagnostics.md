@@ -39,6 +39,7 @@ T-Rex, and
 [time-distance diagram](../instruments/let/time-distance.md), the
 [neutrons on sample](../instruments/let/neutrons-on-sample.md), the
 [masked source](../instruments/let/masked-source.md), the
+[elastic resolution](../instruments/let/elastic-resolution.md), the
 [single-crystal diffraction](../instruments/let/diffraction.md), the
 [diffraction scan](../instruments/let/diffraction-scan.md) and the
 [powder magnon](../instruments/let/powder-magnon.md) for LET.
@@ -166,6 +167,8 @@ T-Rex, and
 ::: mcdgs.diagnostics.let.masked_source
 
 ::: mcdgs.diagnostics.let.sample_runs
+
+::: mcdgs.diagnostics.let.elastic_resolution
 
 ::: mcdgs.diagnostics.let.diffraction
 
