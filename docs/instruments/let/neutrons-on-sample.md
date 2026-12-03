@@ -67,7 +67,7 @@ The intensities are per µA of proton current, as those of `Commodus_I3`.
 
 The maps of both models on one linear color scale, then the wavelength spectrum and the time
 profile of both, with error bars and the points joined by lines. Six sub-pulses reach the sample,
-10.64 ms and 1.68 Å apart, one for each opening of Chopper 1 whose neutrons Chopper 5 passes (see
+10.64 ms and 1.68 Å apart, one for each opening of the pulse-shaping choppers whose neutrons the resolution choppers pass (see
 [Choppers](choppers.md#frequencies)). On the maps each is a dot; in the spectrum and the profile, a
 spike.
 
@@ -128,7 +128,7 @@ and 40 mm high, and the snout, out, is 0 m long: the beam spreads from there.
 
 One sub-pulse reaches the sample, 29.79 ms after the pulse, from 4.65 to 4.72 Å, its mean at
 4.694 Å in McStas and 4.692 Å in tof: the incident energy `ei`, 3.7 meV, with 3.23e4 n/s, as at
-the defaults. In time it is under 0.1 ms long, the opening of Chopper 5.
+the defaults. In time it is under 0.1 ms long, the opening of the resolution choppers.
 
 Its wavelength and time are slanted on the map: the shorter wavelengths left the moderator
 later, and reach the sample at the same time as the longer ones. McStas has less of the short

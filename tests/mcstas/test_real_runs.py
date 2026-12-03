@@ -301,7 +301,7 @@ def _let_on_the_axis():
     """LET with a beam 0.1 mm across, aimed at the sample, and disks without jitter.
 
     tof follows the neutrons on the beam axis, with disks that open on time: so does this LET.
-    Its own beam, 4 cm across at Chopper 1, takes tens of µs to be swept by a slit, and its
+    Its own beam, 4 cm across at the pulse-shaping choppers, takes tens of µs to be swept by a slit, and its
     jitter of 0.7 µs blurs each edge, both of which tof leaves out.
     """
     # the band of LET_vanad.instr: the widest band, the default, adds the epithermal neutrons of
@@ -319,7 +319,7 @@ def test_the_tof_choppers_of_let_pass_what_mcstas_passes_on_the_axis(tmp_path):
     let = _let_on_the_axis()
     run = Simulation(let, Workspace(tmp_path)).run(ncount=1e7, seed=1, mpi=None)
     tof_run = build_tof(let, neutrons=2_000_000, seed=1).run()
-    # before Chopper 1, then after Choppers 2 to 5. monitor2, 1 mm after Chopper 1, sees its
+    # before ps1, then after fo, pr, cr and res2. monitor2, 1 mm after ps2, sees its
     # edges so sharp that the 0.1 mm of the beam shows in the first and the last bin
     for name in ("monitor1", "monitor3", "monitor4", "monitor5", "monitor6", "sample_tof"):
         bins = {name: monitor_bins(let.components[name].bin_limits)}

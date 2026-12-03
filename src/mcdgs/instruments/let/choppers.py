@@ -1,8 +1,11 @@
 """The choppers of LET and their timing, as LET_vanad.instr has them.
 
-Five choppers, by ISIS's names: Chopper 1 and Chopper 5 are pairs of counter-rotating disks,
-Chopper 2, 3 and 4 single disks. LET_vanad.instr models each disk as a ``DiskChopper``; here it
-is the ``NXdisk_chopper`` that does the same:
+Five choppers, named by their role as Bewley et al. (2011) name them: the pulse-shaping choppers
+``ps1`` and ``ps2`` and the resolution choppers ``res1`` and ``res2``, two pairs of
+counter-rotating disks, and the frame-overlap chopper ``fo``, the pulse-removal chopper ``pr``
+and the contaminant-removal chopper ``cr``, single disks. LET_vanad.instr calls them Chopper 1 to
+5. It models each disk as a ``DiskChopper``; here it is the ``NXdisk_chopper`` that does the
+same:
 
 - ``nslit`` slits evenly spaced, each ``theta_0`` wide, which ``DiskChopper`` computes from its
   ``xwidth``: the angle that chord subtends where the beam crosses, ``radius - yheight / 2``
@@ -15,12 +18,13 @@ is the ``NXdisk_chopper`` that does the same:
   above the beam has its first slit there half a turn after its zero mark, so its delay is half
   a turn earlier than LET_vanad.instr's (:meth:`LETDisk.phase`).
 
-The timing, from the incident energy ``ei`` (:func:`chopper_timings`): Chopper 1, 3, 4 and 5
-open as the neutrons of ``ei`` that leave the moderator at ``pha_offset`` reach them. Chopper 5
-turns at ``ch5_speed``, Chopper 4 at half of it, and Chopper 1 at a half or a quarter of it,
-by the resolution ``res``, which also sets the slit of Chopper 5 (:data:`RESOLUTIONS`). Chopper
-3 turns at ``ch3_speed``. Chopper 2 turns at 10 Hz, with the source, and takes its delay from
-``ch2_phase``.
+The timing, from the incident energy ``ei`` (:func:`chopper_timings`): every chopper but the
+frame-overlap chopper opens as the neutrons of ``ei`` that leave the moderator at ``pha_offset``
+reach it. The resolution choppers turn at ``res_speed``, the contaminant-removal chopper at half
+of it, and the pulse-shaping choppers at a half or a quarter of it, by the resolution ``res``,
+which also sets the slit of the resolution choppers (:data:`RESOLUTIONS`). The pulse-removal
+chopper turns at ``pr_speed``. The frame-overlap chopper turns at 10 Hz, with the source, and
+takes its delay from ``fo_phase``.
 """
 
 import math
@@ -31,11 +35,11 @@ from mcdgs.core import speed_from_energy
 from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import Disk
 
-from .layout import CH1_5_HALFGAP, L_CH1, L_CH2, L_CH3, L_CH4, L_CH5, distance
+from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 
 JITTER = 7e-7  # s, of every disk
-CH2_SPEED = 10.0  # Hz, Chopper 2
-CH2_OFFSET = 14500.0  # µs, added to ch2_phase for the delay of Chopper 2
+FO_SPEED = 10.0  # Hz, the frame-overlap chopper
+FO_OFFSET = 14500.0  # µs, added to fo_phase for the delay of the frame-overlap chopper
 US_PER_S = 1e6  # µs in a second
 
 
@@ -44,21 +48,21 @@ class Resolution(NamedTuple):
 
     Attributes
     ----------
-    ch5_slit:
-        Chord width of the slit of Chopper 5 where the beam crosses, in m.
-    ch1_divisor:
-        Chopper 1 turns at ``ch5_speed / ch1_divisor``.
+    res_slit:
+        Chord width of the slit of the resolution choppers where the beam crosses, in m.
+    ps_divisor:
+        The pulse-shaping choppers turn at ``res_speed / ps_divisor``.
     """
 
-    ch5_slit: float
-    ch1_divisor: int
+    res_slit: float
+    ps_divisor: int
 
 
 # by ``res``: high resolution, intermediate and high flux
 RESOLUTIONS = {
-    "HR": Resolution(ch5_slit=0.015, ch1_divisor=2),
-    "I": Resolution(ch5_slit=0.02, ch1_divisor=4),
-    "HF": Resolution(ch5_slit=0.028, ch1_divisor=4),
+    "HR": Resolution(res_slit=0.015, ps_divisor=2),
+    "I": Resolution(res_slit=0.02, ps_divisor=4),
+    "HF": Resolution(res_slit=0.028, ps_divisor=4),
 }
 
 
@@ -129,7 +133,7 @@ def disks(res: str) -> dict[str, LETDisk]:
     Parameters
     ----------
     res:
-        Resolution, a key of :data:`RESOLUTIONS`: it sets the slit of Chopper 5.
+        Resolution, a key of :data:`RESOLUTIONS`: it sets the slit of the resolution choppers.
 
     Returns
     -------
@@ -143,15 +147,15 @@ def disks(res: str) -> dict[str, LETDisk]:
     """
     if res not in RESOLUTIONS:
         raise ValueError(f"res {res!r}: one of {', '.join(RESOLUTIONS)}")
-    ch5_slit = RESOLUTIONS[res].ch5_slit
+    res_slit = RESOLUTIONS[res].res_slit
     return {
-        "chopper1_disk1": _disk(6, 0.056, 0.350, 0.095, 0, distance(L_CH1, -CH1_5_HALFGAP)),
-        "chopper1_disk2": _disk(6, 0.056, 0.350, 0.095, 180, distance(L_CH1, CH1_5_HALFGAP)),
-        "chopper2": _disk(1, 0.79, 0.600, 0.107, 0, L_CH2),
-        "chopper3": _disk(2, 0.045, 0.340, 0.090, 0, L_CH3),
-        "chopper4": _disk(6, 0.045, 0.338, 0.090, 0, L_CH4),
-        "chopper5_disk1": _disk(1, ch5_slit, 0.350, 0.06, 0, distance(L_CH5, -CH1_5_HALFGAP)),
-        "chopper5_disk2": _disk(1, ch5_slit, 0.350, 0.06, 180, distance(L_CH5, CH1_5_HALFGAP)),
+        "ps1": _disk(6, 0.056, 0.350, 0.095, 0, distance(L_PS, -PAIR_HALFGAP)),
+        "ps2": _disk(6, 0.056, 0.350, 0.095, 180, distance(L_PS, PAIR_HALFGAP)),
+        "fo": _disk(1, 0.79, 0.600, 0.107, 0, L_FO),
+        "pr": _disk(2, 0.045, 0.340, 0.090, 0, L_PR),
+        "cr": _disk(6, 0.045, 0.338, 0.090, 0, L_CR),
+        "res1": _disk(1, res_slit, 0.350, 0.06, 0, distance(L_RES, -PAIR_HALFGAP)),
+        "res2": _disk(1, res_slit, 0.350, 0.06, 180, distance(L_RES, PAIR_HALFGAP)),
     }
 
 
@@ -171,7 +175,7 @@ class ChopperTiming(NamedTuple):
 
 
 def chopper_timings(
-    ei: float, res: str, ch3_speed: float, ch5_speed: float, ch2_phase: float, pha_offset: float
+    ei: float, res: str, pr_speed: float, res_speed: float, fo_phase: float, pha_offset: float
 ) -> dict[str, ChopperTiming]:
     """Compute the timing of every disk, as LET_vanad.instr does.
 
@@ -180,17 +184,18 @@ def chopper_timings(
     ei:
         Incident energy, in meV, the choppers are phased to.
     res:
-        Resolution, a key of :data:`RESOLUTIONS`: Chopper 1 turns at ``ch5_speed`` over its
-        ``ch1_divisor``.
-    ch3_speed:
-        Frequency of Chopper 3, in Hz.
-    ch5_speed:
-        Frequency of Chopper 5, in Hz; Chopper 4 turns at half of it.
-    ch2_phase:
-        Phase of Chopper 2, in µs: its delay is ``ch2_phase + CH2_OFFSET``.
+        Resolution, a key of :data:`RESOLUTIONS`: the pulse-shaping choppers turn at
+        ``res_speed`` over its ``ps_divisor``.
+    pr_speed:
+        Frequency of the pulse-removal chopper, in Hz.
+    res_speed:
+        Frequency of the resolution choppers, in Hz; the contaminant-removal chopper turns at
+        half of it.
+    fo_phase:
+        Phase of the frame-overlap chopper, in µs: its delay is ``fo_phase + FO_OFFSET``.
     pha_offset:
-        Time at which the neutrons of ``ei`` leave the moderator, in s, for Chopper 1, 3, 4
-        and 5.
+        Time at which the neutrons of ``ei`` leave the moderator, in s, for every chopper
+        but the frame-overlap chopper.
 
     Returns
     -------
@@ -205,27 +210,27 @@ def chopper_timings(
     Examples
     --------
     >>> timings = chopper_timings(3.7, "HF", 100.0, 200.0, 95000.0, 8e-5)
-    >>> timings["chopper1_disk1"].nu, round(timings["chopper2"].delay, 6)
+    >>> timings["ps1"].nu, round(timings["fo"].delay, 6)
     (50.0, 0.1095)
     """
     if ei <= 0:
         raise ValueError(f"ei {ei} meV is not positive")
     designs = disks(res)  # also checks res
     v_foc = speed_from_energy(ei)  # m/s, of the neutrons of ei
-    ch1_speed = ch5_speed / RESOLUTIONS[res].ch1_divisor
+    ps_speed = res_speed / RESOLUTIONS[res].ps_divisor
     speeds = {
-        "chopper1_disk1": ch1_speed,
-        "chopper1_disk2": ch1_speed,
-        "chopper2": CH2_SPEED,
-        "chopper3": ch3_speed,
-        "chopper4": ch5_speed / 2,
-        "chopper5_disk1": ch5_speed,
-        "chopper5_disk2": ch5_speed,
+        "ps1": ps_speed,
+        "ps2": ps_speed,
+        "fo": FO_SPEED,
+        "pr": pr_speed,
+        "cr": res_speed / 2,
+        "res1": res_speed,
+        "res2": res_speed,
     }
     timings = {}
     for name, disk in designs.items():
-        if name == "chopper2":  # its own phase, in µs
-            on_beam = (ch2_phase + CH2_OFFSET) / US_PER_S
+        if name == "fo":  # its own phase, in µs
+            on_beam = (fo_phase + FO_OFFSET) / US_PER_S
         else:  # when the neutrons of ei reach the disk
             on_beam = disk.distance / v_foc + pha_offset
         # the zero mark passes the beam earlier, for the disk to have turned to its first slit
@@ -240,7 +245,7 @@ def chopper(name: str, res: str) -> NXdisk_chopper:
     Parameters
     ----------
     name:
-        Disk name, such as ``"chopper5_disk1"``: a key of :func:`disks`.
+        Disk name, such as ``"res1"``: a key of :func:`disks`.
     res:
         Resolution, a key of :data:`RESOLUTIONS`.
 

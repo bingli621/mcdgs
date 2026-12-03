@@ -55,7 +55,7 @@ def control_parameters(let: LET) -> list[tuple[str, str]]:
     Returns
     -------
     :
-        ``ei``, ``de``, ``res``, ``ch3_speed``, ``ch5_speed``, ``ch2_phase`` and ``pha_offset``,
+        ``ei``, ``de``, ``res``, ``pr_speed``, ``res_speed``, ``fo_phase`` and ``pha_offset``,
         each with its value and unit.
     """
     p = let.params
@@ -63,9 +63,9 @@ def control_parameters(let: LET) -> list[tuple[str, str]]:
         ("`ei`", f"{p.ei:g} meV"),
         ("`de`", "`None`, the widest band" if p.de is None else f"{p.de:g}"),
         ("`res`", f"`{p.res}`"),
-        ("`ch3_speed`", f"{p.ch3_speed:g} Hz"),
-        ("`ch5_speed`", f"{p.ch5_speed:g} Hz"),
-        ("`ch2_phase`", f"{p.ch2_phase:g} µs"),
+        ("`pr_speed`", f"{p.pr_speed:g} Hz"),
+        ("`res_speed`", f"{p.res_speed:g} Hz"),
+        ("`fo_phase`", f"{p.fo_phase:g} µs"),
         ("`pha_offset`", f"{p.pha_offset * 1e6:g} µs"),
     ]
 

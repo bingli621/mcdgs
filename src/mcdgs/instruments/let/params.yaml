@@ -3,29 +3,29 @@ name: LET
 params:
   ei: {value: 3.7, unit: meV, comment: incident energy the choppers are phased to}
   de: {value: null, unit: '', comment: 'the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å'}
-  ch3_speed: {value: 100.0, unit: Hz, comment: frequency of chopper 3}
-  ch5_speed: {value: 200.0, unit: Hz, comment: frequency of chopper 5}
-  ch2_phase: {value: 95000.0, unit: µs, comment: phase of chopper 2}
+  pr_speed: {value: 100.0, unit: Hz, comment: frequency of the pulse-removal chopper}
+  res_speed: {value: 200.0, unit: Hz, comment: frequency of the resolution choppers}
+  fo_phase: {value: 95000.0, unit: µs, comment: phase of the frame-overlap chopper}
   pha_offset: {value: 8.0e-05, unit: s, comment: time the neutrons of ei leave the moderator}
   res: {value: HF, unit: '', comment: 'resolution: HR, I or HF'}
   snout: {value: out, unit: '', comment: the snout in or out}
   monitors_on: {value: 1, unit: '', comment: 1 records monitor1 to monitor6}
   movable_monitors: {value: 0, unit: '', comment: 1 records the monitors at the movable guide}
 instr_params:
-  nu_chopper1_disk1: {value: 50.0, unit: Hz, comment: rotation frequency of chopper1_disk1}
-  delay_chopper1_disk1: {value: 0.009384172470713393, unit: s, comment: delay of chopper1_disk1}
-  nu_chopper1_disk2: {value: 50.0, unit: Hz, comment: rotation frequency of chopper1_disk2}
-  delay_chopper1_disk2: {value: -0.000603941769870775, unit: s, comment: delay of chopper1_disk2}
-  nu_chopper2: {value: 10.0, unit: Hz, comment: rotation frequency of chopper2}
-  delay_chopper2: {value: 0.1095, unit: s, comment: delay of chopper2}
-  nu_chopper3: {value: 100.0, unit: Hz, comment: rotation frequency of chopper3}
-  delay_chopper3: {value: 0.014044578737661174, unit: s, comment: delay of chopper3}
-  nu_chopper4: {value: 100.0, unit: Hz, comment: rotation frequency of chopper4}
-  delay_chopper4: {value: 0.01869785354895945, unit: s, comment: delay of chopper4}
-  nu_chopper5_disk1: {value: 200.0, unit: Hz, comment: rotation frequency of chopper5_disk1}
-  delay_chopper5_disk1: {value: 0.028004403171556013, unit: s, comment: delay of chopper5_disk1}
-  nu_chopper5_disk2: {value: 200.0, unit: Hz, comment: rotation frequency of chopper5_disk2}
-  delay_chopper5_disk2: {value: 0.025516288930971846, unit: s, comment: delay of chopper5_disk2}
+  nu_ps1: {value: 50.0, unit: Hz, comment: rotation frequency of ps1}
+  delay_ps1: {value: 0.009384172470713393, unit: s, comment: delay of ps1}
+  nu_ps2: {value: 50.0, unit: Hz, comment: rotation frequency of ps2}
+  delay_ps2: {value: -0.000603941769870775, unit: s, comment: delay of ps2}
+  nu_fo: {value: 10.0, unit: Hz, comment: rotation frequency of fo}
+  delay_fo: {value: 0.1095, unit: s, comment: delay of fo}
+  nu_pr: {value: 100.0, unit: Hz, comment: rotation frequency of pr}
+  delay_pr: {value: 0.014044578737661174, unit: s, comment: delay of pr}
+  nu_cr: {value: 100.0, unit: Hz, comment: rotation frequency of cr}
+  delay_cr: {value: 0.01869785354895945, unit: s, comment: delay of cr}
+  nu_res1: {value: 200.0, unit: Hz, comment: rotation frequency of res1}
+  delay_res1: {value: 0.028004403171556013, unit: s, comment: delay of res1}
+  nu_res2: {value: 200.0, unit: Hz, comment: rotation frequency of res2}
+  delay_res2: {value: 0.025516288930971846, unit: s, comment: delay of res2}
   monitors_on: {value: 1, unit: '', comment: 1 records monitor1 to monitor6}
   movable_monitors: {value: 0, unit: '', comment: 1 records the monitors at the movable guide}
 origin:
@@ -155,14 +155,14 @@ monitor1:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 7.827]
-chopper1_disk1:
+ps1:
   component: NXdisk_chopper
   slit_edges: [-5.3110133677323015, 5.3110133677323015, 54.6889866322677, 65.3110133677323, 114.6889866322677, 125.3110133677323, 174.6889866322677, 185.3110133677323, 234.6889866322677, 245.3110133677323, 294.6889866322677, 305.3110133677323]
   radius: 0.35
   yheight: 0.095
   xwidth: 0.0
-  nu: nu_chopper1_disk1
-  delay: delay_chopper1_disk1
+  nu: nu_ps1
+  delay: delay_ps1
   park_angle: 0
   beam_angle: 0
   zero_angle: 0
@@ -173,14 +173,14 @@ chopper1_disk1:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 7.828]
-chopper1_disk2:
+ps2:
   component: NXdisk_chopper
   slit_edges: [-5.3110133677323015, 5.3110133677323015, 54.6889866322677, 65.3110133677323, 114.6889866322677, 125.3110133677323, 174.6889866322677, 185.3110133677323, 234.6889866322677, 245.3110133677323, 294.6889866322677, 305.3110133677323]
   radius: 0.35
   yheight: 0.095
   xwidth: 0.0
-  nu: nu_chopper1_disk2
-  delay: delay_chopper1_disk2
+  nu: nu_ps2
+  delay: delay_ps2
   park_angle: 0
   beam_angle: 180
   zero_angle: 0
@@ -216,7 +216,7 @@ monitor2:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 7.839]
-between_chop1_and_chop2:
+between_ps_and_fo:
   component: Guide_channeled
   w1: 0.04
   h1: 0.09
@@ -242,14 +242,14 @@ between_chop1_and_chop2:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 7.852]
-chopper2:
+fo:
   component: NXdisk_chopper
   slit_edges: [-46.28459269061398, 46.28459269061398]
   radius: 0.6
   yheight: 0.107
   xwidth: 0.0
-  nu: nu_chopper2
-  delay: delay_chopper2
+  nu: nu_fo
+  delay: delay_fo
   park_angle: 0
   beam_angle: 0
   zero_angle: 0
@@ -285,7 +285,7 @@ monitor3:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 8.201]
-between_chop2_and_chop3:
+between_fo_and_pr:
   component: Guide_channeled
   w1: 0.04
   h1: 0.09
@@ -311,14 +311,14 @@ between_chop2_and_chop3:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 8.236]
-chopper3:
+pr:
   component: NXdisk_chopper
   slit_edges: [-4.374265157070616, 4.374265157070616, 175.62573484292938, 184.37426515707062]
   radius: 0.34
   yheight: 0.09
   xwidth: 0.0
-  nu: nu_chopper3
-  delay: delay_chopper3
+  nu: nu_pr
+  delay: delay_pr
   park_angle: 0
   beam_angle: 0
   zero_angle: 0
@@ -354,7 +354,7 @@ monitor4:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 11.75]
-between_chop3_and_chop4:
+between_pr_and_cr:
   component: Guide_channeled
   w1: 0.04
   h1: 0.09
@@ -380,14 +380,14 @@ between_chop3_and_chop4:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 11.765]
-chopper4:
+cr:
   component: NXdisk_chopper
   slit_edges: [-4.404182367816226, 4.404182367816226, 55.595817632183774, 64.40418236781622, 115.59581763218378, 124.40418236781622, 175.59581763218378, 184.40418236781622, 235.59581763218378, 244.40418236781622, 295.59581763218375, 304.40418236781625]
   radius: 0.338
   yheight: 0.09
   xwidth: 0.0
-  nu: nu_chopper4
-  delay: delay_chopper4
+  nu: nu_cr
+  delay: delay_cr
   park_angle: 0
   beam_angle: 0
   zero_angle: 0
@@ -423,7 +423,7 @@ monitor5:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 15.665]
-between_chop4_and_movable:
+between_cr_and_movable:
   component: Guide_channeled
   w1: 0.04
   h1: 0.09
@@ -601,14 +601,14 @@ funnel:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 22.373]
-chopper5_disk1:
+res1:
   component: NXdisk_chopper
   slit_edges: [-2.5074907035872305, 2.5074907035872305]
   radius: 0.35
   yheight: 0.06
   xwidth: 0.0
-  nu: nu_chopper5_disk1
-  delay: delay_chopper5_disk1
+  nu: nu_res1
+  delay: delay_res1
   park_angle: 0
   beam_angle: 0
   zero_angle: 0
@@ -619,14 +619,14 @@ chopper5_disk1:
   rotated: [0, 0, 0]
   relative: origin
   position: [0.0, 0.0, 23.494]
-chopper5_disk2:
+res2:
   component: NXdisk_chopper
   slit_edges: [-2.5074907035872305, 2.5074907035872305]
   radius: 0.35
   yheight: 0.06
   xwidth: 0.0
-  nu: nu_chopper5_disk2
-  delay: delay_chopper5_disk2
+  nu: nu_res2
+  delay: delay_res2
   park_angle: 0
   beam_angle: 180
   zero_angle: 0

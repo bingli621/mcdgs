@@ -18,11 +18,11 @@ from .choppers import chopper, chopper_timings, disks
 from .detectors import banana_detector, detector_arm, sample_pos
 from .guides import (
     funnel,
-    guide_chopper1_to_chopper2,
-    guide_chopper2_to_chopper3,
-    guide_chopper3_to_chopper4,
-    guide_chopper4_to_movable,
-    guides_to_chopper1,
+    guide_cr_to_movable,
+    guide_fo_to_pr,
+    guide_pr_to_cr,
+    guide_ps_to_fo,
+    guides_to_ps,
     movable_guide,
     snout,
     tank_section,
@@ -47,19 +47,19 @@ class Params:
         The source simulates ``ei / de`` to ``ei * de``, as LET_vanad.instr. ``None``, the
         default, is the widest band, 0.1 to 10 Å, as for T-Rex and CSPEC: LET_vanad.instr has
         1.1, the one incident energy of ``ei``.
-    ch3_speed:
-        Frequency of Chopper 3, in Hz.
-    ch5_speed:
-        Frequency of Chopper 5, in Hz. Chopper 4 turns at half of it, Chopper 1 at a half or a
-        quarter, by ``res``.
-    ch2_phase:
-        Phase of Chopper 2, in µs.
+    pr_speed:
+        Frequency of the pulse-removal chopper, in Hz.
+    res_speed:
+        Frequency of the resolution choppers, in Hz. The contaminant-removal chopper turns at
+        half of it, the pulse-shaping choppers at a half or a quarter, by ``res``.
+    fo_phase:
+        Phase of the frame-overlap chopper, in µs.
     pha_offset:
-        Time at which the neutrons of ``ei`` leave the moderator, in s, for Chopper 1, 3, 4 and
-        5 and the time monitors.
+        Time at which the neutrons of ``ei`` leave the moderator, in s, for every chopper but
+        the frame-overlap chopper, and for the time monitors.
     res:
-        Resolution: ``"HR"``, ``"I"`` or ``"HF"``, which set the slit of Chopper 5 and the
-        frequency of Chopper 1.
+        Resolution: ``"HR"``, ``"I"`` or ``"HF"``, which set the slit of the resolution choppers
+        and the frequency of the pulse-shaping choppers.
     snout:
         ``"in"`` or ``"out"``.
     monitors_on:
@@ -72,9 +72,9 @@ class Params:
     de: float | None = param(
         None, "", "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å"
     )
-    ch3_speed: float = param(100.0, "Hz", "frequency of chopper 3")
-    ch5_speed: float = param(200.0, "Hz", "frequency of chopper 5")
-    ch2_phase: float = param(95000.0, "µs", "phase of chopper 2")
+    pr_speed: float = param(100.0, "Hz", "frequency of the pulse-removal chopper")
+    res_speed: float = param(200.0, "Hz", "frequency of the resolution choppers")
+    fo_phase: float = param(95000.0, "µs", "phase of the frame-overlap chopper")
     pha_offset: float = param(8e-05, "s", "time the neutrons of ei leave the moderator")
     res: str = param("HF", "", "resolution: HR, I or HF")
     snout: str = param("out", "", "the snout in or out")
@@ -86,6 +86,7 @@ DEFAULT_PARAMS = Params()  # frozen, so one shared default is safe
 
 BAND_PARAMS = {"ei", "de"}  # change the band of the source
 TIME_PARAMS = {"ei", "de", "pha_offset"}  # change the limits of the time and energy monitors
+CHOPPER_GROUPS = ("ps", "fo", "pr", "cr", "res")  # the start of the disk names, in beam order
 
 
 class LET(Instrument):
@@ -128,27 +129,27 @@ class LET(Instrument):
 
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source: Commodus_I3 = source(e_min, e_max)
-        self.add_components(guides_to_chopper1())
+        self.add_components(guides_to_ps())
         self.monitor1 = time_monitor("monitor1", e_min, e_max, p.pha_offset)
-        self.chopper1_disk1 = chopper("chopper1_disk1", p.res)
-        self.chopper1_disk2 = chopper("chopper1_disk2", p.res)
+        self.ps1 = chopper("ps1", p.res)
+        self.ps2 = chopper("ps2", p.res)
         self.monitor2 = time_monitor("monitor2", e_min, e_max, p.pha_offset)
-        self.between_chop1_and_chop2 = guide_chopper1_to_chopper2()
-        self.chopper2 = chopper("chopper2", p.res)
+        self.between_ps_and_fo = guide_ps_to_fo()
+        self.fo = chopper("fo", p.res)
         self.monitor3 = time_monitor("monitor3", e_min, e_max, p.pha_offset)
-        self.between_chop2_and_chop3 = guide_chopper2_to_chopper3()
-        self.chopper3 = chopper("chopper3", p.res)
+        self.between_fo_and_pr = guide_fo_to_pr()
+        self.pr = chopper("pr", p.res)
         self.monitor4 = time_monitor("monitor4", e_min, e_max, p.pha_offset)
-        self.between_chop3_and_chop4 = guide_chopper3_to_chopper4()
-        self.chopper4 = chopper("chopper4", p.res)
+        self.between_pr_and_cr = guide_pr_to_cr()
+        self.cr = chopper("cr", p.res)
         self.monitor5 = time_monitor("monitor5", e_min, e_max, p.pha_offset)
-        self.between_chop4_and_movable = guide_chopper4_to_movable()
+        self.between_cr_and_movable = guide_cr_to_movable()
         self.add_components(movable["front"])
         self.movable_guide = movable_guide()
         self.add_components(movable["back"])
         self.funnel = funnel()
-        self.chopper5_disk1 = chopper("chopper5_disk1", p.res)
-        self.chopper5_disk2 = chopper("chopper5_disk2", p.res)
+        self.res1 = chopper("res1", p.res)
+        self.res2 = chopper("res2", p.res)
         self.monitor6 = time_monitor("monitor6", e_min, e_max, p.pha_offset)
         self.tank_section = tank_section()
         self.snout = snout(p.snout)
@@ -165,7 +166,7 @@ class LET(Instrument):
 
         A new ``ei`` or ``de`` gives the source its band; a new ``ei``, ``de`` or
         ``pha_offset`` creates the time monitors, and the time and energy monitors at the
-        sample, again with their limits; a new ``res`` gives Chopper 5 its slit; a new
+        sample, again with their limits; a new ``res`` gives the resolution choppers their slit; a new
         ``snout`` gives the snout its length. Each keeps its other values.
 
         Parameters
@@ -194,7 +195,7 @@ class LET(Instrument):
             self.sample_tof = at_sample["sample_tof"]
             self.sample_energy = at_sample["sample_energy"]
         if "res" in values:
-            for name in ("chopper5_disk1", "chopper5_disk2"):
+            for name in ("res1", "res2"):
                 disk: NXdisk_chopper = getattr(self, name)
                 setattr(self, name, replace(disk, slit_edges=list(designs[name].slit_edges)))
         if "snout" in values:
@@ -203,27 +204,21 @@ class LET(Instrument):
     def running_conditions(self) -> str:
         """Describe the settings of LET in one line, such as the title of a figure.
 
-        The name, ``ei``, ``res``, and the frequencies of Chopper 1 to 5, in beam order, those of
-        the two disks of a pair joined by a slash.
+        The name, ``ei``, ``res``, and the frequencies of the choppers in beam order: the
+        pulse-shaping (PS), frame-overlap (FO), pulse-removal (PR), contaminant-removal (CR) and
+        resolution (RES) choppers, those of the two disks of a pair joined by a slash.
 
         Returns
         -------
         :
-            Such as ``"LET · Ei = 3.7 meV · HF · Choppers 1–5 at 50/50, 10, 100, 100, 200/200
-            Hz"``.
+            Such as ``"LET · Ei = 3.7 meV · HF · PS 50/50 Hz · FO 10 Hz · PR 100 Hz · CR 100 Hz
+            · RES 200/200 Hz"``.
         """
-        frequencies = [
-            "/".join(f"{nu:g}" for nu in self.chopper_frequencies(f"chopper{number}").values())
-            for number in range(1, 6)
-        ]
-        return " · ".join(
-            [
-                self.name,
-                f"Ei = {self.params.ei:g} meV",
-                self.params.res,
-                f"Choppers 1–5 at {', '.join(frequencies)} Hz",
-            ]
-        )
+        parts = [self.name, f"Ei = {self.params.ei:g} meV", self.params.res]
+        for group in CHOPPER_GROUPS:
+            frequencies = "/".join(f"{nu:g}" for nu in self.chopper_frequencies(group).values())
+            parts.append(f"{group.upper()} {frequencies} Hz")
+        return " · ".join(parts)
 
     @property
     def instr_params(self) -> list[InstrParam]:
@@ -233,7 +228,7 @@ class LET(Instrument):
         monitors record, ``monitors_on`` and ``movable_monitors``.
         """
         p = self.params
-        timings = chopper_timings(p.ei, p.res, p.ch3_speed, p.ch5_speed, p.ch2_phase, p.pha_offset)
+        timings = chopper_timings(p.ei, p.res, p.pr_speed, p.res_speed, p.fo_phase, p.pha_offset)
         choppers = [
             instr_param
             for name, timing in timings.items()

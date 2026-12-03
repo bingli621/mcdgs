@@ -7,9 +7,10 @@ From the movable guide on, they focus onto the sample, with m = 4 on every side.
 0.23 m long when it is in; out, it is 0 m long, and its entrance still limits the beam.
 
 The sections, in beam order, with the components between them in :class:`.LET`: the shutter,
-the insert and the section after it, before Chopper 1; one section between each two choppers
-up to Chopper 4; the section to the movable guide and the movable guide itself; the funnel,
-before Chopper 5; then the tank section and the snout, before the sample.
+the insert and the section after it, before the pulse-shaping choppers; one section between
+each two choppers up to the contaminant-removal chopper; the section to the movable guide and
+the movable guide itself; the funnel, before the resolution choppers; then the tank section and
+the snout, before the sample.
 """
 
 from typing import NamedTuple
@@ -61,8 +62,8 @@ def _section(
     )
 
 
-def guides_to_chopper1() -> dict[str, Guide_channeled]:
-    """Create the sections before Chopper 1: the shutter, the insert and the one after it."""
+def guides_to_ps() -> dict[str, Guide_channeled]:
+    """Create the sections before the pulse-shaping choppers: the shutter, the insert, and after."""
     return {
         "shutter": _section(1.680, 0.04, 0.09, 0, 0, 1.980, UPSTREAM),
         "insert": _section(3.740, 0.04, 0.09, 0, 0, 2.500, UPSTREAM),
@@ -70,23 +71,23 @@ def guides_to_chopper1() -> dict[str, Guide_channeled]:
     }
 
 
-def guide_chopper1_to_chopper2() -> Guide_channeled:
-    """Create the section from Chopper 1 to Chopper 2."""
+def guide_ps_to_fo() -> Guide_channeled:
+    """Create the section from the pulse-shaping choppers to the frame-overlap chopper."""
     return _section(7.852, 0.04, 0.09, 0, 0, 0.312, UPSTREAM)
 
 
-def guide_chopper2_to_chopper3() -> Guide_channeled:
-    """Create the section from Chopper 2 to Chopper 3."""
+def guide_fo_to_pr() -> Guide_channeled:
+    """Create the section from the frame-overlap chopper to the pulse-removal chopper."""
     return _section(8.236, 0.04, 0.09, 0, 0, 3.499, UPSTREAM)
 
 
-def guide_chopper3_to_chopper4() -> Guide_channeled:
-    """Create the section from Chopper 3 to Chopper 4."""
+def guide_pr_to_cr() -> Guide_channeled:
+    """Create the section from the pulse-removal to the contaminant-removal chopper."""
     return _section(11.765, 0.04, 0.09, 0, 0, 3.886, UPSTREAM)
 
 
-def guide_chopper4_to_movable() -> Guide_channeled:
-    """Create the section from Chopper 4 to the movable guide, its height tapering."""
+def guide_cr_to_movable() -> Guide_channeled:
+    """Create the section from the contaminant-removal chopper to the movable guide, tapering."""
     return _section(15.681, 0.04, 0.09, 0, 0.0639, 5.800, UPSTREAM)
 
 
@@ -96,12 +97,12 @@ def movable_guide() -> Guide_channeled:
 
 
 def funnel() -> Guide_channeled:
-    """Create the funnel, from the movable guide to Chopper 5."""
+    """Create the funnel, from the movable guide to the resolution choppers."""
     return _section(22.373, 0.031, 0.05711, 0.02, 0.04868, 1.107, FOCUSING)
 
 
 def tank_section() -> Guide_channeled:
-    """Create the tank section, after Chopper 5."""
+    """Create the tank section, after the resolution choppers."""
     return _section(23.52, 0.02, 0.0484, 0.020, 0.04, 1.1, FOCUSING)
 
 

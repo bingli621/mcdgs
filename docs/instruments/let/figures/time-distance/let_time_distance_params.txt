@@ -13,17 +13,17 @@
 | `ei` | 3.7 meV |
 | `de` | `None`, the widest band |
 | `res` | `HF` |
-| `ch3_speed` | 100 Hz |
-| `ch5_speed` | 200 Hz |
-| `ch2_phase` | 95000 µs |
+| `pr_speed` | 100 Hz |
+| `res_speed` | 200 Hz |
+| `fo_phase` | 95000 µs |
 | `pha_offset` | 80 µs |
 
 | Chopper | Distance from the source | Frequency | Delay |
 | ------- | ------------------------ | --------- | ----- |
-| `chopper1_disk1` | 7.828 m | 50 Hz | 9.384 ms |
-| `chopper1_disk2` | 7.838 m | 50 Hz | −0.604 ms |
-| `chopper2` | 8.200 m | 10 Hz | 109.500 ms |
-| `chopper3` | 11.749 m | 100 Hz | 14.045 ms |
-| `chopper4` | 15.664 m | 100 Hz | 18.698 ms |
-| `chopper5_disk1` | 23.494 m | 200 Hz | 28.004 ms |
-| `chopper5_disk2` | 23.504 m | 200 Hz | 25.516 ms |
+| `ps1` | 7.828 m | 50 Hz | 9.384 ms |
+| `ps2` | 7.838 m | 50 Hz | −0.604 ms |
+| `fo` | 8.200 m | 10 Hz | 109.500 ms |
+| `pr` | 11.749 m | 100 Hz | 14.045 ms |
+| `cr` | 15.664 m | 100 Hz | 18.698 ms |
+| `res1` | 23.494 m | 200 Hz | 28.004 ms |
+| `res2` | 23.504 m | 200 Hz | 25.516 ms |

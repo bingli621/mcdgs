@@ -27,27 +27,27 @@ FILE_ORDER = {
     "insert": 3.740,
     "after_insert": 6.300,
     "monitor1": 7.827,
-    "chopper1_disk1": 7.828,
-    "chopper1_disk2": 7.838,
+    "ps1": 7.828,
+    "ps2": 7.838,
     "monitor2": 7.839,
-    "between_chop1_and_chop2": 7.852,
-    "chopper2": 8.200,
+    "between_ps_and_fo": 7.852,
+    "fo": 8.200,
     "monitor3": 8.201,
-    "between_chop2_and_chop3": 8.236,
-    "chopper3": 11.749,
+    "between_fo_and_pr": 8.236,
+    "pr": 11.749,
     "monitor4": 11.750,
-    "between_chop3_and_chop4": 11.765,
-    "chopper4": 15.664,
+    "between_pr_and_cr": 11.765,
+    "cr": 15.664,
     "monitor5": 15.665,
-    "between_chop4_and_movable": 15.681,
+    "between_cr_and_movable": 15.681,
     "movable_front_psd": 21.485,
     "movable_front_divergence": 21.485,
     "movable_guide": 21.489,
     "movable_back_psd": 22.372,
     "movable_back_divergence": 22.372,
     "funnel": 22.373,
-    "chopper5_disk1": 23.494,
-    "chopper5_disk2": 23.504,
+    "res1": 23.494,
+    "res2": 23.504,
     "monitor6": 23.505,
     "tank_section": 23.52,
     "snout": 24.622,
@@ -66,10 +66,10 @@ GUIDES = {
     "shutter": (0.04, 0.09, 0, 0, 1.980, 0, 2, 3),
     "insert": (0.04, 0.09, 0, 0, 2.500, 0, 2, 3),
     "after_insert": (0.04, 0.09, 0, 0, 1.514, 0, 2, 3),
-    "between_chop1_and_chop2": (0.04, 0.09, 0, 0, 0.312, 0, 2, 3),
-    "between_chop2_and_chop3": (0.04, 0.09, 0, 0, 3.499, 0, 2, 3),
-    "between_chop3_and_chop4": (0.04, 0.09, 0, 0, 3.886, 0, 2, 3),
-    "between_chop4_and_movable": (0.04, 0.09, 0, 0.0639, 5.800, 0, 2, 3),
+    "between_ps_and_fo": (0.04, 0.09, 0, 0, 0.312, 0, 2, 3),
+    "between_fo_and_pr": (0.04, 0.09, 0, 0, 3.499, 0, 2, 3),
+    "between_pr_and_cr": (0.04, 0.09, 0, 0, 3.886, 0, 2, 3),
+    "between_cr_and_movable": (0.04, 0.09, 0, 0.0639, 5.800, 0, 2, 3),
     "movable_guide": (0.04, 0.0639, 0.0311, 0.05718, 0.8813, 4, 1, 1),
     "funnel": (0.031, 0.05711, 0.02, 0.04868, 1.107, 4, 1, 1),
     "tank_section": (0.02, 0.0484, 0.020, 0.04, 1.1, 4, 1, 1),
@@ -79,13 +79,13 @@ GUIDES = {
 # each DiskChopper of the file: nslit, radius, yheight, xwidth, and whether it is turned 180°
 # about the beam, the second disk of a pair
 DISK_CHOPPERS = {
-    "chopper1_disk1": (6, 0.350, 0.095, 0.056, False),
-    "chopper1_disk2": (6, 0.350, 0.095, 0.056, True),
-    "chopper2": (1, 0.600, 0.107, 0.79, False),
-    "chopper3": (2, 0.340, 0.090, 0.045, False),
-    "chopper4": (6, 0.338, 0.090, 0.045, False),
-    "chopper5_disk1": (1, 0.350, 0.06, 0.028, False),
-    "chopper5_disk2": (1, 0.350, 0.06, 0.028, True),
+    "ps1": (6, 0.350, 0.095, 0.056, False),
+    "ps2": (6, 0.350, 0.095, 0.056, True),
+    "fo": (1, 0.600, 0.107, 0.79, False),
+    "pr": (2, 0.340, 0.090, 0.045, False),
+    "cr": (6, 0.338, 0.090, 0.045, False),
+    "res1": (1, 0.350, 0.06, 0.028, False),
+    "res2": (1, 0.350, 0.06, 0.028, True),
 }
 
 
@@ -95,7 +95,7 @@ def _instr_params(instrument):
 
 def _file_delay(name, ei=3.7, pha_offset=8e-5):
     """The delay LET_vanad.instr gives a DiskChopper: its slit on the beam, then."""
-    if name == "chopper2":
+    if name == "fo":
         return (95000 + 14500) / 1e6
     return FILE_ORDER[name] / (SE2V * math.sqrt(ei)) + pha_offset
 
@@ -182,14 +182,16 @@ def test_each_disk_has_a_slit_on_the_beam_when_the_file_has_it(name):
 
 
 @pytest.mark.parametrize(
-    ("res", "ch1_speed", "ch5_slit"), [("HR", 100.0, 0.015), ("I", 50.0, 0.02), ("HF", 50.0, 0.028)]
+    ("res", "ps_speed", "res_slit"), [("HR", 100.0, 0.015), ("I", 50.0, 0.02), ("HF", 50.0, 0.028)]
 )
-def test_the_resolution_sets_chopper1_and_the_slit_of_chopper5(res, ch1_speed, ch5_slit):
+def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slit(
+    res, ps_speed, res_slit
+):
     let = LET(params=LET.params_class(res=res))
     values = _instr_params(let)
-    assert values["nu_chopper1_disk1"] == values["nu_chopper1_disk2"] == ch1_speed
-    width = slit_angle(ch5_slit, 0.35, 0.06)
-    for name in ("chopper5_disk1", "chopper5_disk2"):
+    assert values["nu_ps1"] == values["nu_ps2"] == ps_speed
+    width = slit_angle(res_slit, 0.35, 0.06)
+    for name in ("res1", "res2"):
         low, high = let.components[name].slit_edges
         assert high - low == pytest.approx(width)
 
@@ -198,19 +200,19 @@ def test_the_frequencies_are_those_of_the_file():
     values = _instr_params(LET())
     frequencies = {name: values[f"nu_{name}"] for name in DISK_CHOPPERS}
     assert frequencies == {
-        "chopper1_disk1": 50.0,
-        "chopper1_disk2": 50.0,
-        "chopper2": 10.0,
-        "chopper3": 100.0,
-        "chopper4": 100.0,
-        "chopper5_disk1": 200.0,
-        "chopper5_disk2": 200.0,
+        "ps1": 50.0,
+        "ps2": 50.0,
+        "fo": 10.0,
+        "pr": 100.0,
+        "cr": 100.0,
+        "res1": 200.0,
+        "res2": 200.0,
     }
 
 
 def test_the_running_conditions_name_ei_the_resolution_and_the_frequencies():
     assert LET().running_conditions() == (
-        "LET · Ei = 3.7 meV · HF · Choppers 1–5 at 50/50, 10, 100, 100, 200/200 Hz"
+        "LET · Ei = 3.7 meV · HF · PS 50/50 Hz · FO 10 Hz · PR 100 Hz · CR 100 Hz · RES 200/200 Hz"
     )
 
 
@@ -297,12 +299,12 @@ def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_res
     assert let.shutter.R0 == 0.99
 
 
-def test_a_new_resolution_gives_chopper5_its_slit_and_a_new_snout_its_length():
+def test_a_new_resolution_gives_the_resolution_choppers_their_slit_and_a_new_snout_its_length():
     let = LET()
     let.update_params(res="HR", snout="in")
     fresh = LET(params=let.params)
-    assert let.chopper5_disk1 == fresh.chopper5_disk1
-    assert let.chopper5_disk2 == fresh.chopper5_disk2
+    assert let.res1 == fresh.res1
+    assert let.res2 == fresh.res2
     assert let.snout.l == 0.23
 
 

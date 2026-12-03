@@ -3,7 +3,7 @@
 :func:`main` writes, at the default control parameters:
 
 - ``<name>.svg``: scippneutron's drawing of each disk, from :func:`.get_choppers`, such as
-  ``chopper1_disk1.svg``;
+  ``ps1.svg``;
 - ``let_acceptance.png``: the chopper acceptance diagram over the band of the source, the widest
   band, 0.1 to 10 Å, from :func:`.acceptance_diagram`;
 - ``let_acceptance_de_1.1.png``: the same over the band of LET_vanad.instr, ``de`` = ``FILE_DE``.

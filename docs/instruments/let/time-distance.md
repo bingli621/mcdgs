@@ -11,7 +11,7 @@ neutron through the choppers, but takes the guides as letting everything through
 tof takes the pulse of the moderator of LET from its McStas table (see [Source](source.md)), each
 [monitor](details.md#monitors) of LET as a detector, and the
 [banana detector](details.md#detector) as one detector, `detector`, 3.5 m beyond the sample. So
-the rays run on from the last disk, `chopper5_disk2`, to the sample and the detector. The
+the rays run on from the last disk, `res2`, to the sample and the detector. The
 instrument is LET at its default parameters:
 
 <!-- fmt:off -->
@@ -58,9 +58,10 @@ follow from the control parameters, as [Chopper timing](details.md#chopper-timin
 The band of the source at the defaults is the widest, 0.1 to 10 Å. Six sub-pulses reach the
 detector, one for each incident energy the choppers pass in the band: 1.3, 3.0, 4.7, 6.4, 8.1 and
 9.7 Å, from 47 to 0.86 meV, arriving at the detector from about 10 to 70 ms. Each is a narrow fan
-that leaves the moderator at the start of the pulse. Chopper 1 stops most of the pulse; Chopper 3
-stops the neutrons that left late, which would reach Chopper 5 at its openings in between (see
-[Choppers](choppers.md#frequencies)); and Chopper 5 trims each sub-pulse to its final width. The
+that leaves the moderator at the start of the pulse. The pulse-shaping choppers stop most of the
+pulse; the pulse-removal chopper stops the neutrons that left late, which would reach the
+resolution choppers at their openings in between (see [Choppers](choppers.md#frequencies)); and
+the resolution choppers trim each sub-pulse to its final width. The
 fastest neutrons of the band, of 0.1 Å, cross the whole instrument in a few ms and are stopped,
 in gray at the bottom left.
 
@@ -78,12 +79,13 @@ The same choppers, with `de` = 1.1, as LET_vanad.instr has it: 3.364 to 4.07 meV
 <!-- fmt:on -->
 
 The band is narrow, so the neutrons fly as one bundle. Those that leave the moderator late are
-stopped at Chopper 1, at 7.8 m, and at Chopper 3, at 11.7 m, and a few at Chopper 5, at 23.5 m.
+stopped at the pulse-shaping choppers, at 7.8 m, and at the pulse-removal chopper, at 11.7 m,
+and a few at the resolution choppers, at 23.5 m.
 One sub-pulse reaches the sample, about 30 ms after the pulse, from 4.65 to 4.72 Å: the incident
 energy `ei`. The other sub-pulses of the choppers are 1.684 Å away, outside the band.
 
-The labels of components close together overlap: the two disks of Chopper 1 and Chopper 2, the
-two disks of Chopper 5 and `monitor6`, and the monitors at the movable guide and at the sample.
+The labels of components close together overlap: `ps1`, `ps2` and `fo`, `res1`, `res2` and
+`monitor6`, and the monitors at the movable guide and at the sample.
 The title is `let.running_conditions()`, under `de` for the second diagram. tof draws the time in
 µs.
 

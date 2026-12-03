@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: Python McStas Instrument Generator
-* Date: 12:30:34 on December 02, 2026
+* Date: 08:22:07 on December 03, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: Generated_instruments
 * 
@@ -26,20 +26,20 @@
 * 
 * 
 * %Parameters
-* nu_chopper1_disk1: [unit] rotation frequency of chopper1_disk1
-* delay_chopper1_disk1: [unit] delay of chopper1_disk1
-* nu_chopper1_disk2: [unit] rotation frequency of chopper1_disk2
-* delay_chopper1_disk2: [unit] delay of chopper1_disk2
-* nu_chopper2: [unit] rotation frequency of chopper2
-* delay_chopper2: [unit] delay of chopper2
-* nu_chopper3: [unit] rotation frequency of chopper3
-* delay_chopper3: [unit] delay of chopper3
-* nu_chopper4: [unit] rotation frequency of chopper4
-* delay_chopper4: [unit] delay of chopper4
-* nu_chopper5_disk1: [unit] rotation frequency of chopper5_disk1
-* delay_chopper5_disk1: [unit] delay of chopper5_disk1
-* nu_chopper5_disk2: [unit] rotation frequency of chopper5_disk2
-* delay_chopper5_disk2: [unit] delay of chopper5_disk2
+* nu_ps1: [unit] rotation frequency of ps1
+* delay_ps1: [unit] delay of ps1
+* nu_ps2: [unit] rotation frequency of ps2
+* delay_ps2: [unit] delay of ps2
+* nu_fo: [unit] rotation frequency of fo
+* delay_fo: [unit] delay of fo
+* nu_pr: [unit] rotation frequency of pr
+* delay_pr: [unit] delay of pr
+* nu_cr: [unit] rotation frequency of cr
+* delay_cr: [unit] delay of cr
+* nu_res1: [unit] rotation frequency of res1
+* delay_res1: [unit] delay of res1
+* nu_res2: [unit] rotation frequency of res2
+* delay_res2: [unit] delay of res2
 * monitors_on: [unit] 1 records monitor1 to monitor6
 * movable_monitors: [unit] 1 records the monitors at the movable guide
 * 
@@ -49,33 +49,33 @@
 ********************************************************************************/
 
 DEFINE INSTRUMENT LET (
-nu_chopper1_disk1 = 50.0, // rotation frequency of chopper1_disk1
-delay_chopper1_disk1 = 0.009384172470713393, // delay of chopper1_disk1
-nu_chopper1_disk2 = 50.0, // rotation frequency of chopper1_disk2
-delay_chopper1_disk2 = -0.000603941769870775, // delay of chopper1_disk2
-nu_chopper2 = 10.0, // rotation frequency of chopper2
-delay_chopper2 = 0.1095, // delay of chopper2
-nu_chopper3 = 100.0, // rotation frequency of chopper3
-delay_chopper3 = 0.014044578737661174, // delay of chopper3
-nu_chopper4 = 100.0, // rotation frequency of chopper4
-delay_chopper4 = 0.01869785354895945, // delay of chopper4
-nu_chopper5_disk1 = 200.0, // rotation frequency of chopper5_disk1
-delay_chopper5_disk1 = 0.028004403171556013, // delay of chopper5_disk1
-nu_chopper5_disk2 = 200.0, // rotation frequency of chopper5_disk2
-delay_chopper5_disk2 = 0.025516288930971846, // delay of chopper5_disk2
+nu_ps1 = 50.0, // rotation frequency of ps1
+delay_ps1 = 0.009384172470713393, // delay of ps1
+nu_ps2 = 50.0, // rotation frequency of ps2
+delay_ps2 = -0.000603941769870775, // delay of ps2
+nu_fo = 10.0, // rotation frequency of fo
+delay_fo = 0.1095, // delay of fo
+nu_pr = 100.0, // rotation frequency of pr
+delay_pr = 0.014044578737661174, // delay of pr
+nu_cr = 100.0, // rotation frequency of cr
+delay_cr = 0.01869785354895945, // delay of cr
+nu_res1 = 200.0, // rotation frequency of res1
+delay_res1 = 0.028004403171556013, // delay of res1
+nu_res2 = 200.0, // rotation frequency of res2
+delay_res2 = 0.025516288930971846, // delay of res2
 monitors_on = 1, // 1 records monitor1 to monitor6
 movable_monitors = 0 // 1 records the monitors at the movable guide
 )
 
 DECLARE 
 %{
-double chopper1_disk1_slit_edges[12] = {-5.3110133677323015,5.3110133677323015,54.6889866322677,65.3110133677323,114.6889866322677,125.3110133677323,174.6889866322677,185.3110133677323,234.6889866322677,245.3110133677323,294.6889866322677,305.3110133677323};
-double chopper1_disk2_slit_edges[12] = {-5.3110133677323015,5.3110133677323015,54.6889866322677,65.3110133677323,114.6889866322677,125.3110133677323,174.6889866322677,185.3110133677323,234.6889866322677,245.3110133677323,294.6889866322677,305.3110133677323};
-double chopper2_slit_edges[2] = {-46.28459269061398,46.28459269061398};
-double chopper3_slit_edges[4] = {-4.374265157070616,4.374265157070616,175.62573484292938,184.37426515707062};
-double chopper4_slit_edges[12] = {-4.404182367816226,4.404182367816226,55.595817632183774,64.40418236781622,115.59581763218378,124.40418236781622,175.59581763218378,184.40418236781622,235.59581763218378,244.40418236781622,295.59581763218375,304.40418236781625};
-double chopper5_disk1_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
-double chopper5_disk2_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
+double ps1_slit_edges[12] = {-5.3110133677323015,5.3110133677323015,54.6889866322677,65.3110133677323,114.6889866322677,125.3110133677323,174.6889866322677,185.3110133677323,234.6889866322677,245.3110133677323,294.6889866322677,305.3110133677323};
+double ps2_slit_edges[12] = {-5.3110133677323015,5.3110133677323015,54.6889866322677,65.3110133677323,114.6889866322677,125.3110133677323,174.6889866322677,185.3110133677323,234.6889866322677,245.3110133677323,294.6889866322677,305.3110133677323};
+double fo_slit_edges[2] = {-46.28459269061398,46.28459269061398};
+double pr_slit_edges[4] = {-4.374265157070616,4.374265157070616,175.62573484292938,184.37426515707062};
+double cr_slit_edges[12] = {-4.404182367816226,4.404182367816226,55.595817632183774,64.40418236781622,115.59581763218378,124.40418236781622,175.59581763218378,184.40418236781622,235.59581763218378,244.40418236781622,295.59581763218375,304.40418236781625};
+double res1_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
+double res2_slit_edges[2] = {-2.5074907035872305,2.5074907035872305};
 %}
 
 INITIALIZE 
@@ -156,22 +156,22 @@ WHEN (monitors_on == 1)
 AT (0, 0, 7.827) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT chopper1_disk1 = NXdisk_chopper(
- slit_edges = chopper1_disk1_slit_edges, n_edges = 12,
+COMPONENT ps1 = NXdisk_chopper(
+ slit_edges = ps1_slit_edges, n_edges = 12,
  radius = 0.35, yheight = 0.095,
- xwidth = 0.0, nu = nu_chopper1_disk1,
- delay = delay_chopper1_disk1, park_angle = 0,
+ xwidth = 0.0, nu = nu_ps1,
+ delay = delay_ps1, park_angle = 0,
  beam_angle = 0, zero_angle = 0,
  jitter = 7e-07, abs_out = 1,
  verbose = 0)
 AT (0, 0, 7.828) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT chopper1_disk2 = NXdisk_chopper(
- slit_edges = chopper1_disk2_slit_edges, n_edges = 12,
+COMPONENT ps2 = NXdisk_chopper(
+ slit_edges = ps2_slit_edges, n_edges = 12,
  radius = 0.35, yheight = 0.095,
- xwidth = 0.0, nu = nu_chopper1_disk2,
- delay = delay_chopper1_disk2, park_angle = 0,
+ xwidth = 0.0, nu = nu_ps2,
+ delay = delay_ps2, park_angle = 0,
  beam_angle = 180, zero_angle = 0,
  jitter = 7e-07, abs_out = 1,
  verbose = 0)
@@ -193,7 +193,7 @@ WHEN (monitors_on == 1)
 AT (0, 0, 7.839) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT between_chop1_and_chop2 = Guide_channeled(
+COMPONENT between_ps_and_fo = Guide_channeled(
  w1 = 0.04, h1 = 0.09,
  w2 = 0, h2 = 0,
  l = 0.312, R0 = 0.995,
@@ -207,11 +207,11 @@ COMPONENT between_chop1_and_chop2 = Guide_channeled(
 AT (0, 0, 7.852) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT chopper2 = NXdisk_chopper(
- slit_edges = chopper2_slit_edges, n_edges = 2,
+COMPONENT fo = NXdisk_chopper(
+ slit_edges = fo_slit_edges, n_edges = 2,
  radius = 0.6, yheight = 0.107,
- xwidth = 0.0, nu = nu_chopper2,
- delay = delay_chopper2, park_angle = 0,
+ xwidth = 0.0, nu = nu_fo,
+ delay = delay_fo, park_angle = 0,
  beam_angle = 0, zero_angle = 0,
  jitter = 7e-07, abs_out = 1,
  verbose = 0)
@@ -233,7 +233,7 @@ WHEN (monitors_on == 1)
 AT (0, 0, 8.201) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT between_chop2_and_chop3 = Guide_channeled(
+COMPONENT between_fo_and_pr = Guide_channeled(
  w1 = 0.04, h1 = 0.09,
  w2 = 0, h2 = 0,
  l = 3.499, R0 = 0.995,
@@ -247,11 +247,11 @@ COMPONENT between_chop2_and_chop3 = Guide_channeled(
 AT (0, 0, 8.236) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT chopper3 = NXdisk_chopper(
- slit_edges = chopper3_slit_edges, n_edges = 4,
+COMPONENT pr = NXdisk_chopper(
+ slit_edges = pr_slit_edges, n_edges = 4,
  radius = 0.34, yheight = 0.09,
- xwidth = 0.0, nu = nu_chopper3,
- delay = delay_chopper3, park_angle = 0,
+ xwidth = 0.0, nu = nu_pr,
+ delay = delay_pr, park_angle = 0,
  beam_angle = 0, zero_angle = 0,
  jitter = 7e-07, abs_out = 1,
  verbose = 0)
@@ -273,7 +273,7 @@ WHEN (monitors_on == 1)
 AT (0, 0, 11.75) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT between_chop3_and_chop4 = Guide_channeled(
+COMPONENT between_pr_and_cr = Guide_channeled(
  w1 = 0.04, h1 = 0.09,
  w2 = 0, h2 = 0,
  l = 3.886, R0 = 0.995,
@@ -287,11 +287,11 @@ COMPONENT between_chop3_and_chop4 = Guide_channeled(
 AT (0, 0, 11.765) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT chopper4 = NXdisk_chopper(
- slit_edges = chopper4_slit_edges, n_edges = 12,
+COMPONENT cr = NXdisk_chopper(
+ slit_edges = cr_slit_edges, n_edges = 12,
  radius = 0.338, yheight = 0.09,
- xwidth = 0.0, nu = nu_chopper4,
- delay = delay_chopper4, park_angle = 0,
+ xwidth = 0.0, nu = nu_cr,
+ delay = delay_cr, park_angle = 0,
  beam_angle = 0, zero_angle = 0,
  jitter = 7e-07, abs_out = 1,
  verbose = 0)
@@ -313,7 +313,7 @@ WHEN (monitors_on == 1)
 AT (0, 0, 15.665) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT between_chop4_and_movable = Guide_channeled(
+COMPONENT between_cr_and_movable = Guide_channeled(
  w1 = 0.04, h1 = 0.09,
  w2 = 0, h2 = 0.0639,
  l = 5.8, R0 = 0.995,
@@ -415,22 +415,22 @@ COMPONENT funnel = Guide_channeled(
 AT (0, 0, 22.373) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT chopper5_disk1 = NXdisk_chopper(
- slit_edges = chopper5_disk1_slit_edges, n_edges = 2,
+COMPONENT res1 = NXdisk_chopper(
+ slit_edges = res1_slit_edges, n_edges = 2,
  radius = 0.35, yheight = 0.06,
- xwidth = 0.0, nu = nu_chopper5_disk1,
- delay = delay_chopper5_disk1, park_angle = 0,
+ xwidth = 0.0, nu = nu_res1,
+ delay = delay_res1, park_angle = 0,
  beam_angle = 0, zero_angle = 0,
  jitter = 7e-07, abs_out = 1,
  verbose = 0)
 AT (0, 0, 23.494) RELATIVE origin
 ROTATED (0, 0, 0) RELATIVE origin
 
-COMPONENT chopper5_disk2 = NXdisk_chopper(
- slit_edges = chopper5_disk2_slit_edges, n_edges = 2,
+COMPONENT res2 = NXdisk_chopper(
+ slit_edges = res2_slit_edges, n_edges = 2,
  radius = 0.35, yheight = 0.06,
- xwidth = 0.0, nu = nu_chopper5_disk2,
- delay = delay_chopper5_disk2, park_angle = 0,
+ xwidth = 0.0, nu = nu_res2,
+ delay = delay_res2, park_angle = 0,
  beam_angle = 180, zero_angle = 0,
  jitter = 7e-07, abs_out = 1,
  verbose = 0)

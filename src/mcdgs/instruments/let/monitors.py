@@ -6,7 +6,7 @@ and bins, and the neutron left unchanged.
 
 - ``monitor1`` to ``monitor6``, ``TOF_monitor``: the time of arrival, in 100 bins over the times
   the neutrons of the band reach them, from the moderator at ``pha_offset``
-  (:func:`time_limits`). ``monitor1`` is just before Chopper 1, each other just after a chopper.
+  (:func:`time_limits`). ``monitor1`` is just before ``ps1``, each other just after a chopper.
   They record when the instrument parameter ``monitors_on`` is 1;
 - at the entrance and the exit of the movable guide, ``PSD_monitor`` and ``Divergence_monitor``:
   the position, and the divergence within ±3°. They record when ``movable_monitors`` is 1;
@@ -19,7 +19,7 @@ and bins, and the neutron left unchanged.
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import Monitor_nD
 
-from .layout import CH1_5_HALFGAP, L_CH1, L_CH2, L_CH3, L_CH4, L_CH5, SMIDGE, distance
+from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, SMIDGE, distance
 from .sources import energy_band
 
 TIME_BINS = 100  # of every time monitor
@@ -38,12 +38,12 @@ MOVABLE_ON = "movable_monitors == 1"  # when the monitors at the movable guide r
 
 # the time monitors: where, from the moderator, in m, and their height, in m
 TIME_MONITORS = {
-    "monitor1": (distance(L_CH1, -CH1_5_HALFGAP, -SMIDGE), 0.1),
-    "monitor2": (distance(L_CH1, CH1_5_HALFGAP, SMIDGE), 0.1),
-    "monitor3": (distance(L_CH2, SMIDGE), 0.1),
-    "monitor4": (distance(L_CH3, SMIDGE), 0.1),
-    "monitor5": (distance(L_CH4, SMIDGE), 0.08),
-    "monitor6": (distance(L_CH5, CH1_5_HALFGAP, SMIDGE), 0.06),
+    "monitor1": (distance(L_PS, -PAIR_HALFGAP, -SMIDGE), 0.1),
+    "monitor2": (distance(L_PS, PAIR_HALFGAP, SMIDGE), 0.1),
+    "monitor3": (distance(L_FO, SMIDGE), 0.1),
+    "monitor4": (distance(L_PR, SMIDGE), 0.1),
+    "monitor5": (distance(L_CR, SMIDGE), 0.08),
+    "monitor6": (distance(L_RES, PAIR_HALFGAP, SMIDGE), 0.06),
 }
 
 
