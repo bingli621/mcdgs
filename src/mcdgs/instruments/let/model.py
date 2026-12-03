@@ -74,6 +74,8 @@ class Params:
         1 records ``monitor1`` to ``monitor6``.
     movable_monitors:
         1 records the monitors at the movable guide.
+    omega:
+        Goniometer rotation about +y, in deg.
     """
 
     ei: float = param(3.7, "meV", "incident energy the choppers are phased to")
@@ -88,6 +90,8 @@ class Params:
     snout: str = param("out", "", "the snout in or out")
     monitors_on: int = param(1, "", "1 records monitor1 to monitor6")
     movable_monitors: int = param(0, "", "1 records the monitors at the movable guide")
+
+    omega: float = param(0.0, "deg", "goniometer rotation about +Y")
 
 
 DEFAULT_PARAMS = Params()  # frozen, so one shared default is safe
@@ -272,10 +276,12 @@ class LET(Instrument):
     def instr_params(self) -> list[InstrParam]:
         """McStas instrument parameters.
 
-        The frequency and delay of each disk, from :func:`.chopper_timings`, and whether the
-        monitors record, ``monitors_on`` and ``movable_monitors``.
+        The rotation of the goniometer, the frequency and delay of each disk, from
+        :func:`.chopper_timings`, and whether the monitors record, ``monitors_on`` and
+        ``movable_monitors``.
         """
         p = self.params
+        gonio = [InstrParam("omega", p.omega, "deg", "rotation of the goniometer about +Y")]
         timings = chopper_timings(p.ei, p.res, p.pr_speed, p.res_speed, p.fo_phase, p.pha_offset)
         choppers = [
             instr_param
@@ -294,4 +300,4 @@ class LET(Instrument):
                 "1 records the monitors at the movable guide",
             ),
         ]
-        return choppers + monitors
+        return gonio + choppers + monitors

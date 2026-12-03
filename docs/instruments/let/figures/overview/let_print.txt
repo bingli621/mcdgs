@@ -13,10 +13,12 @@ res               HF               resolution: HR, I or HF
 snout             out              the snout in or out
 monitors_on       1                1 records monitor1 to monitor6
 movable_monitors  0                1 records the monitors at the movable guide
+omega             0        deg     goniometer rotation about +Y
 
 Instrument parameters (McStas):
 name              value         unit    comment
 ----------------  ------------  ------  -------------------------------------------
+omega             0             deg     rotation of the goniometer about +Y
 nu_ps1            50            Hz      rotation frequency of ps1
 delay_ps1         0.00938417    s       delay of ps1
 nu_ps2            50            Hz      rotation frequency of ps2

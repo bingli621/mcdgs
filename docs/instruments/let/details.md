@@ -44,8 +44,9 @@ The instrument parameters of LET_vanad.instr, with its defaults.
 | `snout` | `out` | The snout in or out. |
 | `monitors_on` | 1 | 1 records `monitor1` to `monitor6`. |
 | `movable_monitors` | 0 | 1 records the monitors at the movable guide. |
+| `omega` | 0.0 deg | Goniometer rotation about +y, as on CSPEC; LET_vanad.instr has none. |
 
-`monitors_on` and `movable_monitors` reach McStas as they are. The others reach it through the
+`monitors_on`, `movable_monitors` and `omega` reach McStas as they are. The others reach it through the
 frequency and delay of each disk, the band of the source, the limits of the monitors, the slits of
 the resolution choppers and the length of the snout. A new value, through `update_params`, gives each of these
 its new value, and keeps any other change made to the components.

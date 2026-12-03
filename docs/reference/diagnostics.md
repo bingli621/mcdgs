@@ -39,7 +39,8 @@ T-Rex, and
 [time-distance diagram](../instruments/let/time-distance.md), the
 [neutrons on sample](../instruments/let/neutrons-on-sample.md), the
 [masked source](../instruments/let/masked-source.md), the
-[single-crystal diffraction](../instruments/let/diffraction.md) and the
+[single-crystal diffraction](../instruments/let/diffraction.md), the
+[diffraction scan](../instruments/let/diffraction-scan.md) and the
 [powder magnon](../instruments/let/powder-magnon.md) for LET.
 [Run McStasScript's diagnostics](../how-to/run-mcstasscript-diagnostics.md) has the code of
 `guides_diagnostics`, and [Guide transmission](../instruments/trex/guides.md) its figures.
@@ -167,5 +168,7 @@ T-Rex, and
 ::: mcdgs.diagnostics.let.sample_runs
 
 ::: mcdgs.diagnostics.let.diffraction
+
+::: mcdgs.diagnostics.let.diffraction_scan
 
 ::: mcdgs.diagnostics.let.powder_magnon

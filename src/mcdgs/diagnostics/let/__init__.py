@@ -9,9 +9,10 @@ In the order of the beam, which is also the order of :data:`PAGES`:
 5. :mod:`.neutrons_on_sample`: the neutrons at the sample position.
 6. :mod:`.masked_source`: the plain and the masked source, at the sample monitor.
 7. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in Q.
-8. :mod:`.powder_magnon`: S(Q, E) of a powder of a magnon.
+8. :mod:`.diffraction_scan`: the same crystal turned, angle by angle, from the beam of 7.
+9. :mod:`.powder_magnon`: S(Q, E) of a powder of a magnon.
 
-:mod:`.sample_runs` is what the last two share, the reduction of a run split at the sample; it
+:mod:`.sample_runs` is what 7 to 9 share, the reduction of a run split at the sample; it
 is not a page.
 """
 
@@ -25,5 +26,6 @@ PAGES: tuple[tuple[str, str], ...] = (
     ("neutrons_on_sample", "neutrons-on-sample"),
     ("masked_source", "masked-source"),
     ("diffraction", "diffraction"),
+    ("diffraction_scan", "diffraction-scan"),
     ("powder_magnon", "powder-magnon"),
 )

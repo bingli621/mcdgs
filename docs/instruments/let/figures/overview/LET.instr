@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: Python McStas Instrument Generator
-* Date: 09:30:26 on December 03, 2026
+* Date: 10:40:47 on December 03, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: Generated_instruments
 * 
@@ -26,6 +26,7 @@
 * 
 * 
 * %Parameters
+* omega: [unit] rotation of the goniometer about +Y
 * nu_ps1: [unit] rotation frequency of ps1
 * delay_ps1: [unit] delay of ps1
 * nu_ps2: [unit] rotation frequency of ps2
@@ -49,6 +50,7 @@
 ********************************************************************************/
 
 DEFINE INSTRUMENT LET (
+omega = 0.0, // rotation of the goniometer about +Y
 nu_ps1 = 50.0, // rotation frequency of ps1
 delay_ps1 = 0.009384172470713393, // delay of ps1
 nu_ps2 = 50.0, // rotation frequency of ps2

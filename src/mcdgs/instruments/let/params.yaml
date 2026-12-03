@@ -11,7 +11,9 @@ params:
   snout: {value: out, unit: '', comment: the snout in or out}
   monitors_on: {value: 1, unit: '', comment: 1 records monitor1 to monitor6}
   movable_monitors: {value: 0, unit: '', comment: 1 records the monitors at the movable guide}
+  omega: {value: 0.0, unit: deg, comment: goniometer rotation about +Y}
 instr_params:
+  omega: {value: 0.0, unit: deg, comment: rotation of the goniometer about +Y}
   nu_ps1: {value: 50.0, unit: Hz, comment: rotation frequency of ps1}
   delay_ps1: {value: 0.009384172470713393, unit: s, comment: delay of ps1}
   nu_ps2: {value: 50.0, unit: Hz, comment: rotation frequency of ps2}

@@ -2,7 +2,7 @@
 
 This is the McStas instrument file the model generates, at the default
 [control parameters](details.md#control-parameters). The chopper timings, `nu_<name>` and
-`delay_<name>`, and `monitors_on` and `movable_monitors` are the defaults of its instrument
+`delay_<name>`, `monitors_on`, `movable_monitors` and the goniometer angle `omega` are the defaults of its instrument
 parameters. [`mcdgs.diagnostics.let.overview`](../../reference/diagnostics.md) writes it to
 `mcdgs_workspace/builds/LET/` and copies it here; `pixi run docs-diagnostics` runs it. The tests
 check that this copy matches the current code.
