@@ -5,6 +5,7 @@ of the resolution choppers, and the detector over -40 to 140 deg.
 """
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -17,10 +18,20 @@ from mcdgs.core.components import (
     Incoherent,
     Monitor_nD,
     NXdisk_chopper,
+    Polygon_Commodus_I3,
 )
+from mcdgs.core.components.masked_source import aperture
 from mcdgs.instruments import LET
-from mcdgs.instruments.let.choppers import channel_angle, slit_angle
+from mcdgs.instruments.let.choppers import (
+    BEAM_WIDTHS,
+    channel_angle,
+    disks,
+    masked_chopper_train,
+    slit_angle,
+)
 from mcdgs.instruments.let.samples import vanadium_tube
+from mcdgs.instruments.let.sources import PATH_SPREAD_FRACTION, masked_source
+from mcdgs.io import from_dict, to_dict
 from mcdgs.tof import build_tof, get_choppers
 
 # the components of LET_vanad.instr, in its order, by their names here, with where each is
@@ -426,6 +437,54 @@ def test_a_new_resolution_gives_the_resolution_choppers_their_slits_and_a_new_sn
     assert let.res1 == fresh.res1
     assert let.res2 == fresh.res2
     assert let.snout.l == 0.23
+
+
+def test_by_default_the_source_is_not_masked():
+    assert type(LET().source) is Commodus_I3
+
+
+def test_a_masked_source_is_masked_by_the_seven_disks_and_the_rest_is_the_same():
+    plain, masked = LET(), LET(source_masked=True)
+    train = masked_chopper_train(plain.choppers)
+    assert masked.source == masked_source(train, plain.source.E0, plain.source.E1)
+    assert isinstance(masked.source, Polygon_Commodus_I3)
+    parameters = masked.source.mcstas_parameters()
+    assert {k: parameters[k] for k in plain.source.mcstas_parameters()} == (
+        plain.source.mcstas_parameters()
+    )
+    assert masked.source.path_spread_fraction == PATH_SPREAD_FRACTION
+    assert list(masked.components) == list(plain.components)
+    assert {n: c for n, c in masked.components.items() if n != "source"} == {
+        n: c for n, c in plain.components.items() if n != "source"
+    }
+    assert masked.instr_params == plain.instr_params
+
+
+def test_the_chopper_train_is_the_disks_of_let_with_the_width_of_the_beam():
+    let = LET(source_masked=True)
+    train = let.source.choppers
+    assert [disk["path"] for disk in train] == [disk.z for disk in disks("HF").values()]
+    for disk, (name, chopper) in zip(train, let.choppers.items(), strict=True):
+        assert (disk["speed"], disk["delay"]) == (f"nu_{name}", f"delay_{name}")
+        assert (disk["beam"], disk["edges"]) == (chopper.beam_angle, chopper.slit_edges)
+        assert disk["aperture"] == aperture(replace(chopper, xwidth=BEAM_WIDTHS[name]))
+        assert disk["aperture"] > 0  # the disks have no window: the beam has a width
+
+
+@pytest.mark.parametrize("values", [{"ei": 5.0, "de": 1.1}, {"res": "HR"}])
+@pytest.mark.parametrize("masked", [False, True])
+def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked):
+    let = LET(source_masked=masked)
+    let.update_params(**values)
+    assert isinstance(let.source, Polygon_Commodus_I3) == masked
+    assert let.source == LET(params=let.params, source_masked=masked).source
+
+
+def test_a_masked_source_stays_masked_in_an_instrument_a_parameters_file_made():
+    let = from_dict(to_dict(LET(source_masked=True)))
+    assert let.source == LET(source_masked=True).source
+    let.update_params(res="HR")
+    assert let.source == LET(params=let.params, source_masked=True).source
 
 
 @pytest.mark.parametrize(

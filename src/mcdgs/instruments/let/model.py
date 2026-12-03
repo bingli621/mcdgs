@@ -12,10 +12,18 @@ from mcdgs.core.components import (
     Guide_gravity,
     Monitor_nD,
     NXdisk_chopper,
+    Polygon_Commodus_I3,
     Progress_bar,
 )
 
-from .choppers import RESOLUTION_CHOPPERS, chopper, chopper_timings, disks, one_opening
+from .choppers import (
+    RESOLUTION_CHOPPERS,
+    chopper,
+    chopper_timings,
+    disks,
+    masked_chopper_train,
+    one_opening,
+)
 from .detectors import banana_detector, detector_arm, sample_pos
 from .guides import (
     funnel,
@@ -29,7 +37,7 @@ from .guides import (
     tank_section,
 )
 from .monitors import TIME_MONITORS, movable_monitors, sample_monitors, time_monitor
-from .sources import energy_band, source
+from .sources import energy_band, masked_source, source
 
 
 @dataclass(frozen=True)
@@ -104,6 +112,10 @@ class LET(Instrument):
         relative to ``sample_pos``, after the monitors there; ``sample`` itself is not changed.
     params:
         Control parameters.
+    source_masked:
+        True uses :func:`.sources.masked_source`, the source masked by the seven disks
+        (:func:`.masked_chopper_train`), for many more neutrons through them per ray; False uses
+        :func:`.sources.source`.
 
     Raises
     ------
@@ -122,7 +134,12 @@ class LET(Instrument):
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
-    def __init__(self, sample: Component | None = None, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(
+        self,
+        sample: Component | None = None,
+        params: Params = DEFAULT_PARAMS,
+        source_masked: bool = False,
+    ) -> None:
         if sample is not None and sample.relative not in (None, "sample_pos"):
             raise ValueError(f"the sample is relative to {sample.relative!r}, not to 'sample_pos'")
         super().__init__(params)
@@ -132,7 +149,7 @@ class LET(Instrument):
         movable = movable_monitors()
 
         self.origin = Progress_bar(at=[0, 0, 0])
-        self.source: Commodus_I3 = source(e_min, e_max)
+        self.source: Commodus_I3 = source(e_min, e_max)  # masked at the end, by the disks
         self.add_components(guides_to_ps())
         self.monitor1 = time_monitor("monitor1", e_min, e_max, p.pha_offset)
         self.ps1 = chopper("ps1", p.res)
@@ -164,6 +181,8 @@ class LET(Instrument):
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
         assert list(designs) == list(self.choppers)  # every disk, in beam order
+        if source_masked:
+            self.source = masked_source(masked_chopper_train(self.choppers), e_min, e_max)
 
     def update_params(self, **values: Any) -> None:
         """Change control parameters, and what they set.
@@ -171,7 +190,9 @@ class LET(Instrument):
         A new ``ei`` or ``de`` gives the source its band, and creates ``sample_monitor`` again
         with its axes; a new ``ei``, ``de`` or ``pha_offset`` creates ``monitor1`` to
         ``monitor6`` again with their limits; a new ``res`` gives the resolution choppers their
-        slits; a new ``snout`` gives the snout its length. Each keeps its other values.
+        slits, and a masked source its chopper train with them; a new ``snout`` gives the snout
+        its length. Each keeps its other values, so a masked source stays masked, also in an
+        instrument a parameters file made.
 
         Parameters
         ----------
@@ -200,6 +221,8 @@ class LET(Instrument):
             for name in RESOLUTION_CHOPPERS:
                 disk: NXdisk_chopper = getattr(self, name)
                 setattr(self, name, replace(disk, slit_edges=list(designs[name].slit_edges)))
+            if isinstance(self.source, Polygon_Commodus_I3):
+                self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
         if "snout" in values:
             self.snout = replace(self.snout, l=new_snout.l)
 
