@@ -5,8 +5,8 @@ with the same components as :class:`.TRex`, but for the band: its source and its
 keep the widest band, 0.1 to 10 Å, where those of :class:`.TRex` follow ``lambda0``. It also has
 the source monitor of :class:`.TRexSource`, at the entrance of guide 1.
 
-:func:`main` compares McStas and tof at the beam monitor, on each path through guide 4. tof has no guides: every neutron of its pulse reaches
-the monitor. tof is scaled to the total of McStas at the source monitor, where both see the same
+:func:`main` compares McStas and tof at the beam monitor, on each path through guide 4. tof has
+no guides: every neutron of its pulse reaches the monitor. tof is scaled to the total of McStas at the source monitor, where both see the same
 beam, and by ``transmission`` on top of it, so the beam monitor shows what the guides let
 through in McStas against that factor. McStas runs twice on each path: once with McStasScript's
 diagnostics, the beam after the source, after guide 3 and at the exit of guide 4b, which list

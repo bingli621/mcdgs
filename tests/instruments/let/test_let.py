@@ -505,11 +505,6 @@ def test_a_value_the_file_cannot_take_is_refused_and_the_params_stay(values, mat
     assert let.params == LET.params_class()
 
 
-def test_the_sample_must_be_at_the_sample_position():
-    with pytest.raises(ValueError, match="'sample_pos'"):
-        LET(sample=vanadium_tube(relative="source"))
-
-
 def test_tof_takes_the_moderator_the_disks_and_the_banana():
     model = build_tof(LET(sample=vanadium_tube()), neutrons=10_000, seed=1)
     assert model.source.frequency.to(unit="Hz").value == 10.0

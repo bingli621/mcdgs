@@ -1,10 +1,11 @@
 """Remake the files of the documentation, from the diagnostics of each page.
 
 ``pixi run docs-diagnostics [INSTRUMENT ...]`` runs ``python -m mcdgs.diagnostics.docs``: every
-module of the :data:`~mcdgs.diagnostics.trex.PAGES` of T-Rex, then of CSPEC and LET, or of the instruments
-named, in that order, as ``python -m <module> --out docs/instruments/<instrument>/figures/<folder>``.
-Each runs in a process of its own, and the first that fails stops the rest, since one may read the
-files of another. Run it from the root of the repository, then commit what it changes.
+module of the :data:`~mcdgs.diagnostics.trex.PAGES` of T-Rex, then of CSPEC and LET, or of the
+instruments named, in that order, as
+``python -m <module> --out docs/instruments/<instrument>/figures/<folder>``. Each runs in a
+process of its own, and the first that fails stops the rest, since one may read the files of
+another. Run it from the root of the repository, then commit what it changes.
 """
 
 import argparse

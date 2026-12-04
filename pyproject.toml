@@ -66,8 +66,8 @@ zensical = ">=0.0.73,<0.0.74"
 mkdocstrings-python = ">=2.0.10,<3"
 
 [tool.pixi.feature.mcstas.tasks]
-# the files of the docs, from the diagnostics of each page (PAGES of mcdgs.diagnostics.trex and
-# .cspec): run by hand when the instrument changes, for every instrument or those named, as in
+# the files of the docs, from the diagnostics of each page (PAGES of mcdgs.diagnostics.trex,
+# .cspec and .let): run by hand when the instrument changes, for every instrument or those named, as in
 # `pixi run docs-diagnostics trex`, then commit docs/instruments/<instrument>/figures/
 docs-diagnostics = { cmd = "python -m mcdgs.diagnostics.docs", env = { MPLBACKEND = "Agg" } }
 

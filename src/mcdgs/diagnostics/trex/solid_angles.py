@@ -264,8 +264,8 @@ def pixel_intensity(binned: sc.DataArray) -> sc.DataArray:
     Returns
     -------
     :
-        The intensity of each pixel that was hit, in n/s, with its variance, along
-        ``pixel_id``, in the order of the pixel numbers, with the coordinates ``solid_angle``, in sr, from
+        The intensity of each pixel that was hit, in n/s, with its variance, along ``pixel_id``, in
+        the order of the pixel numbers, with the coordinates ``solid_angle``, in sr, from
         :func:`.pixel_solid_angle`, and ``two_theta``, from :func:`horizontal_angle`.
     """
     pixels = binned.bins.sum()
@@ -306,8 +306,9 @@ def plot_pixel_intensity(
 ) -> Figure:
     """Draw the intensity of each pixel against its number, with its solid angle over it.
 
-    Each pixel has an error bar of one standard deviation, from its variance. The solid angle is times the factor of :func:`intensity_per_solid_angle`. The intensity
-    axis ends at the highest pixel beyond the direct beam, as in :func:`plot_detector_image`.
+    Each pixel has an error bar of one standard deviation, from its variance. The solid angle is
+    times the factor of :func:`intensity_per_solid_angle`. The intensity axis ends at the highest
+    pixel beyond the direct beam, as in :func:`plot_detector_image`.
 
     Parameters
     ----------

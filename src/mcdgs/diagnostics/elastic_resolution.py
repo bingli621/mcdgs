@@ -406,13 +406,14 @@ def q_e_maps(
     Every sub-pulse has the same bins, so that all the maps span the same range: in E those of
     :func:`energy_spectra`, wide enough for the arrival window of the highest Ei, and in |Q|
     from 0 to the largest |Q| the detector reaches, at the largest 2θ and the highest Ei; or
-    narrower, to ``energy_limit`` and ``q_limit``, where the sub-pulses span many times the
-    range of interest, as on LET. Each neutron is divided by its kf/ki, :func:`.kf_over_ki`,
-    which the cross section holds on top of S(Q, E): it is 1 at E = 0, above 1 where the neutron
-    gains energy and below where it loses it. In each bin, the fraction of the incident neutrons of the sub-pulse scattered into it is
-    then divided by its coverage from :func:`.q_e_coverage`: the solid angle of every pixel times
-    the length in E of its trajectory inside the bin. That is S(Q, E) per steradian and per meV,
-    whatever the part of the detector that sees the bin: the normalization of MDNorm, in |Q|.
+    narrower, to ``energy_limit`` and ``q_limit``, where the sub-pulses span many times the range of
+    interest, as on LET. Each neutron is divided by its kf/ki, :func:`.kf_over_ki`, which the cross
+    section holds on top of S(Q, E): it is 1 at E = 0, above 1 where the neutron gains energy and
+    below where it loses it. In each bin, the fraction of the incident neutrons of the sub-pulse
+    scattered into it is then divided by its coverage from :func:`.q_e_coverage`: the solid angle of
+    every pixel times the length in E of its trajectory inside the bin. That is S(Q, E) per
+    steradian and per meV, whatever the part of the detector that sees the bin: the normalization of
+    MDNorm, in |Q|.
 
     Parameters
     ----------
@@ -488,9 +489,10 @@ def plot_q_e_maps(
 
     Every map spans the same range of |Q| and E, that of the bins of :func:`q_e_maps`, and they
     share one linear color scale, turbo, from 0 to the ``percentile`` percentile of the bins with
-    neutrons, of all the maps. A bin the sub-pulse reaches has the color of its value, the bottom of the scale if it is empty; a bin it cannot
-    reach, NaN in :func:`q_e_maps`, is white. So the colored area of each map is its coverage:
-    its arrival window between the smallest and the largest 2θ of the pixels.
+    neutrons, of all the maps. A bin the sub-pulse reaches has the color of its value, the bottom of
+    the scale if it is empty; a bin it cannot reach, NaN in :func:`q_e_maps`, is white. So the
+    colored area of each map is its coverage: its arrival window between the smallest and the
+    largest 2θ of the pixels.
 
     Parameters
     ----------

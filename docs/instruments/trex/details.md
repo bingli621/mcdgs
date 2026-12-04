@@ -7,9 +7,9 @@ are a beamstop and a banana detector (see [Detectors](#detectors)). There are no
 collimators yet.
 `sample_pos` is on the beam axis, 163.8 m along it from the origin.
 
-[T-Rex](index.md) shows the whole model as McStas draws it, and [Source](source.md),
-[Extraction guides](extraction.md), [Bender](bender-scan.md), [Beam monitor](beam-monitor.md),
-[Guide transmission](guides.md) and [Choppers](choppers.md) show what the model gives so far.
+[T-Rex](index.md) shows the whole model as McStas draws it, and the pages from
+[Source](source.md) to [Powder magnon (long wavelength)](powder-magnon-long.md) show what the model
+gives.
 [Instrument layout](#instrument-layout) lists every component with its position. The code is in
 [`mcdgs.instruments.trex`](../../reference/trex.md).
 

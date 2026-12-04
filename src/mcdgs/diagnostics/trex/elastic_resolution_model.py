@@ -64,12 +64,13 @@ angle 2θ flies further by
     δpath = x (1 - cos 2θ) - y sin 2θ,
 
 which the reduction, which puts every neutron at the center, reads as a time ``δpath / v0`` and an
-error ``δE = 2 Ei δpath / L2``. This is the ``ΔL`` term of eq. (3) of Lechner (2000), as eq. (20)
-of Gaspar (2007) gives it for a rectangle, at ``Ei = Ef``. For the cylinder of radius ``r`` of T-Rex, :func:`sample_path_density` uses that
-``δpath`` is the projection of a uniform disk onto a vector of length ``2 sin θ``: a semicircle of
-radius ``2 r |sin θ|``. It averages it over the 2θ of the detector, evenly per degree: vanadium
-scatters the same into every direction, and the pixels of the banana are of equal angle. Out of the
-horizontal plane, the detector spans 25° below to 15° above the beam; that is left out.
+error ``δE = 2 Ei δpath / L2``. This is the ``ΔL`` term of eq. (3) of Lechner (2000), as eq. (20) of
+Gaspar (2007) gives it for a rectangle, at ``Ei = Ef``. For the cylinder of radius ``r`` of T-Rex,
+:func:`sample_path_density` uses that ``δpath`` is the projection of a uniform disk onto a vector of
+length ``2 sin θ``: a semicircle of radius ``2 r |sin θ|``. It averages it over the 2θ of the
+detector, evenly per degree: vanadium scatters the same into every direction, and the pixels of the
+banana are of equal angle. Out of the horizontal plane, the detector spans 25° below to 15° above
+the beam; that is left out.
 
 **4. The detector.** The banana of the simulation has no depth and lists the exact time of each
 neutron, so it adds nothing. A real detector adds its thickness to ``ΔL`` in eq. (3) of Lechner
@@ -475,8 +476,8 @@ def sample_path_spread(radius: float, two_theta_ranges: tuple[tuple[float, float
 
     On the elastic line, eq. (20) is ``v Δt_s = sqrt(c² sin² 2θ + d² (1 - cos 2θ)²)``, for a
     rectangle of half-width ``c`` across the beam and half-thickness ``d`` along it, which Gaspar
-    calls ``a``, here kept for the arc of a slit. For the cylinder, both are its ``radius``. It is averaged over ``two_theta_ranges`` as a root mean
-    square, evenly per degree.
+    calls ``a``, here kept for the arc of a slit. For the cylinder, both are its ``radius``. It is
+    averaged over ``two_theta_ranges`` as a root mean square, evenly per degree.
 
     Parameters
     ----------

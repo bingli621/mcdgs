@@ -5,9 +5,9 @@ detector after it. Its control parameters are those of :class:`.LET`. It has one
 wavelength monitor that LET does not: ``source_monitor``, at the entrance of the shutter, from
 :func:`.source.shutter_monitor`. At ``sample_pos`` it reads the two monitors of LET there
 (:func:`.monitors.sample_monitors`): ``sample_monitor``, the time and wavelength map, and
-``sample_psd``, where the neutrons cross the sample position: :func:`.read_xy_map` reads its map from the
-McStas run and :func:`.plot_xy_map` draws it. tof has no x and y, so the map is that of McStas
-alone.
+``sample_psd``, where the neutrons cross the sample position: :func:`.read_xy_map` reads its map
+from the McStas run and :func:`.plot_xy_map` draws it. tof has no x and y, so the map is that of
+McStas alone.
 
 tof has no guides: every neutron its choppers let through reaches the sample. As at the source,
 its counts are scaled at ``source_monitor``, to the total of McStas there, where both see the

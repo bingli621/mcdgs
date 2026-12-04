@@ -4,7 +4,7 @@ from itertools import pairwise
 import pytest
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components import NXdisk_chopper, Polygon_ESS_butterfly
+from mcdgs.core.components import Polygon_ESS_butterfly
 from mcdgs.core.components.source import L_MAX, L_MIN
 from mcdgs.instruments import CSPEC
 from mcdgs.instruments.cspec import detectors, monitors
@@ -295,7 +295,3 @@ def test_the_running_conditions_name_the_frequencies():
     assert cspec.running_conditions() == (
         "CSPEC · λ0 = 3 Å · PS 84/84 Hz · RRM 56 Hz · MC 168/168 Hz"
     )
-
-
-def test_every_chopper_is_a_disk_chopper():
-    assert all(isinstance(c, NXdisk_chopper) for c in CSPEC().choppers.values())

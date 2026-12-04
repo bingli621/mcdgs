@@ -3,8 +3,9 @@
 :class:`CSPECPowderMagnon` is :class:`.CSPEC` with the powder of :func:`.powder_magnon` on
 ``sample_pos``, and the detector panels, as
 :mod:`.diagnostics.cspec.elastic_resolution_incoherent_short` has its vanadium: the same
-cylinder, the same choppers, so the same 14 sub-pulses, each with its own incident energy. It follows :mod:`.diagnostics.trex.powder_magnon_middle`, with a magnon in reach of
-the sub-pulses of CSPEC, which have about a third of the Ei of those of T-Rex: the same cell of
+cylinder, the same choppers, so the same 14 sub-pulses, each with its own incident energy. It
+follows :mod:`.diagnostics.trex.powder_magnon_middle`, with a magnon in reach of the sub-pulses of
+CSPEC, which have about a third of the Ei of those of T-Rex: the same cell of
 :data:`.MAGNON_A`, so the same zone centers in |Q|, with a gap of ``MAGNON_GAP`` and a top of
 ``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``, far narrower than the resolution of CSPEC. The
 powder scatters once, within ``d_phi`` of the horizontal plane: the height of the window of
@@ -15,11 +16,11 @@ powder scatters once, within ``d_phi`` of the horizontal plane: the height of th
 the source to ``sample_pos``, then from the beam there through the powder to the detector, into
 the folders of :func:`run_names`.
 
-The reduction is that of the vanadium
-(:func:`.elastic_resolution_incoherent_short.reduce_runs`): the sub-pulses at ``mc_monitor``, every pixel of the panels, the neutrons of each sub-pulse normalized
-by the solid angle of their pixel and by its flux, and :func:`.q_e_maps`, S(Q, E) normalized by
-the coverage of each bin. :func:`.plot_magnon_maps` draws the 14 maps in one figure, over
-their whole arrival windows, energy gain and energy loss, on a color scale up to the
+The reduction is that of the vanadium (:func:`.elastic_resolution_incoherent_short.reduce_runs`):
+the sub-pulses at ``mc_monitor``, every pixel of the panels, the neutrons of each sub-pulse
+normalized by the solid angle of their pixel and by its flux, and :func:`.q_e_maps`, S(Q, E)
+normalized by the coverage of each bin. :func:`.plot_magnon_maps` draws the 14 maps in one figure,
+over their whole arrival windows, energy gain and energy loss, on a color scale up to the
 ``MAP_PERCENTILE`` percentile of the bins, with the edges of the band of the model,
 :func:`.magnon_band`, over them. :func:`.plot_time_distance` draws the time-distance diagram of
 tof from ``TIME_DISTANCE_MONITOR``, ``mc_monitor``, to the detector, where the powder spreads the

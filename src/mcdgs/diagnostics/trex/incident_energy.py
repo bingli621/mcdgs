@@ -8,10 +8,10 @@ The beamstop monitor is ``BEAMSTOP_DISTANCE`` after the sample in space, but bef
 order: it counts the direct beam as if there were no sample. So both monitors see the same
 sub-pulses, the beamstop monitor later by the flight over the distance between them.
 
-As in :mod:`.diagnostics.trex.neutrons_on_sample`, tof's counts are scaled at the source monitor, to the
-total of McStas there. A transmission on top of that scale stands for what the guides take out of
-the beam, which tof does not model: by default, it is tuned so that tof has the total of McStas at
-the pre-sample monitor, and the same factor holds at the beamstop monitor.
+As in :mod:`.diagnostics.trex.neutrons_on_sample`, tof's counts are scaled at the source monitor, to
+the total of McStas there. A transmission on top of that scale stands for what the guides take out
+of the beam, which tof does not model: by default, it is tuned so that tof has the total of McStas
+at the pre-sample monitor, and the same factor holds at the beamstop monitor.
 
 The incident energy of each sub-pulse follows from its flight between the monitors, and also
 from its flight from the source to the pre-sample monitor alone, leaving the source at

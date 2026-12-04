@@ -15,7 +15,7 @@ from mcdgs.samples import aluminum, la2ni7, lead
 
 DOCS = Path(__file__).resolve().parents[2] / "docs" / "instruments"
 
-# each instrument with its parameters file and the folder of its pages, if it has them yet
+# each instrument with its parameters file and the folder of its pages
 CASES = [
     pytest.param(TRex, trex.PARAMS_FILE, "trex", id="TRex"),
     pytest.param(CSPEC, cspec.PARAMS_FILE, "cspec", id="CSPEC"),
@@ -65,8 +65,6 @@ def test_params_yaml_is_the_default_instrument_saved(cls, params_file, _):
 def test_the_instr_file_of_the_docs_matches_the_default_model(cls, _, folder, tmp_path):
     # the files of the documentation are committed: if this fails, run
     # `pixi run docs-diagnostics` and commit what it changes
-    if folder is None:
-        pytest.skip(f"{cls.name} has no pages yet")
     instrument = cls()
     build_mcstas(instrument, input_path=tmp_path).write_full_instrument()
     fresh = (tmp_path / f"{instrument.name}.instr").read_text()

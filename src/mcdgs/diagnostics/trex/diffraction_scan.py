@@ -6,8 +6,8 @@
 through the horizontal plane of the instrument, so every angle sees more of it.
 
 :func:`simulate` runs only the part from ``sample_pos`` to the detector, once per angle of
-``OMEGAS``, from the beam file of :mod:`.diagnostics.trex.diffraction`: the beam before the sample does
-not depend on the crystal. The crystal repeats each neutron that reaches it ``SCAN_SPLIT``
+``OMEGAS``, from the beam file of :mod:`.diagnostics.trex.diffraction`: the beam before the sample
+does not depend on the crystal. The crystal repeats each neutron that reaches it ``SCAN_SPLIT``
 times, fewer than in :mod:`.diagnostics.trex.diffraction`, since every angle lists its own neutrons.
 
 :func:`reduce_angles` reduces each angle with :func:`.diffraction_scan.reduce_scan`, as

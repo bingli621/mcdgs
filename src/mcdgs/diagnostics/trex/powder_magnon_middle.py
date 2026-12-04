@@ -19,17 +19,17 @@ folder of the workspace, :func:`sqw_path`, then runs each mode in two parts, wit
 :class:`.Simulation`, as the vanadium does: from the source to ``sample_pos``, then from the beam
 there through the powder to the detector, into the folders of :func:`run_names`.
 
-The reduction is that of the vanadium
-(:func:`.elastic_resolution_incoherent_short.reduce_runs`), but with every pixel, also those
-close to the beam, which hold the low |Q| of the magnon: the sub-pulses, the neutrons of each
-sub-pulse normalized by the solid angle of their pixel and by its flux, and :func:`.q_e_maps`,
-S(Q, E) normalized by the coverage of each bin. :func:`.plot_magnon_maps` draws the 15 maps in
-one figure, over their whole arrival windows, energy gain and energy loss, with the edges of the
-band of the model, :func:`.magnon_band`, over them. The direct beam that passes the beamstop
-lands in a few bins at E = 0 and the smallest |Q|, far brighter than the magnon, so the color
-scale stops at the ``MAP_PERCENTILE`` percentile of the bins, below them. :func:`.plot_time_distance` draws the time-distance
-diagram of tof from ``TIME_DISTANCE_MONITOR``, ``pre_sample_monitor``, to the detector, where the
-powder spreads the arrival times of each sub-pulse over the energy gain and the energy loss.
+The reduction is that of the vanadium (:func:`.elastic_resolution_incoherent_short.reduce_runs`),
+but with every pixel, also those close to the beam, which hold the low |Q| of the magnon: the
+sub-pulses, the neutrons of each sub-pulse normalized by the solid angle of their pixel and by its
+flux, and :func:`.q_e_maps`, S(Q, E) normalized by the coverage of each bin.
+:func:`.plot_magnon_maps` draws the 15 maps in one figure, over their whole arrival windows, energy
+gain and energy loss, with the edges of the band of the model, :func:`.magnon_band`, over them. The
+direct beam that passes the beamstop lands in a few bins at E = 0 and the smallest |Q|, far brighter
+than the magnon, so the color scale stops at the ``MAP_PERCENTILE`` percentile of the bins, below
+them. :func:`.plot_time_distance` draws the time-distance diagram of tof from
+``TIME_DISTANCE_MONITOR``, ``pre_sample_monitor``, to the detector, where the powder spreads the
+arrival times of each sub-pulse over the energy gain and the energy loss.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::

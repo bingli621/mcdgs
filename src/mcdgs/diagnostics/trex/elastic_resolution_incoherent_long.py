@@ -1,14 +1,14 @@
 """The elastic resolution of T-Rex at a long wavelength, from vanadium: ``lambda0`` of 3 Å.
 
 :mod:`.diagnostics.trex.elastic_resolution_incoherent_short` at ``LAMBDA0`` instead of its 1 Å:
-the same instrument, :class:`.TRexElasticResolution` with the vanadium cylinder, the beamstop
-and the banana detector, the same modes of ``MODES``, the same two runs split at ``sample_pos``
-in each mode, and the same reduction, fits, analytic model and figures, into the folders and
-files of ``NAME``. Two parameters change: ``lambda0``, to which the choppers are phased and
-whose band the source simulates, and ``bender_in``, so the beam goes through the bender and the
-cold guide 4b instead of the thermal guide 4a. The sub-pulses have about a ninth of the Ei of those at 1 Å, and their
-elastic lines are down to about 0.1 meV wide in RR, a couple of the 0.05 meV bins at 1 Å, so the
-spectra and the S(Q, E) maps are binned in E by ``ENERGY_STEP``, a tenth of those.
+the same instrument, :class:`.TRexElasticResolution` with the vanadium cylinder, the beamstop and
+the banana detector, the same modes of ``MODES``, the same two runs split at ``sample_pos`` in each
+mode, and the same reduction, fits, analytic model and figures, into the folders and files of
+``NAME``. Two parameters change: ``lambda0``, to which the choppers are phased and whose band the
+source simulates, and ``bender_in``, so the beam goes through the bender and the cold guide 4b
+instead of the thermal guide 4a. The sub-pulses have about a ninth of the Ei of those at 1 Å, and
+their elastic lines are down to about 0.1 meV wide in RR, a couple of the 0.05 meV bins at 1 Å, so
+the spectra and the S(Q, E) maps are binned in E by ``ENERGY_STEP``, a tenth of those.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::

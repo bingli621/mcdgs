@@ -19,8 +19,12 @@ chopper from.
 
 ::: mcdgs.core.components.crystal
 
+::: mcdgs.core.components.powder
+
 ::: mcdgs.core.components.phonon
 
 ::: mcdgs.core.components.incoherent
+
+::: mcdgs.core.components.sqw
 
 ::: mcdgs.core.components.misc

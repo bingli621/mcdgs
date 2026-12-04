@@ -9,7 +9,8 @@
 - ``let_acceptance_de_1.1.png``: the same over the band of LET_vanad.instr, ``de`` = ``FILE_DE``.
 
 The pulse of the diagram runs from 0 to ``EMISSION_TIME``, by when the moderator has emitted
-99.9 % of its neutrons: the moderator of LET has no pulse length, its pulse tails off over ms. It needs only mcdgs and scippneutron. Run the module for them::
+99.9 % of its neutrons: the moderator of LET has no pulse length, its pulse tails off over ms. It
+needs only mcdgs and scippneutron. Run the module for them::
 
     pixi run python -m mcdgs.diagnostics.let.choppers --out docs/instruments/let/figures/choppers
 """

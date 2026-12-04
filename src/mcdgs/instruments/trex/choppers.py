@@ -15,10 +15,10 @@ way around. Both disks of a pair always take the same slit. Rather than shift th
 the disks stay as they are and turn later, by the angle from the slit to the beam, which is the
 same. The narrow slits are centered on ``beam_angle``, so ``"RR"`` turns them by 0.
 
-Each disk has a beam window as wide as the exit of the guide in front of it, on the source
-side, which the instrument gives :func:`chopper`: the beam that reaches the disk. NXdisk_chopper hangs the window from the height of the
-rim at its edges, so the slit height holds across the whole beam, and no neutron passes the
-corners of the window outside the disk unchopped.
+Each disk has a beam window as wide as the exit of the guide in front of it, on the source side,
+which the instrument gives :func:`chopper`: the beam that reaches the disk. NXdisk_chopper hangs the
+window from the height of the rim at its edges, so the slit height holds across the whole beam, and
+no neutron passes the corners of the window outside the disk unchopped.
 
 The flight path to a disk is its distance from the moderator along the beam axis: the position
 of its gap in the Table of Optics plus the disk's place in the gap. The path through the bender

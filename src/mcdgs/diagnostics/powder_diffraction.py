@@ -348,10 +348,11 @@ def plot_detector_views(
     ``radius · π / 180``, is high, so that near the beam, where a Bragg cone crosses the
     cylinder of the detector in a circle of radius ``radius · 2θ``, the ring is round.
 
-    θ runs from high to low, left to right. All the panels share the axes and one log color scale, in turbo, with the bins without a
-    neutron or a pixel in white. Its bottom is ``log_decades`` below the highest bin of any
-    sub-pulse past the direct beam, ``|θ| > direct_beam_theta``, and its top ``headroom`` times
-    that bin: the direct beam past the beamstop takes the color of the top. The bins are written under the title, as
+    θ runs from high to low, left to right. All the panels share the axes and one log color scale,
+    in turbo, with the bins without a neutron or a pixel in white. Its bottom is ``log_decades``
+    below the highest bin of any sub-pulse past the direct beam, ``|θ| > direct_beam_theta``, and
+    its top ``headroom`` times that bin: the direct beam past the beamstop takes the color of the
+    top. The bins are written under the title, as
     :func:`.bins_title`.
 
     Parameters

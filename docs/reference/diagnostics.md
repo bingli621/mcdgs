@@ -108,6 +108,10 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.trex.elastic_resolution_model
 
+::: mcdgs.diagnostics.trex.elastic_resolution_wavelengths
+
+::: mcdgs.diagnostics.trex.solid_angles
+
 ::: mcdgs.diagnostics.trex.diffraction
 
 ::: mcdgs.diagnostics.trex.diffraction_scan

@@ -235,9 +235,9 @@ def build_tof(
     ------
     ValueError
         If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
-        ``Commodus_I3``, or more than one; if a chopper is parked; if the components of the detector are not all as far
-        from the sample, or not relative to a component after the source; or if a file of an
-        ``Isotropic_Sqw`` is not an S(q, w) or a powder file.
+        ``Commodus_I3``, or more than one; if a chopper is parked; if the components of the detector
+        are not all as far from the sample, or not relative to a component after the source; or if a
+        file of an ``Isotropic_Sqw`` is not an S(q, w) or a powder file.
     """
     source, after_source = beamline(instrument)
     distances = {name: distance for name, _, distance in after_source}

@@ -396,9 +396,9 @@ def plot_lines(
 def plot_maps(maps: list[sc.DataArray], title: str, percentile: float = MAP_PERCENTILE) -> Figure:
     """Draw the S(Q, E) map of each sub-pulse on its own panel, with its own color scale.
 
-    Each map has the bins of :func:`subpulse_maps`, all over the same range, turbo from 0 to the ``percentile``
-    percentile of its bins with neutrons; a bin its sub-pulse cannot reach is white. The highest
-    Ei comes first.
+    Each map has the bins of :func:`subpulse_maps`, all over the same range, turbo from 0 to the
+    ``percentile`` percentile of its bins with neutrons; a bin its sub-pulse cannot reach is white.
+    The highest Ei comes first.
 
     Parameters
     ----------

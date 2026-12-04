@@ -12,9 +12,9 @@ def al2o3(**params: Any) -> PowderN:
 
     The vanadium cylinder of :func:`vanadium`: 20 mm across and 10 mm high. The structure is
     Al2O3.cif, the cell and the atoms of the header of McStas's Al2O3_sapphire.lau, from which
-    McStas computes every reflection with cif2hkl, and the cell and the cross-sections per cell:
-    Vc 254.52 Å³, sigma_abs 2.775 barns and sigma_inc 0.113 barns. They are left at 0 here, so
-    McStas takes them from there: giving them would override them. The lines are ideal (no width) and each
+    McStas computes every reflection with cif2hkl, and the cell and the cross-sections per cell: Vc
+    254.52 Å³, sigma_abs 2.775 barns and sigma_inc 0.113 barns. They are left at 0 here, so McStas
+    takes them from there: giving them would override them. The lines are ideal (no width) and each
     neutron scatters once at most.
 
     No focusing is set: it depends on the instrument. Give the vertical range of the detector

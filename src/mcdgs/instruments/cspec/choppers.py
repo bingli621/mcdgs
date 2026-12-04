@@ -280,10 +280,10 @@ def chopper(name: str, upstream_guide: Guide_gravity | None) -> tuple[NXdisk_cho
     Returns
     -------
     :
-        A new chopper, relative to the arm of its gap, with its frequency, delay and park
-        angle given by the instrument parameters ``nu_<name>``, ``delay_<name>`` and
-        ``park_<name>``, and a beam window of ``upstream_guide.w2``, or 0 without a guide; and the disk's flight path from the
-        moderator, in m, which the chopper does not know.
+        A new chopper, relative to the arm of its gap, with its frequency, delay and park angle
+        given by the instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and
+        a beam window of ``upstream_guide.w2``, or 0 without a guide; and the disk's flight path
+        from the moderator, in m, which the chopper does not know.
     """
     disk = DISKS[name]
     nx_chopper = NXdisk_chopper(
