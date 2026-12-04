@@ -2,7 +2,13 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.diagnostics.elastic_resolution import q_e_maps, scattered_fractions
+from mcdgs.diagnostics.elastic_resolution import (
+    FWHM_PER_SIGMA,
+    fit_elastic_lines,
+    gaussian,
+    q_e_maps,
+    scattered_fractions,
+)
 
 
 def test_each_neutron_is_its_fraction_of_the_beam_divided_by_kf_over_ki():
@@ -65,3 +71,34 @@ def test_the_maps_span_the_limits_when_given_and_the_reach_of_the_highest_ei_whe
     assert (energy[0], energy[-1]) == pytest.approx((-3.0, 3.0))
     assert (q[0], q[-1]) == pytest.approx((0.0, 2.0))
     assert limited.sizes == {"subpulse": 1, "energy_transfer": 12, "Q": 4}
+
+
+def _gaussian_spectra(step: float, fwhm: float = 0.2) -> sc.DataArray:
+    """One sub-pulse at Ei = 10 meV with a Gaussian elastic line of ``fwhm``, on bins of ``step``."""
+    edges = np.arange(-2.0, 2.0 + step / 2, step)
+    centers = (edges[:-1] + edges[1:]) / 2
+    values = gaussian(centers, 1.0, 0.0, fwhm / FWHM_PER_SIGMA)[np.newaxis, :]
+    return sc.DataArray(
+        sc.array(
+            dims=["subpulse", "energy_transfer"],
+            values=values,
+            variances=(0.01 * values + 1e-6) ** 2,
+            unit="1/(sr*meV)",
+        ),
+        coords={
+            "energy_transfer": sc.array(dims=["energy_transfer"], values=edges, unit="meV"),
+            "incident_energy": sc.array(dims=["subpulse"], values=[10.0], unit="meV"),
+            "incident_wavelength": sc.array(dims=["subpulse"], values=[2.86], unit="Å"),
+        },
+    )
+
+
+def test_a_line_on_fine_bins_is_fitted_to_its_width():
+    lines = fit_elastic_lines(_gaussian_spectra(step=0.01))
+    assert lines["fwhm"].values[0] == pytest.approx(0.2, rel=0.01)
+    assert lines["center"].values[0] == pytest.approx(10.0, abs=0.001)  # Ef = Ei at E = 0
+
+
+def test_a_line_within_one_bin_says_to_bin_finer():
+    with pytest.raises(ValueError, match="bin the energy transfer finer than 0.5 meV"):
+        fit_elastic_lines(_gaussian_spectra(step=0.5))

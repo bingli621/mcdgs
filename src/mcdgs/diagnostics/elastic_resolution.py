@@ -43,6 +43,8 @@ FWHM_PER_SIGMA = 2 * np.sqrt(2 * np.log(2))  # the full width at half maximum of
 # the Gaussian is fitted to the bins of at least this fraction of the highest one: further out,
 # a bin holds few neutrons, and the variance of their weights is no error for it
 FIT_FRACTION = 0.2
+# a fit needs more bins than the three parameters of the Gaussian, for its χ² per degree of freedom
+MIN_FIT_BINS = 4
 SHIFT = 0.4  # each sub-pulse is lifted above the one below by this much of the highest bin
 FONT_SIZE = 14  # pt, of every text of the figure
 MAP_Q_STEP = 0.05  # 1/Å, the bin width in |Q| of the S(Q,E) maps; in E, ENERGY_STEP
@@ -213,6 +215,12 @@ def fit_elastic_lines(spectra: sc.DataArray, fit_fraction: float = FIT_FRACTION)
         ``intensity``, the spectrum summed over the energy transfer, per incident neutron and per
         steradian, and ``reduced_chi2``, the χ² of the fit per degree of freedom. The coordinates
         are those of ``spectra`` along ``subpulse``.
+
+    Raises
+    ------
+    ValueError
+        If the core of a line has fewer than ``MIN_FIT_BINS`` bins: the bins of the energy
+        transfer are too wide for the line, as 0.05 meV bins for the lines of 0.02 meV at 8 Å.
     """
     spectra = spectra.transpose(["subpulse", "energy_transfer"])
     edges = spectra.coords["energy_transfer"].to(unit="meV")
@@ -221,8 +229,15 @@ def fit_elastic_lines(spectra: sc.DataArray, fit_fraction: float = FIT_FRACTION)
     names = ("height", "center", "sigma")
     found: dict[str, list[float]] = {f"{name}{part}": [] for name in names for part in ("", "_var")}
     chi2 = []
-    for values, variances, ei in zip(spectra.values, spectra.variances, energies):
+    for i, (values, variances, ei) in enumerate(zip(spectra.values, spectra.variances, energies)):
         core = (values >= fit_fraction * values.max()) & (variances > 0)
+        if core.sum() < MIN_FIT_BINS:
+            step = (edges[1] - edges[0]).value
+            raise ValueError(
+                f"the elastic line of sub-pulse {i}, at Ei = {ei:.3g} meV, has {core.sum()} bins "
+                f"of at least {fit_fraction} of its highest, fewer than the {MIN_FIT_BINS} its "
+                f"fit needs: bin the energy transfer finer than {step:.3g} meV"
+            )
         x, y, error = ei - transfer[core], values[core], np.sqrt(variances[core])
         mean = np.average(x, weights=y)
         start = (y.max(), mean, np.sqrt(np.average((x - mean) ** 2, weights=y)))
