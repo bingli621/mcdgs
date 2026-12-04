@@ -25,6 +25,8 @@ The sub-pulses are a data array along ``subpulse``, with their flux and the coor
 :func:`.sample_runs.subpulse_timing` gives them for T-Rex.
 """
 
+import warnings
+
 import matplotlib.pyplot as plt
 import numpy as np
 import scipp as sc
@@ -200,6 +202,10 @@ def fit_elastic_lines(spectra: sc.DataArray, fit_fraction: float = FIT_FRACTION)
     ``fit_fraction`` of the highest. The tails of the lines are not Gaussian, and a bin there
     holds few neutrons, some with tiny weights, whose variance is no error for the bin.
 
+    A line too noisy for a Gaussian, from a sub-pulse with too few neutrons, is not fitted: its
+    values are NaN, and a warning names it. The weakest sub-pulses, at the edges of the openings
+    of the choppers, are such lines at long wavelengths, where the source has few neutrons.
+
     Parameters
     ----------
     spectra:
@@ -214,7 +220,8 @@ def fit_elastic_lines(spectra: sc.DataArray, fit_fraction: float = FIT_FRACTION)
         ``sigma`` and ``fwhm``, ``FWHM_PER_SIGMA`` times ``sigma``, in meV, and ``height``; and
         ``intensity``, the spectrum summed over the energy transfer, per incident neutron and per
         steradian, and ``reduced_chi2``, the χ² of the fit per degree of freedom. The coordinates
-        are those of ``spectra`` along ``subpulse``.
+        are those of ``spectra`` along ``subpulse``. A line not fitted has NaN values and
+        variances, and NaN ``reduced_chi2``.
 
     Raises
     ------
@@ -241,7 +248,19 @@ def fit_elastic_lines(spectra: sc.DataArray, fit_fraction: float = FIT_FRACTION)
         x, y, error = ei - transfer[core], values[core], np.sqrt(variances[core])
         mean = np.average(x, weights=y)
         start = (y.max(), mean, np.sqrt(np.average((x - mean) ** 2, weights=y)))
-        best, covariance = curve_fit(gaussian, x, y, p0=start, sigma=error, absolute_sigma=True)
+        try:
+            best, covariance = curve_fit(gaussian, x, y, p0=start, sigma=error, absolute_sigma=True)
+        except RuntimeError:  # the fit does not converge: noise, not a line
+            warnings.warn(
+                f"the elastic line of sub-pulse {i}, at Ei = {ei:.3g} meV, is too noisy for a "
+                "Gaussian: too few neutrons; it is not fitted, its values are NaN",
+                stacklevel=2,
+            )
+            for name in names:
+                found[name].append(np.nan)
+                found[f"{name}_var"].append(np.nan)
+            chi2.append(np.nan)
+            continue
         best[2] = abs(best[2])  # the sign of sigma does not matter
         for name, value, variance in zip(names, best, np.diag(covariance)):
             found[name].append(float(value))
@@ -280,7 +299,7 @@ def lines_table(lines: sc.Dataset) -> str:
     :
         One row per sub-pulse: its λi and Ei, the center Ef, σ and FWHM of its Gaussian with
         their errors, the FWHM as a fraction of Ei, the χ² of the fit per degree of freedom, and
-        the intensity of its spectrum.
+        the intensity of its spectrum. A line not fitted reads "not fitted" in place of its fit.
     """
 
     def with_error(line: sc.DataArray, i: int, digits: int) -> str:
@@ -291,16 +310,22 @@ def lines_table(lines: sc.Dataset) -> str:
     wavelengths = lines.coords["incident_wavelength"].to(unit="Å").values
     for i, (wavelength, ei) in enumerate(zip(wavelengths, energies)):
         fwhm = lines["fwhm"].values[i]
-        rows.append(
-            [
-                f"{i}",
-                f"{wavelength:.3f} Å",
-                f"{ei:.2f} meV",
+        if np.isnan(fwhm):
+            fit = ["not fitted"] * 5
+        else:
+            fit = [
                 with_error(lines["center"], i, 3),
                 with_error(lines["sigma"], i, 3),
                 with_error(lines["fwhm"], i, 3),
                 f"{100 * fwhm / ei:.2f} %",
                 f"{lines['reduced_chi2'].values[i]:.1f}",
+            ]
+        rows.append(
+            [
+                f"{i}",
+                f"{wavelength:.3f} Å",
+                f"{ei:.2f} meV",
+                *fit,
                 f"{lines['intensity'].values[i]:.3e}",
             ]
         )
@@ -386,8 +411,13 @@ def plot_spectra(
             # E = Ei - Ef: the Gaussian of Ef, centered at Ei - center in E
             ax.plot(dense, gaussian(dense, height, ei - center, sigma) + lift, color=color, lw=1.0)
             fwhm = lines["fwhm"].values[i]
+            width = (
+                "not fitted"
+                if np.isnan(fwhm)
+                else f"FWHM = {fwhm:.2f} meV = {100 * fwhm / ei:.1f} % of Ei"
+            )
             ax.annotate(
-                f"{i}: Ei = {ei:.1f} meV, FWHM = {fwhm:.2f} meV = {100 * fwhm / ei:.1f} % of Ei",
+                f"{i}: Ei = {ei:.1f} meV, {width}",
                 (window[0] * highest, lift),
                 xytext=(4, 5),
                 textcoords="offset points",
