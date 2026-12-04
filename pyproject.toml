@@ -114,3 +114,4 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "ANN"]
 "scripts/**" = ["D", "ANN"]
+"notebooks/**" = ["D", "ANN"]
