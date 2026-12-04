@@ -28,6 +28,7 @@ dependencies = [
 test = ["pytest>=9.2.0,<10", "pytest-cov>=7.1.0,<8"]
 
 [tool.pixi.workspace]
+requires-pixi = ">=0.85"  # older pixi cannot read the platform table below
 channels = ["conda-forge"]
 platforms = [{ name = "macos-arm64", subdir = "osx-arm64", macos = "14.0" }, "linux-64"]  # scipp 26 needs macOS 14
 
