@@ -86,7 +86,7 @@ source_monitor:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: time limits=[4.813507662104022e-05 0.00834813507662104] bins=166 lambda limits=[0.1 10.0] bins=198
+  options: time limits=[4.813507662104022e-05 0.013148135076621041] bins=262 lambda limits=[0.1 20.0] bins=398
   filename: source_monitor
   nowritefile: 0
   nexus_bins: 0

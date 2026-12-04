@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core.components.source import L_MAX, L_MIN
 from mcdgs.diagnostics.cspec.beam_monitor import define_instrument, intensity_near
 from mcdgs.instruments import CSPEC
+from mcdgs.instruments.cspec.sources import L_MAX, L_MIN
 
 
 def test_the_monitors_and_the_guides_are_where_they_are_in_cspec():

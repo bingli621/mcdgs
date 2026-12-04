@@ -5,12 +5,11 @@ import pytest
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import Polygon_ESS_butterfly
-from mcdgs.core.components.source import L_MAX, L_MIN
 from mcdgs.instruments import CSPEC
 from mcdgs.instruments.cspec import detectors, monitors
 from mcdgs.instruments.cspec.choppers import DISKS, chopper_timings
 from mcdgs.instruments.cspec.model import Params
-from mcdgs.instruments.cspec.sources import wavelength_band
+from mcdgs.instruments.cspec.sources import L_MAX, L_MIN, wavelength_band
 from mcdgs.samples import aluminum
 from mcdgs.tof import beamline
 

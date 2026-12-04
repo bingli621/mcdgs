@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import matplotlib.pyplot as plt
 import numpy as np
 
-from mcdgs.core.components.source import L_MAX, L_MIN
 from mcdgs.diagnostics.cspec import guides_diagnostics
 from mcdgs.instruments.cspec.choppers import DISKS
+from mcdgs.instruments.cspec.sources import L_MAX, L_MIN
 from mcdgs.mcstas import McStasScriptDiagnostics
 
 POINTS = [

@@ -220,4 +220,7 @@ def bins_from_limits(limits: tuple[float, float], bin_width: float) -> tuple[flo
     if bin_width <= 0 or stop <= start:
         raise ValueError(f"need a positive bin width and stop > start, not {bin_width}, {limits}")
     bins = math.ceil((stop - start) / bin_width - 1e-9)  # an exact multiple is not one more
-    return (start, start + bins * bin_width, bins)
+    axis_stop = start + bins * bin_width
+    if math.isclose(axis_stop, stop, rel_tol=1e-9):  # an exact multiple stops at the stop given
+        axis_stop = stop
+    return (start, axis_stop, bins)

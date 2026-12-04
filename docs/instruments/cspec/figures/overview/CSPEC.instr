@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: Python McStas Instrument Generator
-* Date: 15:55:32 on December 01, 2026
+* Date: 18:46:51 on December 04, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: Generated_instruments
 * 
@@ -133,7 +133,7 @@ COMPONENT source_monitor = Monitor_nD(
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "time limits=[4.813507662104022e-05 0.00834813507662104] bins=166 lambda limits=[0.1 10.0] bins=198", filename = "source_monitor",
+ options = "time limits=[4.813507662104022e-05 0.013148135076621041] bins=262 lambda limits=[0.1 20.0] bins=398", filename = "source_monitor",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 AT (-5.029695736993744e-06, 0.0, 1.8799388780356139) RELATIVE arm_iscs

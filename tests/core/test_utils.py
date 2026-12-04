@@ -63,6 +63,8 @@ def test_a_neutron_of_1_angstrom_flies_at_3956_m_per_s():
 
 def test_a_range_that_is_a_whole_number_of_bins_keeps_its_stop():
     assert bins_from_limits((0.1, 10.0), 0.02) == pytest.approx((0.1, 10.0, 495))
+    # exactly: 0.1 + 398 * 0.05 is 20.000000000000004 in floating point
+    assert bins_from_limits((0.1, 20.0), 0.05) == (0.1, 20.0, 398)
 
 
 def test_the_last_bin_reaches_past_the_stop_so_every_bin_has_the_width():
