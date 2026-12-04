@@ -70,6 +70,8 @@ mkdocstrings-python = ">=2.0.10,<3"
 # .cspec and .let): run by hand when the instrument changes, for every instrument or those named, as in
 # `pixi run docs-diagnostics trex`, then commit docs/instruments/<instrument>/figures/
 docs-diagnostics = { cmd = "python -m mcdgs.diagnostics.docs", env = { MPLBACKEND = "Agg" } }
+# JupyterLab at the root of the repo, its notebooks on the workspace of the root, wherever they are
+lab = { cmd = "jupyter lab --notebook-dir=$PIXI_PROJECT_ROOT", env = { MCDGS_WORKSPACE = "$PIXI_PROJECT_ROOT/mcdgs_workspace" } }
 
 [tool.pixi.environments]
 default = ["test", "mcstas"]  # test: pytest and pytest-cov, from [project.optional-dependencies]
