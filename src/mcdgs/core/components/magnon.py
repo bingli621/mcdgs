@@ -11,6 +11,7 @@ from numpy.typing import ArrayLike, NDArray
 from .base import Component
 
 ZEEMAN = 0.11590188615547234  # meV/T, g mu_B of the electron, as SpinWave_BCO's B2E
+BOLTZMANN = 1 / 11.605  # meV/K, as SpinWave_BCO's T2E
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's
@@ -167,6 +168,22 @@ class SpinWave_BCO(Component):
     focus_ah: float = 0
     verbose: int = 0
 
+    def _couplings(self, q: ArrayLike) -> tuple[NDArray[np.float64], ...]:
+        """Return ``J(q)``, ``J(0)``, ``J1(q)``, ``J1(0)``, and the field and diagonal split."""
+        qx, qy, qz = np.moveaxis(np.asarray(q, dtype=float), -1, 0)
+        a1, a2, a3 = self.a1, self.a2, self.a3
+        jq = 8 * self.j * np.cos(qx * a1 / 2) * np.cos(qy * a2 / 2) * np.cos(qz * a3 / 2)
+        j0 = np.full_like(jq, 8 * self.j)
+        diagonal = 2 * (self.j_110 + self.j_110_prime)
+        j1q = 2 * (
+            self.ja * np.cos(qx * a1) + self.jb * np.cos(qy * a2) + self.jc * np.cos(qz * a3)
+        ) + diagonal * np.cos(qx * a1) * np.cos(qy * a2)
+        j10 = np.full_like(jq, 2 * (self.ja + self.jb + self.jc) + diagonal)
+        split = ZEEMAN * self.B + 2 * self.S * (self.j_110 - self.j_110_prime) * np.sin(
+            qx * a1
+        ) * np.sin(qy * a2)
+        return jq, j0, j1q, j10, split
+
     def dispersion(self, q: ArrayLike, mode: int = 0) -> NDArray[np.float64]:
         """Return the energy of a branch at each wavevector, as McStas computes it.
 
@@ -185,22 +202,48 @@ class SpinWave_BCO(Component):
             The energies, in meV, with the shape of ``q`` but its last axis. A wavevector at
             which McStas would stop, with a negative energy or a negative square, is NaN.
         """
-        qx, qy, qz = np.moveaxis(np.asarray(q, dtype=float), -1, 0)
-        a1, a2, a3, s = self.a1, self.a2, self.a3, self.S
-        jq = 8 * self.j * np.cos(qx * a1 / 2) * np.cos(qy * a2 / 2) * np.cos(qz * a3 / 2)
-        j0 = 8 * self.j
-        diagonal = 2 * (self.j_110 + self.j_110_prime)
-        j1q = 2 * (
-            self.ja * np.cos(qx * a1) + self.jb * np.cos(qy * a2) + self.jc * np.cos(qz * a3)
-        ) + diagonal * np.cos(qx * a1) * np.cos(qy * a2)
-        j10 = 2 * (self.ja + self.jb + self.jc) + diagonal
+        jq, j0, j1q, j10, split = self._couplings(q)
+        s = self.S
         if self.FM:
             energy = s * (j1q + jq - j10 - j0) - self.D * (s - 0.5) + ZEEMAN * abs(self.B)
             return np.where(energy >= 0, energy, np.nan)
         a = s * (j0 - j10 + j1q) - 2 * self.D * (s - 0.5)
         square = a**2 - s**2 * jq**2
-        split = ZEEMAN * self.B + 2 * s * (self.j_110 - self.j_110_prime) * np.sin(
-            qx * a1
-        ) * np.sin(qy * a2)
         energy = np.sqrt(np.where(square >= 0, square, np.nan)) - (2 * mode - 1) * split
         return np.where(energy >= 0, energy, np.nan)
+
+    def intensity(self, q: ArrayLike, mode: int = 0) -> NDArray[np.float64]:
+        """Return the weight of the scattering from a branch, as McStas gives it, but its scale.
+
+        It is the part of the one-magnon cross-section of ``SpinWave_BCO.comp`` that changes with
+        Q: the coherence factor, ``2 S`` for a ferromagnet, and ``2 S (S (J(0) - J(q)) - S (J1(0)
+        - J1(q)) - 2 D (S - 1/2)) / (energy -/+ split)`` for an antiferromagnet; the
+        polarization factor, ``1 + q_z**2 / q**2``, the spins along z; ``Fq**2``; ``DW``; and the
+        Bose factor of ``T`` for creating the magnon, ``n + 1``. Its constants, the volume of the
+        cell, kf / ki and the Jacobian of the delta function in E are left out: S(Q, E) is this
+        times the delta function at the energy of :meth:`dispersion`, up to one factor.
+
+        Parameters
+        ----------
+        q, mode:
+            As :meth:`dispersion`.
+
+        Returns
+        -------
+        :
+            The weights, with the shape of ``q`` but its last axis; NaN where the energy is.
+        """
+        q = np.asarray(q, dtype=float)
+        energy = self.dispersion(q, mode)
+        if self.FM:
+            coherence = np.full_like(energy, 2 * self.S)
+        else:
+            jq, j0, j1q, j10, split = self._couplings(q)
+            s = self.S
+            numerator = s * (j0 - jq) - s * (j10 - j1q) - 2 * self.D * (s - 0.5)
+            coherence = 2 * s * numerator / (energy + (2 * mode - 1) * split)
+        squared = np.sum(q**2, axis=-1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            polarization = 1 + np.where(squared > 0, q[..., 2] ** 2 / squared, 0.0)
+            bose = 1 + 1 / np.expm1(energy / (self.T * BOLTZMANN))
+        return coherence * polarization * self.Fq**2 * self.DW * bose

@@ -2,7 +2,13 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.reduction.mdnorm import HBAR2_OVER_2M, cut_coverage, momentum_transfer, q_e_coverage
+from mcdgs.reduction.mdnorm import (
+    HBAR2_OVER_2M,
+    cut_coverage,
+    momentum_transfer,
+    plane_coverage,
+    q_e_coverage,
+)
 
 
 def _coverage(
@@ -97,3 +103,27 @@ def test_the_coverage_of_a_cut_needs_even_bins_in_qx():
             q_half_width=0.1,
             window=(-0.005, 0.005),
         )
+
+
+def test_the_plane_holds_the_cut_and_the_q_off_the_axis_too():
+    edges = {
+        "energy_edges": sc.array(dims=["energy_transfer"], values=[-0.5, 0.5], unit="meV"),
+        "qz_edges": sc.linspace("Qz", -5.05, 4.95, 101, unit="1/Å"),
+        "qx_edges": sc.linspace("Qx", -5.0, 5.0, 101, unit="1/Å"),
+    }
+    plane = plane_coverage(
+        np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]),
+        sc.array(dims=["pixel"], values=[1.0, 1.0], unit="sr"),
+        sc.scalar(20.0, unit="meV"),
+        [0.0, 30.0, 45.0],  # Q at 45° to the axes, 15° off -x, along -x
+        qy_half_width=0.1,
+        window=(-0.005, 0.005),
+        **edges,
+    )
+    # every angle puts the pixel in the plane in it, the one straight up never
+    assert float(plane.sum().value) == pytest.approx(3 * 0.2)
+    assert int((plane.values > 0).sum()) == 3
+    # the plane's row at Qz = 0 is the cut along Qx
+    cut = _elastic_cut([0.0, 30.0, 45.0])
+    row = plane["Qz", 50].values  # the bin from -0.05 to 0.05
+    assert row.sum() == pytest.approx(float(cut.sum().value))

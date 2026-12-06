@@ -30,6 +30,12 @@ from mcdgs.samples.inelastic.powder import (
     sphere_directions,
 )
 
+MAGNON_FM = {  # a ferromagnet of couplings along a, as SpinWave_BCO requires
+    "radius": 0.005, "yheight": 0.01, "a1": 4.0, "a2": 4.0, "a3": 4.0, "j": 0.0,
+    "ja": -0.5, "jb": 0.0, "jc": 0.0, "S": 1.0, "D": 0.0, "B": 0.0, "FM": 1, "T": 10.0,
+    "e_steps_low": 50, "e_steps_high": 50,
+}  # fmt: skip
+
 ALUMINUM = {  # the parameters of aluminum()
     "xwidth": 0.005, "yheight": 0.005, "zdepth": 0.005, "order": 1, "mosaic": 5.0,
     "reflections": "Al.lau", "lattice_params": [4.0495] * 3 + [90.0] * 3,
@@ -260,3 +266,21 @@ def test_the_magnon_table_is_a_density_in_energy_at_each_q(tmp_path):
     assert table.shape == (q.size, energy.size)
     assert table[:, energy >= 0].sum(axis=1) * 0.02 == pytest.approx(1, abs=2e-3)  # one magnon
     assert abs(energy[np.argmax(table[0])]) == pytest.approx(5.0, abs=0.02)  # the gap at Q = 0
+
+
+def test_the_antiferromagnet_scatters_most_at_its_magnetic_zone_centers():
+    sample = crystal_magnon()
+    a = sample.a1
+    magnetic, nuclear = sample.intensity([[2 * np.pi / a, 0, 0], [4 * np.pi / a, 0, 0]])
+    assert magnetic > 100 * nuclear  # the coherence factor: (J(0) - J(q)) / energy
+    # the spins along z: a Q along them halves nothing, across them it doubles the weight
+    along_x, along_z = sample.intensity([[np.pi / a, 0, 0], [0, 0, np.pi / a]])
+    assert along_z == pytest.approx(2 * along_x)
+
+
+def test_the_ferromagnet_weighs_every_q_alike_but_the_polarization_and_the_bose_factor():
+    sample = SpinWave_BCO(**MAGNON_FM)
+    q = np.array([[0.3, 0.0, 0.0], [0.6, 0.0, 0.0]])
+    energies = sample.dispersion(q)
+    bose = 1 + 1 / np.expm1(energies / (sample.T / 11.605))
+    assert sample.intensity(q) == pytest.approx(2 * sample.S * bose)

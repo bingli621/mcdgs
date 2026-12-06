@@ -31,7 +31,7 @@ In the order of the beam, which is also the order of :data:`PAGES`:
 21. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
 22. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
 23. :mod:`.single_crystal_magnon`: the S(Q, E) of the magnons of an antiferromagnet crystal along
-    (h 0 0), from a scan of its angle, from the beam file of :mod:`.powder_diffraction`.
+    (h 0 0), from a scan of its angle, from the beam file of :mod:`.powder_magnon_middle`.
 
 The diagnostics share three modules that are not diagnostics of a page themselves:
 :mod:`.sample_runs`, which reduces the two parts of a run split at the sample;
