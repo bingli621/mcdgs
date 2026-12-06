@@ -38,11 +38,7 @@ from mcdgs.diagnostics.powder_magnon import (
     plot_time_distance,
 )
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.diagnostics.trex.powder_magnon_middle import (
-    NCOUNT,
-    TIME_DISTANCE_MONITOR,
-    TRexPowderMagnon,
-)
+from mcdgs.diagnostics.trex.powder_magnon_middle import TIME_DISTANCE_MONITOR, TRexPowderMagnon
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import Params
 from mcdgs.mcstas import Simulation, Workspace
@@ -54,6 +50,9 @@ SQW_NAME = "trex_powder_magnon_short.sqw"  # in the builds folder of the workspa
 LAMBDA0 = 1.0  # Å, the central wavelength
 MODES: tuple[Mode, ...] = ("RR",)  # high resolution
 BENDER_IN = False  # the thermal guide 4a, not the bender and the cold guide 4b
+# McStas rays of the first part, from the masked source: 4 times those at 2 and 3 Å, since the
+# powder transmits most of the neutrons of the lower Ei, which reach little of its table
+NCOUNT = 2e10
 # the magnon: a gap of MAGNON_GAP at Q = 0, up to MAGNON_TOP at the corner of the zone
 MAGNON_GAP = 5.0  # meV
 MAGNON_TOP = 100.0  # meV

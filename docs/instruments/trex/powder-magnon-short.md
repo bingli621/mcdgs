@@ -48,13 +48,14 @@ highest Ei on the gain side.
 
 `simulate` runs the two parts of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample): from the source to
-`sample_pos` with 5e9 rays, in 5.5 minutes, then from that beam through the powder to the
-detector, in 6 s. `simulate(beam=False)` runs only the second part, from the beam file of an
+`sample_pos` with 2e10 rays, in 22 minutes, then from that beam through the powder to the
+detector, in 11 s. `simulate(beam=False)` runs only the second part, from the beam file of an
 earlier first part. Each neutron of the beam goes through the powder 4 times, which gives
-4.9 million detector events.
+19.7 million detector events. That is 4 times the rays of the pages at 2 and 3 Å, for the reason
+below.
 
 Far more of the neutrons that should scatter are lost than at 2 or 3 Å: McStas reports that 61 %
-of them, 11.2 million of 18.4 million, are transmitted instead, because it finds no (|Q|, E) of
+of them, 44.8 million of 73.6 million, are transmitted instead, because it finds no (|Q|, E) of
 the table that sends them towards the detector. The table spans the reach of the highest Ei, up to
 24 Å⁻¹ and 100 meV, and most of it is out of reach of the lower Ei: at 29 meV a neutron reaches
 at most about 7.5 Å⁻¹, and loses at most 29 meV. At 3 Å it is 2.4 %.
@@ -111,11 +112,12 @@ each sub-pulse, with the same edges of the band.
 ![S(Q, E) of the powder magnon of all the 12 sub-pulses of T-Rex together, at 1 Å in RR with the bender out, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon-short/trex_powder_magnon_short_rr_combined_sqe.png)
 
 Together the sub-pulses cover the whole band, gap to top on both sides, from about 1 to
-20 Å⁻¹. Its level is that of the maps of each sub-pulse, about 1e-4 sr⁻¹ meV⁻¹ in the middle of
+20 Å⁻¹. Its level is that of the maps of each sub-pulse, about 8e-5 sr⁻¹ meV⁻¹ in the middle of
 the band, not 12 times it, as it should be for S(Q, E). Below about 60 meV, many sub-pulses reach
 each bin, and the map is smooth. Above it, only the five highest Ei reach, and above about
 15 Å⁻¹ only the two highest, so the map is noisier there. Along the low-angle edge of the coverage, at |Q| of 1.5 to 3 Å⁻¹,
-a few bins on the gain side stand above the band, where a bin is covered only at its edge.
+a few bins on both sides stand above the band, where a bin is covered only at its edge.
+Below about 10 Å⁻¹ the middle of the band is striped in |Q|, as in the maps of each sub-pulse.
 
 ## Time-distance diagram
 
