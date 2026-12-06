@@ -44,6 +44,7 @@ nav = [
     { "Powder magnon (short wavelength)" = "instruments/trex/powder-magnon-short.md" },
     { "Powder magnon (middle wavelength)" = "instruments/trex/powder-magnon-middle.md" },
     { "Powder magnon (long wavelength)" = "instruments/trex/powder-magnon-long.md" },
+    { "Single-crystal magnon" = "instruments/trex/single-crystal-magnon.md" },
   ] },
   { "CSPEC" = [
     { "Overview" = "instruments/cspec/index.md" },

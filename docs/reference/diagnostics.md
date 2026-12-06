@@ -124,6 +124,8 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.trex.powder_magnon_long
 
+::: mcdgs.diagnostics.trex.single_crystal_magnon
+
 ::: mcdgs.diagnostics.trex.guides_diagnostics
 
 ::: mcdgs.diagnostics.trex.brilliance_transfer

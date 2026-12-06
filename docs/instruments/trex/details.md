@@ -8,7 +8,7 @@ collimators yet.
 `sample_pos` is on the beam axis, 163.8 m along it from the origin.
 
 [T-Rex](index.md) shows the whole model as McStas draws it, and the pages from
-[Source](source.md) to [Powder magnon (long wavelength)](powder-magnon-long.md) show what the model
+[Source](source.md) to [Single-crystal magnon](single-crystal-magnon.md) show what the model
 gives.
 [Instrument layout](#instrument-layout) lists every component with its position. The code is in
 [`mcdgs.instruments.trex`](../../reference/trex.md).
