@@ -158,6 +158,24 @@ The edges of the windows, at $\mp 0.8$ Ei, are a little brighter in the lowest E
 row within 0.5 meV of the edge is 1.1 to 1.3 times the mean of the 0.5 meV next to it, on both
 sides, for sub-pulses 12 to 14. It has not been explained yet.
 
+## S(Q, E) of all the sub-pulses together
+
+`combined_q_e_map` makes one map of all the sub-pulses, as on
+[Powder magnon (short wavelength)](powder-magnon-short.md#sq-e-of-all-the-sub-pulses-together): it pools
+the neutrons of every sub-pulse, then divides each bin by the flux times the coverage of each
+sub-pulse, summed, rather than adding the maps above. `plot_combined_magnon_map` draws it on
+the color scale of the maps of each sub-pulse, with the same edges of the band.
+
+![S(Q, E) of the powder magnon of all the 15 sub-pulses of T-Rex together, at 2 Å in FF, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon-middle/trex_powder_magnon_ff_combined_sqe.png)
+
+Together the 15 sub-pulses cover the whole band, 5 to 20 meV on both sides, from about 0.3 to
+10 Å⁻¹. The band is brightest in its middle, at 10 to 15 meV, and its edges follow the arches of
+the model at small |Q|. Little lies between the two bands: the frame overlap of the lowest Ei,
+from sub-pulse 8 on, is diluted among the neutrons of the other sub-pulses. Bins brighter than
+the band lie along the low-angle edge of the coverage, below about 1.2 Å⁻¹ on both sides, where a
+bin is covered only at its edge, and the direct beam is the saturated spot at E = 0 and
+|Q| ≈ 0.
+
 ## Time-distance diagram
 
 `plot_time_distance` draws the time-distance diagram of tof for one pulse, zoomed in on the
@@ -184,6 +202,7 @@ energy, shallower for those that lose it. The shallowest rays, the neutrons that
 pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import main; main()"
 ```
 
-This runs McStas, then `analyze`, which writes `trex_powder_magnon_ff_sqe.png` and
+This runs McStas, then `analyze`, which writes `trex_powder_magnon_ff_sqe.png`,
+`trex_powder_magnon_ff_combined_sqe.png` and
 `trex_powder_magnon_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
 without McStas.

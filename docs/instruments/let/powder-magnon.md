@@ -151,6 +151,23 @@ lose the energy of most of the band; this has not been checked. It costs
 statistics, not the scale: S(Q, E) of sub-pulse 3, whose Ei is below the top of the band, agrees
 with that of sub-pulse 2 within 1 %.
 
+## S(Q, E) of all the sub-pulses together
+
+`combined_q_e_map` makes one map of all the sub-pulses, as on
+[Powder magnon (short wavelength)](../trex/powder-magnon-short.md#sq-e-of-all-the-sub-pulses-together): it pools
+the neutrons of every sub-pulse, then divides each bin by the flux times the coverage of each
+sub-pulse, summed, rather than adding the maps above. `plot_combined_magnon_map` draws it on
+the color scale of the maps of each sub-pulse, with the same edges of the band.
+
+![S(Q, E) of the powder magnon of all the 6 sub-pulses of LET together, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon/let_powder_magnon_combined_sqe.png)
+
+Together the 6 sub-pulses cover the whole band, 0.3 to 2.5 meV on both sides, over the range
+of the maps, 0 to 4 Å⁻¹. Bright ridges cross inside the band, where the energies of the magnon
+over a sphere of |Q| pile up, and the map is brightest along the steep start of the band at small
+|Q|. The frame overlap of sub-pulse 4 is in it: the red line on the loss side at 1 meV, from 0.5
+to 1.1 Å⁻¹, is the top of its window. Above about 3.7 Å⁻¹ and above the top of the band, fewer
+sub-pulses reach, near the edge of their coverage, and the map is noisy there.
+
 ## Time-distance diagram
 
 `plot_time_distance` draws the time-distance diagram of tof for one pulse, from `monitor6`, 1.5 m
@@ -178,6 +195,7 @@ labels overlap.
 pixi run python -c "from mcdgs.diagnostics.let.powder_magnon import main; main()"
 ```
 
-This runs McStas, then `analyze`, which writes `let_powder_magnon_sqe.png` and
+This runs McStas, then `analyze`, which writes `let_powder_magnon_sqe.png`,
+`let_powder_magnon_combined_sqe.png` and
 `let_powder_magnon_time_distance.png` into the results folder. `pixi run python -m
 mcdgs.diagnostics.let.powder_magnon` only reduces the runs again, without McStas.

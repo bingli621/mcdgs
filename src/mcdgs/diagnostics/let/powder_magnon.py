@@ -16,15 +16,16 @@ the neutrons it does not scatter: the banana runs through 0°, and LET has no be
 there through ``sample_monitor`` and the powder to the detector, into the folders of
 :func:`run_names`.
 
-The reduction is that of :mod:`.diagnostics.let.sample_runs`: the sub-pulses at
-``sample_monitor``, every pixel of the banana, the neutrons of each sub-pulse normalized by the
-solid angle of their pixel and by its flux, and :func:`.q_e_maps`, S(Q, E) normalized by the
-coverage of each bin. :func:`.plot_magnon_maps` draws the six maps in one figure, energy gain
-and energy loss, on a color scale up to the ``MAP_PERCENTILE`` percentile of the bins, with the
-edges of the band of the model, :func:`.magnon_band`, over them. :func:`.plot_time_distance`
-draws the time-distance diagram of tof from ``TIME_DISTANCE_MONITOR``, ``monitor6``, to the
-detector, where the powder spreads the arrival times of each sub-pulse over the energy gain and
-the energy loss.
+The reduction is that of :mod:`.diagnostics.let.sample_runs`: the sub-pulses at ``sample_monitor``,
+every pixel of the banana, the neutrons of each sub-pulse normalized by the solid angle of their
+pixel and by its flux, and :func:`.q_e_maps`, S(Q, E) normalized by the coverage of each bin.
+:func:`.plot_magnon_maps` draws the six maps in one figure, energy gain and energy loss, on a color
+scale up to the ``MAP_PERCENTILE`` percentile of the bins, with the edges of the band of the model,
+:func:`.magnon_band`, over them. :func:`.combined_q_e_map` pools the neutrons of all the
+sub-pulses, then normalizes them once by the flux times the coverage of each, and
+:func:`.plot_combined_magnon_map` draws that one map. :func:`.plot_time_distance` draws the
+time-distance diagram of tof from ``TIME_DISTANCE_MONITOR``, ``monitor6``, to the detector, where
+the powder spreads the arrival times of each sub-pulse over the energy gain and the energy loss.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
@@ -45,7 +46,11 @@ from mcdgs.core.components import Isotropic_Sqw
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
 from mcdgs.diagnostics.let import sample_runs as runs
-from mcdgs.diagnostics.powder_magnon import plot_magnon_maps, plot_time_distance
+from mcdgs.diagnostics.powder_magnon import (
+    plot_combined_magnon_map,
+    plot_magnon_maps,
+    plot_time_distance,
+)
 from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
@@ -217,7 +222,9 @@ def simulate(ncount: float = NCOUNT, seed: int = 1) -> tuple[Path, Path]:
     return to_sample.folder, from_sample.folder
 
 
-def reduce_runs(from_sample: str | Path | None = None) -> tuple[sc.DataArray, sc.DataArray]:
+def reduce_runs(
+    from_sample: str | Path | None = None,
+) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
     """Reduce the second part of a McStas run of :func:`simulate` to S(Q, E), without McStas.
 
     The second part holds both what the reduction needs: ``sample_monitor``, before the powder,
@@ -233,8 +240,9 @@ def reduce_runs(from_sample: str | Path | None = None) -> tuple[sc.DataArray, sc
     Returns
     -------
     :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the maps of
-        :func:`.q_e_maps`.
+        The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
+        :func:`.q_e_maps`, and the map of all the sub-pulses together of
+        :func:`.combined_q_e_map`.
     """
     from_sample = Path(from_sample or Workspace.find().run_folder(run_names()[1]))
     pulses = runs.subpulse_timing_of_run(from_sample, define_instrument())  # as simulate runs it
@@ -251,14 +259,26 @@ def reduce_runs(from_sample: str | Path | None = None) -> tuple[sc.DataArray, sc
         energy_limit=ENERGY_LIMIT,
         q_limit=Q_LIMIT,
     )
-    return pulses, maps
+    combined = resolution.combined_q_e_map(
+        events,
+        pulses,
+        resolution.two_theta(binned),
+        pixels,
+        energy_step=ENERGY_STEP,
+        q_step=Q_STEP,
+        energy_limit=ENERGY_LIMIT,
+        q_limit=Q_LIMIT,
+    )
+    return pulses, maps, combined
 
 
 def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> list[Path]:
     """Reduce the run and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
 
     It runs no McStas, so it can run again on the same run; :func:`main` runs it first. The
-    figures are ``let_powder_magnon_sqe.png``, from :func:`.plot_magnon_maps`, and
+    figures are ``let_powder_magnon_sqe.png``, from :func:`.plot_magnon_maps`,
+    ``let_powder_magnon_combined_sqe.png``, the sub-pulses together, from
+    :func:`.plot_combined_magnon_map`, and
     ``let_powder_magnon_time_distance.png``, from :func:`.plot_time_distance`, which reads the
     S(|Q|, E) file at :func:`sqw_path`.
 
@@ -275,7 +295,7 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     :
         The paths of the figures.
     """
-    pulses, maps = reduce_runs(from_sample)
+    pulses, maps, combined = reduce_runs(from_sample)
     fig = plot_magnon_maps(
         maps,
         f"LET, a powder magnon: S(Q, E) of each of the {pulses.sizes['subpulse']} "
@@ -287,6 +307,16 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     )
     folder = cli.output_folder(out, NAME)
     files = [cli.save_figure(fig, folder / f"{NAME}_sqe.png")]
+    plt.close(fig)
+    fig = plot_combined_magnon_map(
+        combined,
+        f"LET, a powder magnon: S(Q, E) of all the {pulses.sizes['subpulse']} "
+        f"sub-pulses together\n{define_instrument().running_conditions()}",
+        js=MAGNON_JS,
+        gap=MAGNON_GAP,
+        percentile=MAP_PERCENTILE,
+    )
+    files.append(cli.save_figure(fig, folder / f"{NAME}_combined_sqe.png"))
     plt.close(fig)
     fig = plot_time_distance(
         define_instrument(),

@@ -176,6 +176,23 @@ Fewer of the neutrons that should scatter are lost than on T-Rex at 2 Å: McStas
 3.5 % of them, 750,609 of 21.2 million, are transmitted instead, because it finds no (|Q|, E) of the table
 that sends them towards the detector.
 
+## S(Q, E) of all the sub-pulses together
+
+`combined_q_e_map` makes one map of all the sub-pulses, as on
+[Powder magnon (short wavelength)](../trex/powder-magnon-short.md#sq-e-of-all-the-sub-pulses-together): it pools
+the neutrons of every sub-pulse, then divides each bin by the flux times the coverage of each
+sub-pulse, summed, rather than adding the maps above. `plot_combined_magnon_map` draws it on
+the color scale of the maps of each sub-pulse, with the same edges of the band.
+
+![S(Q, E) of the powder magnon of all the 14 sub-pulses of CSPEC together, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon/cspec_powder_magnon_combined_sqe.png)
+
+Together the 14 sub-pulses cover the whole band, 1 to 8 meV on both sides, from about 0.2 to
+6 Å⁻¹. As on [T-Rex at 3 Å](../trex/powder-magnon-long.md), with the same powder, bright ridges
+cross inside the band, where the energies of the magnon over a sphere of |Q| pile up, and the map
+is brightest at small |Q|, along the low-angle edge of the coverage. The frame overlap at the top
+of the windows stands out more than on T-Rex: the horizontal stripes on the loss side, at 5 to
+6.5 meV from 1.1 to 2.7 Å⁻¹, are the bright top rows of sub-pulses 7 to 12.
+
 ## Time-distance diagram
 
 `plot_time_distance` draws the time-distance diagram of tof for one pulse, zoomed in on the
@@ -202,6 +219,7 @@ energy, shallower for those that lose it. The band reaches most of the Ei of the
 pixi run python -c "from mcdgs.diagnostics.cspec.powder_magnon import main; main()"
 ```
 
-This runs McStas, then `analyze`, which writes `cspec_powder_magnon_sqe.png` and
+This runs McStas, then `analyze`, which writes `cspec_powder_magnon_sqe.png`,
+`cspec_powder_magnon_combined_sqe.png` and
 `cspec_powder_magnon_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.cspec.powder_magnon` only reduces the runs again,
 without McStas.

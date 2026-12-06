@@ -35,7 +35,11 @@ import scipp as sc
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
 from mcdgs.diagnostics.cspec import powder_magnon as cspec
-from mcdgs.diagnostics.powder_magnon import plot_magnon_maps, plot_time_distance
+from mcdgs.diagnostics.powder_magnon import (
+    plot_combined_magnon_map,
+    plot_magnon_maps,
+    plot_time_distance,
+)
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.powder_magnon_middle import (
     MODES,
@@ -145,7 +149,7 @@ def simulate(
 
 def reduce_runs(
     mode: Mode = "FF", to_sample: str | Path | None = None, from_sample: str | Path | None = None
-) -> tuple[sc.DataArray, sc.DataArray]:
+) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
     """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
 
     As :func:`.trex.powder_magnon_middle.reduce_runs`, with every pixel, binned by ``ENERGY_STEP``
@@ -162,8 +166,9 @@ def reduce_runs(
     Returns
     -------
     :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the maps of
-        :func:`.q_e_maps`, from every pixel.
+        The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
+        :func:`.q_e_maps`, and the map of all the sub-pulses together of
+        :func:`.combined_q_e_map`, from every pixel.
     """
     workspace = Workspace.find()
     to_name, from_name = run_names(mode)
@@ -181,15 +186,25 @@ def reduce_runs(
         energy_step=ENERGY_STEP,
         q_step=Q_STEP,
     )
-    return pulses, maps
+    combined = resolution.combined_q_e_map(
+        events,
+        pulses,
+        resolution.two_theta(binned),
+        pixels,
+        energy_step=ENERGY_STEP,
+        q_step=Q_STEP,
+    )
+    return pulses, maps, combined
 
 
 def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Path]:
     """Reduce the runs of each mode and draw the S(Q, E) of all its sub-pulses.
 
     As :func:`.trex.powder_magnon_middle.analyze`, with the band of the magnon of CSPEC over the
-    maps, into the files of ``NAME``: ``trex_powder_magnon_long_m_sqe.png`` and
-    ``trex_powder_magnon_long_m_time_distance.png``, ``m`` the mode in lower case.
+    maps, into the files of ``NAME``: ``trex_powder_magnon_long_m_sqe.png``,
+    ``trex_powder_magnon_long_m_combined_sqe.png``, from :func:`.plot_combined_magnon_map`,
+    the sub-pulses together, and ``trex_powder_magnon_long_m_time_distance.png``, ``m`` the
+    mode in lower case.
 
     Parameters
     ----------
@@ -208,7 +223,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     files = []
     for mode in modes:
         instrument = define_instrument(mode)
-        pulses, maps = reduce_runs(mode)
+        pulses, maps, combined = reduce_runs(mode)
         conditions = instrument.running_conditions()
         fig = plot_magnon_maps(
             maps,
@@ -219,6 +234,16 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
             percentile=MAP_PERCENTILE,
         )
         files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_sqe.png"))
+        plt.close(fig)
+        fig = plot_combined_magnon_map(
+            combined,
+            f"T-Rex, the powder magnon of CSPEC: S(Q, E) of all the "
+            f"{pulses.sizes['subpulse']} sub-pulses together\n{conditions} · bender in",
+            js=cspec.MAGNON_JS,
+            gap=cspec.MAGNON_GAP,
+            percentile=MAP_PERCENTILE,
+        )
+        files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_combined_sqe.png"))
         plt.close(fig)
         fig = plot_time_distance(
             instrument,

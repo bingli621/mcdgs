@@ -111,6 +111,24 @@ detector in the window of a later sub-pulse:
   streak along the low-angle edge of the coverage described on its
   [page](../cspec/powder-magnon.md#sq-e).
 
+## S(Q, E) of all the sub-pulses together
+
+`combined_q_e_map` makes one map of all the sub-pulses, as on
+[Powder magnon (short wavelength)](powder-magnon-short.md#sq-e-of-all-the-sub-pulses-together): it pools
+the neutrons of every sub-pulse, then divides each bin by the flux times the coverage of each
+sub-pulse, summed, rather than adding the maps above. `plot_combined_magnon_map` draws it on
+the color scale of the maps of each sub-pulse, with the same edges of the band.
+
+![S(Q, E) of the powder magnon of CSPEC of all the 15 sub-pulses of T-Rex together, at 3 Å with the bender in, FF, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon-long/trex_powder_magnon_long_ff_combined_sqe.png)
+
+Together the 15 sub-pulses cover the whole band, 1 to 8 meV on both sides, from about 0.1 to
+6 Å⁻¹. The resolution at these Ei is fine enough to show more than the edges of the band: bright
+ridges cross inside it, where the energies of the magnon over a sphere of |Q| pile up. The map is
+brightest at small |Q|, where the steep start of the band runs along the low-angle edge of the
+coverage. The frame overlap at the top of the later windows is in it too: the horizontal stripes
+on the loss side, at 5 to 6 meV from 1 to 2.6 Å⁻¹, are the bright top rows of the later
+sub-pulses, whose windows end there.
+
 ## Time-distance diagram
 
 `plot_time_distance` draws the time-distance diagram of tof from `pre_sample_monitor` to the
@@ -128,7 +146,8 @@ among the rays of later sub-pulses: the frame overlap of the S(Q, E) maps.
 pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_long import main; main()"
 ```
 
-This runs McStas, then `analyze`, which writes `trex_powder_magnon_long_ff_sqe.png` and
+This runs McStas, then `analyze`, which writes `trex_powder_magnon_long_ff_sqe.png`,
+`trex_powder_magnon_long_ff_combined_sqe.png` and
 `trex_powder_magnon_long_ff_time_distance.png` into the results folder.
 `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_long` only reduces the runs again,
 without McStas.

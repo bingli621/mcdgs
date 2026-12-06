@@ -25,9 +25,11 @@ sub-pulses, the neutrons of each sub-pulse normalized by the solid angle of thei
 flux, and :func:`.q_e_maps`, S(Q, E) normalized by the coverage of each bin.
 :func:`.plot_magnon_maps` draws the 15 maps in one figure, over their whole arrival windows, energy
 gain and energy loss, with the edges of the band of the model, :func:`.magnon_band`, over them. The
-direct beam that passes the beamstop lands in a few bins at E = 0 and the smallest |Q|, far brighter
-than the magnon, so the color scale stops at the ``MAP_PERCENTILE`` percentile of the bins, below
-them. :func:`.plot_time_distance` draws the time-distance diagram of tof from
+direct beam that passes the beamstop lands in a few bins at E = 0 and the smallest |Q|, far
+brighter than the magnon, so the color scale stops at the ``MAP_PERCENTILE`` percentile of the
+bins, below them. :func:`.combined_q_e_map` pools the neutrons of all the sub-pulses, then
+normalizes them once by the flux times the coverage of each, and :func:`.plot_combined_magnon_map`
+draws that one map. :func:`.plot_time_distance` draws the time-distance diagram of tof from
 ``TIME_DISTANCE_MONITOR``, ``pre_sample_monitor``, to the detector, where the powder spreads the
 arrival times of each sub-pulse over the energy gain and the energy loss.
 
@@ -49,7 +51,11 @@ import scipp as sc
 from mcdgs.core.components import Isotropic_Sqw
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
-from mcdgs.diagnostics.powder_magnon import plot_magnon_maps, plot_time_distance
+from mcdgs.diagnostics.powder_magnon import (
+    plot_combined_magnon_map,
+    plot_magnon_maps,
+    plot_time_distance,
+)
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
@@ -203,7 +209,7 @@ def simulate(
 
 def reduce_runs(
     mode: Mode = "FF", to_sample: str | Path | None = None, from_sample: str | Path | None = None
-) -> tuple[sc.DataArray, sc.DataArray]:
+) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
     """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
 
     As :func:`.elastic_resolution_incoherent_short.reduce_runs`, with the bins ``ENERGY_STEP``
@@ -221,8 +227,9 @@ def reduce_runs(
     Returns
     -------
     :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the maps of
-        :func:`.q_e_maps`, from every pixel.
+        The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
+        :func:`.q_e_maps`, and the map of all the sub-pulses together of
+        :func:`.combined_q_e_map`, from every pixel.
     """
     workspace = Workspace.find()
     to_name, from_name = run_names(mode)
@@ -240,7 +247,15 @@ def reduce_runs(
         energy_step=ENERGY_STEP,
         q_step=Q_STEP,
     )
-    return pulses, maps
+    combined = resolution.combined_q_e_map(
+        events,
+        pulses,
+        resolution.two_theta(binned),
+        pixels,
+        energy_step=ENERGY_STEP,
+        q_step=Q_STEP,
+    )
+    return pulses, maps, combined
 
 
 def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Path]:
@@ -248,7 +263,9 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
 
     It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. For
     each mode, ``m`` its name in lower case, the files are ``trex_powder_magnon_m_sqe.png``, from
-    :func:`.plot_magnon_maps`, and ``trex_powder_magnon_m_time_distance.png``, from
+    :func:`.plot_magnon_maps`, ``trex_powder_magnon_m_combined_sqe.png``, the sub-pulses
+    together, from :func:`.plot_combined_magnon_map`, and
+    ``trex_powder_magnon_m_time_distance.png``, from
     :func:`.plot_time_distance`, which reads the S(|Q|, E) file at :func:`sqw_path`.
 
     Parameters
@@ -267,7 +284,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     folder = cli.output_folder(out, NAME)
     files = []
     for mode in modes:
-        pulses, maps = reduce_runs(mode)
+        pulses, maps, combined = reduce_runs(mode)
         conditions = define_instrument(mode).running_conditions()
         fig = plot_magnon_maps(
             maps,
@@ -278,6 +295,16 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
             percentile=MAP_PERCENTILE,
         )
         files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_sqe.png"))
+        plt.close(fig)
+        fig = plot_combined_magnon_map(
+            combined,
+            f"T-Rex, a powder magnon: S(Q, E) of all the {pulses.sizes['subpulse']} "
+            f"sub-pulses together\n{conditions}",
+            js=MAGNON_JS,
+            gap=MAGNON_GAP,
+            percentile=MAP_PERCENTILE,
+        )
+        files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_combined_sqe.png"))
         plt.close(fig)
         fig = plot_time_distance(
             define_instrument(mode),
