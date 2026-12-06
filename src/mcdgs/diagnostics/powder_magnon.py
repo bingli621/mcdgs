@@ -10,7 +10,9 @@ module does the rest:
   :func:`.magnon_band`, over them: how far the intensity spreads past them is the resolution of
   each sub-pulse, and whatever lies elsewhere comes from the instrument or the reduction.
 - :func:`plot_combined_magnon_map` draws the one map of :func:`.combined_q_e_map`, the neutrons of
-  all the sub-pulses pooled, with the same edges over it: the coverage of all the Ei together.
+  all the sub-pulses pooled, beside the S(|Q|, E) of the model, :func:`.magnon_powder_map`, in the
+  same bins and where the sub-pulses reach, with the same edges over both, and the outline of
+  the (|Q|, E) each Ei reaches.
 - :func:`plot_time_distance` draws the time-distance diagram of tof, zoomed in on the flight from
   a monitor before the sample to the detector: there the tof sample of the powder
   (:mod:`.tof.sample`) gives each neutron an energy transfer over both sides of the band of its
@@ -33,11 +35,20 @@ from mcdgs.diagnostics.elastic_resolution import (
     plot_q_e_maps,
 )
 from mcdgs.reduction.binning import bins_title
-from mcdgs.samples.inelastic.powder import MAGNON_A, magnon_band
+from mcdgs.samples.inelastic.powder import (
+    MAGNON_A,
+    magnon_band,
+    magnon_powder_map,
+    sphere_directions,
+)
 from mcdgs.tof import time_distance_diagram
 from mcdgs.tof.builder import DETECTOR
 
 EDGE_COLOR = "white"  # of the edges of the band of the model, over the maps
+# the directions the model beside the map of all the sub-pulses averages over: 10 times those
+# of the table of the powder, so that its bins are smooth
+MODEL_DIRECTIONS = 200_000
+REACH_WIDTH = 0.6  # pt, of the outline of the (|Q|, E) each sub-pulse reaches
 # the time-distance diagram: tof neutrons, of one pulse, whose sub-pulses overlap each other
 TIME_DISTANCE_NEUTRONS = 1_000_000
 TIME_DISTANCE_PULSES = 1
@@ -102,68 +113,105 @@ def plot_magnon_maps(
 
 def plot_combined_magnon_map(
     combined: sc.DataArray,
+    maps: sc.DataArray,
     title: str,
     js: float,
     gap: float,
     a: float = MAGNON_A,
     percentile: float = MAP_PERCENTILE,
+    directions: int = MODEL_DIRECTIONS,
 ) -> Figure:
-    """Draw the S(Q, E) of all the sub-pulses together, with the edges of the band over it.
+    """Draw the S(Q, E) of all the sub-pulses together beside that of the model, where they reach.
 
-    The map is that of :func:`.combined_q_e_map`, drawn as each map of :func:`.plot_q_e_maps`:
+    On the left, the map of :func:`.combined_q_e_map`, drawn as each map of :func:`.plot_q_e_maps`:
     turbo, from 0 to the ``percentile`` percentile of the bins with neutrons, white where no
-    sub-pulse reaches. Over it, the edges of the band of :func:`.magnon_band`, as
-    :func:`plot_magnon_maps` draws them.
+    sub-pulse reaches. On the right, the S(|Q|, E) of the model, :func:`.magnon_powder_map`, in the
+    same bins, at the center of each bin of |Q|, without resolution, and white where the left one
+    is: so both show the same part of (|Q|, E). The two have color scales of their own, to the
+    same percentile: the model is one magnon per side, in 1/meV, and the map of the neutrons per
+    steradian and per incident neutron, so they differ by a scale that this figure does not set.
+    Over both, the edges of the band of :func:`.magnon_band`, dashed, as :func:`plot_magnon_maps`
+    draws them, and the outline of the bins each sub-pulse reaches, its map of ``maps`` where it is
+    not NaN, in solid lines: the (|Q|, E) of each Ei, whose union is the colored area.
 
     Parameters
     ----------
     combined:
         The map of :func:`.combined_q_e_map`.
+    maps:
+        The maps of :func:`.q_e_maps` of the same neutrons, in the same bins.
     title:
         The title of the figure.
     js, gap, a:
         The magnon of the powder, as :func:`.magnon_energies`.
     percentile:
-        The top of the color scale, as :func:`.plot_q_e_maps`.
+        The top of each color scale, as :func:`.plot_q_e_maps`.
+    directions:
+        The number of directions of :func:`.sphere_directions` the model averages over: more than
+        the table of the powder, so that it is smooth on the bins of the map.
 
     Returns
     -------
     :
         The figure.
+
+    Raises
+    ------
+    ValueError
+        If ``maps`` and ``combined`` have different bins.
     """
     combined = combined.transpose(["energy_transfer", "Q"])
+    maps = maps.transpose(["subpulse", "energy_transfer", "Q"])
+    for dim in ("energy_transfer", "Q"):
+        if not sc.allclose(maps.coords[dim], combined.coords[dim]):
+            raise ValueError(f"The maps and the combined map have different bins of {dim}.")
     q_edges = combined.coords["Q"].to(unit="1/Å").values
     energy = combined.coords["energy_transfer"].to(unit="meV").values
-    top = float(np.nanpercentile(combined.values[combined.values > 0], percentile))
-    cmap = plt.get_cmap("turbo").with_extremes(bad="white")
+    reached = np.isfinite(combined.values)
+    model = magnon_powder_map(
+        0.5 * (q_edges[1:] + q_edges[:-1]),
+        energy,
+        a=a,
+        js=js,
+        gap=gap,
+        directions=sphere_directions(directions),
+    )
+    model[~reached] = np.nan  # only where the sub-pulses reach
     q = np.linspace(q_edges[0], q_edges[-1], 400)
     low, high = magnon_band(q, a=a, js=js, gap=gap)
+    cmap = plt.get_cmap("turbo").with_extremes(bad="white")
+    panels = (
+        (
+            "McStas: the neutrons of all the sub-pulses",
+            combined.values,
+            "S(Q, E) [1/(sr·meV)], normalized by the coverage of each bin",
+        ),
+        (
+            "Model, without resolution, where the sub-pulses reach",
+            model,
+            "S(|Q|, E) [1/meV], one magnon on each side",
+        ),
+    )
     with plt.rc_context({"font.size": FONT_SIZE}):
-        fig, ax = plt.subplots(figsize=(14, 8), layout="constrained")
+        fig, axes = plt.subplots(1, 2, figsize=(26, 10), sharey=True, layout="constrained")
         bins = {"|Q|": combined.coords["Q"], "E": combined.coords["energy_transfer"]}
-        ax.set_title(f"{title}\n{bins_title(bins)}")
-        mesh = ax.pcolormesh(
-            q_edges,
-            energy,
-            np.ma.masked_invalid(combined.values),  # white where no sub-pulse reaches
-            cmap=cmap,
-            vmin=0.0,
-            vmax=top,
-        )
-        _draw_band(ax, q, low, high)
-        _band_legend(ax)
-        ax.set(
-            xlim=(q_edges[0], q_edges[-1]),
-            ylim=(energy[0], energy[-1]),
-            xlabel="|Q| [1/Å]",
-            ylabel="E = Ei − Ef [meV]",
-        )
-        fig.colorbar(
-            mesh,
-            ax=ax,
-            extend="max",
-            label="S(Q, E) [1/(sr·meV)], normalized by the coverage of each bin",
-        )
+        fig.suptitle(f"{title}\n{bins_title(bins)}")
+        for ax, (name, values, label) in zip(axes, panels, strict=True):
+            top = float(np.nanpercentile(values[values > 0], percentile))
+            mesh = ax.pcolormesh(
+                q_edges, energy, np.ma.masked_invalid(values), cmap=cmap, vmin=0.0, vmax=top
+            )
+            _draw_band(ax, q, low, high)
+            _draw_reach(ax, maps)
+            _band_legend(ax, reach=True)
+            ax.set(
+                title=name,
+                xlim=(q_edges[0], q_edges[-1]),
+                ylim=(energy[0], energy[-1]),
+                xlabel="|Q| [1/Å]",
+            )
+            fig.colorbar(mesh, ax=ax, extend="max", label=label)
+        axes[0].set_ylabel("E = Ei − Ef [meV]")
     return fig
 
 
@@ -173,11 +221,28 @@ def _draw_band(ax: Axes, q: np.ndarray, low: np.ndarray, high: np.ndarray) -> No
         ax.plot(q, edge, color=EDGE_COLOR, lw=0.8, ls="--")
 
 
-def _band_legend(ax: Axes) -> None:
-    """Name the edges of the band in the upper right of a map."""
+def _draw_reach(ax: Axes, maps: sc.DataArray) -> None:
+    """Outline the bins each sub-pulse of ``maps`` reaches, those that are not NaN, in solid lines."""
+    q_edges = maps.coords["Q"].to(unit="1/Å").values
+    energy = maps.coords["energy_transfer"].to(unit="meV").values
+    q = 0.5 * (q_edges[1:] + q_edges[:-1])
+    e = 0.5 * (energy[1:] + energy[:-1])
+    for i in range(maps.sizes["subpulse"]):
+        reached = np.isfinite(maps["subpulse", i].values).astype(float)
+        if reached.any():
+            ax.contour(q, e, reached, levels=[0.5], colors=EDGE_COLOR, linewidths=REACH_WIDTH)
+
+
+def _band_legend(ax: Axes, reach: bool = False) -> None:
+    """Name the edges of the band in the upper right of a map, and the reach of each Ei if drawn."""
+    handles = [Line2D([], [], color=EDGE_COLOR, lw=0.8, ls="--")]
+    labels = ["Edges of the band, without resolution"]
+    if reach:
+        handles.append(Line2D([], [], color=EDGE_COLOR, lw=REACH_WIDTH))
+        labels.append("Reach of each Ei")
     ax.legend(
-        [Line2D([], [], color=EDGE_COLOR, lw=0.8, ls="--")],
-        ["Edges of the band, without resolution"],
+        handles,
+        labels,
         loc="upper right",
         fontsize="small",
         facecolor="0.3",

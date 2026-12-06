@@ -117,9 +117,13 @@ detector in the window of a later sub-pulse:
 [Powder magnon (short wavelength)](powder-magnon-short.md#sq-e-of-all-the-sub-pulses-together): it pools
 the neutrons of every sub-pulse, then divides each bin by the flux times the coverage of each
 sub-pulse, summed, rather than adding the maps above. `plot_combined_magnon_map` draws it on
-the color scale of the maps of each sub-pulse, with the same edges of the band.
+the left, on the color scale of the maps of each sub-pulse. On the right is the model,
+`magnon_powder_map`: the S(|Q|, E) of the powder, without resolution, in the same bins and
+white where no sub-pulse reaches. Both have the edges of the band over them, dashed, and the
+outline of the (|Q|, E) each Ei reaches, in solid white lines. Their color scales are their
+own: the model is one magnon on each side, in 1/meV.
 
-![S(Q, E) of the powder magnon of CSPEC of all the 15 sub-pulses of T-Rex together, at 3 Å with the bender in, FF, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon-long/trex_powder_magnon_long_ff_combined_sqe.png)
+![S(Q, E) of the powder magnon of CSPEC of all the 15 sub-pulses of T-Rex together, at 3 Å with the bender in, FF, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon-long/trex_powder_magnon_long_ff_combined_sqe.png)
 
 Together the 15 sub-pulses cover the whole band, 1 to 8 meV on both sides, from about 0.1 to
 6 Å⁻¹. The resolution at these Ei is fine enough to show more than the edges of the band: bright
@@ -128,6 +132,10 @@ brightest at small |Q|, where the steep start of the band runs along the low-ang
 coverage. The frame overlap at the top of the later windows is in it too: the horizontal stripes
 on the loss side, at 5 to 6 meV from 1 to 2.6 Å⁻¹, are the bright top rows of the later
 sub-pulses, whose windows end there.
+
+The ridges are those of the model, at the same |Q| and E, only broadened by the resolution, and
+the bright start of the band at small |Q| is in the model too. The stripes are not: they come from
+the instrument, not the sample.
 
 ## Time-distance diagram
 

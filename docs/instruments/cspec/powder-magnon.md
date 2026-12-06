@@ -182,9 +182,13 @@ that sends them towards the detector.
 [Powder magnon (short wavelength)](../trex/powder-magnon-short.md#sq-e-of-all-the-sub-pulses-together): it pools
 the neutrons of every sub-pulse, then divides each bin by the flux times the coverage of each
 sub-pulse, summed, rather than adding the maps above. `plot_combined_magnon_map` draws it on
-the color scale of the maps of each sub-pulse, with the same edges of the band.
+the left, on the color scale of the maps of each sub-pulse. On the right is the model,
+`magnon_powder_map`: the S(|Q|, E) of the powder, without resolution, in the same bins and
+white where no sub-pulse reaches. Both have the edges of the band over them, dashed, and the
+outline of the (|Q|, E) each Ei reaches, in solid white lines. Their color scales are their
+own: the model is one magnon on each side, in 1/meV.
 
-![S(Q, E) of the powder magnon of all the 14 sub-pulses of CSPEC together, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon/cspec_powder_magnon_combined_sqe.png)
+![S(Q, E) of the powder magnon of all the 14 sub-pulses of CSPEC together, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon/cspec_powder_magnon_combined_sqe.png)
 
 Together the 14 sub-pulses cover the whole band, 1 to 8 meV on both sides, from about 0.2 to
 6 Å⁻¹. As on [T-Rex at 3 Å](../trex/powder-magnon-long.md), with the same powder, bright ridges
@@ -192,6 +196,10 @@ cross inside the band, where the energies of the magnon over a sphere of |Q| pil
 is brightest at small |Q|, along the low-angle edge of the coverage. The frame overlap at the top
 of the windows stands out more than on T-Rex: the horizontal stripes on the loss side, at 5 to
 6.5 meV from 1.1 to 2.7 Å⁻¹, are the bright top rows of sub-pulses 7 to 12.
+
+The ridges are those of the model, at the same |Q| and E, only broadened by the resolution, and
+the bright start of the band at small |Q| is in the model too. The stripes are not: they come from
+the instrument, not the sample.
 
 ## Time-distance diagram
 

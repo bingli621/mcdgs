@@ -298,6 +298,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
         plt.close(fig)
         fig = plot_combined_magnon_map(
             combined,
+            maps,
             f"T-Rex, a powder magnon: S(Q, E) of all the {pulses.sizes['subpulse']} "
             f"sub-pulses together\n{conditions}",
             js=MAGNON_JS,

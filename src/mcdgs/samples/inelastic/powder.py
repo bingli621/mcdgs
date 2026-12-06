@@ -16,6 +16,7 @@ from mcdgs.core.components import Isotropic_Sqw
 __all__ = [
     "magnon_band",
     "magnon_energies",
+    "magnon_powder_map",
     "powder_magnon",
     "sphere_directions",
     "write_magnon_sqw",
@@ -130,6 +131,59 @@ def magnon_band(
         energies = magnon_energies(length * directions, a, js, gap)
         low[i], high[i] = energies.min(), energies.max()
     return low, high
+
+
+def magnon_powder_map(
+    q: np.ndarray,
+    energy_edges: np.ndarray,
+    a: float = MAGNON_A,
+    js: float = MAGNON_JS,
+    gap: float = MAGNON_GAP,
+    directions: np.ndarray | None = None,
+) -> np.ndarray:
+    """Return the S(|Q|, E) of the magnon of a powder in bins of E, at each |Q|: the model.
+
+    As :func:`write_magnon_sqw` makes its table, without the line: at each |Q| the energies of
+    :func:`magnon_energies` over the ``directions`` are histogrammed into the bins of E, at positive
+    E, where the neutron creates the magnon, and mirrored at negative E, where it annihilates it,
+    a Bose factor of 1. Each side is a density in E whose sum times the bin width is 1, one magnon.
+    The line of the table is left out: far narrower than the bins it is drawn in.
+
+    Parameters
+    ----------
+    q:
+        The values of |Q|, in 1/Å, such as the centers of the bins of a map.
+    energy_edges:
+        The bin edges of E, in meV, increasing.
+    a, js, gap:
+        As :func:`magnon_energies`.
+    directions:
+        Unit vectors to average over. If ``None``, those of :func:`sphere_directions`.
+
+    Returns
+    -------
+    :
+        S(|Q|, E) in 1/meV, along the bins of E, then ``q``.
+
+    Examples
+    --------
+    At |Q| = 0 every direction gives the gap, so all the magnon is in the bin of 5 meV, and in
+    that of −5 meV:
+
+    >>> edges = np.arange(-10.0, 10.5, 0.5)
+    >>> model = magnon_powder_map(np.array([0.0]), edges)
+    >>> float(model[:, 0].sum() * 0.5), float(model[edges[:-1] == 5.0, 0][0])
+    (2.0, 2.0)
+    """
+    directions = sphere_directions() if directions is None else directions
+    widths = np.diff(energy_edges)
+    model = np.empty((widths.size, len(q)))
+    for j, length in enumerate(q):
+        energies = magnon_energies(length * directions, a, js, gap)
+        created = np.histogram(energies, bins=energy_edges)[0]
+        annihilated = np.histogram(-energies, bins=energy_edges)[0]
+        model[:, j] = (created + annihilated) / (len(directions) * widths)
+    return model
 
 
 def write_magnon_sqw(

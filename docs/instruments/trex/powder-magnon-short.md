@@ -106,18 +106,30 @@ $$
 with $w_n$ the weight of the neutron. This is the normalization of MDNorm for several incident
 energies. Each sub-pulse weighs by $\Phi_i C_i$, as its neutrons do, so the map is S(Q, E) per
 steradian and per meV, in the unit of the maps of each sub-pulse, from all the neutrons that reach
-a bin, whatever their Ei. `plot_combined_magnon_map` draws it on the color scale of the maps of
-each sub-pulse, with the same edges of the band.
+a bin, whatever their Ei. `plot_combined_magnon_map` draws it on the left, on the color scale of
+the maps of each sub-pulse. On the right is the model, `magnon_powder_map`: the S(|Q|, E) of the
+powder, without resolution, in the same bins and white where no sub-pulse reaches. At the center of
+each bin of |Q|, it histograms the energies of the magnon over 200,000 directions, 10 times those
+of the table of the powder, so that it is smooth on the bins. Both have the edges of the band over
+them, dashed, and the outline of the (|Q|, E) each Ei reaches, the bins of its own map that are
+not white, in solid white lines. Their color scales are their own: the model is one magnon on each side, in 1/meV, and the
+factor between the two, from the cross section, the density of the powder and its scattering
+forced by McStas, is not set here.
 
-![S(Q, E) of the powder magnon of all the 12 sub-pulses of T-Rex together, at 1 Å in RR with the bender out, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon-short/trex_powder_magnon_short_rr_combined_sqe.png)
+![S(Q, E) of the powder magnon of all the 12 sub-pulses of T-Rex together, at 1 Å in RR with the bender out, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon-short/trex_powder_magnon_short_rr_combined_sqe.png)
 
 Together the sub-pulses cover the whole band, gap to top on both sides, from about 1 to
 20 Å⁻¹. Its level is that of the maps of each sub-pulse, about 8e-5 sr⁻¹ meV⁻¹ in the middle of
 the band, not 12 times it, as it should be for S(Q, E). Below about 60 meV, many sub-pulses reach
 each bin, and the map is smooth. Above it, only the five highest Ei reach, and above about
-15 Å⁻¹ only the two highest, so the map is noisier there. Along the low-angle edge of the coverage, at |Q| of 1.5 to 3 Å⁻¹,
-a few bins on both sides stand above the band, where a bin is covered only at its edge.
-Below about 10 Å⁻¹ the middle of the band is striped in |Q|, as in the maps of each sub-pulse.
+15 Å⁻¹ only the two highest, so the map is noisier there. Below about 10 Å⁻¹ the middle of the band is striped in |Q|, as in the maps of each
+sub-pulse.
+
+The model has the same structure: the empty gap, the band brightest at 35 to 70 meV, the arches at
+small |Q|, and the stripes in |Q|, which are ridges where the energies of the magnon over a sphere
+of |Q| pile up. Its brightest bins, at |Q| of 1 to 3 Å⁻¹ along the low-angle edge of the coverage,
+are where the McStas map is brightest too: they come from the sample. The resolution at 1 Å, 1.5
+to 50 meV, blurs the ridges and the edges of the band.
 
 ## Time-distance diagram
 

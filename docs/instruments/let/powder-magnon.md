@@ -157,16 +157,24 @@ with that of sub-pulse 2 within 1 %.
 [Powder magnon (short wavelength)](../trex/powder-magnon-short.md#sq-e-of-all-the-sub-pulses-together): it pools
 the neutrons of every sub-pulse, then divides each bin by the flux times the coverage of each
 sub-pulse, summed, rather than adding the maps above. `plot_combined_magnon_map` draws it on
-the color scale of the maps of each sub-pulse, with the same edges of the band.
+the left, on the color scale of the maps of each sub-pulse. On the right is the model,
+`magnon_powder_map`: the S(|Q|, E) of the powder, without resolution, in the same bins and
+white where no sub-pulse reaches. Both have the edges of the band over them, dashed, and the
+outline of the (|Q|, E) each Ei reaches, in solid white lines. Their color scales are their
+own: the model is one magnon on each side, in 1/meV.
 
-![S(Q, E) of the powder magnon of all the 6 sub-pulses of LET together, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon/let_powder_magnon_combined_sqe.png)
+![S(Q, E) of the powder magnon of all the 6 sub-pulses of LET together, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon/let_powder_magnon_combined_sqe.png)
 
 Together the 6 sub-pulses cover the whole band, 0.3 to 2.5 meV on both sides, over the range
 of the maps, 0 to 4 Å⁻¹. Bright ridges cross inside the band, where the energies of the magnon
 over a sphere of |Q| pile up, and the map is brightest along the steep start of the band at small
 |Q|. The frame overlap of sub-pulse 4 is in it: the red line on the loss side at 1 meV, from 0.5
-to 1.1 Å⁻¹, is the top of its window. Above about 3.7 Å⁻¹ and above the top of the band, fewer
+to 1.1 Å⁻¹, lies on the top of the outline of its reach, the end of its window. Above about 3.7 Å⁻¹ and above the top of the band, fewer
 sub-pulses reach, near the edge of their coverage, and the map is noisy there.
+
+The ridges and the bright start of the band are those of the model, at the same |Q| and E, only
+broadened by the resolution. The red line at 1 meV is not in the model: it comes from the
+instrument, not the sample.
 
 ## Time-distance diagram
 

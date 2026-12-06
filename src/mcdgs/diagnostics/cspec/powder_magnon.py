@@ -313,6 +313,7 @@ def analyze(
     plt.close(fig)
     fig = plot_combined_magnon_map(
         combined,
+        maps,
         f"CSPEC, a powder magnon: S(Q, E) of all the {pulses.sizes['subpulse']} "
         f"sub-pulses together\n{define_instrument().running_conditions()}",
         js=MAGNON_JS,
