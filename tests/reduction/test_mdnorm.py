@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.reduction.mdnorm import HBAR2_OVER_2M, momentum_transfer, q_e_coverage
+from mcdgs.reduction.mdnorm import HBAR2_OVER_2M, cut_coverage, momentum_transfer, q_e_coverage
 
 
 def _coverage(
@@ -57,4 +57,43 @@ def test_uneven_bins_of_q_raise():
             sc.array(dims=["energy_transfer"], values=[-1.0, 1.0], unit="meV"),
             sc.array(dims=["Q"], values=[0.0, 1.0, 3.0], unit="1/Å"),
             window=(-0.8, 0.8),
+        )
+
+
+def _elastic_cut(omegas, q_half_width=0.1):
+    return cut_coverage(
+        np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]),  # one in the plane, one straight up
+        sc.array(dims=["pixel"], values=[1.0, 1.0], unit="sr"),
+        sc.scalar(20.0, unit="meV"),
+        omegas,
+        sc.array(dims=["energy_transfer"], values=[-0.5, 0.5], unit="meV"),
+        sc.linspace("Qx", -5.0, 5.0, 101, unit="1/Å"),
+        q_half_width=q_half_width,
+        window=(-0.005, 0.005),
+    )
+
+
+def test_the_coverage_of_a_cut_adds_up_over_the_angles_of_the_scan():
+    once = _elastic_cut([45.0])
+    assert float(once.sum().value) == pytest.approx(0.2)  # the window, 0.2 meV, times 1 sr
+    assert _elastic_cut([45.0, 45.0]).values == pytest.approx(2 * once.values)
+
+
+def test_a_pixel_off_the_horizontal_plane_or_a_q_off_the_cut_covers_nothing():
+    # the pixel straight up has |Qy| = kf, far out of the cut, at every angle; the one in the
+    # plane has Q at 45° to the crystal's axes at 0° and 90°, and 15° off its -x at 30°
+    assert float(_elastic_cut([0.0, 90.0, 30.0]).sum().value) == 0.0
+
+
+def test_the_coverage_of_a_cut_needs_even_bins_in_qx():
+    with pytest.raises(ValueError, match="evenly spaced"):
+        cut_coverage(
+            np.array([[1.0, 0.0, 0.0]]),
+            sc.array(dims=["pixel"], values=[1.0], unit="sr"),
+            sc.scalar(20.0, unit="meV"),
+            [45.0],
+            sc.array(dims=["energy_transfer"], values=[-0.5, 0.5], unit="meV"),
+            sc.array(dims=["Qx"], values=[0.0, 1.0, 3.0], unit="1/Å"),
+            q_half_width=0.1,
+            window=(-0.005, 0.005),
         )

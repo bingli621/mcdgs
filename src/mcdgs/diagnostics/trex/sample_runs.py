@@ -35,7 +35,7 @@ from mcdgs.instruments.trex.detectors import (
     BANANA_Y_BINS,
 )
 from mcdgs.instruments.trex.model import TRex
-from mcdgs.mcstas import Run, read_events, read_mcstas_maps
+from mcdgs.mcstas import Run, read_detector_pixels, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import time_at_sample
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight
@@ -158,6 +158,26 @@ def read_detector(from_sample: str | Path, entry: int = 1) -> sc.DataArray:
     return read_events(
         from_sample, DETECTOR, "source", SAMPLE, beam_direction=BEAM_DIRECTION, entry=entry
     )
+
+
+def detector_pixels(from_sample: str | Path) -> sc.DataArray:
+    """Read where every pixel of the banana detector of a run from the sample is.
+
+    Unlike :func:`read_detector`, it has every pixel, also those no neutron reached, as a
+    normalization needs them.
+
+    Parameters
+    ----------
+    from_sample:
+        The folder of the run from the sample.
+
+    Returns
+    -------
+    :
+        The pixels of :func:`.read_detector_pixels`, with their ``position`` and the
+        ``sample_position``, as :func:`pixel_solid_angle` and :func:`.two_theta` take them.
+    """
+    return read_detector_pixels(from_sample, DETECTOR, SAMPLE)
 
 
 def pixel_solid_angle(binned: sc.DataArray) -> sc.Variable:

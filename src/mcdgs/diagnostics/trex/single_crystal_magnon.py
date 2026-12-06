@@ -12,17 +12,22 @@ that reaches it once, from one magnon, into the window of :func:`scan_window`, s
 :mod:`.diagnostics.trex.powder_diffraction`, at the default ``lambda0`` of :class:`.Params`,
 2 Å, in FF: the beam before the sample does not depend on the sample.
 
-:func:`reduce_cut` reduces each angle as :mod:`.diagnostics.trex.diffraction_scan` does, per
-incident neutron and per steradian, with the sub-pulses of the run to the sample, leaves out
-the pixels within ``MIN_TWO_THETA`` of the beam, which see the direct beam past the beamstop, as
-the vanadium does, turns the momentum transfer into the frame of the crystal, as it stands at ``omega`` = 0, with
-:func:`.crystal_frame`, divides each neutron by its kf / ki, and keeps those with ``|Qy|`` and
-``|Qz|`` below ``Q_HALF_WIDTH``: a cut along Qx, (h 0 0), summed over every angle, one per
-sub-pulse. It is not normalized by the coverage of each bin, as the powder magnon is: a bin
-that more angles and sub-pulses reach stands higher. :func:`plot_cut` draws the sum of the
-sub-pulses, and :func:`plot_cuts_by_subpulse` each sub-pulse on its own, at its incident energy,
-both with the dispersion of the model over them. :func:`main` is :func:`simulate`, then :func:`analyze`. Run it
-to do both::
+:func:`reduce_cut` reduces each angle to S(Q, E) along Qx, (h 0 0), the Q with ``|Qy|`` and
+``|Qz|`` below ``Q_HALF_WIDTH`` in the frame of the crystal at ``omega`` = 0. It leaves out the
+pixels within ``MIN_TWO_THETA`` of the beam, which see the direct beam past the beamstop, as the
+vanadium does. Each neutron, per incident neutron of its sub-pulse and per steradian from
+:func:`.normalized_events`, times the solid angle of its pixel, is the fraction of the incident
+neutrons it stands for; divided by its kf / ki, :func:`.scattered_fractions`, they sum to
+S(Q, E). Their histogram, summed over the angles, is divided by the coverage of each bin,
+:func:`.cut_coverage`: the solid angle of every pixel times the length in E of its trajectory
+inside the bin, over every angle. That is S(Q, E) per steradian and per meV of each sub-pulse,
+normalized by the solid angle of the detector, the width in E and the incoming flux of its Ei.
+The sub-pulses pooled, each weighed by its flux times its coverage, as
+:func:`.combined_q_e_map` does for the powder, give one S(Q, E) of them all.
+
+:func:`plot_cuts_by_subpulse` draws the cut of each sub-pulse, at its incident energy, and
+:func:`plot_cut` that of all of them together, on a linear color scale, with the dispersion of
+the model over them. :func:`main` is :func:`simulate`, then :func:`analyze`. Run it to do both::
 
     pixi run python -c "from mcdgs.diagnostics.trex.single_crystal_magnon import main; main()"
 
@@ -39,15 +44,14 @@ import numpy as np
 import scipp as sc
 from matplotlib.axes import Axes
 from matplotlib.collections import QuadMesh
-from matplotlib.colors import LogNorm
+from matplotlib.colors import Normalize
 from matplotlib.figure import Figure
 
 from mcdgs.core import rotation
 from mcdgs.core.components import SpinWave_BCO
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.diffraction import LOG_DECADES
 from mcdgs.diagnostics.diffraction_scan import crystal_frame
-from mcdgs.diagnostics.elastic_resolution import scattered_pixels
+from mcdgs.diagnostics.elastic_resolution import scattered_fractions, scattered_pixels
 from mcdgs.diagnostics.trex import powder_diffraction as beam
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import MIN_TWO_THETA
@@ -55,7 +59,8 @@ from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
 from mcdgs.mcstas import Simulation, Workspace, numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
-from mcdgs.reduction.inelastic import kf_over_ki, normalized_events
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.reduction.mdnorm import cut_coverage
 from mcdgs.samples import crystal_magnon
 
 NAME = "trex_single_crystal_magnon"
@@ -67,6 +72,11 @@ Q_HALF_WIDTH = 0.1  # 1/Å, half the width of the cut in Qy and in Qz
 QX_LIMITS = (-6.0, 6.0, 0.05)  # 1/Å: start, stop and step of the bins in Qx
 ENERGY_LIMITS = (-5.0, 20.0, 0.25)  # meV: start, stop and step of the bins in E
 SUBPULSE_COLUMNS = 5  # the cuts of the sub-pulses, in rows of this many
+# the top of the linear color scale, as a percentile of the covered bins: above it are the few
+# bins at the edge of the coverage, where one neutron over a sliver of coverage stands high
+MAP_PERCENTILE = 99.0
+MODEL_COLOR = "white"  # of the dispersion of the model, over the maps
+LEGEND_FACE = "0.35"  # gray: the white line of the model shows on it
 
 
 # --8<-- [start:instrument]
@@ -181,11 +191,13 @@ def reduce_cut(
     scan: str | Path | None = None,
     to_sample: str | Path | None = None,
     q_half_width: float = Q_HALF_WIDTH,
-) -> sc.DataArray:
-    """Reduce a scan into one cut along Qx, in the crystal's frame, of every angle together.
+    window: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
+) -> tuple[sc.DataArray, sc.DataArray, sc.Variable]:
+    """Reduce a scan to S(Q, E) along Qx, in the crystal's frame, per sub-pulse and pooled.
 
     Each angle is read and reduced on its own, so the scan never needs all its neutrons in memory
-    at once.
+    at once. The coverage of :func:`.cut_coverage` is that of every pixel of the detector
+    the neutrons are kept from, also those no neutron reached, over every angle.
 
     Parameters
     ----------
@@ -196,15 +208,18 @@ def reduce_cut(
         The run to the sample the scan started from. If ``None``, ``BEAM_RUN`` there.
     q_half_width:
         Half the width of the cut in Qy and in Qz, in the crystal's frame, in 1/Å.
+    window:
+        The smallest and the largest ``E / Ei`` of the arrival windows, as
+        :func:`.normalized_events`.
 
     Returns
     -------
     :
-        The neutrons of :func:`.normalized_events`, per incident neutron and per steradian,
-        divided by kf / ki, summed over the cut, along ``omega``, ``subpulse``,
-        ``energy_transfer`` and ``Qx``, with the angle of each as the coordinate ``omega``, in
-        deg, the ``incident_energy`` of each sub-pulse, and the bin edges ``energy_transfer``
-        and ``Qx``, in meV and 1/Å.
+        S(Q, E) per steradian and per meV of each sub-pulse, along ``subpulse``,
+        ``energy_transfer`` and ``Qx``, with the ``incident_energy`` of each and the bin edges
+        in meV and 1/Å; that of all the sub-pulses pooled, along ``energy_transfer`` and
+        ``Qx``; and the angles of the scan, along ``omega``, in deg. A bin no trajectory
+        reaches is NaN.
 
     Raises
     ------
@@ -216,101 +231,147 @@ def reduce_cut(
     to_sample = Path(to_sample or workspace.run_folder(BEAM_RUN))
     # the beam of the scan is that of powder_diffraction, which its instrument ran
     pulses = runs.subpulse_timing_of_run(to_sample, beam.define_instrument())
-    edges = {
-        "energy_transfer": bin_edges("energy_transfer", *ENERGY_LIMITS, unit="meV"),
-        "Qx": bin_edges("Qx", *QX_LIMITS, unit="1/Å"),
-    }
+    energy = bin_edges("energy_transfer", *ENERGY_LIMITS, unit="meV")
+    qx = bin_edges("Qx", *QX_LIMITS, unit="1/Å")
     with mcstastox.Read(str(scan)) as data:
         n_entries = data.get_number_of_entries()
     if n_entries == 0:
         raise ValueError(f"{scan}: the scan has no angles")
-    cuts, omegas = [], []
+    scattered: sc.DataArray | None = None
+    omegas = []
     for entry in range(1, n_entries + 1):
         with mcstastox.Read(str(scan), entry_number=entry) as data:
             omega = numeric_parameters(data.get_instrument_parameters())["omega"]
         # the pixels close to the beam see the direct beam past the beamstop, not the crystal
         binned = scattered_pixels(runs.read_detector(scan, entry), MIN_TWO_THETA)
-        events = crystal_frame(
-            normalized_events(binned, pulses, runs.pixel_solid_angle(binned)), omega
+        events = normalized_events(
+            binned, pulses, runs.pixel_solid_angle(binned), energy_transfer_ratio=window
         )
-        events.data = events.data / kf_over_ki(
-            events.coords["incident_energy"], events.coords["energy_transfer"]
-        )
-        qy = events.coords["Qy"].to(unit="1/Å").values
-        qz = events.coords["Qz"].to(unit="1/Å").values
-        (dim,) = events.dims
-        near = events[
+        fractions = crystal_frame(scattered_fractions(events, pulses), omega)
+        qy = fractions.coords["Qy"].to(unit="1/Å").values
+        qz = fractions.coords["Qz"].to(unit="1/Å").values
+        (dim,) = fractions.dims
+        near = fractions[
             dim, np.flatnonzero((np.abs(qy) < q_half_width) & (np.abs(qz) < q_half_width))
         ]
         grouped = near.group(sc.arange("subpulse", pulses.sizes["subpulse"]))
-        cuts.append(grouped.hist(energy_transfer=edges["energy_transfer"], Qx=edges["Qx"]))
+        histogram = grouped.hist(energy_transfer=energy, Qx=qx)
+        scattered = histogram if scattered is None else scattered + histogram
         omegas.append(omega)
         print(f"omega {omega:+6.1f}°: {near.sizes[dim]:9d} neutrons in the cut")
-    cut = sc.concat(cuts, "omega")
-    cut.coords["omega"] = sc.array(dims=["omega"], values=omegas, unit="deg")
-    cut.coords["incident_energy"] = pulses.coords["incident_energy"].to(unit="meV")
-    return cut
+    assert scattered is not None  # n_entries > 0
+    scattered = scattered.transpose(["subpulse", "energy_transfer", "Qx"]).copy()
+
+    # every pixel the neutrons are kept from, also those none reached, counts in the coverage
+    pixels = scattered_pixels(runs.detector_pixels(scan), MIN_TWO_THETA)
+    offsets = pixels.coords["position"] - pixels.coords["sample_position"]
+    directions = (offsets / sc.norm(offsets)).values
+    solid_angle = runs.pixel_solid_angle(pixels)
+    energies = pulses.coords["incident_energy"].to(unit="meV")
+    coverage = np.stack(
+        [
+            cut_coverage(
+                directions,
+                solid_angle,
+                energies[pulse],
+                omegas,
+                energy,
+                qx,
+                q_half_width,
+                window,
+            )
+            .to(unit="sr*meV")
+            .values
+            for pulse in range(pulses.sizes["subpulse"])
+        ]
+    )
+    flux = pulses.data.values[:, None, None]
+    per_coverage = sc.scalar(1.0, unit=scattered.unit) / sc.scalar(1.0, unit="sr*meV")
+
+    def normalized(counts: np.ndarray, norm: np.ndarray) -> sc.Variable:
+        values = np.full(norm.shape, np.nan)
+        covered = norm > 0
+        values[covered] = counts[covered] / norm[covered]
+        return sc.array(dims=["energy_transfer", "Qx"][-values.ndim :], values=values)
+
+    maps = sc.DataArray(
+        sc.concat(
+            [normalized(scattered.values[p], coverage[p]) for p in range(coverage.shape[0])],
+            "subpulse",
+        )
+        * per_coverage,
+        coords={"energy_transfer": energy, "Qx": qx, "incident_energy": energies},
+    )
+    combined = sc.DataArray(
+        normalized((flux * scattered.values).sum(axis=0), (flux * coverage).sum(axis=0))
+        * per_coverage,
+        coords={"energy_transfer": energy, "Qx": qx},
+    )
+    return maps, combined, sc.array(dims=["omega"], values=omegas, unit="deg")
 
 
 def _reached(cut: sc.DataArray) -> sc.DataArray:
-    """Cut a histogram along ``Qx`` to the bins from the first to the last with neutrons."""
+    """Cut a map along ``Qx`` to the bins from the first to the last that is covered."""
     other = [dim for dim in cut.dims if dim != "Qx"]
-    filled = (cut.transpose([*other, "Qx"]).values > 0).reshape(-1, cut.sizes["Qx"]).any(axis=0)
-    columns = np.flatnonzero(filled)
+    values = cut.transpose([*other, "Qx"]).values.reshape(-1, cut.sizes["Qx"])
+    columns = np.flatnonzero(np.isfinite(values).any(axis=0))
     return cut["Qx", columns[0] : columns[-1] + 1] if columns.size else cut
 
 
-def _log_norm(values: np.ndarray, log_decades: float) -> LogNorm | None:
-    """Return the log color scale over ``log_decades`` below the highest bin, if any."""
-    filled = values[np.isfinite(values) & (values > 0)]
-    if not filled.size:
-        return None
-    return LogNorm(vmin=filled.max() / 10**log_decades, vmax=filled.max())
+def _linear_norm(values: np.ndarray, percentile: float) -> Normalize:
+    """Return the linear color scale from 0 to the ``percentile`` of the covered bins."""
+    covered = values[np.isfinite(values)]
+    top = float(np.percentile(covered, percentile)) if covered.size else 1.0
+    return Normalize(vmin=0.0, vmax=top if top > 0 else 1.0)
 
 
-def _draw_cut(ax: Axes, cut: sc.DataArray, sample: SpinWave_BCO, norm: LogNorm | None) -> QuadMesh:
-    """Draw one cut along ``energy_transfer`` and ``Qx``, empty bins white, with the model."""
+def _draw_cut(ax: Axes, cut: sc.DataArray, sample: SpinWave_BCO, norm: Normalize) -> QuadMesh:
+    """Draw one map along ``energy_transfer`` and ``Qx``, uncovered bins white, with the model."""
     qx = cut.coords["Qx"].to(unit="1/Å").values
-    values = cut.transpose(["energy_transfer", "Qx"]).values.copy()
-    values[values <= 0] = np.nan  # empty bins white
-    cmap = plt.get_cmap("viridis").copy()
+    cmap = plt.get_cmap("turbo").copy()
     cmap.set_bad("white")
     mesh = ax.pcolormesh(
-        qx, cut.coords["energy_transfer"].to(unit="meV").values, values, cmap=cmap, norm=norm
+        qx,
+        cut.coords["energy_transfer"].to(unit="meV").values,
+        cut.transpose(["energy_transfer", "Qx"]).values,
+        cmap=cmap,
+        norm=norm,
     )
     centers = np.linspace(qx[0], qx[-1], 1000)
     model = sample.dispersion(
         np.column_stack([centers, np.zeros_like(centers), np.zeros_like(centers)])
     )
-    ax.plot(centers, model, color="red", linewidth=0.8, linestyle="--", label="model")
+    ax.plot(centers, model, color=MODEL_COLOR, linewidth=0.8, linestyle="--", label="model")
     return mesh
 
 
-def _bins(cut: sc.DataArray, q_half_width: float) -> dict[str, sc.Variable]:
-    """Return the bins of a cut, and the slice and the angles summed over, for its title."""
+def _bins(cut: sc.DataArray, omegas: sc.Variable, q_half_width: float) -> dict[str, sc.Variable]:
+    """Return the bins of a map, and the slice and the angles summed over, for its title."""
     return {
         "Qx": cut.coords["Qx"].to(unit="1/Å"),
         "E": cut.coords["energy_transfer"].to(unit="meV"),
         "Qy": bin_edges("Qy", -q_half_width, q_half_width, unit="1/Å"),
         "Qz": bin_edges("Qz", -q_half_width, q_half_width, unit="1/Å"),
-        "omega": cut.coords["omega"].to(unit="deg"),
+        "omega": omegas.to(unit="deg"),
     }
 
 
 def plot_cut(
-    cut: sc.DataArray,
+    combined: sc.DataArray,
+    omegas: sc.Variable,
     sample: SpinWave_BCO,
     title: str,
     q_half_width: float = Q_HALF_WIDTH,
-    log_decades: float = LOG_DECADES,
+    percentile: float = MAP_PERCENTILE,
 ) -> Figure:
-    """Draw a cut of :func:`reduce_cut`, summed over its sub-pulses, with the model over it.
+    """Draw the S(Q, E) of all the sub-pulses pooled of :func:`reduce_cut`, with the model.
 
     Parameters
     ----------
-    cut:
-        The cut, along ``omega``, ``subpulse``, ``energy_transfer`` and ``Qx``: the angles and
-        the sub-pulses are summed.
+    combined:
+        The map, along ``energy_transfer`` and ``Qx``.
+    omegas:
+        The angles of the scan, in deg.
     sample:
         The crystal, whose dispersion along (h 0 0) to draw.
     title:
@@ -318,47 +379,45 @@ def plot_cut(
         below it, as :func:`.bins_title`.
     q_half_width:
         Half the width of the cut in Qy and in Qz the neutrons were summed over, in 1/Å.
-    log_decades:
-        The color scale spans this many decades below the highest bin.
+    percentile:
+        The top of the linear color scale, as a percentile of the covered bins.
 
     Returns
     -------
     :
-        The figure, Qx along (h 0 0) of the crystal at ``omega`` = 0, over the bins with
-        neutrons, on a log color scale.
+        The figure, Qx along (h 0 0) of the crystal at ``omega`` = 0, over the bins covered.
     """
-    bins = _bins(cut, q_half_width)
-    summed = _reached(cut.sum("omega").sum("subpulse"))
+    cut = _reached(combined)
     fig, ax = plt.subplots(figsize=(9, 5.5), layout="constrained")
-    mesh = _draw_cut(ax, summed, sample, _log_norm(summed.values, log_decades))
-    fig.colorbar(mesh, ax=ax, label=f"intensity [{summed.unit}]")
-    ax.legend(loc="upper right")
+    mesh = _draw_cut(ax, cut, sample, _linear_norm(cut.values, percentile))
+    fig.colorbar(mesh, ax=ax, label=f"S(Q, E) [{cut.unit}]", extend="max")
+    ax.legend(loc="upper right", facecolor=LEGEND_FACE, labelcolor="white")
     ax.set_xlabel("Qx [1/Å], along (h 0 0)")
     ax.set_ylabel("E [meV]")
-    bins["Qx"] = summed.coords["Qx"].to(unit="1/Å")
-    ax.set_title(f"{title}\n{bins_title(bins)}", fontsize=9)
+    ax.set_title(f"{title}\n{bins_title(_bins(cut, omegas, q_half_width))}", fontsize=9)
     return fig
 
 
 def plot_cuts_by_subpulse(
-    cut: sc.DataArray,
+    maps: sc.DataArray,
+    omegas: sc.Variable,
     sample: SpinWave_BCO,
     title: str,
     q_half_width: float = Q_HALF_WIDTH,
-    log_decades: float = LOG_DECADES,
+    percentile: float = MAP_PERCENTILE,
     columns: int = SUBPULSE_COLUMNS,
 ) -> Figure:
-    """Draw the cut of each sub-pulse of :func:`reduce_cut` on its own, at its incident energy.
+    """Draw the S(Q, E) of each sub-pulse of :func:`reduce_cut`, at its incident energy.
 
-    Every panel has the same axes and the same log color scale, so they compare: the highest
-    bin of all the sub-pulses, down ``log_decades``.
+    Every panel has the same axes and the same linear color scale, so they compare: from 0 to
+    the ``percentile`` of the covered bins of all the sub-pulses.
 
     Parameters
     ----------
-    cut:
-        The cut, along ``omega``, ``subpulse``, ``energy_transfer`` and ``Qx``, with the
-        ``incident_energy`` of each sub-pulse: the angles are summed.
-    sample, title, q_half_width, log_decades:
+    maps:
+        The maps, along ``subpulse``, ``energy_transfer`` and ``Qx``, with the
+        ``incident_energy`` of each sub-pulse.
+    omegas, sample, title, q_half_width, percentile:
         As :func:`plot_cut`.
     columns:
         The panels, in rows of this many.
@@ -368,11 +427,10 @@ def plot_cuts_by_subpulse(
     :
         The figure, one panel per sub-pulse, from the highest incident energy.
     """
-    bins = _bins(cut, q_half_width)
-    summed = _reached(cut.sum("omega").transpose(["subpulse", "energy_transfer", "Qx"]))
-    energies = summed.coords["incident_energy"].to(unit="meV").values
-    norm = _log_norm(summed.values, log_decades)
-    n = summed.sizes["subpulse"]
+    cuts = _reached(maps.transpose(["subpulse", "energy_transfer", "Qx"]))
+    energies = cuts.coords["incident_energy"].to(unit="meV").values
+    norm = _linear_norm(cuts.values, percentile)
+    n = cuts.sizes["subpulse"]
     rows = -(-n // columns)
     fig, axes = plt.subplots(
         rows,
@@ -388,17 +446,17 @@ def plot_cuts_by_subpulse(
         if index >= n:
             ax.set_visible(False)
             continue
-        mesh = _draw_cut(ax, summed["subpulse", index], sample, norm)
+        mesh = _draw_cut(ax, cuts["subpulse", index], sample, norm)
         ax.set_title(f"Ei = {energies[index]:.1f} meV", fontsize=10)
     for ax in axes[-1]:
         ax.set_xlabel("Qx [1/Å], along (h 0 0)")
     for ax in axes[:, 0]:
         ax.set_ylabel("E [meV]")
-    axes.flat[0].legend(loc="upper right", fontsize=8)
+    axes.flat[0].legend(loc="upper right", fontsize=8, facecolor=LEGEND_FACE, labelcolor="white")
     if mesh is not None:
-        fig.colorbar(mesh, ax=axes, label=f"intensity [{summed.unit}]", shrink=0.6)
-    bins["Qx"] = summed.coords["Qx"].to(unit="1/Å")
-    fig.suptitle(f"{title}\n{bins_title(bins, per_line=5)}", fontsize=11)
+        fig.colorbar(mesh, ax=axes, label=f"S(Q, E) [{cuts.unit}]", extend="max", shrink=0.6)
+    bins = bins_title(_bins(cuts, omegas, q_half_width), per_line=5)
+    fig.suptitle(f"{title}\n{bins}", fontsize=11)
     return fig
 
 
@@ -407,17 +465,17 @@ def analyze(
     scan: str | Path | None = None,
     to_sample: str | Path | None = None,
 ) -> list[Path]:
-    """Reduce a scan and save its cut along Qx, of all the sub-pulses and of each.
+    """Reduce a scan and save its S(Q, E) along Qx, of each sub-pulse and of all of them.
 
-    The files are ``trex_single_crystal_magnon_sqe.png``, from :func:`plot_cut`, and
-    ``trex_single_crystal_magnon_subpulses_sqe.png``, from :func:`plot_cuts_by_subpulse`. It
-    runs no McStas, so it can run again on the same scan.
+    The files are ``trex_single_crystal_magnon_subpulses_sqe.png``, from
+    :func:`plot_cuts_by_subpulse`, and ``trex_single_crystal_magnon_sqe.png``, from
+    :func:`plot_cut`. It runs no McStas, so it can run again on the same scan.
 
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_single_crystal_magnon`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files. If ``None``, ``trex_single_crystal_magnon`` in the results folder
+        of :meth:`.Workspace.find`.
     scan, to_sample:
         As :func:`reduce_cut`.
 
@@ -426,20 +484,26 @@ def analyze(
     :
         The paths of the figures.
     """
-    cut = reduce_cut(scan, to_sample)
-    title = (
-        f"T-Rex, a bcc antiferromagnet: S(Q, E) along (h 0 0), summed over the scan, "
-        f"not normalized by coverage\n{define_instrument().running_conditions()}"
-    )
+    maps, combined, omegas = reduce_cut(scan, to_sample)
+    conditions = define_instrument().running_conditions()
+    sample = crystal()
     folder = cli.output_folder(out, NAME)
-    files = [cli.save_figure(plot_cut(cut, crystal(), title), folder / f"{NAME}_sqe.png")]
-    title = (
+    fig = plot_cuts_by_subpulse(
+        maps,
+        omegas,
+        sample,
         f"T-Rex, a bcc antiferromagnet: S(Q, E) along (h 0 0) of each of the "
-        f"{cut.sizes['subpulse']} sub-pulses, summed over the scan, not normalized by coverage"
-        f"\n{define_instrument().running_conditions()}"
+        f"{maps.sizes['subpulse']} sub-pulses\n{conditions}",
     )
-    fig = plot_cuts_by_subpulse(cut, crystal(), title)
-    files.append(cli.save_figure(fig, folder / f"{NAME}_subpulses_sqe.png"))
+    files = [cli.save_figure(fig, folder / f"{NAME}_subpulses_sqe.png")]
+    fig = plot_cut(
+        combined,
+        omegas,
+        sample,
+        f"T-Rex, a bcc antiferromagnet: S(Q, E) along (h 0 0) of all the "
+        f"{maps.sizes['subpulse']} sub-pulses together\n{conditions}",
+    )
+    files.append(cli.save_figure(fig, folder / f"{NAME}_sqe.png"))
     return files
 
 

@@ -8,6 +8,7 @@ from mcstasscript.data.data import McStasData, McStasMetaData
 
 from mcdgs.mcstas import (
     numeric_parameters,
+    read_detector_pixels,
     read_events,
     read_mcstas_maps,
     read_pixels,
@@ -131,3 +132,13 @@ def test_read_events_reads_each_scan_point_as_read_pixels_does():
             SPLIT, "detector", "source", "sample_pos", beam_direction=[0, 0, 1], entry=entry
         )
         assert np.allclose(binned.bins.sum().values, pixels.values)
+
+
+def test_the_detector_pixels_are_every_pixel_where_the_neutrons_say_they_are():
+    pixels = read_detector_pixels(SPLIT, "detector", "sample_pos")
+    binned = read_events(SPLIT, "detector", "sample_pos", "sample_pos")
+    reached = binned.coords["pixel_id"].values
+    assert set(reached) <= set(pixels.coords["pixel_id"].values)
+    assert pixels.sizes["pixel_id"] >= binned.sizes["pixel_id"]
+    assert np.allclose(pixels.coords["position"].values[reached], binned.coords["position"].values)
+    assert sc.identical(pixels.coords["sample_position"], binned.coords["sample_position"])

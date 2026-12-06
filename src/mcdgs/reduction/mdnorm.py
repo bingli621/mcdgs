@@ -8,6 +8,10 @@ of the incident neutrons scattered into each bin, divided by that coverage, is S
 steradian and per meV, the scattering of the sample whatever the part of the detector that sees
 each bin. It is the normalization of MDNorm, for |Q| rather than the vector Q. A bin no
 trajectory crosses has no coverage: the sub-pulse does not reach it.
+
+A crystal is the same for the vector Q, in its own frame, which turns with it.
+:func:`cut_coverage` sums the coverage of a cut along Qx of the crystal, those of its Q with
+``|Qy|`` and ``|Qz|`` below a half width, over every angle of a scan about the vertical.
 """
 
 import numpy as np
@@ -15,10 +19,13 @@ import scipp as sc
 from numpy.typing import ArrayLike, NDArray
 from scipp import constants
 
+from mcdgs.core import rotation
+
 __all__ = [
     "HBAR2_OVER_2M",
     "SAMPLES_PER_BIN",
     "TWO_THETA_STEP",
+    "cut_coverage",
     "momentum_transfer",
     "q_e_coverage",
 ]
@@ -75,6 +82,28 @@ def _trajectories(
     total = np.bincount(index, solid_angle, minlength=groups.size)
     mean = np.bincount(index, solid_angle * two_theta, minlength=groups.size) / total
     return mean, total
+
+
+def _energy_points(
+    energy: NDArray[np.float64], window: tuple[float, float], ei: float, samples_per_bin: int
+) -> tuple[NDArray[np.float64], NDArray[np.int64], NDArray[np.float64]]:
+    """Follow each bin of E, cut to the window, at evenly spaced points.
+
+    Returns
+    -------
+    :
+        The points, in the unit of ``energy``, the bin each is in, and the length of E each
+        stands for, so that the lengths of a bin add up to its width inside the window exactly.
+    """
+    low = np.maximum(energy[:-1], window[0] * ei)
+    high = np.minimum(energy[1:], window[1] * ei)
+    (inside,) = np.nonzero(high > low)
+    fraction = (np.arange(samples_per_bin) + 0.5) / samples_per_bin
+    width = high[inside] - low[inside]
+    points = (low[inside, None] + width[:, None] * fraction).ravel()
+    rows = np.repeat(inside, samples_per_bin)
+    spacing = np.repeat(width / samples_per_bin, samples_per_bin)
+    return points, rows, spacing
 
 
 def q_e_coverage(
@@ -146,16 +175,7 @@ def q_e_coverage(
     angles, weights = _trajectories(
         two_theta.to(unit="deg").values, solid_angle.values, two_theta_step
     )
-    # each bin of E, cut to the window, is followed at evenly spaced points: the bin each point
-    # is in, and the length of E each stands for, so that the lengths add up exactly
-    low = np.maximum(energy[:-1], window[0] * ei)
-    high = np.minimum(energy[1:], window[1] * ei)
-    (inside,) = np.nonzero(high > low)
-    fraction = (np.arange(samples_per_bin) + 0.5) / samples_per_bin
-    width = high[inside] - low[inside]
-    points = (low[inside, None] + width[:, None] * fraction).ravel()
-    rows = np.repeat(inside, samples_per_bin)
-    spacing = np.repeat(width / samples_per_bin, samples_per_bin)
+    points, rows, spacing = _energy_points(energy, window, ei, samples_per_bin)
 
     n_q = q.size - 1
     total = np.zeros((energy.size - 1) * n_q)
@@ -168,5 +188,116 @@ def q_e_coverage(
         weight = (spacing[block, None] * weights[None, :])[valid]
         total += np.bincount(cell, weight, minlength=total.size)
     values = sc.array(dims=[*energy_edges.dims, *q_edges.dims], values=total.reshape(-1, n_q))
+    # in the unit of the solid angle times that of E
+    return values * sc.scalar(1.0, unit=solid_angle.unit) * sc.scalar(1.0, unit=energy_edges.unit)
+
+
+def cut_coverage(
+    directions: NDArray[np.float64],
+    solid_angle: sc.Variable,
+    incident_energy: sc.Variable,
+    omegas: ArrayLike,
+    energy_edges: sc.Variable,
+    qx_edges: sc.Variable,
+    q_half_width: float,
+    window: tuple[float, float],
+    samples_per_bin: int = SAMPLES_PER_BIN,
+) -> sc.Variable:
+    """Return the coverage of each bin of (E, Qx) of a cut of a crystal, over a scan.
+
+    The cut holds the Q, in the frame of the crystal, with ``|Qy|`` and ``|Qz|`` below
+    ``q_half_width``. Each bin of E, cut to the window, ``window`` times Ei, is followed at
+    ``samples_per_bin`` evenly spaced points, as :func:`q_e_coverage` does. At each, every pixel
+    has its Q, ``ki - kf``, ki along z, turned into the frame of the crystal at each angle, as
+    McStas ``ROTATED (0, omega, 0)``; where it is inside the cut, the pixel adds its solid angle
+    times the spacing of the points to the bin of Qx it reaches. The coverages of the angles
+    add up, as their neutrons do.
+
+    Qy does not turn with the crystal, so a pixel adds nothing at a point where its ``|Qy|``
+    is ``q_half_width`` or more, whatever the angle: only the pixels near the horizontal plane
+    are followed.
+
+    Parameters
+    ----------
+    directions:
+        The unit vector from the sample to each pixel, (pixel, 3), in the frame of the
+        incident beam, along z.
+    solid_angle:
+        The solid angle of each pixel, along one dimension.
+    incident_energy:
+        Ei of the sub-pulse, a scalar.
+    omegas:
+        The angles of the crystal about the vertical, in deg.
+    energy_edges, qx_edges:
+        The bin edges in E and in Qx, evenly spaced.
+    q_half_width:
+        Half the width of the cut in Qy and in Qz, in 1/Å.
+    window:
+        The smallest and the largest ``E / Ei`` of the arrival window.
+    samples_per_bin:
+        The points each bin of E is followed at.
+
+    Returns
+    -------
+    :
+        The coverage of each bin, along the dimensions of ``energy_edges`` and ``qx_edges``, in
+        the unit of ``solid_angle`` times that of ``energy_edges``.
+
+    Raises
+    ------
+    ValueError
+        If the bins in Qx are not evenly spaced.
+
+    Examples
+    --------
+    One pixel of 1 sr at 90° in the horizontal plane, an elastic window, the crystal turned
+    by 45°: its Q, along (-1, 0, 1), is along the crystal's -x, so it covers the bin of E = 0,
+    1 meV wide, over the length of the window inside it, 0.2 meV, at Qx = -ki √2:
+
+    >>> coverage = cut_coverage(
+    ...     np.array([[1.0, 0.0, 0.0]]),
+    ...     sc.array(dims=["pixel"], values=[1.0], unit="sr"),
+    ...     sc.scalar(20.0, unit="meV"),
+    ...     [45.0],
+    ...     sc.array(dims=["energy_transfer"], values=[-0.5, 0.5], unit="meV"),
+    ...     sc.linspace("Qx", -5.0, 5.0, 101, unit="1/Å"),
+    ...     q_half_width=0.1,
+    ...     window=(-0.005, 0.005),
+    ... )
+    >>> round(float(coverage.sum().value), 6), str(coverage.unit)
+    (0.2, 'meV*sr')
+    >>> qx = np.linspace(-5.0, 5.0, 101)
+    >>> reached = qx[np.flatnonzero(coverage.values[0])[0]]
+    >>> bool(reached <= -np.sqrt(2 * 20.0 / HBAR2_OVER_2M) < reached + 0.1)
+    True
+    """
+    energy = energy_edges.values
+    qx = qx_edges.to(unit="1/Å").values
+    qx_step = np.diff(qx)
+    if not np.allclose(qx_step, qx_step[0]):
+        raise ValueError("the bins in Qx must be evenly spaced")
+    ei = float(incident_energy.to(unit=energy_edges.unit).value)
+    ki = np.sqrt(ei / HBAR2_OVER_2M)
+    turns = np.stack([rotation(0.0, float(omega), 0.0) for omega in np.atleast_1d(omegas)])
+    weights = solid_angle.values
+    points, rows, spacing = _energy_points(energy, window, ei, samples_per_bin)
+
+    n_qx = qx.size - 1
+    total = np.zeros((energy.size - 1) * n_qx)
+    for point, row, length in zip(points, rows, spacing):
+        kf = np.sqrt((ei - point) / HBAR2_OVER_2M)
+        # Qy = -kf u_y at every angle: only the pixels near the horizontal plane reach the cut
+        (near,) = np.nonzero(np.abs(kf * directions[:, 1]) < q_half_width)
+        if not near.size:
+            continue
+        lab = -kf * directions[near]
+        lab[:, 2] += ki
+        crystal = np.einsum("aij,pj->api", turns, lab)  # (angle, pixel, xyz)
+        inside = (np.abs(crystal[..., 2]) < q_half_width) & (np.abs(crystal[..., 1]) < q_half_width)
+        column = np.floor((crystal[..., 0] - qx[0]) / qx_step[0]).astype(np.int64)
+        valid = inside & (column >= 0) & (column < n_qx)
+        weight = np.broadcast_to(weights[near] * length, valid.shape)[valid]
+        total += np.bincount(row * n_qx + column[valid], weight, minlength=total.size)
+    values = sc.array(dims=[*energy_edges.dims, *qx_edges.dims], values=total.reshape(-1, n_qx))
     # in the unit of the solid angle times that of E
     return values * sc.scalar(1.0, unit=solid_angle.unit) * sc.scalar(1.0, unit=energy_edges.unit)
