@@ -9,6 +9,8 @@ module does the rest:
   windows, energy gain and energy loss, with the edges of the band of the model,
   :func:`.magnon_band`, over them: how far the intensity spreads past them is the resolution of
   each sub-pulse, and whatever lies elsewhere comes from the instrument or the reduction.
+- :func:`plot_combined_magnon_map` draws the one map of :func:`.combined_q_e_map`, the neutrons of
+  all the sub-pulses pooled, with the same edges over it: the coverage of all the Ei together.
 - :func:`plot_time_distance` draws the time-distance diagram of tof, zoomed in on the flight from
   a monitor before the sample to the detector: there the tof sample of the powder
   (:mod:`.tof.sample`) gives each neutron an energy transfer over both sides of the band of its
@@ -16,13 +18,21 @@ module does the rest:
   the same time.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 import scipp as sc
+from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
 from mcdgs.core import Instrument
-from mcdgs.diagnostics.elastic_resolution import MAP_COLUMNS, MAP_PERCENTILE, plot_q_e_maps
+from mcdgs.diagnostics.elastic_resolution import (
+    FONT_SIZE,
+    MAP_COLUMNS,
+    MAP_PERCENTILE,
+    plot_q_e_maps,
+)
+from mcdgs.reduction.binning import bins_title
 from mcdgs.samples.inelastic.powder import MAGNON_A, magnon_band
 from mcdgs.tof import time_distance_diagram
 from mcdgs.tof.builder import DETECTOR
@@ -84,18 +94,95 @@ def plot_magnon_maps(
     low, high = magnon_band(q, a=a, js=js, gap=gap)
     panels = [ax for ax in fig.axes[: maps.sizes["subpulse"]] if ax.get_visible()]
     for ax in panels:
-        for edge in (low, high, -low, -high):  # on the loss side, and mirrored on the gain side
-            ax.plot(q, edge, color=EDGE_COLOR, lw=0.8, ls="--")
+        _draw_band(ax, q, low, high)
     if panels:
-        panels[-1].legend(  # the lowest Ei, whose map leaves the upper right white
-            [Line2D([], [], color=EDGE_COLOR, lw=0.8, ls="--")],
-            ["Edges of the band, without resolution"],
-            loc="upper right",
-            fontsize="small",
-            facecolor="0.3",
-            labelcolor=EDGE_COLOR,
+        _band_legend(panels[-1])  # the lowest Ei, whose map leaves the upper right white
+    return fig
+
+
+def plot_combined_magnon_map(
+    combined: sc.DataArray,
+    title: str,
+    js: float,
+    gap: float,
+    a: float = MAGNON_A,
+    percentile: float = MAP_PERCENTILE,
+) -> Figure:
+    """Draw the S(Q, E) of all the sub-pulses together, with the edges of the band over it.
+
+    The map is that of :func:`.combined_q_e_map`, drawn as each map of :func:`.plot_q_e_maps`:
+    turbo, from 0 to the ``percentile`` percentile of the bins with neutrons, white where no
+    sub-pulse reaches. Over it, the edges of the band of :func:`.magnon_band`, as
+    :func:`plot_magnon_maps` draws them.
+
+    Parameters
+    ----------
+    combined:
+        The map of :func:`.combined_q_e_map`.
+    title:
+        The title of the figure.
+    js, gap, a:
+        The magnon of the powder, as :func:`.magnon_energies`.
+    percentile:
+        The top of the color scale, as :func:`.plot_q_e_maps`.
+
+    Returns
+    -------
+    :
+        The figure.
+    """
+    combined = combined.transpose(["energy_transfer", "Q"])
+    q_edges = combined.coords["Q"].to(unit="1/Å").values
+    energy = combined.coords["energy_transfer"].to(unit="meV").values
+    top = float(np.nanpercentile(combined.values[combined.values > 0], percentile))
+    cmap = plt.get_cmap("turbo").with_extremes(bad="white")
+    q = np.linspace(q_edges[0], q_edges[-1], 400)
+    low, high = magnon_band(q, a=a, js=js, gap=gap)
+    with plt.rc_context({"font.size": FONT_SIZE}):
+        fig, ax = plt.subplots(figsize=(14, 8), layout="constrained")
+        bins = {"|Q|": combined.coords["Q"], "E": combined.coords["energy_transfer"]}
+        ax.set_title(f"{title}\n{bins_title(bins)}")
+        mesh = ax.pcolormesh(
+            q_edges,
+            energy,
+            np.ma.masked_invalid(combined.values),  # white where no sub-pulse reaches
+            cmap=cmap,
+            vmin=0.0,
+            vmax=top,
+        )
+        _draw_band(ax, q, low, high)
+        _band_legend(ax)
+        ax.set(
+            xlim=(q_edges[0], q_edges[-1]),
+            ylim=(energy[0], energy[-1]),
+            xlabel="|Q| [1/Å]",
+            ylabel="E = Ei − Ef [meV]",
+        )
+        fig.colorbar(
+            mesh,
+            ax=ax,
+            extend="max",
+            label="S(Q, E) [1/(sr·meV)], normalized by the coverage of each bin",
         )
     return fig
+
+
+def _draw_band(ax: Axes, q: np.ndarray, low: np.ndarray, high: np.ndarray) -> None:
+    """Draw the edges of the band, dashed, on the loss side and mirrored on the gain side."""
+    for edge in (low, high, -low, -high):
+        ax.plot(q, edge, color=EDGE_COLOR, lw=0.8, ls="--")
+
+
+def _band_legend(ax: Axes) -> None:
+    """Name the edges of the band in the upper right of a map."""
+    ax.legend(
+        [Line2D([], [], color=EDGE_COLOR, lw=0.8, ls="--")],
+        ["Edges of the band, without resolution"],
+        loc="upper right",
+        fontsize="small",
+        facecolor="0.3",
+        labelcolor=EDGE_COLOR,
+    )
 
 
 def plot_time_distance(

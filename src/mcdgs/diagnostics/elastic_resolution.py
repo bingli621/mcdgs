@@ -435,6 +435,105 @@ def plot_spectra(
     return fig
 
 
+def _map_edges(
+    pulses: sc.DataArray,
+    two_theta: sc.Variable,
+    window: tuple[float, float],
+    energy_step: float,
+    q_step: float,
+    energy_limit: float | None,
+    q_limit: float | None,
+) -> tuple[sc.Variable, sc.Variable]:
+    """Return the bin edges in E and in |Q| of the maps of :func:`q_e_maps`.
+
+    Parameters are those of :func:`q_e_maps`.
+
+    Returns
+    -------
+    :
+        The edges ``energy_transfer``, in meV, and ``Q``, in 1/Å.
+    """
+    highest = float(pulses.coords["incident_energy"].to(unit="meV").max().value)
+    if energy_limit is None:
+        energy_limit = float(np.ceil(max(map(abs, window)) * highest))
+    energy = bin_edges("energy_transfer", -energy_limit, energy_limit, energy_step, unit="meV")
+    if q_limit is None:
+        # the largest |Q| of all: at the largest 2θ, and the largest kf, of the highest Ei
+        largest = float(two_theta.to(unit="deg").max().value)
+        q_limit = float(np.ceil(momentum_transfer(highest, window[0] * highest, largest)))
+    q = bin_edges("Q", 0.0, q_limit, q_step, unit="1/Å")
+    return energy, q
+
+
+def combined_q_e_map(
+    events: sc.DataArray,
+    pulses: sc.DataArray,
+    two_theta: sc.Variable,
+    solid_angle: sc.Variable,
+    window: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
+    energy_step: float = ENERGY_STEP,
+    q_step: float = MAP_Q_STEP,
+    energy_limit: float | None = None,
+    q_limit: float | None = None,
+) -> sc.DataArray:
+    """Return one S(Q, E) of all the sub-pulses: their neutrons pooled, then normalized once.
+
+    The neutrons of every sub-pulse are put back in the unit of the beam, each the fraction of
+    :func:`scattered_fractions`, divided by its kf/ki, times the flux of its sub-pulse: the
+    neutrons the detector counts. They are histogrammed together, in the bins of
+    :func:`q_e_maps`, and each bin is divided by the sum, over the sub-pulses, of the flux of
+    each times its coverage from :func:`.q_e_coverage`: the normalization of MDNorm for several
+    incident energies. A bin is then S(Q, E) per steradian and per meV, as in :func:`q_e_maps`,
+    but from all the neutrons that reach it, whatever their Ei.
+
+    This is not the sum of the maps of :func:`q_e_maps`, each normalized on its own: that would add
+    S(Q, E) once for every sub-pulse that reaches a bin, so the bins many sub-pulses reach would
+    stand above the rest. Nor is it their plain mean: a sub-pulse that reaches a bin only at its
+    edge, with little coverage and few neutrons, would weigh as much as one that covers it fully.
+    Pooled, each sub-pulse weighs by its flux times its coverage, as its neutrons do.
+
+    Parameters
+    ----------
+    events, pulses, two_theta, solid_angle, window, energy_step, q_step, energy_limit, q_limit:
+        As :func:`q_e_maps`; ``pulses`` with their flux as data, in the unit that
+        :func:`.normalized_events` divided the neutrons by.
+
+    Returns
+    -------
+    :
+        S(Q, E) per steradian and per meV, along ``energy_transfer`` and ``Q``, with their bin
+        edges, in meV and 1/Å. A bin no trajectory of any sub-pulse crosses is NaN.
+    """
+    energy, q = _map_edges(pulses, two_theta, window, energy_step, q_step, energy_limit, q_limit)
+    fractions = scattered_fractions(events, pulses)
+    fractions.coords["Q"] = events.coords["Q"].to(unit="1/Å")
+    flux = pulses.data.values[events.coords["subpulse"].values]  # of each neutron's sub-pulse
+    fractions.data = fractions.data * sc.array(dims=events.dims, values=flux, unit=pulses.data.unit)
+    scattered = fractions.hist(energy_transfer=energy, Q=q).transpose(["energy_transfer", "Q"])
+    normalization = sum(
+        float(intensity)
+        * q_e_coverage(two_theta, solid_angle, sc.scalar(ei, unit="meV"), energy, q, window)
+        .to(unit="sr*meV")
+        .values
+        for intensity, ei in zip(
+            pulses.data.values, pulses.coords["incident_energy"].to(unit="meV").values
+        )
+    )
+    covered = normalization > 0
+    values = np.full(covered.shape, np.nan)
+    values[covered] = scattered.values[covered] / normalization[covered]
+    # the unit of the neutrons over that of the flux times the coverage
+    per_normalization = (
+        sc.scalar(1.0, unit=scattered.unit)
+        / sc.scalar(1.0, unit=pulses.data.unit)
+        / sc.scalar(1.0, unit="sr*meV")
+    )
+    return sc.DataArray(
+        sc.array(dims=scattered.dims, values=values) * per_normalization,
+        coords={"energy_transfer": energy, "Q": q},
+    )
+
+
 def q_e_maps(
     events: sc.DataArray,
     pulses: sc.DataArray,
@@ -490,15 +589,7 @@ def q_e_maps(
         which it cannot reach, is NaN.
     """
     energies = pulses.coords["incident_energy"].to(unit="meV")
-    highest = float(energies.max().value)
-    if energy_limit is None:
-        energy_limit = float(np.ceil(max(map(abs, window)) * highest))
-    energy = bin_edges("energy_transfer", -energy_limit, energy_limit, energy_step, unit="meV")
-    if q_limit is None:
-        # the largest |Q| of all: at the largest 2θ, and the largest kf, of the highest Ei
-        largest = float(two_theta.to(unit="deg").max().value)
-        q_limit = float(np.ceil(momentum_transfer(highest, window[0] * highest, largest)))
-    q = bin_edges("Q", 0.0, q_limit, q_step, unit="1/Å")
+    energy, q = _map_edges(pulses, two_theta, window, energy_step, q_step, energy_limit, q_limit)
     fractions = scattered_fractions(events, pulses)
     fractions.coords["Q"] = events.coords["Q"].to(unit="1/Å")
     grouped = fractions.group(sc.arange("subpulse", pulses.sizes["subpulse"]))
