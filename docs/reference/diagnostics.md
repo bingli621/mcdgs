@@ -118,6 +118,8 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.trex.powder_diffraction
 
+::: mcdgs.diagnostics.trex.powder_magnon_short
+
 ::: mcdgs.diagnostics.trex.powder_magnon_middle
 
 ::: mcdgs.diagnostics.trex.powder_magnon_long

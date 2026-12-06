@@ -41,6 +41,7 @@ nav = [
     { "Diffraction (single-crystal)" = "instruments/trex/diffraction.md" },
     { "Diffraction scan" = "instruments/trex/diffraction-scan.md" },
     { "Diffraction (powder)" = "instruments/trex/powder-diffraction.md" },
+    { "Powder magnon (short wavelength)" = "instruments/trex/powder-magnon-short.md" },
     { "Powder magnon (middle wavelength)" = "instruments/trex/powder-magnon-middle.md" },
     { "Powder magnon (long wavelength)" = "instruments/trex/powder-magnon-long.md" },
   ] },

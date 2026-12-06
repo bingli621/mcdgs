@@ -60,7 +60,8 @@ print(trex)  # every parameter and component, with its position in the lab frame
   [diffraction](instruments/trex/diffraction.md) and
   [diffraction scan](instruments/trex/diffraction-scan.md) of a crystal, the
   [diffraction](instruments/trex/powder-diffraction.md) of a powder, and the S(Q, E) of a powder
-  magnon in every sub-pulse at [2](instruments/trex/powder-magnon-middle.md) and
+  magnon in every sub-pulse at [1](instruments/trex/powder-magnon-short.md),
+  [2](instruments/trex/powder-magnon-middle.md) and
   [3 Å](instruments/trex/powder-magnon-long.md).
 - [CSPEC](instruments/cspec/details.md) and the same results, from the
   [source](instruments/cspec/source.md) to the

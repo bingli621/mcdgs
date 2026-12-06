@@ -8,7 +8,8 @@ that scatters from one magnon branch. It draws S(Q, E) for each of the 15 sub-pu
 figure. Vanadium gives one line at E = 0, so it measures the resolution at a single energy
 transfer. The magnon spreads intensity across E and |Q|, and its band has sharp edges, so the
 figure shows how each sub-pulse blurs a dispersive excitation over its whole Q–E window. This
-page runs at `lambda0` = 2 Å; [Powder magnon (long wavelength)](powder-magnon-long.md) runs at
+page runs at `lambda0` = 2 Å; [Powder magnon (short wavelength)](powder-magnon-short.md) runs at
+1 Å, in RR, with a wider band, and [Powder magnon (long wavelength)](powder-magnon-long.md) at
 3 Å, with the powder of CSPEC.
 
 ## The sample

@@ -26,8 +26,10 @@ In the order of the beam, which is also the order of :data:`PAGES`:
     beam file that the next one reads.
 18. :mod:`.diffraction_scan`: a diffraction scan of that crystal, turned through its angles.
 19. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
-20. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
-21. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
+20. :mod:`.powder_magnon_short`: the S(Q, E) of a powder magnon in each sub-pulse, at 1 Å, in
+    RR, and of all the sub-pulses together.
+21. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
+22. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
 
 The diagnostics share three modules that are not diagnostics of a page themselves:
 :mod:`.sample_runs`, which reduces the two parts of a run split at the sample;
@@ -57,6 +59,7 @@ PAGES: tuple[tuple[str, str], ...] = (
     ("diffraction", "diffraction"),
     ("diffraction_scan", "diffraction-scan"),
     ("powder_diffraction", "powder-diffraction"),
+    ("powder_magnon_short", "powder-magnon-short"),
     ("powder_magnon_middle", "powder-magnon-middle"),
     ("powder_magnon_long", "powder-magnon-long"),
 )
