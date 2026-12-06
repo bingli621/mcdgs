@@ -5,7 +5,12 @@
 
 from dataclasses import dataclass
 
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
+
 from .base import Component
+
+ZEEMAN = 0.11590188615547234  # meV/T, g mu_B of the electron, as SpinWave_BCO's B2E
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's
@@ -124,6 +129,8 @@ class SpinWave_BCO(Component):
     ... )
     >>> sample.mcstas_parameters()["FM"]
     0
+    >>> sample.dispersion([[0, 0, 0], [np.pi / 4, 0, 0]]).round(6)  # 0 at the center, then 20 meV
+    array([ 0., 20.])
     """
 
     radius: float
@@ -159,3 +166,41 @@ class SpinWave_BCO(Component):
     focus_aw: float = 0
     focus_ah: float = 0
     verbose: int = 0
+
+    def dispersion(self, q: ArrayLike, mode: int = 0) -> NDArray[np.float64]:
+        """Return the energy of a branch at each wavevector, as McStas computes it.
+
+        The formulas are those above, of ``disp_SBCO_omega_q`` in ``SpinWave_BCO.comp``.
+
+        Parameters
+        ----------
+        q:
+            Wavevectors, in 1/Å, in the frame of the crystal, along a last axis of three.
+        mode:
+            The branch of an antiferromagnet, 0 or 1, as ``mode_input``. A ferromagnet has one.
+
+        Returns
+        -------
+        :
+            The energies, in meV, with the shape of ``q`` but its last axis. A wavevector at
+            which McStas would stop, with a negative energy or a negative square, is NaN.
+        """
+        qx, qy, qz = np.moveaxis(np.asarray(q, dtype=float), -1, 0)
+        a1, a2, a3, s = self.a1, self.a2, self.a3, self.S
+        jq = 8 * self.j * np.cos(qx * a1 / 2) * np.cos(qy * a2 / 2) * np.cos(qz * a3 / 2)
+        j0 = 8 * self.j
+        diagonal = 2 * (self.j_110 + self.j_110_prime)
+        j1q = 2 * (
+            self.ja * np.cos(qx * a1) + self.jb * np.cos(qy * a2) + self.jc * np.cos(qz * a3)
+        ) + diagonal * np.cos(qx * a1) * np.cos(qy * a2)
+        j10 = 2 * (self.ja + self.jb + self.jc) + diagonal
+        if self.FM:
+            energy = s * (j1q + jq - j10 - j0) - self.D * (s - 0.5) + ZEEMAN * abs(self.B)
+            return np.where(energy >= 0, energy, np.nan)
+        a = s * (j0 - j10 + j1q) - 2 * self.D * (s - 0.5)
+        square = a**2 - s**2 * jq**2
+        split = ZEEMAN * self.B + 2 * s * (self.j_110 - self.j_110_prime) * np.sin(
+            qx * a1
+        ) * np.sin(qy * a2)
+        energy = np.sqrt(np.where(square >= 0, square, np.nan)) - (2 * mode - 1) * split
+        return np.where(energy >= 0, energy, np.nan)

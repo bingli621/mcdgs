@@ -10,9 +10,19 @@ from mcdgs.core.components import (
     Phonon_simple,
     PowderN,
     Single_crystal,
+    SpinWave_BCO,
 )
 from mcdgs.core.components.crystal import CIF_DIR
-from mcdgs.samples import al2o3, aluminum, la2ni7, lead, powder_magnon, vanadium, write_magnon_sqw
+from mcdgs.samples import (
+    al2o3,
+    aluminum,
+    crystal_magnon,
+    la2ni7,
+    lead,
+    powder_magnon,
+    vanadium,
+    write_magnon_sqw,
+)
 from mcdgs.samples.inelastic.powder import (
     MAGNON_JS,
     magnon_band,
@@ -105,6 +115,25 @@ def test_lead_is_a_phonon_sample_placed_like_any_component():
     assert sample.name == "sample"
     assert (sample.at, sample.rotated, sample.relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
     assert (lead().at, lead().relative) == ([0, 0, 0], None)
+
+
+def test_the_magnon_crystal_is_a_spin_wave_sample_placed_like_any_component():
+    sample = crystal_magnon(name="sample", at=[0, 0, 0.1], rotated=[0, "omega", 0], relative="arm")
+    assert type(sample) is SpinWave_BCO
+    assert (sample.at, sample.rotated, sample.relative) == ([0, 0, 0.1], [0, "omega", 0], "arm")
+    assert (crystal_magnon().at, crystal_magnon().relative) == ([0, 0, 0], None)
+    assert crystal_magnon(T=300).T == 300
+
+
+def test_the_magnon_crystal_is_an_antiferromagnet_gapped_at_its_zone_centers():
+    sample = crystal_magnon()
+    assert sample.FM == 0
+    a = sample.a1
+    q = np.array([[0, 0, 0], [np.pi / a, 0, 0], [2 * np.pi / a, 0, 0], [np.pi / a, np.pi / a, 0]])
+    gap, top, center, other = sample.dispersion(q)
+    assert gap == center == pytest.approx(2.4576, abs=1e-4)  # sqrt(15.2² - 15²)
+    assert top == pytest.approx(15.2)  # 8 j S - 2 D (S - 1/2)
+    assert other == pytest.approx(top)  # J(q) = 0 on the whole face of the zone
 
 
 def test_lead_has_the_lattice_the_atom_and_the_longitudinal_sound_velocity_of_lead():

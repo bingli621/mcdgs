@@ -3,7 +3,8 @@
 :func:`aluminum` and :func:`la2ni7` return a :class:`.Single_crystal` with its own lattice,
 orientation, size and mosaic, and its CIF file (if any) next to it: they scatter
 elastically. :func:`lead` returns a :class:`.Phonon_simple`, which scatters from one phonon
-branch, and :func:`powder_magnon` an :class:`.Isotropic_Sqw`, a powder that scatters from one
+branch, :func:`crystal_magnon` a :class:`.SpinWave_BCO`, a crystal that scatters from its
+magnons, and :func:`powder_magnon` an :class:`.Isotropic_Sqw`, a powder that scatters from one
 magnon branch, from the S(|Q|, E) file of :func:`write_magnon_sqw`. :func:`vanadium` returns
 an :class:`.Incoherent`, which scatters elastically in every direction, and :func:`al2o3` a
 :class:`.PowderN`, a powder that scatters elastically on its Debye-Scherrer rings. Placement is
@@ -33,6 +34,15 @@ To add a sample:
 from mcdgs.samples.elastic.powder import al2o3, vanadium
 from mcdgs.samples.elastic.single_crystal import aluminum, la2ni7
 from mcdgs.samples.inelastic.powder import powder_magnon, write_magnon_sqw
-from mcdgs.samples.inelastic.single_crystal import lead
+from mcdgs.samples.inelastic.single_crystal import crystal_magnon, lead
 
-__all__ = ["al2o3", "aluminum", "la2ni7", "lead", "powder_magnon", "vanadium", "write_magnon_sqw"]
+__all__ = [
+    "al2o3",
+    "aluminum",
+    "crystal_magnon",
+    "la2ni7",
+    "lead",
+    "powder_magnon",
+    "vanadium",
+    "write_magnon_sqw",
+]

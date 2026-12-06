@@ -1,6 +1,7 @@
 import math
 from dataclasses import dataclass
 
+import numpy as np
 import pytest
 
 from mcdgs.core.components import (
@@ -585,3 +586,25 @@ def test_the_chopper_train_refuses_a_beam_angle_that_is_a_parameter():
     disk = NXdisk_chopper(slit_edges=[-10, 10], beam_angle="beam_a")
     with pytest.raises(TypeError, match="beam_a"):
         chopper_train([(disk, 10.0)])
+
+
+def test_a_ferromagnet_of_couplings_along_c_disperses_as_one_cosine():
+    magnon = SpinWave_BCO(**MAGNON | {"j": 0.0, "jc": -0.5, "FM": 1, "D": -0.1, "B": 1.0})
+    qz = np.linspace(-np.pi / 4, np.pi / 4, 9)
+    q = np.column_stack([np.zeros_like(qz), np.zeros_like(qz), qz])
+    # 2 S |jc| (1 - cos(qz c)) plus the gap of the anisotropy and of the field
+    gap = 0.1 * (2.5 - 0.5) + 0.11590188615547234 * 1.0
+    expected = 2 * 2.5 * 0.5 * (1 - np.cos(qz * 4.0)) + gap
+    assert magnon.dispersion(q) == pytest.approx(expected)
+
+
+def test_a_field_splits_the_two_branches_of_an_antiferromagnet():
+    magnon = SpinWave_BCO(**MAGNON | {"D": -0.05, "B": 0.5})
+    q = [[np.pi / 8, 0.1, 0.2]]
+    split = magnon.dispersion(q, mode=0) - magnon.dispersion(q, mode=1)
+    assert split == pytest.approx(2 * 0.11590188615547234 * 0.5)
+
+
+def test_an_unphysical_dispersion_is_nan_where_mcstas_would_stop():
+    ferromagnet = SpinWave_BCO(**MAGNON | {"FM": 1})  # j > 0: the energy is negative
+    assert np.isnan(ferromagnet.dispersion([[np.pi / 4, 0, 0]])).all()
