@@ -21,6 +21,7 @@ from mcdgs.core.components import (
     Polygon_ESS_butterfly,
     PowderN,
     Progress_bar,
+    SpinWave_BCO,
 )
 from mcdgs.core.components.masked_source import aperture, chopper_train
 
@@ -396,6 +397,42 @@ def test_the_phonon_sample_requires_what_mcstas_requires(missing):
 
 def test_the_phonon_branch_ends_at_four_times_the_sound_velocity_over_the_lattice_constant():
     assert Phonon_simple(**PHONON).branch_maximum == pytest.approx(4 * 13.75 / 4.9508)
+
+
+MAGNON = {  # what SpinWave_BCO requires, as in McStas
+    "radius": 0.005, "yheight": 0.01, "a1": 4.0, "a2": 4.0, "a3": 4.0,
+    "j": 1.0, "ja": 0.0, "jb": 0.0, "jc": 0.0, "S": 2.5, "D": 0.0, "B": 0.0, "T": 10.0,
+    "e_steps_low": 50, "e_steps_high": 50,
+}  # fmt: skip
+
+
+def test_the_magnon_sample_defaults_are_those_of_mcstas():
+    assert SpinWave_BCO(**MAGNON).mcstas_parameters() == MAGNON | {
+        "sigma_abs": 1,
+        "sigma_inc": 0,
+        "j_110": 0,
+        "j_110_prime": 0,
+        "FM": 0,
+        "Fq": 1,
+        "mode_input": 2,
+        "DW": 1,
+        "target_x": 0,
+        "target_y": 0,
+        "target_z": 0,
+        "target_index": 0,
+        "focus_r": 0,
+        "focus_xw": 0,
+        "focus_yh": 0,
+        "focus_aw": 0,
+        "focus_ah": 0,
+        "verbose": 0,
+    }
+
+
+@pytest.mark.parametrize("missing", sorted(MAGNON))
+def test_the_magnon_sample_requires_what_mcstas_requires(missing):
+    with pytest.raises(TypeError):
+        SpinWave_BCO(**{k: v for k, v in MAGNON.items() if k != missing})
 
 
 def test_the_incoherent_sample_defaults_are_those_of_mcstas():

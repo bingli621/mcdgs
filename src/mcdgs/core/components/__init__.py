@@ -14,6 +14,7 @@ from .base import Component
 from .choppers import NXdisk_chopper
 from .crystal import Single_crystal
 from .incoherent import Incoherent
+from .magnon import SpinWave_BCO
 from .masked_source import Polygon_Commodus_I3, Polygon_ESS_butterfly
 from .misc import Arm, Progress_bar
 from .monitors import Monitor_nD
@@ -44,6 +45,7 @@ __all__ = [
     "Progress_bar",
     "Single_crystal",
     "Slit",
+    "SpinWave_BCO",
 ]
 
 COMPONENTS: dict[str, type[Component]] = {  # every class exported here but the base

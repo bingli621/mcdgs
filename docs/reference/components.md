@@ -23,6 +23,8 @@ chopper from.
 
 ::: mcdgs.core.components.phonon
 
+::: mcdgs.core.components.magnon
+
 ::: mcdgs.core.components.incoherent
 
 ::: mcdgs.core.components.sqw
