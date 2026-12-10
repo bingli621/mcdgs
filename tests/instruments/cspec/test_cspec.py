@@ -144,8 +144,8 @@ def test_each_detector_panel_lists_its_own_pixels(index):
     assert panel.filename == f"detector_panel_{index}"
     assert panel.restore_neutron == 1
     assert "mantid square" in panel.options
-    assert "x bins=32, y bins=350" in panel.options
-    assert f"pixel min={index * 11200} " in panel.options
+    assert "x bins=32, y bins=256" in panel.options
+    assert f"pixel min={index * 8192} " in panel.options
     assert "list all neutrons" in panel.options
 
 

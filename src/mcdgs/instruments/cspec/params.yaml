@@ -3061,7 +3061,7 @@ detector_panel_0:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=0 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=0 t lambda, list all neutrons
   filename: detector_panel_0
   nowritefile: 0
   nexus_bins: 0
@@ -3085,7 +3085,7 @@ detector_panel_1:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=11200 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=8192 t lambda, list all neutrons
   filename: detector_panel_1
   nowritefile: 0
   nexus_bins: 0
@@ -3109,7 +3109,7 @@ detector_panel_2:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=22400 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=16384 t lambda, list all neutrons
   filename: detector_panel_2
   nowritefile: 0
   nexus_bins: 0
@@ -3133,7 +3133,7 @@ detector_panel_3:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=33600 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=24576 t lambda, list all neutrons
   filename: detector_panel_3
   nowritefile: 0
   nexus_bins: 0
@@ -3157,7 +3157,7 @@ detector_panel_4:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=44800 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=32768 t lambda, list all neutrons
   filename: detector_panel_4
   nowritefile: 0
   nexus_bins: 0
@@ -3181,7 +3181,7 @@ detector_panel_5:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=56000 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=40960 t lambda, list all neutrons
   filename: detector_panel_5
   nowritefile: 0
   nexus_bins: 0
@@ -3205,7 +3205,7 @@ detector_panel_6:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=67200 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=49152 t lambda, list all neutrons
   filename: detector_panel_6
   nowritefile: 0
   nexus_bins: 0
@@ -3229,7 +3229,7 @@ detector_panel_7:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=78400 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=57344 t lambda, list all neutrons
   filename: detector_panel_7
   nowritefile: 0
   nexus_bins: 0
@@ -3253,7 +3253,7 @@ detector_panel_8:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=89600 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=65536 t lambda, list all neutrons
   filename: detector_panel_8
   nowritefile: 0
   nexus_bins: 0
@@ -3277,7 +3277,7 @@ detector_panel_9:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=100800 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=73728 t lambda, list all neutrons
   filename: detector_panel_9
   nowritefile: 0
   nexus_bins: 0
@@ -3301,7 +3301,7 @@ detector_panel_10:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=112000 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=81920 t lambda, list all neutrons
   filename: detector_panel_10
   nowritefile: 0
   nexus_bins: 0
@@ -3325,7 +3325,7 @@ detector_panel_11:
   max: 1.0e+40
   restore_neutron: 1
   radius: 0
-  options: mantid square, x bins=32, y bins=350, neutron pixel min=123200 t lambda, list all neutrons
+  options: mantid square, x bins=32, y bins=256, neutron pixel min=90112 t lambda, list all neutrons
   filename: detector_panel_11
   nowritefile: 0
   nexus_bins: 0

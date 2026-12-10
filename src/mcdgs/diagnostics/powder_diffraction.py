@@ -33,7 +33,7 @@ PATTERN_Q_STEP = 0.01  # 1/Å, the bin width in |Q| of the patterns
 HEADROOM = 1.05  # the intensity axis reaches this much above the highest bin past the direct beam
 # the bins of the detector views, at least the pixels of both detectors, so that no bin inside a
 # detector is empty: the banana detector of T-Rex has 0.625° by 16 mm pixels, the panels of
-# CSPEC tubes 0.42° apart, 10 mm pixels
+# CSPEC tubes 0.42° apart, 13.7 mm pixels
 THETA_STEP = 1.0  # deg
 HEIGHT_STEP = 0.02  # m
 DIRECT_BEAM_THETA = 5.0  # deg: the color scale of the detector views leaves out |θ| below this

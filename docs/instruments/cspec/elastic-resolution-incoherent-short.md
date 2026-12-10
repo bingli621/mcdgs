@@ -30,7 +30,7 @@ sub-pulses. It has the [masked source](masked-source.md), and `mc_monitor` has t
 | Cross-sections | 5.08 b absorption at 2200 m/s, 5.08 b incoherent, 13.827 Å³ per atom |
 | Scattering | elastic, single scattering only (`order=1`) |
 | Focusing | the window of `detector_window`: 177.3° by 55.1°, centered on the panels in the horizontal plane |
-| Detector | the twelve flat panels, 3.5 m from the sample, each 32 tubes of 350 pixels, 25.7 mm by 10 mm |
+| Detector | the twelve flat panels, 3.5 m from the sample, each 32 tubes of 256 pixels, 25.7 mm by 13.7 mm |
 
 Vanadium scatters in every direction, so without a window few neutrons would reach the detector.
 The panels run from −31.5° to 143.8° from the beam in the horizontal plane, and 1.75 m above and
@@ -52,7 +52,7 @@ As on T-Rex, `simulate` runs McStas in two parts, with `run_to_sample` and `run_
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source. Its folder holds
    `mc_monitor` and the beam at `sample_pos`.
 2. **From that beam through the vanadium to the panels.** 993,942 neutrons reach them, on
-   134,299 pixels.
+   98,301 pixels.
 
 Both parts, with the reduction, take three and a half minutes. The sub-pulses bring
 7.9 × 10⁷ n/s to `mc_monitor`. `reduce_runs` and `analyze` read the runs again without McStas.

@@ -2,11 +2,11 @@
 
 Twelve flat panels on a circle of ``PANEL_DISTANCE`` around the sample on ``sample_pos``, each
 listing every neutron reaching it. They are the twelve ``Detector_tubes`` modules of drcspec, each
-a pack of 32 vertical tubes of 350 pixels, made ``Monitor_nD`` rectangles of the same size, place
-and pixels.
+a pack of 32 vertical tubes, made ``Monitor_nD`` rectangles of the same size and place. Across, a
+pixel is one tube, 25.7 mm; along the tubes, the pixels are a power of 2 of a size near that: 256
+of 13.7 mm, where drcspec has 350 of 1 cm.
 
-CSPEC_nl-specs_1.E.xlsx has no detector: the panels take their size, places and pixels from
-drcspec.
+CSPEC_nl-specs_1.E.xlsx has no detector: the panels take their size, places and tubes from drcspec.
 """
 
 import math
@@ -17,7 +17,8 @@ PANEL_DISTANCE = 3.5  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: det_rad, sampl
 PANEL_WIDTH = 0.823239966741101  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: 32 tubes side by side
 PANEL_HEIGHT = 3.5  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: det_height, the tube length
 PANEL_X_BINS = 32  # FIXME, not in CSPEC_nl-specs_1.E.xlsx: the tubes of a module, N
-PANEL_Y_BINS = 350  # FIXME, not in CSPEC_nl-specs_1.E.xlsx: the pixels of a tube, no, 1 cm
+PANEL_Y_BINS = 256  # FIXME, not in CSPEC_nl-specs_1.E.xlsx: the pixels of a tube, a power of 2,
+# 13.7 mm, near the 25.7 mm between tubes
 # FIXME, not in CSPEC_nl-specs_1.E.xlsx: the rotation about +y of the arm of each module, in deg;
 # the module is on the +x axis of its arm, so its center is 90 deg further, from the beam
 PANEL_ARM_ANGLES = (

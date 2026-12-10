@@ -31,8 +31,8 @@ As at 3 Å, `simulate` runs McStas in two parts, with `run_to_sample` and `run_f
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 3.6 minutes.
 2. **From that beam through the vanadium to the panels**, in 8 seconds. 801,269 neutrons reach
-   them, on 133,282 pixels: 99.2 % of the 134,400 pixels of the panels, against 99.9 % at 3 Å.
-   With some 6 neutrons per pixel, a few pixels receive none.
+   them, on 98,172 pixels: 99.9 % of the 98,304 pixels of the panels, against all but 3 at 3 Å.
+   With some 8 neutrons per pixel, a few pixels receive none.
 
 The 14 sub-pulses bring 9.6 × 10⁶ n/s to `mc_monitor`, an eighth of the 7.9 × 10⁷ n/s at 3 Å.
 

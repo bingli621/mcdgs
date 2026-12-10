@@ -256,13 +256,14 @@ diagram](time-distance.md) reach the sample, and go on to the [detector](#detect
 
 After the sample, on `sample_pos`, come twelve detector panels, in
 [`mcdgs.instruments.cspec.detectors`](../../reference/cspec.md). They are the twelve
-`Detector_tubes` modules of drcspec, each a pack of 32 vertical tubes with 350 pixels each, made
-`Monitor_nD` rectangles of the same size, place and pixels. CSPEC_nl-specs_1.E.xlsx has no
-detector (FIXME).
+`Detector_tubes` modules of drcspec, each a pack of 32 vertical tubes, made `Monitor_nD`
+rectangles of the same size and place. Across, a pixel is one tube, 25.7 mm; along the tubes, the
+pixels are a power of 2 of a size near that, 256 of 13.7 mm, where drcspec has 350 of 10 mm
+(FIXME). CSPEC_nl-specs_1.E.xlsx has no detector (FIXME).
 
 | Component | Where | Size | What it does |
 | --------- | ----- | ---- | ------------ |
-| `detector_panel_0` to `detector_panel_11` | Flat panels facing the sample, their centers 3.5 m from `sample_pos` in the horizontal plane, from 137.11° to −24.75°, 0° along the beam and positive toward +x | 0.823 m × 3.5 m each, centered on the height of the beam | Each lists every neutron reaching it, with its pixel, time and wavelength. The pixels are 32 across, one per tube, by 350 along the tubes, numbered as Mantid does from 11200 times the panel number |
+| `detector_panel_0` to `detector_panel_11` | Flat panels facing the sample, their centers 3.5 m from `sample_pos` in the horizontal plane, from 137.11° to −24.75°, 0° along the beam and positive toward +x | 0.823 m × 3.5 m each, centered on the height of the beam | Each lists every neutron reaching it, with its pixel, time and wavelength. The pixels are 32 across, one per tube, by 256 along the tubes, numbered as Mantid does from 8192 times the panel number |
 
 The angles of the panel centers, from the beam, are those of drcspec:
 
@@ -291,7 +292,7 @@ panels are one detector, `detector`, 3.5 m beyond the sample, where their neutro
 | Radius of the disks, height of the slits | 0.35 m, 0.1 m |
 | Frequency of the pulse-shaping choppers | Half of `nu_mc` |
 | Monitors | At the places of those of drcspec; sizes and bins as in [Monitors](#monitors) |
-| Detector panels | Those of drcspec, as in [Detectors](#detectors) |
+| Detector panels | Size and places of drcspec; 256 pixels along the tubes, as in [Detectors](#detectors) |
 | Guide exchanger, W03-10-01 | Straight, 750 mm long, 22.6 × 49 mm, m 3.5 |
 
 ## Parameters file
