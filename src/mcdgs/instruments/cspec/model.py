@@ -4,12 +4,20 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from mcdgs.core import InstrParam, Instrument, param
-from mcdgs.core.components import Arm, Component, Guide_gravity, NXdisk_chopper, Progress_bar
+from mcdgs.core.components import (
+    Arm,
+    Component,
+    FlatEllipse_finite_mirror,
+    Guide_gravity,
+    NXdisk_chopper,
+    Progress_bar,
+)
 from mcdgs.core.components.masked_source import Polygon_ESS_butterfly, chopper_train
 
 from .choppers import chopper, chopper_timings
 from .detectors import detector_panels
 from .guides.bender import guides_bender
+from .guides.exchanger import arm_guide_exchanger, guide_10_01, nose_horizontal, nose_vertical
 from .guides.frame import arm_iscs
 from .guides.straight import guides_straight, sample_pos
 from .monitors import (
@@ -48,6 +56,8 @@ class Params:
         Delay added to that of the bandwidth chopper ``bw3``, in s.
     omega:
         Goniometer rotation about +y, in deg.
+    focused:
+        True uses the focusing nose in the guide exchanger, False the unfocused guide W03-10-01.
     """
 
     t0_offset: float = param(
@@ -60,6 +70,7 @@ class Params:
     bw3_delay: float = param(0.0, "s", "delay added to that of chopper bw3")
 
     omega: float = param(0.0, "deg", "goniometer rotation about +Y")
+    focused: bool = param(False, "", "True = focusing nose, False = unfocused guide")
 
 
 DEFAULT_PARAMS = Params()  # frozen, so one shared default is safe
@@ -96,7 +107,7 @@ class CSPEC(Instrument):
 
     if TYPE_CHECKING:  # the arms and the guides are set by name: see add_components
 
-        def __getattr__(self, name: str) -> Arm | Guide_gravity:
+        def __getattr__(self, name: str) -> Arm | Guide_gravity | FlatEllipse_finite_mirror:
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
@@ -147,6 +158,11 @@ class CSPEC(Instrument):
         self.mc2 = NXdisk_chopper()
         self.mc_monitor = mc_monitor(lambda_limits=band)
         self.add_components(to_guide_exchanger)
+        # the guide exchanger: the unfocused guide or the focusing nose
+        self.arm_guide_exchanger = arm_guide_exchanger()
+        self.guide_10_01 = guide_10_01(when="focused==0")
+        self.nose_vertical = nose_vertical(when="focused==1")
+        self.nose_horizontal = nose_horizontal(when="focused==1")
         # sample position, and the beam reaching it
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
@@ -233,13 +249,18 @@ class CSPEC(Instrument):
     def instr_params(self) -> list[InstrParam]:
         """McStas instrument parameters.
 
-        The rotation of the goniometer, and the frequency and delay of each chopper, from
-        :meth:`_chopper_instr_params`.
+        The choice of guide exchanger, the rotation of the goniometer, and the frequency and
+        delay of each chopper, from :meth:`_chopper_instr_params`.
         """
+        nose_params = [
+            InstrParam(
+                "focused", int(self.params.focused), "", "focusing nose = 1, unfocused guide = 0"
+            ),
+        ]
         gonio_params = [
             InstrParam("omega", self.params.omega, "deg", "rotation of the goniometer about +Y"),
         ]
-        return gonio_params + self._chopper_instr_params()
+        return nose_params + gonio_params + self._chopper_instr_params()
 
     def _chopper_instr_params(self) -> list[InstrParam]:
         """Return the McStas instrument parameters of the choppers.

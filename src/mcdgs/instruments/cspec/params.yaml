@@ -7,7 +7,9 @@ params:
   n: {value: 1, unit: '', comment: the RRM chopper turns at nu_mc / n}
   bw3_delay: {value: 0.0, unit: s, comment: delay added to that of chopper bw3}
   omega: {value: 0.0, unit: deg, comment: goniometer rotation about +Y}
+  focused: {value: false, unit: '', comment: 'True = focusing nose, False = unfocused guide'}
 instr_params:
+  focused: {value: 0, unit: '', comment: 'focusing nose = 1, unfocused guide = 0'}
   omega: {value: 0.0, unit: deg, comment: rotation of the goniometer about +Y}
   nu_bw1: {value: 14, unit: Hz, comment: rotation frequency of chopper bw1}
   delay_bw1: {value: -0.022689750848650027, unit: s, comment: delay of chopper bw1}
@@ -2986,11 +2988,18 @@ guide_09_02:
   rotated: [0, 0.7448451336700711, 0]
   relative: arm_iscs
   position: [0.341233006, -0.422420856, 158.524732575]
+arm_guide_exchanger:
+  component: Arm
+  at: [1.6959727706926386, -0.4224208564451449, 158.82260431653157]
+  rotated: [-0.0, 0.7448451336700711, 0]
+  relative: arm_iscs
+  position: [0.342647482, -0.422420856, 158.855729553]
 guide_10_01:
   component: Guide_gravity
-  w1: 0.022600000000000002
+  when: focused==0
+  w1: 0.0226
   h1: 0.049
-  w2: 0.022600000000000002
+  w2: 0.0226
   h2: 0.049
   l: 0.75
   mleft: 3.5
@@ -3011,10 +3020,56 @@ guide_10_01:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [1.6959727706926386, -0.4224208564451449, 158.82260431653157]
-  rotated: [0, 0.7448451336700711, 0]
-  relative: arm_iscs
+  at: [0, 0, 0]
+  rotated: [0, 0, 0]
+  relative: arm_guide_exchanger
   position: [0.342647482, -0.422420856, 158.855729553]
+nose_vertical:
+  component: FlatEllipse_finite_mirror
+  when: focused==1
+  sourceDist: -4.0
+  LStart: -4.0
+  LEnd: 1.1
+  lStart: 0
+  lEnd: 0.45
+  r_0: 0.0255
+  nummirror: 4
+  mf: 3.5
+  mb: 3.5
+  R0: 0.99
+  Qc: 0.021
+  W: 0.003
+  alpha: 6.07
+  mirror_width: 0.0003
+  mirror_sidelength: 0.1
+  doubleReflections: 1
+  at: [0, 0, 0]
+  rotated: [0, 0, 90]
+  relative: arm_guide_exchanger
+  position: [0.342647482, -0.422420856, 158.855729553]
+nose_horizontal:
+  component: FlatEllipse_finite_mirror
+  when: focused==1
+  sourceDist: -0.45
+  LStart: -0.45
+  LEnd: 0.55
+  lStart: 0
+  lEnd: 0.291
+  r_0: 0.0112
+  nummirror: 4
+  mf: 3.5
+  mb: 3.5
+  R0: 0.99
+  Qc: 0.021
+  W: 0.003
+  alpha: 6.07
+  mirror_width: 0.0003
+  mirror_sidelength: 0.1
+  doubleReflections: 1
+  at: [0, 0, 0.46]
+  rotated: [0, 0, 0]
+  relative: arm_guide_exchanger
+  position: [0.344613218, -0.422420856, 159.315725353]
 sample_pos:
   component: Arm
   at: [1.7106400000000002, -0.42242, 159.96676000000002]

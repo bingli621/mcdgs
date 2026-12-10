@@ -5,6 +5,12 @@ from mcdgs.core import place_absolute
 from mcdgs.core.components import Component, Guide_gravity
 from mcdgs.instruments.cspec.choppers import DISKS, chopper
 from mcdgs.instruments.cspec.guides.bender import guides_bender
+from mcdgs.instruments.cspec.guides.exchanger import (
+    arm_guide_exchanger,
+    guide_10_01,
+    nose_horizontal,
+    nose_vertical,
+)
 from mcdgs.instruments.cspec.guides.frame import arm_iscs
 from mcdgs.instruments.cspec.guides.straight import SAMPLE_PATH, guides_straight, sample_pos
 from mcdgs.instruments.cspec.sources import source, wavelength_band
@@ -15,6 +21,10 @@ def _components() -> dict[str, Component]:
     components: dict[str, Component] = {"arm_iscs": arm_iscs()}
     for piece in guides_bender() + guides_straight():
         components |= piece
+    components["arm_guide_exchanger"] = arm_guide_exchanger()
+    components["guide_10_01"] = guide_10_01()
+    components["nose_vertical"] = nose_vertical()
+    components["nose_horizontal"] = nose_horizontal()
     components["sample_pos"] = sample_pos()
     for name in DISKS:
         components[name], _ = chopper(name, None)
@@ -108,6 +118,35 @@ def test_the_sample_is_on_the_trajectory_of_the_last_guide(placed):
     offset = rotation @ (placed["sample_pos"][0] - position)
     np.testing.assert_allclose(offset[:2], 0, atol=2.5e-4)
     np.testing.assert_allclose(placed["sample_pos"][1], rotation, atol=1e-12)
+
+
+def test_the_guide_exchanger_starts_31_mm_after_the_exit_of_w03_09_02(placed):
+    components = _components()
+    position, rotation = placed["guide_10_01"]
+    offset = rotation @ (position - _exit(placed, components, "guide_09_02"))
+    np.testing.assert_allclose(offset, [0, 0, 0.031], atol=1e-12)
+    np.testing.assert_allclose(rotation, placed["guide_09_02"][1], atol=1e-12)
+
+
+def test_the_nose_starts_where_the_unfocused_guide_does(placed):
+    position, rotation = placed["guide_10_01"]
+    np.testing.assert_allclose(placed["arm_guide_exchanger"][0], position, atol=1e-12)
+    np.testing.assert_allclose(placed["arm_guide_exchanger"][1], rotation, atol=1e-12)
+    np.testing.assert_allclose(placed["nose_vertical"][0], position, atol=1e-12)
+
+
+def test_the_nose_is_751_mm_long_and_its_optics_10_mm_apart(placed):
+    components = _components()
+    vertical, horizontal = components["nose_vertical"], components["nose_horizontal"]
+    start, rotation = placed["arm_guide_exchanger"]
+    horizontal_start = rotation @ (placed["nose_horizontal"][0] - start)
+    np.testing.assert_allclose(horizontal_start, [0, 0, vertical.lEnd + 0.01], atol=1e-12)
+    assert horizontal_start[2] + horizontal.lEnd == pytest.approx(0.751, abs=1e-12)
+
+
+def test_the_first_optic_of_the_nose_focuses_in_y_and_the_second_in_x():
+    assert nose_vertical().rotated == [0, 0, 90]
+    assert nose_horizontal().rotated == [0, 0, 0]
 
 
 def test_the_sample_is_160_m_from_the_moderator():

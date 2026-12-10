@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: Python McStas Instrument Generator
-* Date: 16:10:21 on December 10, 2026
+* Date: 17:16:37 on December 10, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: Generated_instruments
 * 
@@ -26,6 +26,7 @@
 * 
 * 
 * %Parameters
+* focused: [unit] focusing nose = 1, unfocused guide = 0
 * omega: [unit] rotation of the goniometer about +Y
 * nu_bw1: [unit] rotation frequency of chopper bw1
 * delay_bw1: [unit] delay of chopper bw1
@@ -58,6 +59,7 @@
 ********************************************************************************/
 
 DEFINE INSTRUMENT CSPEC (
+focused = 0, // focusing nose = 1, unfocused guide = 0
 omega = 0.0, // rotation of the goniometer about +Y
 nu_bw1 = 14, // rotation frequency of chopper bw1
 delay_bw1 = -0.022689750848650027, // delay of chopper bw1
@@ -1751,9 +1753,13 @@ COMPONENT guide_09_02 = Guide_gravity(
 AT (1.691669891892781, -0.4224208564451449, 158.49163228563768) RELATIVE arm_iscs
 ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
 
+COMPONENT arm_guide_exchanger = Arm()
+AT (1.6959727706926386, -0.4224208564451449, 158.82260431653157) RELATIVE arm_iscs
+ROTATED (-0.0, 0.7448451336700711, 0) RELATIVE arm_iscs
+
 COMPONENT guide_10_01 = Guide_gravity(
- w1 = 0.022600000000000002, h1 = 0.049,
- w2 = 0.022600000000000002, h2 = 0.049,
+ w1 = 0.0226, h1 = 0.049,
+ w2 = 0.0226, h2 = 0.049,
  l = 0.75, R0 = 0.995,
  Qc = 0.0218, alpha = 4.38,
  m = 1.0, W = 0.003,
@@ -1764,8 +1770,37 @@ COMPONENT guide_10_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.6959727706926386, -0.4224208564451449, 158.82260431653157) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+WHEN (focused==0)
+AT (0, 0, 0) RELATIVE arm_guide_exchanger
+ROTATED (0, 0, 0) RELATIVE arm_guide_exchanger
+
+COMPONENT nose_vertical = FlatEllipse_finite_mirror(
+ sourceDist = -4.0, LStart = -4.0,
+ LEnd = 1.1, lStart = 0,
+ lEnd = 0.45, r_0 = 0.0255,
+ nummirror = 4, mf = 3.5,
+ mb = 3.5, R0 = 0.99,
+ Qc = 0.021, W = 0.003,
+ alpha = 6.07, mirror_width = 0.0003,
+ mirror_sidelength = 0.1, doubleReflections = 1,
+ rfront_inner_file = "NULL")
+WHEN (focused==1)
+AT (0, 0, 0) RELATIVE arm_guide_exchanger
+ROTATED (0, 0, 90) RELATIVE arm_guide_exchanger
+
+COMPONENT nose_horizontal = FlatEllipse_finite_mirror(
+ sourceDist = -0.45, LStart = -0.45,
+ LEnd = 0.55, lStart = 0,
+ lEnd = 0.291, r_0 = 0.0112,
+ nummirror = 4, mf = 3.5,
+ mb = 3.5, R0 = 0.99,
+ Qc = 0.021, W = 0.003,
+ alpha = 6.07, mirror_width = 0.0003,
+ mirror_sidelength = 0.1, doubleReflections = 1,
+ rfront_inner_file = "NULL")
+WHEN (focused==1)
+AT (0, 0, 0.46) RELATIVE arm_guide_exchanger
+ROTATED (0, 0, 0) RELATIVE arm_guide_exchanger
 
 COMPONENT sample_pos = Arm()
 AT (1.7106400000000002, -0.42242, 159.96676000000002) RELATIVE arm_iscs

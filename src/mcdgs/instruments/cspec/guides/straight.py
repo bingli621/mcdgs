@@ -1,4 +1,4 @@
-"""The straight guides of CSPEC, rows 78 to 191, and the sample position.
+"""The straight guides of CSPEC, rows 78 to 189, and the sample position.
 
 Dimensions are from the Specification sheet of CSPEC_nl-specs_1.E.xlsx, in ``reference/``, whose
 rows and cells are named in the comments, in mm and deg as the sheet gives them. The values are the
@@ -10,10 +10,7 @@ the insert, so every element has the same angles. The sheet approximates the ell
 guide with straight tapered elements: diverging from row 78, converging in height from row 117,
 and converging in width from row 139 and in height from row 153.
 
-The guide exchanger of row 191 is left to be defined by the sheet. It is modeled as W03-10-01, a
-straight guide 750 mm long, 22.6 mm wide and 49 mm high, m = 3.5, starting 31 mm after the exit of
-W03-09-02, none of it from the sheet, whose start of row 191 leaves a gap of 10 mm. The beam flies
-free from its exit to the sample position.
+The guide exchanger of row 191, after W03-09-02, is in :mod:`.exchanger`.
 
 The gaps of bandwidth chopper 3, the pulse-shaping choppers and the monochromatic choppers are
 arms, for the choppers to be placed relative to.
@@ -36,11 +33,6 @@ GUIDE_09_02_OUT_X = 158791.60693599467  # mm, cell K189
 GUIDE_09_02_OUT_Y = 1695.5697820437094  # mm, cell L189
 GUIDE_09_02_OUT_Z = -422.42085644514486  # mm, cell M189
 GUIDE_09_02_PHI = -0.7448451336700711  # deg, cell G189
-
-# the gap from the exit of W03-09-02 to the guide exchanger, along the trajectory
-GUIDE_10_01_GAP = 31  # mm, FIXME, not in CSPEC_nl-specs_1.E.xlsx
-GUIDE_10_01_X = GUIDE_09_02_OUT_X + GUIDE_10_01_GAP * math.cos(math.radians(GUIDE_09_02_PHI))
-GUIDE_10_01_Y = GUIDE_09_02_OUT_Y - GUIDE_10_01_GAP * math.sin(math.radians(GUIDE_09_02_PHI))
 
 SAMPLE_X = 159966.76  # mm, cell B35 of Definitions
 SAMPLE_Y = 1710.64  # mm, cell C35 of Definitions
@@ -65,7 +57,7 @@ def guides_straight() -> list[dict[str, Component]]:
     -------
     :
         Components by name, in beam order, in four pieces: up to ``arm_bwc3``, up to
-        ``arm_psc``, up to ``arm_mc``, and the rest.
+        ``arm_psc``, up to ``arm_mc``, and the rest, up to the guide exchanger.
     """
     to_bwc3: dict[str, Component] = {
         "guide_06_14": guide(  # row 78, diverging in width and height, to row 90
@@ -1006,22 +998,6 @@ def guides_straight() -> list[dict[str, Component]]:
             mbottom=3.5,  # cell AC189
             mleft=3.5,  # cell AD189
             mright=3.5,  # cell AE189
-        ),
-        "guide_10_01": guide(  # row 191, the guide exchanger
-            x=GUIDE_10_01_X,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            y=GUIDE_10_01_Y,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            z=-422.42085644514486,  # cell J191
-            chi=0,  # cell F191
-            phi=-0.7448451336700711,  # cell G191
-            length=750,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            width_in=22.6,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            width_out=22.6,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            height_in=49,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            height_out=49,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            mtop=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            mbottom=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            mleft=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
-            mright=3.5,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         ),
     }
     return [to_bwc3, to_psc, to_mc, to_guide_exchanger]

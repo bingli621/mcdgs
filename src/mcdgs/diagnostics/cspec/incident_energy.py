@@ -77,7 +77,10 @@ class CSPECToMcMonitor(CSPEC):
         )
         # after mc_monitor: it is the last monitor that counts
         del self.guide_09_02
+        del self.arm_guide_exchanger
         del self.guide_10_01
+        del self.nose_vertical
+        del self.nose_horizontal
         del self.sample_pos
         del self.sample_monitor
         for name in detector_panels():

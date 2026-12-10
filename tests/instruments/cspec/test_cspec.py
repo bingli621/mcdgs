@@ -231,6 +231,24 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
         assert values[f"park_{name}"] == timing.park_angle
 
 
+def test_focused_selects_the_unfocused_guide_or_the_focusing_nose():
+    cspec = CSPEC()
+    assert cspec.params.focused is False
+    assert cspec.guide_10_01.when == "focused==0"
+    assert cspec.nose_vertical.when == cspec.nose_horizontal.when == "focused==1"
+    assert {p.name: p.value for p in cspec.instr_params}["focused"] == 0
+    values = {p.name: p.value for p in CSPEC(params=Params(focused=True)).instr_params}
+    assert values["focused"] == 1
+
+
+def test_every_when_names_an_instrument_parameter():
+    cspec = CSPEC()
+    names = {p.name for p in cspec.instr_params}
+    whens = [c.when for c in cspec.components.values() if c.when is not None]
+    assert whens
+    assert all(when.split("==")[0] in names for when in whens)
+
+
 def test_bw3_delay_delays_bw3_alone_by_as_much():
     timings = chopper_timings(3.0, 224.0, 1, 14, 0.0017)
     cspec = CSPEC(params=Params(bw3_delay=0.0025))

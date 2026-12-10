@@ -76,4 +76,6 @@ def test_the_points_are_the_ends_of_the_s_bender_and_of_the_straight_guide():
     components = list(guides_diagnostics.define_instrument().components)
     bender_end, straight_end = components.index("guide_06_13"), components.index("guide_10_01")
     assert components.index("bw1") < bender_end < components.index("bw3")
-    assert components[straight_end + 1] == "sample_pos"
+    # then only the focusing nose, which does not act: focused is 0
+    after_straight = components[straight_end + 1 : components.index("sample_pos")]
+    assert after_straight == ["nose_vertical", "nose_horizontal"]
