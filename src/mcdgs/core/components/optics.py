@@ -168,6 +168,83 @@ class Guide_channeled(Component):
     phase: float = 0
 
 
+@dataclass(kw_only=True, repr=False)  # repr: Component's
+class FlatEllipse_finite_mirror(Component):
+    """A nested mirror optic, as McStas ``FlatEllipse_finite_mirror`` (Herb et al., TUM).
+
+    Name and instance keywords (``name``, ``at``, ...) are as in :class:`.Component`. A stack of
+    flat mirrors, each curved along z into an ellipse with the same two focal points, focuses
+    the beam in x only; rotated 90 deg about z, it focuses in y. All lengths along z are in the
+    frame of the component.
+
+    Parameters
+    ----------
+    sourceDist:
+        z of the source in m, for which the spacing of the mirrors is computed. 0 uses
+        ``LStart``.
+    LStart, LEnd:
+        z of the left and the right focal point in m.
+    lStart, lEnd:
+        z of the start and the end of the mirrors in m.
+    r_0:
+        Distance in m from the optical axis to the first mirror, at ``lStart``.
+    nummirror:
+        Number of mirrors.
+    mf, mb:
+        m-value of the inner and the outer side of the coating. Above 10, the mirror reflects
+        perfectly.
+    R0:
+        Low-angle reflectivity.
+    Qc:
+        Critical scattering vector in 1/Å.
+    W:
+        Width of the supermirror cut-off in 1/Å.
+    alpha:
+        Slope of the reflectivity in Å.
+    mirror_width:
+        Thickness of each mirror in m.
+    mirror_sidelength:
+        Height of each mirror, across the focusing plane, in m.
+    doubleReflections:
+        1 if the back of each mirror reflects too, 0 if not.
+    rfront_inner_file:
+        File of the distances of the mirrors to the optical axis, which then replace
+        ``nummirror`` and ``r_0``. ``None`` is no file.
+
+    Notes
+    -----
+    Every default is McStas's, and ``None`` is McStas's unset string, ``"NULL"``: the component
+    needs no parameter. Neutrons are propagated to the end of the mirrors, ``lEnd``. Its
+    INITIALIZE prints the distance of each mirror to the axis.
+
+    Examples
+    --------
+    >>> horizontal = FlatEllipse_finite_mirror(
+    ...     name="horizontal", LStart=-0.45, LEnd=0.55, lEnd=0.291, r_0=0.0112, nummirror=4
+    ... )
+    >>> horizontal.mcstas_parameters()["sourceDist"]  # 0: the spacing is for LStart
+    0
+    """
+
+    sourceDist: float = 0
+    LStart: float = 0.6
+    LEnd: float = 0.6
+    lStart: float = 0.0
+    lEnd: float = 0.0
+    r_0: float = 0.02076
+    nummirror: int = 9
+    mf: float = 4
+    mb: float = 0
+    R0: float = 0.99
+    Qc: float = 0.021
+    W: float = 0.003
+    alpha: float = 6.07
+    mirror_width: float = 0.003
+    mirror_sidelength: float = 1
+    doubleReflections: float = 0
+    rfront_inner_file: str | None = None
+
+
 def _default_mirror() -> list[float]:
     """Return McStas's default mirror parameters of ``Pol_bender``: R0, Qc, alpha, m, W."""
     return [0.99, 0.0219, 6.07, 2.0, 0.003]

@@ -10,6 +10,7 @@ from mcdgs.core.components import (
     Commodus_I3,
     Component,
     ESS_butterfly,
+    FlatEllipse_finite_mirror,
     Guide_channeled,
     Guide_gravity,
     Incoherent,
@@ -272,6 +273,13 @@ def test_guide_channeled_needs_only_its_entrance_and_length():
     assert (guide.w2, guide.h2, guide.m, guide.mx, guide.my) == (0, 0, 0, 1, 1)  # McStas's
     with pytest.raises(TypeError, match="'l'"):
         Guide_channeled(w1=0.04, h1=0.09)
+
+
+def test_a_nested_mirror_optic_needs_no_parameter():
+    parameters = FlatEllipse_finite_mirror().mcstas_parameters()
+    assert len(parameters) == 17
+    assert (parameters["nummirror"], parameters["mf"], parameters["mb"]) == (9, 4, 0)  # McStas's
+    assert parameters["rfront_inner_file"] is None  # McStas's "NULL"
 
 
 def test_commodus_i3_needs_only_its_energy_band():

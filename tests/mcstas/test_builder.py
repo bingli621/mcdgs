@@ -11,6 +11,7 @@ from mcdgs.core.components import (
     Commodus_I3,
     Component,
     ESS_butterfly,
+    FlatEllipse_finite_mirror,
     Guide_channeled,
     Monitor_nD,
     Polygon_ESS_butterfly,
@@ -247,7 +248,11 @@ def test_every_field_of_the_incoherent_sample_is_a_mcstas_parameter(tmp_path):
 
 @pytest.mark.parametrize(
     "component",
-    [Commodus_I3(E0=3.36, E1=4.07), Guide_channeled(w1=0.04, h1=0.09, l=1.98)],
+    [
+        Commodus_I3(E0=3.36, E1=4.07),
+        Guide_channeled(w1=0.04, h1=0.09, l=1.98),
+        FlatEllipse_finite_mirror(),
+    ],
     ids=lambda c: c.component_name,
 )
 def test_the_fields_and_defaults_are_those_of_the_mcstas_component(tmp_path, component):
@@ -260,6 +265,7 @@ def test_the_fields_and_defaults_are_those_of_the_mcstas_component(tmp_path, com
         default = built.parameter_defaults[name]  # None where McStas requires the parameter
         if built.parameter_types[name] == "string":
             default = default.strip('"')
+            default = None if default == "NULL" else default  # McStas's unset string
         assert f.default == default or (f.default is MISSING and default is None), name
 
 
