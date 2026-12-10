@@ -225,6 +225,34 @@ acceptance, the inverse velocity bands and the vertices of every polygon, in s/m
   `use_region` = 0 or a `noise_fraction`; mcdgs then runs it with `resample` = 0, which absorbs
   the rays outside the region instead, and says so.
 
+## Validating the mask against bouncing neutrons
+
+The mask takes each disk to be reached over a flight path from `path`, along the guide axis, to
+`path` plus the moderator's depth plus `path_spread_fraction` of `path`. A neutron bouncing along
+the guides flies further than the axis, about $\theta^2/2$ per meter at an angle $\theta$ to it:
+about 5e-5 at 2 Å in an m = 3 guide, but up to 1.5e-4 at 2.9 Å in m = 3.5. One that flies
+further than the mask allows passes the disks but is never emitted, so the mask can only lose
+intensity, never add it.
+
+[`mcdgs.diagnostics.trex.mask_validation`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/mask_validation.py)
+tests this directly. It runs T-Rex with a mask ten times wider, `path_spread_fraction` = 1e-3,
+which contains the default one and keeps its statistics. Every neutron carries its emission
+time, inverse speed and emission point, user variables the source sets, and a list monitor right
+after mc2 records each one that passes. Those emitted outside the default mask are what it loses:
+their share of the weight, per sub-pulse, is the bias. Each neutron's real flight path to mc2,
+beyond the one the mask takes, checks the $\theta^2/2$ estimate, and must stay well below 1e-3
+for the wide mask to be wide enough. A second run with the default mask compares the intensity
+at the sample.
+
+!!! warning "Not run yet"
+
+    The test is written but has not been run at production statistics. Its figures and tables
+    will go here once it has.
+
+```bash
+pixi run python -m mcdgs.diagnostics.trex.mask_validation
+```
+
 ## Making the figures
 
 The figures need McStas, so they are not made with the site: `pixi run docs-diagnostics trex`

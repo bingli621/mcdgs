@@ -6,6 +6,7 @@
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 from mcdgs.core.utils import bins_from_limits, speed_from_wavelength
 
@@ -94,8 +95,8 @@ class Monitor_nD(Component):
 
     What it records, and its shape, are set by ``options`` (see the McStas documentation).
     Name and instance keywords (``name``, ``at``, ...) are as in :class:`.Component`. The
-    McStas parameters left out here (user variables ``user0`` to ``user9`` and their names
-    ``username0`` to ``username9``) keep McStas's defaults.
+    McStas parameters left out here (the user variables ``user0`` and ``user4`` to ``user9``, and
+    their names) keep McStas's defaults.
 
     Parameters
     ----------
@@ -125,6 +126,11 @@ class Monitor_nD(Component):
     nexus_bins:
         NeXus output only: -1 stores no bin information, 0 stores it for event lists, 1 for any
         monitor.
+    user1, user2, user3:
+        A user variable of the instrument (:attr:`.Instrument.user_vars`) recorded as ``user1``,
+        ``user2`` or ``user3`` of ``options``. If ``None``, none, and McStas is not given it.
+    username1, username2, username3:
+        Their names in the output. If ``None``, McStas's.
 
     Attributes
     ----------
@@ -170,6 +176,31 @@ class Monitor_nD(Component):
     geometry: str | None = None
     nowritefile: int = 0
     nexus_bins: int = 0
+    user1: str | None = None
+    user2: str | None = None
+    user3: str | None = None
+    username1: str | None = None
+    username2: str | None = None
+    username3: str | None = None
+
+    def mcstas_parameters(self) -> dict[str, Any]:
+        """Return the McStas parameters, without the user variables left unset.
+
+        A user variable that is ``None``, and its name, are not given, so the instrument file of
+        a monitor without them is as before they were fields.
+
+        Returns
+        -------
+        :
+            Values by McStas parameter name.
+        """
+        unset = {
+            name
+            for i in (1, 2, 3)
+            for name in (f"user{i}", f"username{i}")
+            if getattr(self, name) is None
+        }
+        return {k: v for k, v in super().mcstas_parameters().items() if k not in unset}
 
     @property
     def bin_limits(self) -> dict[str, tuple[float, float, int]]:
