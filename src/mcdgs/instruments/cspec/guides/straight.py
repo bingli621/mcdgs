@@ -10,9 +10,10 @@ the insert, so every element has the same angles. The sheet approximates the ell
 guide with straight tapered elements: diverging from row 78, converging in height from row 117,
 and converging in width from row 139 and in height from row 153.
 
-The guide exchanger of row 191 is left to be defined by the sheet, which gives only its start. It
-is modeled as W03-10-01, a straight guide 750 mm long, 22.6 mm wide and 49 mm high, m = 3.5, none
-of it from the sheet. The beam flies free from its exit to the sample position.
+The guide exchanger of row 191 is left to be defined by the sheet. It is modeled as W03-10-01, a
+straight guide 750 mm long, 22.6 mm wide and 49 mm high, m = 3.5, starting 31 mm after the exit of
+W03-09-02, none of it from the sheet, whose start of row 191 leaves a gap of 10 mm. The beam flies
+free from its exit to the sample position.
 
 The gaps of bandwidth chopper 3, the pulse-shaping choppers and the monochromatic choppers are
 arms, for the choppers to be placed relative to.
@@ -35,6 +36,11 @@ GUIDE_09_02_OUT_X = 158791.60693599467  # mm, cell K189
 GUIDE_09_02_OUT_Y = 1695.5697820437094  # mm, cell L189
 GUIDE_09_02_OUT_Z = -422.42085644514486  # mm, cell M189
 GUIDE_09_02_PHI = -0.7448451336700711  # deg, cell G189
+
+# the gap from the exit of W03-09-02 to the guide exchanger, along the trajectory
+GUIDE_10_01_GAP = 31  # mm, FIXME, not in CSPEC_nl-specs_1.E.xlsx
+GUIDE_10_01_X = GUIDE_09_02_OUT_X + GUIDE_10_01_GAP * math.cos(math.radians(GUIDE_09_02_PHI))
+GUIDE_10_01_Y = GUIDE_09_02_OUT_Y - GUIDE_10_01_GAP * math.sin(math.radians(GUIDE_09_02_PHI))
 
 SAMPLE_X = 159966.76  # mm, cell B35 of Definitions
 SAMPLE_Y = 1710.64  # mm, cell C35 of Definitions
@@ -1002,8 +1008,8 @@ def guides_straight() -> list[dict[str, Component]]:
             mright=3.5,  # cell AE189
         ),
         "guide_10_01": guide(  # row 191, the guide exchanger
-            x=158801.60609100657,  # cell H191
-            y=1695.6997783820736,  # cell I191
+            x=GUIDE_10_01_X,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
+            y=GUIDE_10_01_Y,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
             z=-422.42085644514486,  # cell J191
             chi=0,  # cell F191
             phi=-0.7448451336700711,  # cell G191

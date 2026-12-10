@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: Python McStas Instrument Generator
-* Date: 14:43:33 on December 10, 2026
+* Date: 16:10:21 on December 10, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: Generated_instruments
 * 
@@ -1764,7 +1764,7 @@ COMPONENT guide_10_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.6956997783820738, -0.4224208564451449, 158.80160609100656) RELATIVE arm_iscs
+AT (1.6959727706926386, -0.4224208564451449, 158.82260431653157) RELATIVE arm_iscs
 ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
 
 COMPONENT sample_pos = Arm()

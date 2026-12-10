@@ -139,11 +139,12 @@ elements.
 | W03-08-01 to 08-11 | 105.760 | 114.66 → 106.33 | 73.89 → 73.6 | 2 | 2.5 to 3 |
 | W03-08-12 to 08-26 | 128.736 | 106.33 → 27.54 | 73.6 → 49.86 | 2 to 3.5 | 3.5 |
 | W03-09-01, 09-02 | 157.975 | 27.44 → 22.58 | 49.84 → 49.0 | 3.5 | 3.5 |
-| W03-10-01, the guide exchanger (FIXME) | 158.835 | 22.6 | 49 | 3.5 | 3.5 |
+| W03-10-01, the guide exchanger (FIXME) | 158.856 | 22.6 | 49 | 3.5 | 3.5 |
 
 CSPEC_nl-specs_1.E.xlsx leaves the guide exchanger to be defined, and gives only its start, 10 mm
-after the exit of W03-09-02. The model fills it with `guide_10_01`, a straight guide 750 mm long
-(FIXME). The beam flies free over the 0.42 m from its exit to `sample_pos`.
+after the exit of W03-09-02. The model fills it with `guide_10_01`, a straight guide 750 mm long,
+starting 31 mm after the exit of W03-09-02 (FIXME). The beam flies free over the 0.39 m from its
+exit to `sample_pos`.
 
 ## Choppers
 
