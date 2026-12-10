@@ -33,6 +33,12 @@ A powder scatters the same way about the beam, so its pattern depends on |Q| alo
 height of their pixel, and :func:`.plot_detector_views` draws the view of each sub-pulse on its
 own panel: each Bragg cone of the powder crosses the detector as a Debye-Scherrer ring.
 
+:func:`bragg_intensities` integrates each Bragg line of the patterns, as
+:func:`.integrated_intensities`, beside the intensity that the structure of the powder and the
+beam on it give, as :func:`.expected_line_intensities`, from the neutrons of the beam file that
+cross the powder, and :func:`.plot_integrated_intensities` draws one against the other for
+every sub-pulse.
+
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
 
@@ -47,8 +53,11 @@ and the detector views alone::
 
 from pathlib import Path
 
+import numpy as np
 import scipp as sc
 
+from mcdgs.core.components import PowderN
+from mcdgs.core.components.crystal import CIF_DIR
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import diffraction as crystal
 from mcdgs.diagnostics.cspec import sample_runs as runs
@@ -62,8 +71,15 @@ from mcdgs.diagnostics.powder_diffraction import (
     plot_powder_patterns,
     powder_patterns,
 )
+from mcdgs.diagnostics.powder_intensities import (
+    cif_reflections,
+    expected_line_intensities,
+    integrated_intensities,
+    plot_integrated_intensities,
+    sample_beam,
+)
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Run, Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import al2o3
 
@@ -171,6 +187,44 @@ def reduce_runs(
     return pulses, events, patterns, views
 
 
+def bragg_intensities(
+    pulses: sc.DataArray, patterns: sc.DataArray, to_sample: str | Path | None = None
+) -> sc.DataArray:
+    """Integrate each Bragg line of the patterns, beside the intensity the powder should give.
+
+    The expected intensity is that of :func:`.expected_line_intensities`, from the reflections
+    ``cif2hkl`` lists from the CIF file of the powder of :func:`define_instrument`, as ``PowderN``
+    does, down to the shortest wavelength that crosses it, and from the neutrons of the beam file
+    of the run to the sample that cross it, of :func:`.sample_beam`.
+
+    Parameters
+    ----------
+    pulses, patterns:
+        The sub-pulses and the patterns of :func:`reduce_runs`.
+    to_sample:
+        The run to the sample, with its beam file. If ``None``, the ``TO_SAMPLE`` of
+        :mod:`.diagnostics.cspec.diffraction`, in the runs folder of :meth:`.Workspace.find`.
+
+    Returns
+    -------
+    :
+        The lines of :func:`.integrated_intensities`, with their expected intensity.
+    """
+    to_sample = Path(to_sample or Workspace.find().run_folder(crystal.TO_SAMPLE))
+    beam_file = Run.load(to_sample).beam_file
+    if beam_file is None:
+        raise ValueError(f"{to_sample} is not a run to the sample: it has no beam file")
+    powder = define_instrument().sample
+    if not isinstance(powder, PowderN) or powder.reflections is None:
+        raise TypeError("the sample of the instrument is not a powder with its reflections")
+    beam = sample_beam(beam_file, pulses, powder.radius, powder.yheight)
+    reflections = cif_reflections(CIF_DIR / powder.reflections, float(beam.wavelength.min()))
+    expected = expected_line_intensities(
+        reflections, beam, pulses, powder.radius, powder.yheight, powder.d_phi, powder.pack
+    )
+    return integrated_intensities(patterns, reflections, expected)
+
+
 def analyze(
     out: Path | None = None,
     to_sample: str | Path | None = None,
@@ -182,7 +236,10 @@ def analyze(
     figures are ``cspec_powder_diffraction.png``, the (Qx, Qz) plane of :func:`.plot_plane`, and
     ``cspec_powder_diffraction_q.png``, the intensity in |Q| of every sub-pulse of
     :func:`.plot_powder_patterns`, and ``cspec_powder_diffraction_detector.png``, the detector
-    view of every sub-pulse of :func:`.plot_detector_views`.
+    view of every sub-pulse of :func:`.plot_detector_views`, and
+    ``cspec_powder_diffraction_intensities.png``, the integrated intensity of each Bragg line
+    against the expected one, of :func:`bragg_intensities`, drawn by
+    :func:`.plot_integrated_intensities`.
 
     Parameters
     ----------
@@ -195,10 +252,17 @@ def analyze(
     Returns
     -------
     :
-        The paths of the (Qx, Qz) plane, of the patterns in |Q| and of the detector views.
+        The paths of the (Qx, Qz) plane, of the patterns in |Q|, of the detector views and of
+        the integrated intensities.
     """
     pulses, events, patterns, views = reduce_runs(to_sample, from_sample)
     print_subpulse_table(pulses, events)
+    lines = bragg_intensities(pulses, patterns, to_sample)
+    ratio = lines.values / lines.coords["expected"].values
+    print(
+        f"Bragg lines: reduced / expected = {np.nanmean(ratio):.3f} ± {np.nanstd(ratio):.3f}"
+        f" (mean ± spread of {np.isfinite(ratio).sum()} lines of all sub-pulses)"
+    )
 
     conditions = define_instrument().running_conditions()
     n = pulses.sizes["subpulse"]
@@ -219,10 +283,18 @@ def analyze(
         f"CSPEC, Al2O3 powder: detector view of each of {n} sub-pulses\n{conditions}",
         monitor="mc_monitor",
     )
+    intensities = plot_integrated_intensities(
+        lines,
+        patterns,
+        f"CSPEC, Al2O3 powder: integrated intensity of each Bragg line of {n} sub-pulses\n"
+        f"{conditions}",
+        monitor="mc_monitor",
+    )
     return [
         cli.save_figure(plane, folder / f"{NAME}.png"),
         cli.save_figure(pattern, folder / f"{NAME}_q.png"),
         cli.save_figure(detector, folder / f"{NAME}_detector.png"),
+        cli.save_figure(intensities, folder / f"{NAME}_intensities.png"),
     ]
 
 
