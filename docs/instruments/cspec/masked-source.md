@@ -3,7 +3,8 @@
 The choppers of CSPEC let through about 2 % of what the source emits. A McStas run with the plain
 source, `ESS_butterfly`, spends the other 98 % of its rays on neutrons that a chopper stops long
 before the sample. The masked source, `Polygon_ESS_butterfly`, emits only the neutrons the
-choppers can let through, so nearly every ray it draws reaches the sample.
+choppers can let through, so none of its rays is spent on a neutron a chopper stops. The guides
+still lose rays in space and divergence, as with the plain source.
 
 [`mcdgs.diagnostics.cspec.masked_source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/masked_source.py)
 runs CSPEC with each source, with the same number of rays, and compares what reaches the sample.

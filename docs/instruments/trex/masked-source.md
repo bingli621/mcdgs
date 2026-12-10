@@ -3,7 +3,9 @@
 The choppers of T-Rex let through about 1 % of what the source emits. A McStas run with the plain
 source, `ESS_butterfly`, spends the other 99 % of its rays on neutrons that a chopper stops long
 before the sample. The masked source, `Polygon_ESS_butterfly`, emits only the neutrons the
-choppers can let through, so nearly every ray it draws reaches the sample.
+choppers can let through, so none of its rays is spent on a neutron a chopper stops. The guides
+still lose rays in space and divergence: 0.66 % of its rays reach the sample, against 0.0045 % of
+the plain source's, 1/acceptance more (see [Mask a source](../../how-to/mask-a-source.md#the-statistics)).
 
 [`mcdgs.diagnostics.trex.masked_source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/masked_source.py)
 runs T-Rex with each source, with the same number of rays, and compares what reaches the sample.
@@ -28,7 +30,8 @@ multiplied by the acceptance, the share of the sampled plane the region covers. 
 coordinates are sampled uniformly and independently, this leaves the intensity unchanged:
 only the rays are spent differently.
 
-For T-Rex at its defaults (`lambda0` = 2 Å, `rrm` = 18, mode `"FF"`), the region is 42 polygons.
+For T-Rex at its defaults (`lambda0` = 2 Å, `rrm` = 18, mode `"FF"`), the region is 29 polygons,
+42 after mc1 and 29 once mc2 has cut them (McStas 3.10, chopper-lib 4.4.2).
 Its acceptance is 0.0069: 0.7 % of the sampled plane can reach the sample.
 
 ### The chopper train
