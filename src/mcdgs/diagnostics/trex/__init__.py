@@ -15,22 +15,24 @@ In the order of the beam, which is also the order of :data:`PAGES`:
 9. :mod:`.time_distance`: the time-distance diagram.
 10. :mod:`.neutrons_on_sample`: the neutrons at the sample monitor.
 11. :mod:`.masked_source`: the source masked by the choppers, against the plain one.
-12. :mod:`.incident_energy`: the incident energy of each sub-pulse.
-13. :mod:`.elastic_resolution_incoherent_short`: the elastic resolution of each sub-pulse, from
+12. :mod:`.mask_a_source`: the region of the masked source, disk by disk, and its statistics, for
+    the how-to page Mask a source.
+13. :mod:`.incident_energy`: the incident energy of each sub-pulse.
+14. :mod:`.elastic_resolution_incoherent_short`: the elastic resolution of each sub-pulse, from
     vanadium, at 1 Å.
-14. :mod:`.elastic_resolution_incoherent_middle`: the same at 2 Å.
-15. :mod:`.elastic_resolution_incoherent_long`: the same at 3 Å, with the bender in.
-16. :mod:`.elastic_resolution_wavelengths`: the elastic resolution at the three wavelengths in one
+15. :mod:`.elastic_resolution_incoherent_middle`: the same at 2 Å.
+16. :mod:`.elastic_resolution_incoherent_long`: the same at 3 Å, with the bender in.
+17. :mod:`.elastic_resolution_wavelengths`: the elastic resolution at the three wavelengths in one
     figure, on the page of the analytic resolution.
-17. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in the horizontal plane. It writes the
+18. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in the horizontal plane. It writes the
     beam file that the next one reads.
-18. :mod:`.diffraction_scan`: a diffraction scan of that crystal, turned through its angles.
-19. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
-20. :mod:`.powder_magnon_short`: the S(Q, E) of a powder magnon in each sub-pulse, at 1 Å, in
+19. :mod:`.diffraction_scan`: a diffraction scan of that crystal, turned through its angles.
+20. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
+21. :mod:`.powder_magnon_short`: the S(Q, E) of a powder magnon in each sub-pulse, at 1 Å, in
     RR, and of all the sub-pulses together.
-21. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
-22. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
-23. :mod:`.single_crystal_magnon`: the S(Q, E) of the magnons of an antiferromagnet crystal along
+22. :mod:`.powder_magnon_middle`: the S(Q, E) of a powder magnon in each sub-pulse, at 2 Å.
+23. :mod:`.powder_magnon_long`: the same at 3 Å, with the bender in and the powder of CSPEC.
+24. :mod:`.single_crystal_magnon`: the S(Q, E) of the magnons of an antiferromagnet crystal along
     (h 0 0), from a scan of its angle, from the beam file of :mod:`.powder_magnon_middle`.
 
 The diagnostics share three modules that are not diagnostics of a page themselves:
@@ -53,6 +55,7 @@ PAGES: tuple[tuple[str, str], ...] = (
     ("time_distance", "time-distance"),
     ("neutrons_on_sample", "neutrons-on-sample"),
     ("masked_source", "masked-source"),
+    ("mask_a_source", "mask-a-source"),
     ("incident_energy", "incident-energy"),
     ("elastic_resolution_incoherent_short", "elastic-resolution-incoherent-short"),
     ("elastic_resolution_incoherent_middle", "elastic-resolution-incoherent-middle"),

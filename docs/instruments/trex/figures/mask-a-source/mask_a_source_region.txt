@@ -1,0 +1,10 @@
+| Quantity | Value |
+| -------- | ----- |
+| Sampled wavelengths | 1.095 to 2.905 Å |
+| Sampled emission times | 0 to 8.571 ms |
+| Emission depth along the beam | −47.0 to 0.0 mm |
+| Path spread | 0.0001 of each path |
+| Polygons | 29 |
+| Wavelength bands | 20 |
+| Acceptance | 0.00688148 |
+| Python against McStas, area | 2.5e−07 |
