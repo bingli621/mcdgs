@@ -11,6 +11,9 @@ Both give the same intensity, but the masked source's error is ten times smaller
 
 ## How the masked source works
 
+[Mask a source](../../how-to/mask-a-source.md) shows how to mask a source, and what the region looks
+like, disk by disk, with the statistics at several numbers of rays.
+
 `Polygon_ESS_butterfly` is a McStas component that builds on `ESS_butterfly`. It is the same
 moderator, with the same parameters, plus a description of the chopper train.
 
