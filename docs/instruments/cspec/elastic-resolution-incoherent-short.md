@@ -123,7 +123,7 @@ at the bottom.
   ±0.1 Ei. Of the 993,942 neutrons on the panels, 1,837 fall outside every window.
 - **The width grows with Ei**, from 0.16 meV at 6.1 meV to 0.59 meV at 15.0 meV. As a fraction of
   Ei it goes from 2.7 % to 3.9 %.
-- **The last sub-pulse is narrower**, 0.11 meV at 5.7 meV, 2.0 % of Ei, below the trend of the
+- **The last sub-pulse is narrower**, 0.12 meV at 5.7 meV, 2.0 % of Ei, below the trend of the
   others. It is the weakest at `mc_monitor`, 1.9 × 10⁵ n/s against 2.7 × 10⁶ n/s for the first:
   at the end of the band, the bandwidth choppers most likely cut it short, as at the
   [band edges](neutrons-on-sample.md#the-sub-pulses-at-the-band-edges), which also narrows its spread of Ei.
@@ -169,7 +169,7 @@ from the intensity of the monitor alone.
   each sub-pulse brings 6.7 to 7.3 × 10⁶ n/s to `mc_monitor`. It falls to 2.7 × 10⁶ n/s at
   15.0 meV and to 4.0 × 10⁶ n/s at 6.1 meV, at the edges of the band.
 - **The last sub-pulse stands apart in all three panels.** At 5.7 meV it brings
-  1.9 × 10⁵ n/s, a fortieth of the middle of the band, and its line is 0.11 meV wide, 2.0 % of
+  1.9 × 10⁵ n/s, a fortieth of the middle of the band, and its line is 0.12 meV wide, 2.0 % of
   Ei, below the trend of the others. As on [the spectra](#the-spectra), the bandwidth choppers
   most likely cut it short; this has not been checked.
 

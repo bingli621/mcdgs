@@ -7,8 +7,8 @@ same vanadium cylinder, the same chopper frequencies, the same two runs and the 
 Only `lambda0` changes. The choppers are phased to it, and the masked source simulates its band.
 
 The beam on the sample is again a train of 14 sub-pulses, now from 7.22 to 8.67 Å, with Ei from
-1.57 to 1.09 meV, about a seventh of the Ei at 3 Å. Their elastic lines are 0.011 to 0.021 meV
-wide, 1.0 to 1.4 % of Ei, against 1.8 to 3.9 % at 3 Å. Three settings of the reduction differ
+1.57 to 1.09 meV, about a seventh of the Ei at 3 Å. Their elastic lines are 0.014 to 0.022 meV
+wide, 1.3 to 1.5 % of Ei, against 2.0 to 3.9 % at 3 Å. Three settings of the reduction differ
 from 3 Å to follow such narrow lines. They are listed under [The reduction](#the-reduction).
 
 ## The setup
@@ -136,7 +136,7 @@ its Ei. Where the rest comes from has not been studied yet.
 
 - **The width grows with Ei**, from 0.014 meV at 1.09 meV to 0.022 meV at 1.52 meV, a little
   faster than Ei: as a fraction of Ei it goes from 1.3 % to 1.5 %. The first sub-pulse, at
-  1.57 meV, is narrower, 0.019 meV, 1.2 %. At 3 Å it goes from 2.7 % to 3.9 % over the band, so
+  1.57 meV, is narrower, 0.020 meV, 1.3 %. At 3 Å it goes from 2.7 % to 3.9 % over the band, so
   at 8 Å the resolution is two to three times finer as a fraction of Ei.
 - **The flux peaks in the upper half of the band.** It is highest at 1.43 meV, 9.3 × 10⁵ n/s,
   and falls slowly to 3.9 × 10⁵ n/s at 1.09 meV, and quickly at the high-Ei end: 6.6 × 10⁵ n/s
