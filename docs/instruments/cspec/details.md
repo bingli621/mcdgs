@@ -6,7 +6,8 @@ to the central wavelength `lambda0` (see [Chopper timing](#chopper-timing)). `sa
 the trajectory of the last guide, 160.0 m from the moderator along it. Six time and wavelength
 monitors follow the beam from the source to the sample (see [Monitors](#monitors)), and twelve
 detector panels surround the sample (see [Detectors](#detectors)). There is no beamstop yet,
-and the guide exchanger is a straight guide of assumed size.
+and the guide exchanger holds either an unfocused guide or a focusing nose, both of assumed
+size (see [Straight guides](#straight-guides)).
 
 The dimensions are from CSPEC_nl-specs_1.E.xlsx unless noted. Numbers that are not in it are
 marked FIXME in the code, and listed under
@@ -27,8 +28,9 @@ component with its position. The code is in
 | `n` | 1 | The RRM chopper turns at `nu_mc / n`. |
 | `bw3_delay` | 0.0 s | Delay added to that of the bandwidth chopper `bw3`. |
 | `omega` | 0.0 deg | Goniometer rotation about +y. |
+| `focused` | False | True puts the focusing nose in the guide exchanger, False the unfocused guide W03-10-01 (see [Focusing nose](focusing-nose.md)). |
 
-`omega` reaches McStas as it is. `lambda0`, `nu_mc`, `n`, `t0_offset` and `bw3_delay` reach it
+`omega` reaches McStas as it is, and `focused` as 1 or 0. `lambda0`, `nu_mc`, `n`, `t0_offset` and `bw3_delay` reach it
 through the frequency, delay and park angle of each chopper.
 
 ## Instrument layout
@@ -139,12 +141,21 @@ elements.
 | W03-08-01 to 08-11 | 105.760 | 114.66 → 106.33 | 73.89 → 73.6 | 2 | 2.5 to 3 |
 | W03-08-12 to 08-26 | 128.736 | 106.33 → 27.54 | 73.6 → 49.86 | 2 to 3.5 | 3.5 |
 | W03-09-01, 09-02 | 157.975 | 27.44 → 22.58 | 49.84 → 49.0 | 3.5 | 3.5 |
-| W03-10-01, the guide exchanger (FIXME) | 158.856 | 22.6 | 49 | 3.5 | 3.5 |
+| W03-10-01, the unfocused guide in the guide exchanger (FIXME) | 158.856 | 22.6 | 49 | 3.5 | 3.5 |
 
 CSPEC_nl-specs_1.E.xlsx leaves the guide exchanger to be defined, and gives only its start, 10 mm
-after the exit of W03-09-02. The model fills it with `guide_10_01`, a straight guide 750 mm long,
-starting 31 mm after the exit of W03-09-02 (FIXME). The beam flies free over the 0.39 m from its
-exit to `sample_pos`.
+after the exit of W03-09-02. The model starts it at `arm_guide_exchanger`, 31 mm after the exit of
+W03-09-02 (FIXME), and fills it with one of two ends, chosen by `focused`:
+
+- `focused` False: `guide_10_01`, the unfocused guide W03-10-01, a straight guide 750 mm long
+  (FIXME). The beam flies free over the 0.39 m from its exit to `sample_pos`.
+- `focused` True: the focusing nose, 751 mm long, of two nested mirror optics,
+  `nose_vertical`, which focuses in y, then `nose_horizontal`, which focuses in x (FIXME). The
+  beam flies free over the 0.39 m from its exit to `sample_pos`.
+  [Focusing nose](focusing-nose.md) gives its optics and draws it.
+
+Both ends are in the instrument file, each with its `WHEN` condition, `focused==0` or
+`focused==1`.
 
 ## Choppers
 
@@ -294,7 +305,9 @@ panels are one detector, `detector`, 3.5 m beyond the sample, where their neutro
 | Frequency of the pulse-shaping choppers | Half of `nu_mc` |
 | Monitors | At the places of those of drcspec; sizes and bins as in [Monitors](#monitors) |
 | Detector panels | Size and places of drcspec; 256 pixels along the tubes, as in [Detectors](#detectors) |
-| Guide exchanger, W03-10-01 | Straight, 750 mm long, 22.6 × 49 mm, m 3.5 |
+| Start of the guide exchanger | 31 mm after the exit of W03-09-02, not 10 mm |
+| Unfocused guide, W03-10-01 | Straight, 750 mm long, 22.6 × 49 mm, m 3.5 |
+| Focusing nose | Two nested mirror optics, 751 mm long, as on [Focusing nose](focusing-nose.md) |
 
 ## Parameters file
 
