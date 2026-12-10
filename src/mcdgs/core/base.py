@@ -52,10 +52,16 @@ class Instrument:
       ``super().__init__(params)``. ``__init__`` must accept ``params`` as a keyword, since io/
       creates instruments with that argument only;
     - implement :attr:`instr_params`, if it has McStas instrument parameters.
+
+    A subclass may also set :attr:`user_vars`, the McStas user variables of every neutron, such
+    as ``(("double", "t_emit"),)``: a component's ``extend`` sets them and a ``Monitor_nD``
+    records them.
     """
 
     params_class: type  # the frozen dataclass of the control parameters: a subclass sets it
     name: str  # the McStas instrument name: a subclass sets it (an instance may change its own)
+    # the McStas USERVARS, (C type, name) each: none, unless a subclass sets them
+    user_vars: tuple[tuple[str, str], ...] = ()
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Register the subclass in ``INSTRUMENTS`` under its class name."""

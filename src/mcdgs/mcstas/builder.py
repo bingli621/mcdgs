@@ -264,7 +264,8 @@ def build_mcstas(
     Returns
     -------
     :
-        The McStasScript instrument, with the instrument parameters and all components.
+        The McStasScript instrument, with the instrument parameters, the user variables and all
+        components.
     """
     workspace = Workspace.find(instrument=model_name(instrument))
     input_path = Path(input_path or workspace.build_folder(instrument.name))
@@ -275,6 +276,8 @@ def build_mcstas(
     # a run sets its own values with `set_parameters`
     for param in instrument.instr_params:
         mcstas_instr.add_parameter(**_instr_parameter(param))
+    for c_type, name in instrument.user_vars:  # USERVARS, carried by every neutron
+        mcstas_instr.add_user_var(c_type, name)
 
     for name, component in instrument.components.items():  # in beam order
         mcstas_comp = mcstas_instr.add_component(

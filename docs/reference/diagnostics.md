@@ -102,6 +102,8 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.trex.mask_a_source
 
+::: mcdgs.diagnostics.trex.mask_validation
+
 ::: mcdgs.diagnostics.trex.incident_energy
 
 ::: mcdgs.diagnostics.trex.sample_runs
