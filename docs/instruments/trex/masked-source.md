@@ -11,30 +11,17 @@ the plain source's, 1/acceptance more (see [Mask a source](../../how-to/mask-a-s
 runs T-Rex with each source, with the same number of rays, and compares what reaches the sample.
 Both give the same intensity, but the masked source's error is ten times smaller.
 
-## How the masked source works
+## The mask of T-Rex
 
-[Mask a source](../../how-to/mask-a-source.md) shows how to mask a source, and what the region looks
-like, disk by disk, with the statistics at several numbers of rays.
-
-`Polygon_ESS_butterfly` is a McStas component that builds on `ESS_butterfly`. It is the same
-moderator, with the same parameters, plus a description of the chopper train.
-
-A neutron leaves the moderator at a time t with a speed v. It reaches a disk L meters away at
-t + L/v, and passes if the disk is open then. Before the run, the component computes, for every
-disk, which (1/v, t) pairs pass it, and keeps the region all the disks pass: a union of convex
-polygons. Nothing is binned, so the region is exact.
-
-The source samples $1/v$ and $t$ uniformly, over the band of `lambda0` and over $3 \times 2.857 = 8.571$ ms
-of emission. A ray drawn outside the region is drawn again inside it, and every ray's weight is
-multiplied by the acceptance, the share of the sampled plane the region covers. Since both
-coordinates are sampled uniformly and independently, this leaves the intensity unchanged:
-only the rays are spent differently.
+[Mask a source](../../how-to/mask-a-source.md) shows how the masked source works, with T-Rex at
+these defaults as its example: what each disk lets through, the region, the rays, and the
+statistics at several numbers of rays. It also covers what holds for any masked source: which
+components see the masked beam, and what to watch out for.
 
 For T-Rex at its defaults (`lambda0` = 2 Å, `rrm` = 18, mode `"FF"`), the region is 29 polygons,
-42 after mc1 and 29 once mc2 has cut them (McStas 3.10, chopper-lib 4.4.2).
-Its acceptance is 0.0069: 0.7 % of the sampled plane can reach the sample.
-
-### The chopper train
+42 after mc1 and 29 once mc2 has cut them (McStas 3.10, chopper-lib 4.4.2). Its acceptance is
+0.0069: 0.7 % of the sampled plane, 1.095 to 2.905 Å and 0 to 8.571 ms of emission, can reach
+the sample.
 
 `masked_source` in `mcdgs.instruments.trex.sources` describes the six disks to the component, from
 the same values as the disks themselves:
@@ -43,16 +30,13 @@ the same values as the disks themselves:
 | ----- | ----- |
 | `speed`, `delay` | The instrument parameters `nu_<name>` and `delay_<name>`, so they follow `lambda0`, `rrm` and the mode |
 | `beam`, `edges` | The beam angle and all the slit edges of the disk: the mode only changes the delay |
-| `path` | The distance of the disk from the moderator along the beam, as on [Choppers](choppers.md) |
+| `path` | The distance of the disk from the moderator along the beam, as on [Choppers](choppers.md): 31.96 m for bw1 to 162.04 m for mc2 |
 | `aperture` | The angle the beam window subtends on the disk, 4.2° for the monochromatic choppers to 13.5° for the pulse-shaping ones |
 
-The beam crosses a disk over the width of its window, not at one point, so each opening is open
-a little longer than on the beam axis: the aperture widens each window in time. The path through
-the guides is also slightly longer than the straight line, by up to `PATH_SPREAD_FRACTION` = 1e-4
-of the path (FIXME, not in Table of Optics v3.2), which widens each window a little more for slow
-neutrons.
-
-### Using it
+The path through the guides may be longer than the guide axis, by up to `PATH_SPREAD_FRACTION` =
+1e-4 of the path (FIXME, not in Table of Optics v3.2), which widens each window a little more for
+slow neutrons. [Validating the mask](../../how-to/mask-a-source.md#validating-the-mask-against-bouncing-neutrons)
+tests whether that is enough.
 
 `TRex` takes the masked source with `source_masked=True`:
 
@@ -62,17 +46,11 @@ from mcdgs.instruments.trex.model import TRex
 trex = TRex(source_masked=True)
 ```
 
-The source stays masked when `update_params` changes `lambda0`, and when the instrument is saved
-to a parameters file and loaded again.
-
-The masked source needs the choppers turning, so it does not take `rrm` 0, which parks them:
-`TRex(params=Params(rrm=0), source_masked=True)` and `update_params(rrm=0)` raise a `ValueError`,
-and so does a masked instrument loaded with `rrm` 0, as it is built for a run. Parked choppers
-take the plain source.
-
-Every component after the choppers sees the beam it would see with the plain source. The
-components before them do not: the source monitor and the beam monitor see only the neutrons the
-choppers will let through. For the beam the guides carry to the choppers, use the plain source.
+It does not take `rrm` 0, which parks the choppers: `TRex(params=Params(rrm=0),
+source_masked=True)` and `update_params(rrm=0)` raise a `ValueError`, and so does a masked
+instrument loaded with `rrm` 0, as it is built for a run. With the masked source, the source
+monitor and the beam monitor, before the choppers, see only the neutrons the choppers will let
+through.
 
 ## The setup
 

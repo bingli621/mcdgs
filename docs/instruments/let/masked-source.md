@@ -9,45 +9,21 @@ neutrons the choppers can let through.
 runs LET with each source, with the same number of rays, and compares what reaches the sample.
 Both give the same intensity, and the masked source's error is six times smaller.
 
-## How the masked source works
+## The mask of LET
 
-McStas has no masked `Commodus_I3`, so mcdgs has its own component, `Polygon_Commodus_I3`, in
-`mcdgs/mcstas/comps`. A build copies it next to the instrument, where McStas finds it. It extends
-`Commodus_I3` as `Polygon_ESS_butterfly` extends `ESS_butterfly`, and computes the same region
-before the run: the pairs of inverse velocity along the beam, $1/v_z$, and emission time $t$
-that pass all the disks, a union of convex polygons (see
-[How the masked source works](../trex/masked-source.md#how-the-masked-source-works) for T-Rex).
+McStas has no masked `Commodus_I3`, so mcdgs has its own component, `Polygon_Commodus_I3`,
+written after `Polygon_ESS_butterfly`. [Mask a source](../../how-to/mask-a-source.md) shows how
+both work: the region of (inverse velocity, emission time) the disks pass, and, for
+`Polygon_Commodus_I3`, how it draws from the table of the moderator inside that region, with
+three factors in each ray's weight (see
+[A source drawn from a table](../../how-to/mask-a-source.md#a-source-drawn-from-a-table-polygon_commodus_i3)).
+It also covers what holds for any masked source: which components see the masked beam, and what
+to watch out for.
 
-The ESS source draws $1/v$ and $t$ uniformly, so `Polygon_ESS_butterfly` can draw them inside
-the region directly. `Commodus_I3` draws them from the table of the moderator, which is not
-uniform: an energy bin by its intensity, an energy within the bin, and an emission time from
-the time profile of the bin. `Polygon_Commodus_I3` keeps the point and the direction
-`Commodus_I3` draws for a ray, and draws again, as `Commodus_I3` draws:
-
-1. an energy bin, among the bins whose energies can reach the region, and an energy within it;
-2. the emission times the region has at the ray's $1/v_z$: a few windows. If the bin has no
-   intensity in them, the energy is drawn again;
-3. an emission time from the time profile of the bin, inside the windows only.
-
-Each ray's weight is that of `Commodus_I3` times three factors:
-
-$$
-f = f_\text{bins} \, f_\text{region} \, f_\text{windows},
-$$
-
-where $f_\text{bins}$ is the share of the intensity of the table in those bins,
-$f_\text{windows}$ the share of the bin's intensity inside the windows, and $f_\text{region}$
-the probability that an energy drawn has windows where its bin has intensity. The first two are
-exact. $f_\text{region}$ depends on the energy within the bin, which `Commodus_I3` interpolates,
-and on the direction, so the component estimates it before the run, from $10^6$ rays drawn the
-same way. Its error is a systematic error of the intensity, which McStas prints.
-
-The mean of $f$ over the rays is the share of the table's intensity the source emits, what the
-choppers let through: the acceptance in the table below. For LET at its defaults (`ei` =
-3.7 meV, `res` = `HF`, the widest band, 0.1 to 10 Å), the region is 744 polygons, over the 1 s of
-emission of the table. The source draws from 23 of the 74 energy bins of the table, 39 % of its
-intensity, and $f_\text{region}$ is 0.1604 ± 0.0004: about six energies per ray. The acceptance
-is 0.0106.
+For LET at its defaults (`ei` = 3.7 meV, `res` = `HF`, the widest band, 0.1 to 10 Å), the region
+is 744 polygons, over the 1 s of emission of the table. The source draws from 23 of the 74
+energy bins of the table, 39 % of its intensity, and $f_\text{region}$ is 0.1604 ± 0.0004: about
+six energies per ray. The acceptance is 0.0106.
 
 `masked_chopper_train` in `mcdgs.instruments.let.choppers` describes the seven disks to the
 component: their frequencies and delays from the instrument parameters `nu_<name>` and
@@ -56,10 +32,8 @@ component: their frequencies and delays from the instrument parameters `nu_<name
 crosses. The train gives each disk the angle the beam spans on it: 40 mm wide up to the
 contaminant-removal chopper, and 30 mm at the resolution choppers, across the two channels of
 the [double funnel](details.md#the-double-funnel). The source also allows each disk a flight path
-up to $10^{-4}$ longer than the straight line, as for T-Rex, which also covers the jitter of the
-disks.
-
-### Using it
+up to `PATH_SPREAD_FRACTION` = 1e-4 longer than the guide axis, which also covers the jitter of
+the disks.
 
 `LET` takes the masked source with `source_masked=True`:
 
@@ -70,12 +44,8 @@ let = LET(source_masked=True)
 ```
 
 The source stays masked when `update_params` changes `ei`, `de` or `res`, with the new slits of
-the resolution choppers for a new `res`, and when the instrument is saved to a parameters file
-and loaded again.
-
-Every component after the choppers sees the beam it would see with the plain source. The
-components before them do not: `monitor1`, before the first disk, sees only the neutrons the
-choppers will let through. For the beam the guides carry to the choppers, use the plain source.
+the resolution choppers for a new `res`. With the masked source, `monitor1`, before the first
+disk, sees only the neutrons the choppers will let through.
 
 ## The setup
 
