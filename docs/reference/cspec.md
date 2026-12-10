@@ -16,4 +16,6 @@ See the [technical details of CSPEC](../instruments/cspec/details.md) for the de
 
 ::: mcdgs.instruments.cspec.guides.straight
 
+::: mcdgs.instruments.cspec.guides.exchanger
+
 ::: mcdgs.instruments.cspec.detectors

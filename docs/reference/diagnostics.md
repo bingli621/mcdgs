@@ -23,6 +23,7 @@ documentation. See [Source](../instruments/trex/source.md),
 T-Rex, and
 [Source](../instruments/cspec/source.md),
 [Guide transmission](../instruments/cspec/guides.md),
+[Focusing nose](../instruments/cspec/focusing-nose.md),
 [Beam monitor](../instruments/cspec/beam-monitor.md),
 [Choppers](../instruments/cspec/choppers.md),
 [Time-distance diagram](../instruments/cspec/time-distance.md),
