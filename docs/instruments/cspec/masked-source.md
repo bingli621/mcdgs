@@ -3,19 +3,21 @@
 The choppers of CSPEC let through about 2 % of what the source emits. A McStas run with the plain
 source, `ESS_butterfly`, spends the other 98 % of its rays on neutrons that a chopper stops long
 before the sample. The masked source, `Polygon_ESS_butterfly`, emits only the neutrons the
-choppers can let through, so nearly every ray it draws reaches the sample.
+choppers can let through, so none of its rays is spent on a neutron a chopper stops. The guides
+still lose rays in space and divergence, as with the plain source.
 
 [`mcdgs.diagnostics.cspec.masked_source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/masked_source.py)
 runs CSPEC with each source, with the same number of rays, and compares what reaches the sample.
 Both give the same intensity, but the masked source's error is seven times smaller.
 
-## How the masked source works
+## The mask of CSPEC
 
-The masked source is the same as for T-Rex: see
-[How the masked source works](../trex/masked-source.md#how-the-masked-source-works). Before the
-run, the component computes which (1/v, t) pairs pass all the disks, a union of convex polygons,
-and draws its rays inside that region only, each with its weight multiplied by the acceptance,
-the share of the sampled plane the region covers.
+[Mask a source](../../how-to/mask-a-source.md) shows how the masked source works, with T-Rex as
+its example: before the run, the component computes which (1/v, t) pairs pass all the disks, a
+union of convex polygons, and draws its rays inside that region only, each with its weight
+multiplied by the acceptance, the share of the sampled plane the region covers. It also covers
+what holds for any masked source: which components see the masked beam, and what to watch out
+for.
 
 For CSPEC at its defaults (`lambda0` = 3 Å, `nu_mc` = 224 Hz, `n` = 1), the region is 21
 polygons in 15 bands of 1/v, over the band of `lambda0` and 8.571 ms of emission. Its acceptance
@@ -25,9 +27,8 @@ is 0.019: 1.9 % of the sampled plane can reach the sample.
 from the same values as the disks themselves: their frequencies and delays from the instrument
 parameters `nu_<name>` and `delay_<name>`, their beam angles and slit edges, their flight paths,
 as on [Choppers](choppers.md), and the angle their beam window subtends on the disk, which widens
-each opening a little in time.
-
-### Using it
+each opening a little in time. Each disk is also allowed a flight path up to
+`PATH_SPREAD_FRACTION` = 1e-4 longer than the guide axis.
 
 `CSPEC` takes the masked source with `source_masked=True`:
 
@@ -37,13 +38,9 @@ from mcdgs.instruments.cspec.model import CSPEC
 cspec = CSPEC(source_masked=True)
 ```
 
-The source stays masked when `update_params` changes `lambda0`, and when the instrument is saved
-to a parameters file and loaded again. The masked source needs the choppers turning, so it does
-not take `nu_mc` 0, which parks them: see [Chopper timing](details.md#chopper-timing).
-
-Every component after the choppers sees the beam it would see with the plain source. The
-components before them do not: the source monitor and the beam monitor see only the neutrons the
-choppers will let through. For the beam the guides carry to the choppers, use the plain source.
+It does not take `nu_mc` 0, which parks the choppers: see
+[Chopper timing](details.md#chopper-timing). With the masked source, the source monitor and the
+beam monitor, before the choppers, see only the neutrons the choppers will let through.
 
 ## The setup
 

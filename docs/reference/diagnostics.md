@@ -11,6 +11,7 @@ documentation. See [Source](../instruments/trex/source.md),
 [Time-distance diagram](../instruments/trex/time-distance.md),
 [Neutrons on sample](../instruments/trex/neutrons-on-sample.md),
 [Masked source](../instruments/trex/masked-source.md),
+[Mask a source](../how-to/mask-a-source.md),
 [Incident energy](../instruments/trex/incident-energy.md),
 [Elastic resolution (short wavelength)](../instruments/trex/elastic-resolution-incoherent-short.md),
 [Elastic resolution (middle wavelength)](../instruments/trex/elastic-resolution-incoherent-middle.md),
@@ -98,6 +99,10 @@ T-Rex, and
 ::: mcdgs.diagnostics.trex.neutrons_on_sample
 
 ::: mcdgs.diagnostics.trex.masked_source
+
+::: mcdgs.diagnostics.trex.mask_a_source
+
+::: mcdgs.diagnostics.trex.mask_validation
 
 ::: mcdgs.diagnostics.trex.incident_energy
 
