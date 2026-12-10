@@ -35,6 +35,12 @@ A powder scatters the same way about the beam, so its pattern depends on |Q| alo
 height of their pixel, and :func:`.plot_detector_views` draws the view of each sub-pulse on its
 own panel: each Bragg cone of the powder crosses the detector as a Debye-Scherrer ring.
 
+:func:`bragg_intensities` integrates each Bragg line of the patterns, as
+:func:`.integrated_intensities`, beside the intensity that the structure of the powder and the
+beam on it give, as :func:`.expected_line_intensities`, from the neutrons of the beam file that
+cross the powder, and :func:`.plot_integrated_intensities` draws one against the other for
+every sub-pulse.
+
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
 
@@ -51,6 +57,7 @@ from pathlib import Path
 
 import scipp as sc
 
+from mcdgs.core.components import PowderN
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction import plot_plane, print_subpulse_table
 from mcdgs.diagnostics.elastic_resolution import two_theta
@@ -60,10 +67,15 @@ from mcdgs.diagnostics.powder_diffraction import (
     plot_powder_patterns,
     powder_patterns,
 )
+from mcdgs.diagnostics.powder_intensities import (
+    bragg_lines,
+    plot_integrated_intensities,
+    ratio_summary,
+)
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Run, Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import al2o3
 
@@ -174,6 +186,37 @@ def reduce_runs(
     return pulses, events, patterns, views
 
 
+def bragg_intensities(
+    pulses: sc.DataArray, patterns: sc.DataArray, to_sample: str | Path | None = None
+) -> sc.DataArray:
+    """Integrate each Bragg line of the patterns, beside the intensity the powder should give.
+
+    They are those of :func:`.bragg_lines`, for the powder of :func:`define_instrument` and the
+    beam file of the first part of the run.
+
+    Parameters
+    ----------
+    pulses, patterns:
+        The sub-pulses and the patterns of :func:`reduce_runs`.
+    to_sample:
+        The first part of the run, with its beam file. If ``None``, ``TO_SAMPLE`` in the runs
+        folder of :meth:`.Workspace.find`.
+
+    Returns
+    -------
+    :
+        The lines of :func:`.integrated_intensities`, with their expected intensity.
+    """
+    to_sample = Path(to_sample or Workspace.find().run_folder(TO_SAMPLE))
+    beam_file = Run.load(to_sample).beam_file
+    if beam_file is None:
+        raise ValueError(f"{to_sample} is not a run to the sample: it has no beam file")
+    powder = define_instrument().sample
+    if not isinstance(powder, PowderN):
+        raise TypeError("the sample of the instrument is not a PowderN powder")
+    return bragg_lines(powder, beam_file, pulses, patterns)
+
+
 def analyze(
     out: Path | None = None,
     to_sample: str | Path | None = None,
@@ -185,7 +228,10 @@ def analyze(
     figures are ``trex_powder_diffraction.png``, the (Qx, Qz) plane of :func:`.plot_plane`, and
     ``trex_powder_diffraction_q.png``, the intensity in |Q| of every sub-pulse of
     :func:`.plot_powder_patterns`, and ``trex_powder_diffraction_detector.png``, the detector
-    view of every sub-pulse of :func:`.plot_detector_views`.
+    view of every sub-pulse of :func:`.plot_detector_views`, and
+    ``trex_powder_diffraction_intensities.png``, the integrated intensity of each Bragg line
+    against the expected one, of :func:`bragg_intensities`, drawn by
+    :func:`.plot_integrated_intensities`.
 
     Parameters
     ----------
@@ -198,10 +244,13 @@ def analyze(
     Returns
     -------
     :
-        The paths of the (Qx, Qz) plane, of the patterns in |Q| and of the detector views.
+        The paths of the (Qx, Qz) plane, of the patterns in |Q|, of the detector views and of
+        the integrated intensities.
     """
     pulses, events, patterns, views = reduce_runs(to_sample, from_sample)
     print_subpulse_table(pulses, events)
+    lines = bragg_intensities(pulses, patterns, to_sample)
+    print(ratio_summary(lines))
 
     conditions = define_instrument().running_conditions()
     n = pulses.sizes["subpulse"]
@@ -222,10 +271,18 @@ def analyze(
         monitor="pre-sample monitor",
         headroom=VIEW_HEADROOM,
     )
+    intensities = plot_integrated_intensities(
+        lines,
+        patterns,
+        f"T-Rex, Al2O3 powder: integrated intensity of each Bragg line of {n} sub-pulses\n"
+        f"{conditions}",
+        monitor="pre-sample monitor",
+    )
     return [
         cli.save_figure(plane, folder / f"{NAME}.png"),
         cli.save_figure(pattern, folder / f"{NAME}_q.png"),
         cli.save_figure(detector, folder / f"{NAME}_detector.png"),
+        cli.save_figure(intensities, folder / f"{NAME}_intensities.png"),
     ]
 
 

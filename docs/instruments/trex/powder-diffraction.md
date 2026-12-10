@@ -146,11 +146,10 @@ the height of the line.
 - **The area** falls, by 23 % from sub-pulse 0 to 12 and 40 % to 14, faster than the width, so
   the line is lower at the longer wavelengths, from 0.016 to 0.011 1/sr. With this
   normalization, per steradian and per |Q|, the $\lambda^3$ of the strength of a powder line
-  cancels, so the area should be the same in every sub-pulse. It is not explained yet. The
-  attenuation in the powder, whose Bragg cross-section grows with the wavelength, is the
-  likeliest cause, and a thinner cylinder would test it. With `slit_mc` open, a line of an
-  earlier reflection list fell by about as much as with the slit closed, so the beam spilling
-  past the powder is most likely not the cause.
+  cancels, so the area would be the same in every sub-pulse for the same beam on the powder.
+  The beam is not the same: the longer wavelengths spread more past the closed slit, and less
+  of the beam at the pre-sample monitor crosses the powder, as
+  [the Bragg intensities](#the-bragg-intensities) show.
 
 ## The reflection list
 
@@ -174,9 +173,69 @@ The (1 1 3) line is the strongest, 18 times the (1 0 4): for neutrons, its |F|²
 larger, and it has twice the multiplicity. Past |Q| of about 5 Å⁻¹ the lines crowd together and
 overlap, as the patterns show.
 
+## The Bragg intensities
+
+![The integrated intensity of each Bragg line of the 15 sub-pulses against the expected one, and their ratio along |Q|](figures/powder-diffraction/trex_powder_diffraction_intensities.png)
+
+`bragg_intensities` integrates every Bragg line of the patterns and sets it beside the
+intensity that the structure of the powder and the beam on it should give, with
+`mcdgs.diagnostics.powder_intensities`, as on
+[CSPEC](../cspec/powder-diffraction.md#the-bragg-intensities). The lines agree with it to 1 % on
+average: the reduced over the expected intensity is 0.990 ± 0.025, the mean and the spread of
+the 129 lines of all the sub-pulses.
+
+**The expected intensity.** A reflection of multiplicity $j$ scatters, per unit volume of the
+powder and per unit of path, the fraction
+
+$$\mu_{hkl} = \frac{\lambda^3 j |F|^2}{4 V_0^2 \sin\theta} = \frac{4\pi^3 j |F|^2}{V_0^2 k_i^2 Q}$$
+
+of the neutrons onto its cone, as `PowderN` does. The cone spreads over $2\pi \sin 2\theta$
+steradians per radian of $2\theta$, and $d|Q| = k_i \cos\theta \, d(2\theta)$, so per incident
+neutron and per steradian, integrated over |Q|, the line is
+
+$$\int I \, d|Q| = \frac{2\pi^2 j |F|^2}{V_0^2 Q^2} \langle \ell T \rangle,$$
+
+the same at every wavelength. $\langle \ell T \rangle$ is the path through the powder of the
+neutrons of the sub-pulse, per neutron at the pre-sample monitor, each attenuated on its way in
+and out, $T = e^{-\mu (l_1 + l_2)}$. It comes from the beam file at `sample_pos`: every neutron
+that crosses the cylinder, its weight scaled by the `initial_ray_count` of the file, as
+`MCPL_input` does, scatters at a random point along its path onto the cone of the reflection,
+within `d_phi`. $\mu$ is the attenuation of `PowderN`: the absorption, which grows with λ, the
+incoherent scattering, and the Bragg scattering of every reflection the neutron reaches,
+$Q < 2 k_i$. The reflections, $j$, $|F|^2$, $V_0$ and the cross-sections are those cif2hkl lists
+from `Al2O3.cif`, the same list `PowderN` computes.
+
+**The reduced intensity.** Each line is integrated 0.08 Å⁻¹ either side of its reflections, and
+reflections closer than 0.16 Å⁻¹ are one line, such as (0 0 6) with (1 1 3); the figure labels
+each line with its strongest reflection. The incoherent scattering is taken off as a flat
+background, the median of the bins outside every line. A line is left out of a sub-pulse when
+a bin of its window is past its reach. Past 6.6 Å⁻¹ the reflections are closer than 0.16 Å⁻¹
+and make one line up to 10.3 Å⁻¹, beyond every sub-pulse, so the last line is (2 2 6).
+
+The attenuation takes out 38 to 46 % of the intensity of a line in every sub-pulse, $\mu$ = 31
+to 37 m⁻¹. The path is what changes: through the closed slit, 75 % of the neutrons of
+sub-pulse 0 at the pre-sample monitor cross the powder, and 49 % of those of sub-pulse 14,
+whose wavelength spreads further over the 0.7 m to the sample. For the line (1 0 4):
+
+| Sub-pulse | λi | Crossing | $\langle \ell \rangle$ | $T$ | $\mu$ | Expected | Reduced | Reduced / expected |
+| --------- | -- | -------- | ---------------------- | --- | ----- | -------- | ------- | ------------------ |
+| 0 | 1.317 Å | 75 % | 12.7 mm | 0.56 | 34.8 m⁻¹ | 1.24e-3 | 1.17e-3 | 0.94 |
+| 3 | 1.613 Å | 73 % | 12.3 mm | 0.54 | 37.1 m⁻¹ | 1.16e-3 | 1.14e-3 | 0.99 |
+| 7 | 2.000 Å | 67 % | 10.9 mm | 0.58 | 34.1 m⁻¹ | 1.10e-3 | 1.09e-3 | 0.99 |
+| 10 | 2.290 Å | 61 % | 9.5 mm | 0.57 | 36.6 m⁻¹ | 0.94e-3 | 0.93e-3 | 1.00 |
+| 12 | 2.484 Å | 57 % | 8.6 mm | 0.62 | 31.1 m⁻¹ | 0.92e-3 | 0.91e-3 | 0.99 |
+| 14 | 2.683 Å | 49 % | 6.8 mm | 0.60 | 35.2 m⁻¹ | 0.71e-3 | 0.71e-3 | 1.00 |
+
+The intensities are in 1/sr Å⁻¹ per neutron at the pre-sample monitor; crossing is the part of
+the neutrons at the pre-sample monitor that cross the powder, and $T$ and $\mu$ are averages
+over the path. The 40 % fall of the area from sub-pulse 0 to 14 is that of the path. The lines
+furthest off are those of sub-pulse 0, as low as 0.89, within 2.5 of their errors: it has the
+fewest neutrons, 103,034.
+
 ## The sub-pulses
 
-`analyze` prints each sub-pulse: its Ei, its flux at the pre-sample monitor, through the closed
+`analyze` prints the mean and the spread of the reduced over the expected intensity of the
+lines, and each sub-pulse: its Ei, its flux at the pre-sample monitor, through the closed
 slit, and the fraction of its neutrons that reach the detector within its window, the direct
 beam past the beamstop included:
 

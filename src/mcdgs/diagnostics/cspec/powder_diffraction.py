@@ -53,11 +53,9 @@ and the detector views alone::
 
 from pathlib import Path
 
-import numpy as np
 import scipp as sc
 
 from mcdgs.core.components import PowderN
-from mcdgs.core.components.crystal import CIF_DIR
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import diffraction as crystal
 from mcdgs.diagnostics.cspec import sample_runs as runs
@@ -72,11 +70,9 @@ from mcdgs.diagnostics.powder_diffraction import (
     powder_patterns,
 )
 from mcdgs.diagnostics.powder_intensities import (
-    cif_reflections,
-    expected_line_intensities,
-    integrated_intensities,
+    bragg_lines,
     plot_integrated_intensities,
-    sample_beam,
+    ratio_summary,
 )
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
 from mcdgs.mcstas import Run, Simulation, Workspace
@@ -192,10 +188,8 @@ def bragg_intensities(
 ) -> sc.DataArray:
     """Integrate each Bragg line of the patterns, beside the intensity the powder should give.
 
-    The expected intensity is that of :func:`.expected_line_intensities`, from the reflections
-    ``cif2hkl`` lists from the CIF file of the powder of :func:`define_instrument`, as ``PowderN``
-    does, down to the shortest wavelength that crosses it, and from the neutrons of the beam file
-    of the run to the sample that cross it, of :func:`.sample_beam`.
+    They are those of :func:`.bragg_lines`, for the powder of :func:`define_instrument` and the
+    beam file of the run to the sample.
 
     Parameters
     ----------
@@ -215,14 +209,9 @@ def bragg_intensities(
     if beam_file is None:
         raise ValueError(f"{to_sample} is not a run to the sample: it has no beam file")
     powder = define_instrument().sample
-    if not isinstance(powder, PowderN) or powder.reflections is None:
-        raise TypeError("the sample of the instrument is not a powder with its reflections")
-    beam = sample_beam(beam_file, pulses, powder.radius, powder.yheight)
-    reflections = cif_reflections(CIF_DIR / powder.reflections, float(beam.wavelength.min()))
-    expected = expected_line_intensities(
-        reflections, beam, pulses, powder.radius, powder.yheight, powder.d_phi, powder.pack
-    )
-    return integrated_intensities(patterns, reflections, expected)
+    if not isinstance(powder, PowderN):
+        raise TypeError("the sample of the instrument is not a PowderN powder")
+    return bragg_lines(powder, beam_file, pulses, patterns)
 
 
 def analyze(
@@ -258,11 +247,7 @@ def analyze(
     pulses, events, patterns, views = reduce_runs(to_sample, from_sample)
     print_subpulse_table(pulses, events)
     lines = bragg_intensities(pulses, patterns, to_sample)
-    ratio = lines.values / lines.coords["expected"].values
-    print(
-        f"Bragg lines: reduced / expected = {np.nanmean(ratio):.3f} ± {np.nanstd(ratio):.3f}"
-        f" (mean ± spread of {np.isfinite(ratio).sum()} lines of all sub-pulses)"
-    )
+    print(ratio_summary(lines))
 
     conditions = define_instrument().running_conditions()
     n = pulses.sizes["subpulse"]

@@ -12,6 +12,8 @@ structure of the powder and the beam on it give, for every sub-pulse:
 - :func:`expected_line_intensities` gives the intensity each reflection puts in its line, per
   incident neutron and per steradian, integrated over |Q|, from those neutrons.
 - :func:`integrated_intensities` integrates the lines of the patterns, over the same windows.
+- :func:`bragg_lines` does all of it for a ``PowderN`` cylinder and the beam file of a run to
+  the sample, and :func:`ratio_summary` writes how the two agree.
 - :func:`plot_integrated_intensities` draws the reduced intensity of each line against the
   expected one, and their ratio along |Q|, for every sub-pulse.
 
@@ -36,6 +38,8 @@ import numpy as np
 import scipp as sc
 from matplotlib.figure import Figure
 
+from mcdgs.core.components import PowderN
+from mcdgs.core.components.crystal import CIF_DIR
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
 from mcdgs.diagnostics.powder_diffraction import HEADROOM
 from mcdgs.reduction.binning import bin_edges, bins_title
@@ -525,6 +529,66 @@ def integrated_intensities(
     # the lines that some sub-pulse sees
     seen = sc.array(dims=["line"], values=np.isfinite(values).any(axis=0))
     return lines[seen].copy()
+
+
+def bragg_lines(
+    powder: PowderN, beam_file: Path, pulses: sc.DataArray, patterns: sc.DataArray
+) -> sc.DataArray:
+    """Integrate each Bragg line of the patterns of a powder, beside its expected intensity.
+
+    The reflections are those ``cif2hkl`` lists from the CIF file of the powder, as ``PowderN``
+    does, down to the shortest wavelength that crosses it, of :func:`cif_reflections`; the beam is
+    that of :func:`sample_beam`, the neutrons of the beam file that cross the powder; the
+    expected intensities are those of :func:`expected_line_intensities`, and the lines those of
+    :func:`integrated_intensities`.
+
+    Parameters
+    ----------
+    powder:
+        The powder, a solid cylinder with its ``reflections`` in a CIF file relative to samples/,
+        as :func:`.al2o3`.
+    beam_file:
+        The beam file of the run to the sample.
+    pulses:
+        The sub-pulses, with their intensity at the monitor and their ``incident_wavelength``.
+    patterns:
+        The patterns of :func:`.powder_patterns` of the same sub-pulses.
+
+    Returns
+    -------
+    :
+        The lines of :func:`integrated_intensities`, with their expected intensity.
+    """
+    if powder.reflections is None or not (CIF_DIR / powder.reflections).is_file():
+        raise ValueError(f"the reflections of the powder are not a CIF file: {powder.reflections}")
+    if powder.thickness != 0 or powder.geometry is not None:
+        raise ValueError("the powder is not a solid cylinder")
+    beam = sample_beam(beam_file, pulses, powder.radius, powder.yheight)
+    reflections = cif_reflections(CIF_DIR / powder.reflections, float(beam.wavelength.min()))
+    expected = expected_line_intensities(
+        reflections, beam, pulses, powder.radius, powder.yheight, powder.d_phi, powder.pack
+    )
+    return integrated_intensities(patterns, reflections, expected)
+
+
+def ratio_summary(lines: sc.DataArray) -> str:
+    """Write the mean and the spread of the reduced over the expected intensity of the lines.
+
+    Parameters
+    ----------
+    lines:
+        The lines of :func:`integrated_intensities`.
+
+    Returns
+    -------
+    :
+        One line, over every line of every sub-pulse that is seen.
+    """
+    ratio = lines.values / lines.coords["expected"].values
+    return (
+        f"Bragg lines: reduced / expected = {np.nanmean(ratio):.3f} ± {np.nanstd(ratio):.3f}"
+        f" (mean ± spread of {np.isfinite(ratio).sum()} lines of all sub-pulses)"
+    )
 
 
 def plot_integrated_intensities(

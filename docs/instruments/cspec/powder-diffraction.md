@@ -110,9 +110,10 @@ of the line.
   [T-Rex](../trex/powder-diffraction.md#the-intensity-in-q): the line of sub-pulse 13 is the
   narrowest, so the tallest.
 - **The area** is the same within about 15 % in every sub-pulse: it rises by 15 % from
-  sub-pulse 0 to 9, and falls by 5 % after. On T-Rex, at shorter wavelengths, it falls by 23 %
-  from sub-pulse 0 to 12. Sub-pulse 13, the tail of the pulse, has only 13,006 neutrons on the
-  panels, and the largest error.
+  sub-pulse 0 to 9, and falls by 5 % after. This is the attenuation in the powder, which
+  changes as reflections come within reach of a sub-pulse and fall out of it, as
+  [the Bragg intensities](#the-bragg-intensities) show. Sub-pulse 13, the tail of the pulse, has
+  only 13,006 neutrons on the panels, and the largest error.
 
 ## The reflection list
 
@@ -134,9 +135,67 @@ d = 0.5 Å, and the cell and the cross-sections from the atoms. The first lines:
 The (1 1 3) line is the strongest, 18 times the (1 0 4): for neutrons, its |F|² is 13 times
 larger, and it has twice the multiplicity.
 
+## The Bragg intensities
+
+![The integrated intensity of each Bragg line of the 14 sub-pulses against the expected one, and their ratio along |Q|](figures/powder-diffraction/cspec_powder_diffraction_intensities.png)
+
+`bragg_intensities` integrates every Bragg line of the patterns and sets it beside the
+intensity that the structure of the powder and the beam on it should give, with
+`mcdgs.diagnostics.powder_intensities`. The lines agree with it to 0.1 % on average: the
+reduced over the expected intensity is 1.001 ± 0.019, the mean and the spread of the 76 lines of
+all the sub-pulses.
+
+**The expected intensity.** A reflection of multiplicity $j$ scatters, per unit volume of the
+powder and per unit of path, the fraction
+
+$$\mu_{hkl} = \frac{\lambda^3 j |F|^2}{4 V_0^2 \sin\theta} = \frac{4\pi^3 j |F|^2}{V_0^2 k_i^2 Q}$$
+
+of the neutrons onto its cone, as `PowderN` does. The cone spreads over $2\pi \sin 2\theta$
+steradians per radian of $2\theta$, and $d|Q| = k_i \cos\theta \, d(2\theta)$, so per incident
+neutron and per steradian, integrated over |Q|, the line is
+
+$$\int I \, d|Q| = \frac{2\pi^2 j |F|^2}{V_0^2 Q^2} \langle \ell T \rangle,$$
+
+the same at every wavelength. $\langle \ell T \rangle$ is the path through the powder of the
+neutrons of the sub-pulse, per neutron at `mc_monitor`, each attenuated on its way in and out,
+$T = e^{-\mu (l_1 + l_2)}$. It comes from the beam file at `sample_pos`: every neutron that
+crosses the cylinder, its weight scaled by the `initial_ray_count` of the file, as `MCPL_input`
+does, scatters at a random point along its path onto the cone of the reflection, within
+`d_phi`. $\mu$ is the attenuation of `PowderN`: the absorption, which grows with λ, the
+incoherent scattering, and the Bragg scattering of every reflection the neutron reaches,
+$Q < 2 k_i$. The reflections, $j$, $|F|^2$, $V_0$ and the cross-sections are those cif2hkl lists
+from `Al2O3.cif`, the same list `PowderN` computes.
+
+**The reduced intensity.** Each line is integrated 0.08 Å⁻¹ either side of its reflections, and
+reflections closer than 0.16 Å⁻¹ are one line, such as (0 0 6) with (1 1 3); the figure labels
+each line with its strongest reflection. The incoherent scattering is taken off as a flat
+background, the median of the bins outside every line. A line is left out of a sub-pulse when
+a bin of its window is not seen by a pixel, at the gaps between the panels, such as (1 0 4) in
+sub-pulses 10 and 11.
+
+The beam is wider than the powder: 14 % of the neutrons at `mc_monitor` cross it, in every
+sub-pulse, so the path is the same, 2.2 to 2.4 mm per neutron at `mc_monitor`. The attenuation
+is not. It takes out 30 to 45 % of the intensity of a line, $\mu$ = 23 to 36 m⁻¹, and $\mu$
+changes from one sub-pulse to the next as reflections come within reach. For the line (1 0 4):
+
+| Sub-pulse | λi | $\langle \ell \rangle$ | $T$ | $\mu$ | Expected | Reduced | Reduced / expected |
+| --------- | -- | ---------------------- | --- | ----- | -------- | ------- | ------------------ |
+| 0 | 2.331 Å | 2.23 mm | 0.59 | 33.6 m⁻¹ | 2.29e-4 | 2.27e-4 | 0.99 |
+| 3 | 2.666 Å | 2.25 mm | 0.58 | 35.1 m⁻¹ | 2.26e-4 | 2.26e-4 | 1.00 |
+| 6 | 3.000 Å | 2.26 mm | 0.62 | 30.8 m⁻¹ | 2.43e-4 | 2.43e-4 | 1.00 |
+| 9 | 3.334 Å | 2.26 mm | 0.68 | 25.0 m⁻¹ | 2.66e-4 | 2.62e-4 | 0.98 |
+| 12 | 3.669 Å | 2.32 mm | 0.66 | 27.0 m⁻¹ | 2.65e-4 | 2.55e-4 | 0.96 |
+| 13 | 3.780 Å | 2.37 mm | 0.65 | 28.6 m⁻¹ | 2.67e-4 | 2.50e-4 | 0.93 |
+
+The intensities are in 1/sr Å⁻¹ per neutron at `mc_monitor`; $T$ and $\mu$ are averages over the
+path. The 15 % rise of the area from sub-pulse 0 to 9 is that of $T$. The lines furthest off
+are (1 1 0) in sub-pulse 9, 0.93, and (1 0 4) in sub-pulses 12 and 13, 0.96 and 0.93, the last
+with an error of 2.5 %.
+
 ## The sub-pulses
 
-`analyze` prints each sub-pulse: its Ei, its flux at `mc_monitor` and the fraction of its
+`analyze` prints the mean and the spread of the reduced over the expected intensity of the
+lines, and each sub-pulse: its Ei, its flux at `mc_monitor` and the fraction of its
 neutrons that reach the panels within its window:
 
 | Sub-pulse | λi | Ei | Flux | On the panels |

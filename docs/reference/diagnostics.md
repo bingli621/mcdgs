@@ -76,6 +76,8 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.powder_diffraction
 
+::: mcdgs.diagnostics.powder_intensities
+
 ::: mcdgs.diagnostics.powder_magnon
 
 ::: mcdgs.diagnostics.trex.overview
