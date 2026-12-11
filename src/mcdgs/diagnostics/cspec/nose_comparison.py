@@ -4,7 +4,7 @@ The guide exchanger of CSPEC holds either the unfocused guide W03-10-01, with ``
 the focusing nose, with ``focused`` 1. Everything before it is the same, so McStas runs in three
 parts with :class:`.Simulation`: once from the source to ``arm_guide_exchanger``, at the start of
 the guide exchanger, which dumps the beam there into a beam file, then from that beam to the
-detector panels with each end: open, and with the slit.
+detector panels with each end: open, with the slit, and with the slit and a vanadium sample.
 
 :class:`CSPECNoseComparison` is :class:`.powder_diffraction.CSPECWithAl2O3`, the Al2O3 powder on
 ``sample_pos``, with two monitors of ``WINDOW_WIDTH`` by ``WINDOW_HEIGHT``, 1 × 1 cm, at the
@@ -37,6 +37,12 @@ panel for each sub-pulse, on a linear and on a log scale; :func:`plot_gains` the
 the ratio of the intensity past the direct beam, of every sub-pulse, beside that on the 1 × 1 cm
 with the slit; and :func:`plot_xy` the beam at the sample position with the slit.
 
+With the slit, the vanadium of :func:`.vanadium`, as large as the powder, in its place, gives the
+elastic resolution of both ends, reduced as in
+:mod:`.diagnostics.cspec.elastic_resolution_incoherent_short` by :func:`reduce_vanadium`:
+:func:`plot_elastic_lines` draws the elastic line of both, one panel for each sub-pulse, and
+:func:`plot_resolution` their FWHM and the gain of the nose against Ei.
+
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
 
@@ -63,9 +69,16 @@ from mcdgs.core import bins_from_limits
 from mcdgs.core.components import Arm, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
+from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import detector_window
 from mcdgs.diagnostics.cspec.powder_diffraction import CSPECWithAl2O3
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
-from mcdgs.diagnostics.elastic_resolution import two_theta
+from mcdgs.diagnostics.elastic_resolution import (
+    energy_spectra,
+    fit_elastic_lines,
+    gaussian,
+    lines_table,
+    two_theta,
+)
 from mcdgs.diagnostics.neutrons_on_sample import (
     full_width_at_half_maximum,
     read_xy_map,
@@ -80,6 +93,7 @@ from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, Simulation, Workspace, read_mcstas_maps
 from mcdgs.reduction.binning import bin_edges, bins_title, monitor_bins
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.samples import vanadium as vanadium_cylinder
 
 NAME = "cspec_nose_comparison"
 TO_EXCHANGER = f"{NAME}_run_to_exchanger"  # the run folder, source -> arm_guide_exchanger
@@ -97,14 +111,20 @@ XY_RESOLUTION = 0.001  # m, the width of a bin of x and of y, 1 mm
 POSITION = "sample_xy_monitor"
 SLIT_WIDTH = 0.01  # m, of the slit at the end of the guide, and the diameter of its powder
 SLIT_HEIGHT = 0.01  # m, of the slit, and the height of its powder
+LINE_HALF_RANGE = 4.0  # each elastic line is drawn this many of its widest FWHM either side of 0
 
 
-def from_exchanger(nose: str, slit: bool = False) -> str:
+def from_exchanger(nose: str, slit: bool = False, vanadium: bool = False) -> str:
     """Return the run folder name of the run from the guide exchanger with one of ``NOSES``.
 
-    With ``slit``, that of the run with the slit at the end of the guide.
+    With ``slit``, that of the run with the slit at the end of the guide; with ``vanadium``, that
+    of the run with the vanadium in place of the powder.
     """
-    return f"{NAME}_run_from_exchanger_{nose}" + ("_slit" if slit else "")
+    return (
+        f"{NAME}_run_from_exchanger_{nose}"
+        + ("_slit" if slit else "")
+        + ("_vanadium" if vanadium else "")
+    )
 
 
 def guide_exit_slit() -> Slit:
@@ -215,7 +235,9 @@ class CSPECNoseComparison(CSPECWithAl2O3):
     by ``XY_HEIGHT``, at ``sample_pos``, between the sample monitor and the powder.
 
     With ``slit``, :func:`guide_exit_slit` is at the end of the guide, and the powder is as wide
-    and as high as the slit.
+    and as high as the slit. With ``vanadium``, the sample is the vanadium cylinder of
+    :func:`.vanadium` in place of the powder, as wide and as high as the powder, scattering once
+    into the window of :func:`.detector_window`, as for the elastic resolution.
 
     Parameters
     ----------
@@ -225,12 +247,18 @@ class CSPECNoseComparison(CSPECWithAl2O3):
         As in :class:`.CSPEC`. True by default, as :class:`.CSPECWithAl2O3`.
     slit:
         True puts the slit at the end of the guide, and makes the powder its size.
+    vanadium:
+        True puts the vanadium cylinder in place of the powder.
     """
 
     name = "cspec_nose_comparison"  # the McStas instrument name
 
     def __init__(
-        self, params: Params = DEFAULT_PARAMS, source_masked: bool = True, slit: bool = False
+        self,
+        params: Params = DEFAULT_PARAMS,
+        source_masked: bool = True,
+        slit: bool = False,
+        vanadium: bool = False,
     ) -> None:
         super().__init__(params=params, source_masked=source_masked)
         # in the same place, but hanging off the guide exchanger, where the beam is cut
@@ -256,30 +284,45 @@ class CSPECNoseComparison(CSPECWithAl2O3):
                 delattr(self, name)
             self.guide_exit_slit = guide_exit_slit()
             self.add_components(after)
+        if vanadium:  # in the place of the powder, of its size
+            powder = self.sample
+            if not isinstance(powder, PowderN):
+                raise TypeError("the sample of CSPECWithAl2O3 is not a PowderN powder")
+            self.sample = vanadium_cylinder(
+                name="sample",
+                relative="sample_pos",  # as CSPEC places the sample it is given
+                order=1,
+                radius=powder.radius,
+                yheight=powder.yheight,
+                **detector_window(),
+            )
 
 
-def define_instrument(slit: bool = False) -> CSPECNoseComparison:
+def define_instrument(slit: bool = False, vanadium: bool = False) -> CSPECNoseComparison:
     """Return the instrument of this diagnostic: :class:`CSPECNoseComparison` at its defaults.
 
     Parameters
     ----------
-    slit:
+    slit, vanadium:
         As :class:`CSPECNoseComparison`.
     """
     params = Params()  # the default control parameters; each run sets focused
-    return CSPECNoseComparison(params=params, slit=slit)
+    return CSPECNoseComparison(params=params, slit=slit, vanadium=vanadium)
 
 
 # --8<-- [end:instrument]
 
 
-def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, dict[str, Path], dict[str, Path]]:
+def simulate(
+    ncount: float = 1e9, seed: int = 1
+) -> tuple[Path, dict[str, Path], dict[str, Path], dict[str, Path]]:
     """Run :class:`CSPECNoseComparison` in McStas, split at ``arm_guide_exchanger``.
 
     The first part runs from the source to ``arm_guide_exchanger`` into ``TO_EXCHANGER``, with
     ``mc_monitor`` and the beam file; then, from that beam, each of ``NOSES`` runs to the
-    detector panels, open and with the slit, as :func:`simulate_from_exchanger`, all in the runs
-    folder of :meth:`.Workspace.find`. Each replaces the folder of an earlier run.
+    detector panels, open and with the slit, and with the slit and the vanadium, as
+    :func:`simulate_from_exchanger`, all in the runs folder of :meth:`.Workspace.find`. Each
+    replaces the folder of an earlier run.
 
     Parameters
     ----------
@@ -292,7 +335,8 @@ def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, dict[str, Path],
     Returns
     -------
     :
-        The folder of the first part, and those of the runs of ``NOSES``, open and with the slit.
+        The folder of the first part, and those of the runs of ``NOSES``: open, with the slit, and
+        with the slit and the vanadium.
     """
     instrument = define_instrument()
     sim = Simulation(instrument)
@@ -300,13 +344,16 @@ def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, dict[str, Path],
     to_exchanger = sim.run_to_arm(arm, folder_name=TO_EXCHANGER, ncount=ncount, seed=seed)
     open_runs = simulate_from_exchanger(seed=seed + 1)
     slit_runs = simulate_from_exchanger(seed=seed + 1, slit=True)
-    return to_exchanger.folder, open_runs, slit_runs
+    vanadium_runs = simulate_from_exchanger(seed=seed + 1, slit=True, vanadium=True)
+    return to_exchanger.folder, open_runs, slit_runs, vanadium_runs
 
 
-def simulate_from_exchanger(seed: int = 2, slit: bool = False) -> dict[str, Path]:
+def simulate_from_exchanger(
+    seed: int = 2, slit: bool = False, vanadium: bool = False
+) -> dict[str, Path]:
     """Run :class:`CSPECNoseComparison` from the beam file of ``TO_EXCHANGER``, with each end.
 
-    Each of ``NOSES`` runs from ``arm_guide_exchanger`` through the powder to the detector
+    Each of ``NOSES`` runs from ``arm_guide_exchanger`` through the sample to the detector
     panels, into :func:`from_exchanger`, in the runs folder of :meth:`.Workspace.find`, replacing
     the folder of an earlier run. The run to the guide exchanger of :func:`simulate` must be
     there: the slit is after the cut, so both instruments share its beam.
@@ -317,18 +364,20 @@ def simulate_from_exchanger(seed: int = 2, slit: bool = False) -> dict[str, Path
         Seed of the random numbers of both runs: by default that :func:`simulate` gives them.
     slit:
         True runs the instrument with the slit at the end of the guide, and its powder.
+    vanadium:
+        True runs it with the vanadium in place of the powder.
 
     Returns
     -------
     :
         The folder of the run of each of ``NOSES``.
     """
-    instrument = define_instrument(slit=slit)
+    instrument = define_instrument(slit=slit, vanadium=vanadium)
     sim = Simulation(instrument)
     return {
         nose: sim.run_from_arm(
             instrument.arm_guide_exchanger,
-            folder_name=from_exchanger(nose, slit=slit),
+            folder_name=from_exchanger(nose, slit=slit, vanadium=vanadium),
             beam_run=TO_EXCHANGER,
             seed=seed,
             focused=focused,
@@ -367,13 +416,15 @@ def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.Dat
     return maps
 
 
-def run_folders(slit: bool = False) -> dict[str, Path]:
+def run_folders(slit: bool = False, vanadium: bool = False) -> dict[str, Path]:
     """Return the folders of the runs of ``NOSES`` from the guide exchanger, as :func:`simulate`.
 
     Parameters
     ----------
     slit:
         True gives those with the slit at the end of the guide.
+    vanadium:
+        True gives those with the vanadium.
 
     Returns
     -------
@@ -381,7 +432,10 @@ def run_folders(slit: bool = False) -> dict[str, Path]:
         The folder of the run of each of ``NOSES``, in the runs folder of :meth:`.Workspace.find`.
     """
     workspace = Workspace.find(instrument=CSPEC.name)
-    return {nose: workspace.run_folder(from_exchanger(nose, slit=slit)) for nose in NOSES}
+    return {
+        nose: workspace.run_folder(from_exchanger(nose, slit=slit, vanadium=vanadium))
+        for nose in NOSES
+    }
 
 
 def subpulses(to_exchanger: str | Path | None = None) -> sc.DataArray:
@@ -455,6 +509,38 @@ def reduce_powder(from_runs: dict[str, Path], pulses: sc.DataArray) -> dict[str,
         events = normalized_events(binned, pulses, pixels)
         patterns[nose] = powder_patterns(events, pulses, angles, pixels)
     return patterns
+
+
+def reduce_vanadium(
+    from_runs: dict[str, Path], pulses: sc.DataArray
+) -> tuple[dict[str, sc.DataArray], dict[str, sc.Dataset]]:
+    """Reduce the neutrons of the vanadium runs of ``NOSES`` to their elastic lines, without McStas.
+
+    As :mod:`.diagnostics.cspec.elastic_resolution_incoherent_short`: :func:`.normalized_events`,
+    from every pixel, then :func:`.energy_spectra`, the intensity in the energy transfer of each
+    sub-pulse per neutron at ``mc_monitor``, per steradian and per meV, and
+    :func:`.fit_elastic_lines`, a Gaussian fit of the elastic line of each, against Ef.
+
+    Parameters
+    ----------
+    from_runs:
+        The folder of the vanadium run of each of ``NOSES``.
+    pulses:
+        The sub-pulses of :func:`subpulses`.
+
+    Returns
+    -------
+    :
+        The spectra and the fits of each of ``NOSES``.
+    """
+    spectra, lines = {}, {}
+    for nose, folder in from_runs.items():
+        binned = runs.read_detector(folder)
+        pixels = runs.pixel_solid_angle(binned)
+        events = normalized_events(binned, pulses, pixels)
+        spectra[nose] = energy_spectra(events, pulses, pixels.sum())
+        lines[nose] = fit_elastic_lines(spectra[nose])
+    return spectra, lines
 
 
 def _errorbar(ax: Axes, x: np.ndarray, data: sc.DataArray, label: str) -> None:
@@ -827,6 +913,134 @@ def plot_gains(gain: sc.DataArray, flux_gain: sc.DataArray, title: str) -> Figur
     return fig
 
 
+def plot_elastic_lines(
+    spectra: dict[str, sc.DataArray], lines: dict[str, sc.Dataset], title: str
+) -> Figure:
+    """Draw the elastic line of both ends from vanadium, one panel for each sub-pulse.
+
+    Each panel has the spectrum of each end of :func:`reduce_vanadium`, against the energy
+    transfer E, each bin as a point with its error, and its Gaussian of :func:`.fit_elastic_lines`
+    as a dashed line, within ``LINE_HALF_RANGE`` of the widest FWHM of the two either side of 0,
+    on a linear scale from 0 to just above its highest bin.
+
+    Parameters
+    ----------
+    spectra, lines:
+        The spectra and the fits of :func:`reduce_vanadium`, of each of ``NOSES``.
+    title:
+        The title of the figure.
+
+    Returns
+    -------
+    :
+        The figure.
+    """
+    first = spectra["unfocused"]
+    n = first.sizes["subpulse"]
+    columns = 4
+    rows = -(-n // columns)  # enough rows for every sub-pulse
+    fig, axes = plt.subplots(
+        rows, columns, figsize=(5 * columns, 3.6 * rows), layout="constrained", squeeze=False
+    )
+    edges = first.coords["energy_transfer"].to(unit="meV")
+    fig.suptitle(f"{title}\n{bins_title({'E': edges})}")
+    transfer = sc.midpoints(edges).values
+    energies = first.coords["incident_energy"].to(unit="meV").values
+    wavelengths = first.coords["incident_wavelength"].to(unit="Å").values
+    for s, ax in enumerate(axes.flat):
+        if s >= n:
+            ax.set_visible(False)
+            continue
+        widest = max(float(lines[nose]["fwhm"].values[s]) for nose in NOSES)
+        half = LINE_HALF_RANGE * widest if np.isfinite(widest) else 1.0
+        shown = np.abs(transfer) <= half
+        highest = 0.0
+        for color, (nose, spectrum) in zip(("C0", "C1"), spectra.items(), strict=True):
+            values, variances = spectrum.values[s], spectrum.variances[s]
+            fit = lines[nose]
+            fwhm, error = fit["fwhm"].values[s], np.sqrt(fit["fwhm"].variances[s])
+            ax.errorbar(
+                transfer[shown],
+                values[shown],
+                yerr=np.sqrt(variances[shown]),
+                fmt="o-",
+                ms=1.5,
+                lw=0.6,
+                elinewidth=0.4,
+                capsize=0,
+                color=color,
+                label=f"{NOSES[nose][1]}: FWHM {fwhm:.3f} ± {error:.3f} meV",
+            )
+            if np.isfinite(fwhm):
+                e = np.linspace(-half, half, 400)
+                params = (fit["height"].values[s], fit["center"].values[s], fit["sigma"].values[s])
+                ax.plot(e, gaussian(energies[s] - e, *params), "--", color=color, lw=0.8)
+            highest = max(highest, float(values[shown].max()))
+        ax.set(
+            xlim=(-half, half),
+            ylim=(0, 1.05 * highest),
+            xlabel="E [meV]",
+            title=f"{s}: λi = {wavelengths[s]:.3f} Å, Ei = {energies[s]:.2f} meV",
+        )
+        ax.grid(True, alpha=0.3)
+        ax.legend(fontsize="x-small", loc="upper left")
+    for ax in axes[:, 0]:
+        ax.set_ylabel(f"I [{first.unit} per neutron at mc_monitor]")
+    return fig
+
+
+def plot_resolution(lines: dict[str, sc.Dataset], title: str) -> Figure:
+    """Draw the FWHM of the elastic line of both ends, and the gain of the nose, against Ei.
+
+    Three panels on one Ei axis: the FWHM of :func:`.fit_elastic_lines`, the FWHM as a fraction
+    of Ei, both with the error of the fit, and the gain of the nose, the ratio of the
+    ``intensity`` of the two, the spectrum summed over E, with its error.
+
+    Parameters
+    ----------
+    lines:
+        The fits of :func:`reduce_vanadium`, of each of ``NOSES``.
+    title:
+        The title of the figure.
+
+    Returns
+    -------
+    :
+        The figure.
+    """
+    fig, (absolute, relative, gain_panel) = plt.subplots(
+        1, 3, figsize=(20, 5.5), sharex=True, layout="constrained"
+    )
+    fig.suptitle(title)
+    for color, (nose, fit) in zip(("C0", "C1"), lines.items(), strict=True):
+        ei = fit.coords["incident_energy"].to(unit="meV").values
+        fwhm, error = fit["fwhm"].values, np.sqrt(fit["fwhm"].variances)
+        style = {"fmt": "o", "ms": 6, "capsize": 3, "color": color, "label": NOSES[nose][1]}
+        absolute.errorbar(ei, fwhm, yerr=error, **style)
+        relative.errorbar(ei, 100 * fwhm / ei, yerr=100 * error / ei, **style)
+    gain = lines["focused"]["intensity"] / lines["unfocused"]["intensity"]
+    gain_panel.errorbar(
+        lines["focused"].coords["incident_energy"].to(unit="meV").values,
+        gain.values,
+        yerr=np.sqrt(gain.variances),
+        fmt="o",
+        ms=6,
+        capsize=3,
+        color="C3",
+        label="focusing nose / unfocused guide",
+    )
+    gain_panel.axhline(1, color="gray", lw=0.8, ls="--")
+    absolute.set(ylabel="FWHM [meV]", title="The width of the elastic line")
+    relative.set(ylabel="FWHM / Ei [%]", title="As a fraction of Ei")
+    gain_panel.set(ylabel="Gain", title="The intensity of the elastic line")
+    for ax in (absolute, relative, gain_panel):
+        ax.set(xlabel="Ei [meV]")
+        ax.set_ylim(bottom=0)
+        ax.grid(True, alpha=0.3)
+        ax.legend()
+    return fig
+
+
 def _print_gains(
     monitors: dict[str, dict[str, sc.DataArray]],
     pulses: sc.DataArray,
@@ -856,6 +1070,7 @@ def analyze(
     to_exchanger: str | Path | None = None,
     open_runs: dict[str, Path] | None = None,
     slit_runs: dict[str, Path] | None = None,
+    vanadium_runs: dict[str, Path] | None = None,
 ) -> list[Path]:
     """Reduce the runs of :func:`simulate`, print the gains and save the figures.
 
@@ -866,7 +1081,11 @@ def analyze(
     runs with the slit: ``cspec_nose_comparison_q.png`` and ``cspec_nose_comparison_q_log.png``,
     of :func:`plot_patterns` on a linear and on a log scale,
     ``cspec_nose_comparison_gain.png``, of :func:`plot_gains`, and
-    ``cspec_nose_comparison_xy_slit.png``, of :func:`plot_xy`.
+    ``cspec_nose_comparison_xy_slit.png``, of :func:`plot_xy`. From the runs with the slit and
+    the vanadium: ``cspec_nose_comparison_vanadium.png``, of :func:`plot_elastic_lines`,
+    ``cspec_nose_comparison_resolution.png``, of :func:`plot_resolution`, and the tables of
+    :func:`.lines_table` of both ends, ``cspec_nose_comparison_lines_unfocused.txt`` and
+    ``cspec_nose_comparison_lines_focused.txt``.
 
     Parameters
     ----------
@@ -875,15 +1094,16 @@ def analyze(
         :meth:`.Workspace.find`.
     to_exchanger:
         As :func:`subpulses`.
-    open_runs, slit_runs:
-        The folder of the run of each of ``NOSES``, without and with the slit. If ``None``, those
-        of :func:`run_folders`.
+    open_runs, slit_runs, vanadium_runs:
+        The folder of the run of each of ``NOSES``, without and with the slit, and with the slit
+        and the vanadium. If ``None``, those of :func:`run_folders`.
 
     Returns
     -------
     :
         The paths of the divergence, the wavelength, the x and y, the powder on a linear and on
-        a log scale, the gain and the x and y with the slit figure.
+        a log scale, the gain and the x and y with the slit figure, then of the elastic lines,
+        the resolution and the two tables of the lines.
     """
     pulses = subpulses(to_exchanger)
     open_monitors = read_runs(open_runs or run_folders())
@@ -893,6 +1113,7 @@ def analyze(
     open_gain = window_gain(open_monitors, pulses)
     slit_gain = window_gain(slit_monitors, pulses)
     gain = powder_gain(patterns)
+    spectra, lines = reduce_vanadium(vanadium_runs or run_folders(slit=True, vanadium=True), pulses)
     _print_gains(open_monitors, pulses, open_gain, None, "open")
     _print_gains(slit_monitors, pulses, slit_gain, gain, "with the 10 × 10 mm slit")
 
@@ -924,6 +1145,26 @@ def analyze(
         f"CSPEC: gain of the focusing nose over the unfocused guide, each sub-pulse\n{slit}\n"
         f"{conditions}",
     )
+    vanadium = (
+        f"{SLIT_WIDTH * 1e3:g} × {SLIT_HEIGHT * 1e3:g} mm slit at the end of the guide,"
+        f" vanadium {SLIT_WIDTH * 1e3:g} mm across and {SLIT_HEIGHT * 1e3:g} mm high"
+    )
+    vanadium_lines = plot_elastic_lines(
+        spectra,
+        lines,
+        f"CSPEC, vanadium: the elastic line of each of {n} sub-pulses, unfocused guide and"
+        f" focusing nose\n{vanadium}\n{conditions}",
+    )
+    resolution = plot_resolution(
+        lines,
+        f"CSPEC, vanadium: the elastic resolution of each sub-pulse, unfocused guide and focusing"
+        f" nose\n{vanadium}\n{conditions}",
+    )
+    tables = []
+    for nose, fit in lines.items():
+        table = lines_table(fit)
+        print(f"{NOSES[nose][1]}:\n{table}", end="")
+        tables.append(cli.save_text(table, folder / f"{NAME}_lines_{nose}.txt"))
     position_slit = plot_xy(
         slit_monitors, f"CSPEC beam at the sample position\n{slit}\n{conditions}"
     )
@@ -935,6 +1176,9 @@ def analyze(
         cli.save_figure(powder_log, folder / f"{NAME}_q_log.png"),
         cli.save_figure(gains, folder / f"{NAME}_gain.png"),
         cli.save_figure(position_slit, folder / f"{NAME}_xy_slit.png"),
+        cli.save_figure(vanadium_lines, folder / f"{NAME}_vanadium.png"),
+        cli.save_figure(resolution, folder / f"{NAME}_resolution.png"),
+        *tables,
     ]
 
 
@@ -953,8 +1197,8 @@ def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Pa
     :
         The paths of the figures, as :func:`analyze`.
     """
-    to_exchanger, open_runs, slit_runs = simulate(ncount=ncount, seed=seed)
-    return analyze(out, to_exchanger, open_runs, slit_runs)
+    to_exchanger, open_runs, slit_runs, vanadium_runs = simulate(ncount=ncount, seed=seed)
+    return analyze(out, to_exchanger, open_runs, slit_runs, vanadium_runs)
 
 
 if __name__ == "__main__":

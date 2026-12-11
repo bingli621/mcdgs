@@ -11,12 +11,14 @@ the beam into an ellipse with the same two focal points as the others. One optic
 other in x.
 
 This page describes the nose and draws it, then
-[compares it with the unfocused guide](#the-comparison), at the sample position and on a powder.
+[compares it with the unfocused guide](#the-comparison), at the sample position, on a powder
+and on vanadium.
 
 In short, the nose spreads the beam out to about ±2° both ways, and squeezes it into a spot about
 6 mm wide and 14 mm high. On the central 1 × 1 cm it gives 2.6 times the flux of the unfocused
 guide. With the slit and the 10 mm powder, the Bragg lines are about 2 times stronger, with the
-same position and width.
+same position and width. On vanadium, the elastic line is 1.6 to 2.0 times stronger, and 4 to 11 %
+wider: the nose trades a little energy resolution for intensity.
 
 ## The focusing nose
 
@@ -95,7 +97,10 @@ compares the unfocused guide and the focusing nose:
 - the beam at the sample position: its divergence and its wavelength spectrum on 1 × 1 cm, and
   where it crosses the sample position in x and y;
 - the [Al2O3 powder](powder-diffraction.md), with a 10 × 10 mm slit at the end of the guide and a
-  powder of the same size: its intensity in |Q| for each sub-pulse.
+  powder of the same size: its intensity in |Q| for each sub-pulse;
+- a vanadium cylinder of the same size in its place, with the slit: the elastic line of each
+  sub-pulse, at E = 0, whose width is the
+  [energy resolution](elastic-resolution-incoherent-short.md).
 
 ## The setup of the comparison
 
@@ -115,6 +120,10 @@ nose. The slit is 0.393 m before `sample_pos`. Its powder is a cylinder as wide 
 the slit, 10 mm across and 10 mm high; without the slit, it is 20 mm across, as in
 [Diffraction (powder)](powder-diffraction.md).
 
+With `vanadium`, the sample is the vanadium of `vanadium` in place of the powder, as wide and as
+high, scattering once (`order=1`) into the window of the detector panels, as on
+[Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md#the-setup).
+
 <!-- fmt:off -->
 ```python
 --8<-- "src/mcdgs/diagnostics/cspec/nose_comparison.py:instrument"
@@ -130,8 +139,9 @@ In `CSPEC`, `sample_pos` hangs off `arm_iscs`, at the start of the guide. A run 
 Everything before the guide exchanger is the same for both ends, so `simulate` cuts the beam at
 `arm_guide_exchanger` once: 1e9 rays from the masked source, in 201 seconds on 18 cores, of
 which 8,412,531 neutrons reach the arm. From that beam, each end runs to the detector panels
-twice, without and with the slit, `focused` = 0 or 1, in about 14 seconds each. The sub-pulses
-are those of `mc_monitor`, before the guide exchanger, the same for all four runs.
+three times: without the slit, with the slit and the powder, and with the slit and the
+vanadium, `focused` = 0 or 1, in 11 to 14 seconds each. The sub-pulses are those of `mc_monitor`,
+before the guide exchanger, the same for all six runs.
 
 | Run | `focused` | Slit | Gives |
 | --- | --------- | ---- | ----- |
@@ -139,6 +149,8 @@ are those of `mc_monitor`, before the guide exchanger, the same for all four run
 | focusing nose | 1 | none | divergence, wavelength, x and y |
 | unfocused guide, slit | 0 | 10 × 10 mm | powder, gain, x and y |
 | focusing nose, slit | 1 | 10 × 10 mm | powder, gain, x and y |
+| unfocused guide, vanadium | 0 | 10 × 10 mm | elastic line |
+| focusing nose, vanadium | 1 | 10 × 10 mm | elastic line |
 
 ## The divergence
 
@@ -253,11 +265,57 @@ on the central 1 × 1 cm of the runs with the slit:
 - Without the slit, with the powder 20 mm across, the powder gained 1.8 to 2.1 as well, as the
   wide cross of the nose then reached it too.
 
+## The elastic line
+
+The vanadium runs are reduced as on
+[Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md#the-reduction):
+`energy_spectra` sums the neutrons of each sub-pulse into the energy transfer E = Ei − Ef, in bins
+of 0.05 meV, per neutron at `mc_monitor`, per steradian and per meV, and `fit_elastic_lines` fits
+a Gaussian to the line of each against Ef.
+
+![The elastic line of each of the 14 sub-pulses from vanadium, of both ends, with their Gaussian fits](figures/nose-comparison/cspec_nose_comparison_vanadium.png)
+
+`plot_elastic_lines` draws both ends on a panel for each sub-pulse, each bin as a point with its
+error and the Gaussian as a dashed line, within 4 times the wider FWHM of the two on either side
+of 0. The nose makes every line taller, and a little wider.
+
+![The FWHM of the elastic line of both ends against Ei, as a fraction of Ei, and the gain of the nose in its intensity](figures/nose-comparison/cspec_nose_comparison_resolution.png)
+
+`plot_resolution` draws the FWHM of both ends against Ei, the FWHM as a fraction of Ei, and the
+gain of the nose: the ratio of the intensity of the two lines, each summed over E.
+
+| Sub-pulse | Ei | FWHM, unfocused | FWHM, nose | Wider by | Gain |
+| --------- | -- | --------------- | ---------- | -------- | ---- |
+| 0 | 15.05 meV | 0.557 ± 0.010 meV | 0.616 ± 0.008 meV | 11 % | 2.00 |
+| 3 | 11.51 meV | 0.387 ± 0.005 meV | 0.412 ± 0.004 meV | 6 % | 1.89 |
+| 6 | 9.09 meV | 0.279 ± 0.004 meV | 0.299 ± 0.003 meV | 7 % | 1.84 |
+| 9 | 7.36 meV | 0.206 ± 0.003 meV | 0.215 ± 0.002 meV | 4 % | 1.75 |
+| 12 | 6.08 meV | 0.151 ± 0.003 meV | 0.159 ± 0.002 meV | 5 % | 1.75 |
+| 13 | 5.73 meV | 0.104 ± 0.004 meV | 0.110 ± 0.003 meV | 6 % | 1.63 |
+
+- **The line is centered at E = 0** with both ends, within 0.04 meV, so the nose does not shift
+  the incident energy.
+- **It is 4 to 11 % wider with the nose**, the most at the highest Ei. Likely, the wider
+  divergence of the nose spreads the flight paths to the sample and the angles at which the
+  neutrons cross it, which spreads their times of flight.
+- **It is 1.6 to 2.0 times stronger**, more at high Ei, about as the powder gains. Most of the gain
+  in intensity is kept: per unit of FWHM, the nose still gains 1.5 to 1.8 times.
+
+The fits of each sub-pulse, as `lines_table` lists them:
+
+??? note "Unfocused guide W03-10-01"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_lines_unfocused.txt"
+
+??? note "Focusing nose"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_lines_focused.txt"
+
 ## Running it
 
-`main` runs `simulate`, the cut and all four runs, then `analyze`, which reduces them and draws
-the figures. `simulate_from_exchanger` runs the two ends again, without or with the slit, from
-the beam at the guide exchanger, for a change after it. Run the module to reduce the runs
+`main` runs `simulate`, the cut and all six runs, then `analyze`, which reduces them and draws
+the figures. `simulate_from_exchanger` runs the two ends again, without or with the slit, with
+the powder or the vanadium, from the beam at the guide exchanger, for a change after it. Run the module to reduce the runs
 again, without McStas:
 
 ```
