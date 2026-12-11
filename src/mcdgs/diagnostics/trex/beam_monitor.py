@@ -33,6 +33,7 @@ from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
 from mcdgs.instruments.trex.guides.bispectral import arm_guide_4, guide_4a
 from mcdgs.instruments.trex.guides.extraction import guides_extraction
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.instruments.trex.monitors import beam_monitor, source_monitor
 from mcdgs.instruments.trex.sources import source
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -128,7 +129,7 @@ def main(
 
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument)
+    sim = Simulation(instrument, workfolder=TRex.name)  # the beam monitor of T-Rex: in its folder
     mcstas_run = sim.run(folder_name=name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
 
@@ -174,7 +175,7 @@ def main(
     )
 
     fig = compare.plot_comparison(comparison, "T-Rex flux at the beam monitor after guide 4a")
-    return cli.save_figure(fig, cli.output_folder(out, name, TRexBeamMonitor.name) / f"{name}.png")
+    return cli.save_figure(fig, cli.output_folder(out, name, TRex.name) / f"{name}.png")
 
 
 if __name__ == "__main__":

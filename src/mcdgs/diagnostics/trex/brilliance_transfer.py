@@ -440,7 +440,7 @@ def main(
     :
         The paths of the figures: bender out, bender in, then the sweep of ``lambda0``.
     """
-    moderator = McStasScriptDiagnostics(define_moderator_view())
+    moderator = McStasScriptDiagnostics(define_moderator_view(), workfolder=TRex.name)
     moderator.add_point(before="plane")
     moderator.add_view("x", "l", bins=100)  # every run needs a view
     moderator.run(REFERENCE_NAME, ncount=reference_ncount, seed=seed)

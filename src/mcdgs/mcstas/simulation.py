@@ -34,7 +34,7 @@ from numpy.typing import ArrayLike
 
 from mcdgs.core import Instrument
 from mcdgs.core.components import Arm
-from mcdgs.mcstas.builder import build_mcstas
+from mcdgs.mcstas.builder import build_mcstas, model_name
 from mcdgs.mcstas.mcrun import (
     check_scan,
     instrument_parameters,
@@ -57,14 +57,21 @@ class Simulation:
     instrument:
         The instrument to simulate.
     workspace:
-        The workspace whose folder of the instrument, its workfolder, to write into: the McStas
-        files into its build folder of the instrument, each run into a folder of its runs
-        folder. If ``None``, :meth:`.Workspace.find`, fixed when the simulation is created.
+        The workspace whose folder ``workfolder`` to write into: the McStas files into its build
+        folder of the instrument, each run into a folder of its runs folder. If ``None``,
+        :meth:`.Workspace.find`, fixed when the simulation is created.
+    workfolder:
+        The folder of the workspace to work in, e.g. ``TRex.name``. If ``None``, the name of the
+        instrument's model, :func:`.model_name`: every variant of T-Rex works in ``"TRex"``. A
+        model of one part of an instrument, such as its source, names the folder of the
+        instrument.
 
     Attributes
     ----------
+    workfolder:
+        The folder of the workspace it works in.
     workspace:
-        The workspace of the instrument: the workfolder of ``instrument`` in the one given.
+        The workspace of that folder, ``workfolder`` in the one given.
     beam_run:
         The name of the last :meth:`run_to_arm` of this simulation, whose beam the runs from
         the arm start from unless they name another. ``None`` before the first one: a beam of
@@ -88,9 +95,15 @@ class Simulation:
     arm, and a component after it must be placed ``relative`` to it, not in the lab frame.
     """
 
-    def __init__(self, instrument: Instrument, workspace: Workspace | None = None) -> None:
+    def __init__(
+        self,
+        instrument: Instrument,
+        workspace: Workspace | None = None,
+        workfolder: str | None = None,
+    ) -> None:
         self.instrument = instrument
-        self.workspace = (workspace or Workspace.find()).for_instrument(instrument.workfolder)
+        self.workfolder = model_name(instrument) if workfolder is None else workfolder
+        self.workspace = (workspace or Workspace.find()).for_instrument(self.workfolder)
         self.beam_run: str | None = None
 
     def _prepare(

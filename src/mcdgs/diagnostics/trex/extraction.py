@@ -40,10 +40,12 @@ from mcdgs.instruments.trex.guides.bispectral import (
     guide_4b,
 )
 from mcdgs.instruments.trex.guides.extraction import guides_extraction
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.instruments.trex.monitors import beam_monitor, source_monitor
 from mcdgs.instruments.trex.sources import source
 from mcdgs.mcstas import (
     McStasScriptDiagnostics,
+    Workspace,
     build_mcstas,
     read_mcstas_maps,
 )
@@ -196,11 +198,14 @@ def main(
         The paths of the view from above, then of the diagnostics, the diagram and the
         comparison of the path with the bender out, then of those with it in.
     """
-    figure_folder = cli.output_folder(out, Extraction.name, Extraction.name)
+    figure_folder = cli.output_folder(out, Extraction.name, TRex.name)
     # from above: z along the beam, x across it, 16 x 4 in, within TOP_VIEW_LIMITS; mcdisplay
     # draws every component, whatever its WHEN
+    above = define_instrument()
+    # a part of T-Rex: built in the folder of T-Rex
+    build = Workspace.find(instrument=TRex.name).build_folder(above.name)
     top = draw_instrument(
-        build_mcstas(define_instrument()),
+        build_mcstas(above, input_path=build),
         figure_folder / "trex_extraction_top.png",
         equal_aspect=False,
         projection="zx",
@@ -220,7 +225,7 @@ def main(
         # --8<-- [start:diagnostics]
         # McStasScript's diagnostics: the beam after the source, guide 3 and guide 4b, its
         # profile, wavelength against x, and its spectrum
-        diag = McStasScriptDiagnostics(instrument)
+        diag = McStasScriptDiagnostics(instrument, workfolder=TRex.name)  # a part of T-Rex
         for component in ("source", "guide_3", "guide_4b"):
             diag.add_point(after=component)  # every ray
         diag.add_view("x", "y", bins=100)  # in turbo

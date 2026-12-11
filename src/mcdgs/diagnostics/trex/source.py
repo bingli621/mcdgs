@@ -38,6 +38,7 @@ from pathlib import Path
 from mcdgs.core import Instrument, param
 from mcdgs.core.components import ESS_butterfly, Monitor_nD
 from mcdgs.diagnostics import cli, compare
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.instruments.trex.monitors import source_monitor
 from mcdgs.instruments.trex.sources import source, wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -142,7 +143,7 @@ def main(
     instrument = define_instrument(lambda0)
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument)
+    sim = Simulation(instrument, workfolder=TRex.name)  # the source of T-Rex: in its folder
     mcstas_run = sim.run(folder_name=folder_name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
     # --8<-- [start:run_tof]
@@ -174,7 +175,7 @@ def main(
     fig = compare.plot_comparison(comparison, "T-Rex flux at the entrance of guide 1")
 
     return cli.save_figure(
-        fig, cli.output_folder(out, "trex_source", TRexSource.name) / f"{mcstas_run.name}.png"
+        fig, cli.output_folder(out, "trex_source", TRex.name) / f"{mcstas_run.name}.png"
     )
 
 

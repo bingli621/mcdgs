@@ -27,6 +27,7 @@ from mcdgs.core import Instrument, param
 from mcdgs.core.components import Arm, ESS_butterfly, Monitor_nD
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.cspec.guides.frame import arm_iscs
+from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.instruments.cspec.monitors import source_monitor
 from mcdgs.instruments.cspec.sources import source, wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -133,7 +134,7 @@ def main(
     instrument = define_instrument(lambda0)
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument)
+    sim = Simulation(instrument, workfolder=CSPEC.name)  # the source of CSPEC: in its folder
     mcstas_run = sim.run(folder_name=folder_name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
     # --8<-- [start:run_tof]
@@ -165,7 +166,7 @@ def main(
     fig = compare.plot_comparison(comparison, "CSPEC flux at the entrance of the guide system")
 
     return cli.save_figure(
-        fig, cli.output_folder(out, "cspec_source", CSPECSource.name) / f"{mcstas_run.name}.png"
+        fig, cli.output_folder(out, "cspec_source", CSPEC.name) / f"{mcstas_run.name}.png"
     )
 
 

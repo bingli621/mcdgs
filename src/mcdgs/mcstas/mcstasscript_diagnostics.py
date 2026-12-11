@@ -35,7 +35,7 @@ class McStasScriptDiagnostics:
     ----------
     instrument:
         The instrument to diagnose.
-    workspace:
+    workspace, workfolder:
         The folders to write into, as for :class:`.Simulation`.
 
     Attributes
@@ -45,8 +45,13 @@ class McStasScriptDiagnostics:
         run.
     """
 
-    def __init__(self, instrument: Instrument, workspace: Workspace | None = None) -> None:
-        self.simulation = Simulation(instrument, workspace)
+    def __init__(
+        self,
+        instrument: Instrument,
+        workspace: Workspace | None = None,
+        workfolder: str | None = None,
+    ) -> None:
+        self.simulation = Simulation(instrument, workspace, workfolder)
         self.diagnostics: ms.Diagnostics | None = None
         self._points: list[dict[str, Any]] = []
         self._views: list[tuple[str, str | None, dict[str, Any]]] = []

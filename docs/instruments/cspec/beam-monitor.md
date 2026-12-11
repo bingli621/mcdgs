@@ -100,7 +100,7 @@ hand, such as `main(transmission=0.5)`, skips the tuning.
 
 `main` runs both models with the same seed, prints the mean time and wavelength of each, the
 McStas totals, the scale and the transmission, and saves `cspec_beam_monitor.png` to
-`mcdgs_workspace/cspec_beam_monitor/results/cspec_beam_monitor/`, or to the folder given with `--out`. The figure has
+`mcdgs_workspace/CSPEC/results/cspec_beam_monitor/`, or to the folder given with `--out`. The figure has
 the layout of [Source](source.md#the-figure): the maps of both models on one color scale, then the
 wavelength spectrum and the time profile of both, with their error bars.
 

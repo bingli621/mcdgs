@@ -3,7 +3,7 @@
 The names below are imported from here, ``from mcdgs.mcstas import Simulation``.
 """
 
-from .builder import build_mcstas
+from .builder import build_mcstas, model_name
 from .mcrun import random_seed
 from .mcstasscript_diagnostics import McStasScriptDiagnostics
 from .reader import (
@@ -24,6 +24,7 @@ __all__ = [
     "Simulation",
     "Workspace",
     "build_mcstas",
+    "model_name",
     "monitor_file",
     "numeric_parameters",
     "random_seed",

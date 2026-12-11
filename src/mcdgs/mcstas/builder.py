@@ -22,6 +22,8 @@ where McStasScript reads them and mcrun compiles them: see :func:`_copy_local_co
 A field McStas does not know is left out, since the component only computes from it. A computed
 parameter McStas does not know raises.
 
+:func:`model_name` gives the folder of the workspace an instrument works in by default.
+
 Coordinate system: McStas, z along the beam, y up, x to the left of the beam.
 """
 
@@ -225,6 +227,27 @@ def _formatted_parameters(
     }
 
 
+def model_name(instrument: Instrument) -> str:
+    """Return the name of an instrument's model: the folder of the workspace it works in.
+
+    The model is the first subclass of :class:`.Instrument` it derives from, e.g. :class:`.TRex`
+    for every variant of T-Rex, so they all work in ``"TRex"`` and can share a beam. An
+    instrument that derives from :class:`.Instrument` directly is its own model.
+
+    Parameters
+    ----------
+    instrument:
+        The instrument.
+
+    Returns
+    -------
+    :
+        The class attribute ``name`` of its model, whatever name the instance gave itself.
+    """
+    model = [cls for cls in type(instrument).__mro__ if issubclass(cls, Instrument)][-2]
+    return model.name
+
+
 def build_mcstas(
     instrument: Instrument, input_path: str | Path | None = None
 ) -> instr.McStas_instr:
@@ -236,14 +259,14 @@ def build_mcstas(
         The instrument to build.
     input_path:
         Folder for the McStas files, created if missing. If ``None``, the build folder of the
-        instrument in the workspace of its workfolder, :meth:`.Workspace.find`.
+        instrument in the workspace of its model, :func:`model_name`, in :meth:`.Workspace.find`.
 
     Returns
     -------
     :
         The McStasScript instrument, with the instrument parameters and all components.
     """
-    workspace = Workspace.find(instrument=instrument.workfolder)
+    workspace = Workspace.find(instrument=model_name(instrument))
     input_path = Path(input_path or workspace.build_folder(instrument.name))
     input_path.mkdir(parents=True, exist_ok=True)
     _copy_local_components(instrument, input_path)  # before McStasScript reads the components

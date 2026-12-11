@@ -1,7 +1,7 @@
 """The folders that mcdgs writes into.
 
 A :class:`Workspace` is one folder, its ``root``, with a folder for each kind of file. Each
-instrument has a workspace of its own, in its workfolder (``Instrument.workfolder``) of the
+instrument has a workspace of its own, in its workfolder (``Simulation.workfolder``) of the
 workspace found (:meth:`Workspace.find`, :meth:`Workspace.for_instrument`)::
 
     mcdgs_workspace/                     the workspace found
@@ -121,7 +121,7 @@ class Workspace:
         Parameters
         ----------
         workfolder:
-            The workfolder of the instrument, its ``Instrument.workfolder``, e.g. ``"TRex"``.
+            The workfolder of the instrument, its ``Simulation.workfolder``, e.g. ``"TRex"``.
 
         Returns
         -------

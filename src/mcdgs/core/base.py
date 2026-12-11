@@ -10,8 +10,7 @@ An instrument is two things:
 ``INSTRUMENTS`` maps every subclass's class name to the class. A parameters file's
 ``instrument:`` entry names one of them.
 
-The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``workfolder``,
-``params``,
+The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``params``,
 ``update_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
 (``repr``). ``add_components`` sets several components at once, in order.
 ``running_conditions`` and ``chopper_frequencies`` describe the settings of a run in one line,
@@ -86,17 +85,6 @@ class Instrument:
 
     def __init__(self, params: Any | None = None) -> None:
         self._params = self.params_class() if params is None else params
-
-    @property
-    def workfolder(self) -> str:
-        """The folder of the workspace its builds, runs and results go into: its model's name.
-
-        The model is the first subclass of :class:`Instrument` it derives from, e.g.
-        :class:`.TRex` for every variant of T-Rex, so they all work in ``"TRex"``. An
-        instrument that derives from :class:`Instrument` directly is its own model.
-        """
-        model = [cls for cls in type(self).__mro__ if issubclass(cls, Instrument)][-2]
-        return model.name
 
     @property
     def params(self) -> Any:

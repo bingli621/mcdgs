@@ -37,6 +37,7 @@ from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
 from mcdgs.instruments.cspec.guides.bender import guides_bender
 from mcdgs.instruments.cspec.guides.frame import arm_iscs
+from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.instruments.cspec.monitors import beam_monitor, source_monitor
 from mcdgs.instruments.cspec.sources import source
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -172,7 +173,7 @@ def main(
 
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument)
+    sim = Simulation(instrument, workfolder=CSPEC.name)  # the beam monitor of CSPEC: in its folder
     mcstas_run = sim.run(folder_name=name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
 
@@ -221,7 +222,7 @@ def main(
     )
 
     fig = compare.plot_comparison(comparison, "CSPEC flux at the beam monitor after the BBG")
-    return cli.save_figure(fig, cli.output_folder(out, name, CSPECBeamMonitor.name) / f"{name}.png")
+    return cli.save_figure(fig, cli.output_folder(out, name, CSPEC.name) / f"{name}.png")
 
 
 if __name__ == "__main__":

@@ -84,7 +84,7 @@ what the scale depends on.
 functions of [`mcdgs.diagnostics.compare`](../../reference/diagnostics.md#mcdgs.diagnostics.compare)
 to scale tof, print the means and draw the figure. Run as a module, it makes three figures,
 `cspec_source_1e6.png`, `cspec_source_1e5.png` and `cspec_source_lambda0_3A.png`, in
-`mcdgs_workspace/cspec_source/results/cspec_source/`, or in the folder given with `--out`. Each has two rows:
+`mcdgs_workspace/CSPEC/results/cspec_source/`, or in the folder given with `--out`. Each has two rows:
 
 - **Top:** the time and wavelength map of McStas and of tof, side by side on one color scale, in
   n/s per 0.05 ms and 0.05 Å.

@@ -2,9 +2,11 @@ from pathlib import Path
 
 import pytest
 
+from mcdgs.core import Instrument
 from mcdgs.core.components import Arm
+from mcdgs.instruments import CSPEC, LET
 from mcdgs.instruments.trex.model import TRex
-from mcdgs.mcstas import RunType, Simulation, Workspace
+from mcdgs.mcstas import RunType, Simulation, Workspace, model_name
 
 
 def test_a_scan_has_a_point_per_value_of_its_variable():
@@ -109,6 +111,36 @@ def test_the_folders_are_those_of_the_workspace(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path.parent)  # fixed when the simulation was created
     assert sim.workspace.root == tmp_path / "mcdgs_workspace" / "TRex"
     assert Simulation(TRex(), Workspace(tmp_path / "w")).workspace.root == tmp_path / "w" / "TRex"
+
+
+@pytest.mark.parametrize("cls", [TRex, CSPEC, LET])
+def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(tmp_path, cls):
+    class Variant(cls):
+        name = "variant"
+
+    variant = Variant()
+    variant.name = "renamed"  # an instance may change its own name
+    assert model_name(cls()) == model_name(variant) == cls.name
+    assert Simulation(variant, Workspace(tmp_path)).workfolder == cls.name
+
+
+def test_an_instrument_of_its_own_works_in_the_folder_of_its_name(tmp_path):
+    class Own(Instrument):
+        params_class = TRex.params_class
+        name = "own"
+
+    assert model_name(Own()) == "own"
+    assert Simulation(Own(), Workspace(tmp_path)).workspace.root == tmp_path / "own"
+
+
+def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
+    from mcdgs.diagnostics.trex.source import TRexSource
+
+    sim = Simulation(TRexSource(), Workspace(tmp_path), workfolder=TRex.name)
+    assert (sim.workfolder, sim.workspace.root) == ("TRex", tmp_path / "TRex")
+    run, inst = sim._prepare("source")
+    assert run.folder == tmp_path / "TRex" / "runs" / "source"
+    assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "trex_source"
 
 
 def test_a_variant_runs_in_the_workspace_of_its_model(tmp_path):

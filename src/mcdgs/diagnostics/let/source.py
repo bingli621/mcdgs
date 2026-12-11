@@ -26,6 +26,7 @@ from mcdgs.core import Instrument, param
 from mcdgs.core.components import Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 from mcdgs.diagnostics import cli, compare
+from mcdgs.instruments.let.model import LET
 from mcdgs.instruments.let.sources import (
     EMISSION_TIME,
     FILE_DE,
@@ -188,7 +189,7 @@ def main(
     instrument = define_instrument(ei, de)
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument)
+    sim = Simulation(instrument, workfolder=LET.name)  # the source of LET: in its folder
     mcstas_run = sim.run(folder_name=folder_name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
     # --8<-- [start:run_tof]
@@ -222,7 +223,7 @@ def main(
     fig = compare.plot_comparison(comparison, title)
 
     return cli.save_figure(
-        fig, cli.output_folder(out, "let_source", LETSource.name) / f"{mcstas_run.name}.png"
+        fig, cli.output_folder(out, "let_source", LET.name) / f"{mcstas_run.name}.png"
     )
 
 
