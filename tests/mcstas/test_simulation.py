@@ -1,5 +1,6 @@
 import pytest
 
+from mcdgs.core.components import Arm
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import RunType, Simulation, Workspace
 
@@ -19,53 +20,80 @@ def test_a_scan_of_an_unknown_parameter_raises(variable, instr_params):
         Simulation(TRex()).get_scan_points(variable, [1, 2], instr_params)
 
 
-@pytest.mark.parametrize(
-    ("method", "kwargs"),
-    [
-        ("run_to_sample", {}),
-        ("run_from_sample", {"beam_run": "beam"}),
-        ("scan_from_sample", {"variable": "b_rot", "values": [1], "beam_run": "beam"}),
-    ],
-)
-def test_a_split_run_without_sample_pos_raises_before_anything(tmp_path, method, kwargs):
+def _split_runs(arm):
+    """The three split runs, at `arm`, each from a beam run named "beam"."""
+    return [
+        lambda sim: sim.run_to_arm(arm),
+        lambda sim: sim.run_from_arm(arm, beam_run="beam"),
+        lambda sim: sim.scan_from_arm(arm, "b_rot", [1], beam_run="beam"),
+    ]
+
+
+@pytest.mark.parametrize("split", range(3))
+def test_a_split_run_at_an_arm_not_of_the_instrument_raises_before_anything(tmp_path, split):
     trex = TRex()
+    arm = trex.sample_pos
     del trex.sample_pos
     sim = Simulation(trex, Workspace(tmp_path))
-    with pytest.raises(ValueError, match="sample_pos"):
-        getattr(sim, method)(**kwargs)
+    with pytest.raises(ValueError, match="TRex has no arm 'sample_pos'"):
+        _split_runs(arm)[split](sim)
+    with pytest.raises(ValueError, match="TRex has no arm 'sample_pos'"):
+        _split_runs(Arm(name="sample_pos"))[split](Simulation(TRex(), Workspace(tmp_path)))
     assert not any(tmp_path.iterdir())  # no run folder
 
 
-def test_a_run_from_the_sample_without_a_run_to_the_sample_raises_before_anything(tmp_path):
-    sim = Simulation(TRex(), Workspace(tmp_path))
-    with pytest.raises(FileNotFoundError, match="run_to_sample first"):
-        sim.run_from_sample()
+@pytest.mark.parametrize("split", range(3))
+def test_a_split_run_at_a_component_not_an_arm_raises_before_anything(tmp_path, split):
+    trex = TRex()
+    sim = Simulation(trex, Workspace(tmp_path))
+    with pytest.raises(TypeError, match="cuts the beam at an Arm, not at a Progress_bar"):
+        _split_runs(trex.origin)[split](sim)
+    assert not any(tmp_path.iterdir())  # no run folder
+
+
+def test_a_run_from_an_arm_without_a_run_to_the_arm_raises_before_anything(tmp_path):
+    trex = TRex()
+    sim = Simulation(trex, Workspace(tmp_path))
+    with pytest.raises(FileNotFoundError, match="run_to_arm first"):
+        sim.run_from_arm(trex.sample_pos)
     with pytest.raises(FileNotFoundError, match="no finished run 'missing'"):
-        sim.scan_from_sample("b_rot", [1], beam_run="missing")
+        sim.scan_from_arm(trex.sample_pos, "b_rot", [1], beam_run="missing")
     assert not any(tmp_path.iterdir())  # no run folder
+
+
+def test_a_run_from_an_arm_starts_at_the_arm_its_beam_was_cut_at(tmp_path, finished_run):
+    finished_run(tmp_path / "runs" / "beam", 1, RunType.RUN_TO_ARM, arm="arm_mc")
+    trex = TRex()
+    sim = Simulation(trex, Workspace(tmp_path))
+    with pytest.raises(ValueError, match="'beam' cut the beam at 'arm_mc', not at 'sample_pos'"):
+        sim.run_from_arm(trex.sample_pos, beam_run="beam")
+    with pytest.raises(ValueError, match="'beam' cut the beam at 'arm_mc', not at 'sample_pos'"):
+        sim.scan_from_arm(trex.sample_pos, "b_rot", [1], beam_run="beam")
+    assert [p.name for p in (tmp_path / "runs").iterdir()] == ["beam"]  # no run folder
 
 
 def test_the_beam_of_an_earlier_session_is_named_not_guessed(tmp_path, finished_run):
-    beam = finished_run(tmp_path / "runs" / "beam", 1, RunType.RUN_TO_SAMPLE)
-    finished_run(tmp_path / "runs" / "newer_beam", 2, RunType.RUN_TO_SAMPLE, instrument="other")
+    beam = finished_run(tmp_path / "runs" / "beam", 1, RunType.RUN_TO_ARM)
+    finished_run(tmp_path / "runs" / "newer_beam", 2, RunType.RUN_TO_ARM, instrument="other")
     sim = Simulation(TRex(), Workspace(tmp_path))
     assert sim.beam_run is None
     with pytest.raises(FileNotFoundError):
         sim.find_beam_run()  # none given, none of this simulation
     assert sim.find_beam_run("beam") == beam
-    sim.beam_run = "beam"  # as run_to_sample leaves it
+    sim.beam_run = "beam"  # as run_to_arm leaves it
     assert sim.find_beam_run() == beam
     assert sim.find_beam_run("newer_beam").name == "newer_beam"  # the one given comes first
 
 
-def test_only_a_run_to_the_sample_is_a_beam_run_and_it_is_not_replaced(tmp_path, finished_run):
-    finished_run(tmp_path / "runs" / "beam", 1, RunType.RUN_TO_SAMPLE)
+def test_only_a_run_to_an_arm_is_a_beam_run_and_it_is_not_replaced(tmp_path, finished_run):
+    finished_run(tmp_path / "runs" / "beam", 1, RunType.RUN_TO_ARM, arm="sample_pos")
     finished_run(tmp_path / "runs" / "scan", 2, RunType.SCAN)
-    sim = Simulation(TRex(), Workspace(tmp_path))
-    with pytest.raises(ValueError, match="'scan' is a scan run, not a run_to_sample"):
-        sim.run_from_sample(beam_run="scan")
+    trex = TRex()
+    sim = Simulation(trex, Workspace(tmp_path))
+    with pytest.raises(ValueError, match="'scan' is a scan run, not a run_to_arm"):
+        sim.run_from_arm(trex.sample_pos, beam_run="scan")
     with pytest.raises(ValueError, match="folder_name 'beam'"):
-        sim.run_from_sample("beam", beam_run="beam")
+        sim.run_from_arm(trex.sample_pos, "beam", beam_run="beam")
     assert (tmp_path / "runs" / "beam" / "run.json").is_file()  # still there
 
 
@@ -93,19 +121,19 @@ def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):
 def test_the_record_of_a_scan_has_its_variable_apart_from_the_other_parameters(tmp_path):
     sim = Simulation(TRex(), Workspace(tmp_path))
     run, _ = sim._prepare(
-        None, RunType.SCAN_FROM_SAMPLE, {"bender_in": 1}, variable="omega", values=[0.0, 1.0]
+        None, RunType.SCAN_FROM_ARM, {"bender_in": 1}, variable="omega", values=[0.0, 1.0]
     )
-    assert run.folder.name.endswith("_scan_omega_from_sample")
+    assert run.folder.name.endswith("_scan_omega_from_arm")
     assert (run.variable, run.values) == ("omega", [0.0, 1.0])
     assert run.variable_unit == "deg"  # as the instrument parameter has it
     assert "omega" not in run.instr_params and run.instr_params["bender_in"] == 1.0
     assert run.started.tzinfo is not None
 
 
-def test_the_record_of_a_run_from_the_sample_names_its_beam_run(tmp_path):
+def test_the_record_of_a_run_from_an_arm_names_its_beam_run_and_arm(tmp_path):
     sim = Simulation(TRex(), Workspace(tmp_path))
-    run, _ = sim._prepare("a", RunType.RUN_FROM_SAMPLE, {}, beam_run="to_sample")
-    assert run.beam_run == "to_sample" and run.ncount is None
+    run, _ = sim._prepare("a", RunType.RUN_FROM_ARM, {}, beam_run="to_sample", arm="sample_pos")
+    assert (run.beam_run, run.arm, run.ncount) == ("to_sample", "sample_pos", None)
 
 
 def test_a_run_mcstasscript_starts_itself_gets_its_settings_without_nexus(tmp_path):

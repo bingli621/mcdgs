@@ -36,7 +36,7 @@ resolution disks at 200 Hz and the whole band of 0.1 to 10 Å. It has the
 ## Two runs, split at the sample
 
 As on [CSPEC](../cspec/diffraction.md#two-runs-split-at-the-sample), `simulate` runs McStas in
-two parts, with `run_to_sample` and `run_from_sample` of
+two parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source. Its folder holds

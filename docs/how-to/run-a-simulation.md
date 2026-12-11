@@ -112,64 +112,68 @@ scan.variable, scan.values, scan.instr_params  # what it simulated
 
 ```python
 workspace.clean_runs(keep=5)  # all but the 5 newest
-workspace.clean_runs(keep=1, run_type=RunType.RUN_TO_SAMPLE)  # all but the newest beam
+workspace.clean_runs(keep=1, run_type=RunType.RUN_TO_ARM)  # all but the newest beam
 ```
 
-- Without a `run_type`, it never removes a `run_to_sample` run, whose beam file the
-  [split runs](#a-split-run-at-the-sample) start from.
+- Without a `run_type`, it never removes a `run_to_arm` run, whose beam file the
+  [split runs](#a-split-run-at-an-arm) start from.
 - With a `run_type`, it removes only runs of that type.
 - It never removes a folder without a `run.json`.
 
 The build folders only hold what every run makes anew, so `simulation.workspace.clean_builds()`
 removes them all.
 
-## A split run at the sample
+## A split run at an arm
 
 Simulating the primary spectrometer is the expensive part. A split run does it once, dumps the beam
-at the component `sample_pos` to an MCPL file, and starts every later run from there. The
-instrument needs a component named `sample_pos`, and a detector after it for the second part, as
-T-Rex has. For a scan from the sample, one of the monitors after `sample_pos` must be a
-histogram, as `sample_monitor` of T-Rex is: see [A scan](#a-scan).
+at an `Arm` of the instrument to an MCPL file, and starts every later run from there. Each part
+takes the arm as its first argument, usually the instrument's `sample_pos`, and the instrument
+needs a detector after it for the second part, as T-Rex has. For a scan from the arm, one of the
+monitors after it must be a histogram, as `sample_monitor` of T-Rex is: see [A scan](#a-scan).
 
 ```python
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.samples import aluminum
 
-simulation = Simulation(TRex(sample=aluminum()))
-to_sample = simulation.run_to_sample("to_sample", ncount=1e8)  # once, with many neutrons
+trex = TRex(sample=aluminum())
+simulation = Simulation(trex)
+to_sample = simulation.run_to_arm(trex.sample_pos, "to_sample", ncount=1e8)  # once, many neutrons
 to_sample.beam_file  # beam.mcpl.gz, in its run folder
 
-simulation.run_from_sample()  # part 2, from the beam of the run above
-simulation.scan_from_sample("omega", [0, 10, 20])  # part 2, per goniometer angle
+simulation.run_from_arm(trex.sample_pos)  # part 2, from the beam of the run above
+simulation.scan_from_arm(trex.sample_pos, "omega", [0, 10, 20])  # part 2, per goniometer angle
 ```
 
-A later session names the run to the sample whose beam it starts from, which must be in the same
+A later session names the run to the arm whose beam it starts from, which must be in the same
 workspace:
 
 ```python
-simulation = Simulation(TRex(sample=aluminum()))
-simulation.scan_from_sample("omega", [0, 10, 20], beam_run="to_sample")
+trex = TRex(sample=aluminum())
+simulation = Simulation(trex)
+simulation.scan_from_arm(trex.sample_pos, "omega", [0, 10, 20], beam_run="to_sample")
 ```
+
+The record of the run to the arm names the arm, and part 2 must start at that same arm.
 
 The beam of an earlier session is never picked by itself: the newest one in the workspace may be
 that of another instrument. The number of neutrons in part 2 is the number in the file.
 
-Part 2 has no incident monitor of its own. Its record names the run to the sample it started from,
+Part 2 has no incident monitor of its own. Its record names the run to the arm it started from,
 and `monitor_file` gives the file of that run:
 
 ```python
 from mcdgs.mcstas import monitor_file
 
-scan = workspace.latest_run(RunType.SCAN_FROM_SAMPLE)
+scan = workspace.latest_run(RunType.SCAN_FROM_ARM)
 scan.beam_run  # "to_sample"
 monitor_file(scan)  # the mccode.h5 of "to_sample"
 ```
 
-- Make a new beam file after changing a component up to `sample_pos`, or an instrument parameter
-  they use.
-- Removing a run to the sample leaves the runs from it without their monitor.
-- Part 2 runs in the frame of `sample_pos`, so anything after it must be placed `relative` to it,
-  not in the lab frame.
+- Make a new beam file after changing a component up to the arm, or an instrument parameter they
+  use.
+- Removing a run to the arm leaves the runs from it without their monitor.
+- Part 2 runs in the frame of the arm, so anything after it must be placed `relative` to it, not in
+  the lab frame.
 
 T-Rex places its `beamstop` and `banana_detector` `relative` to `sample_pos`. Its
 `beamstop_monitor` comes before `sample_pos`, so it is counted in part 1, not part 2.

@@ -28,7 +28,7 @@ choppers let through.
 ## Two runs, split at the sample
 
 The guides and choppers take nearly all the time of a run, and they do not depend on the sample.
-So `simulate` runs McStas in two parts, with `run_to_sample` and `run_from_sample` of
+So `simulate` runs McStas in two parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
 1. **From the source to `sample_pos`**, here with 1e9 rays: about a minute and a half on

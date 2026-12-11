@@ -36,7 +36,7 @@ other reflections of it onto the Ewald spheres of the sub-pulses.
 
 ## The scan
 
-`simulate` runs only the part from `sample_pos` to the banana, with `scan_from_sample` of
+`simulate` runs only the part from `sample_pos` to the banana, with `scan_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle
 starts from the beam file of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), the 8,108,060

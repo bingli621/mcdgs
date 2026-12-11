@@ -119,8 +119,11 @@ def simulate(omegas: np.ndarray = OMEGAS, beam_run: str = plane.TO_SAMPLE, seed:
         The scan folder, ``SCAN`` in the runs folder of :meth:`.Workspace.find`, with one entry
         per angle.
     """
-    sim = Simulation(define_instrument())
-    scan = sim.scan_from_sample("omega", omegas, folder_name=SCAN, beam_run=beam_run, seed=seed)
+    instrument = define_instrument()
+    sim = Simulation(instrument)
+    scan = sim.scan_from_arm(
+        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam_run, seed=seed
+    )
     return scan.folder
 
 

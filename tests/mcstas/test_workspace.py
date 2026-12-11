@@ -5,7 +5,7 @@ import pytest
 
 from mcdgs.mcstas import RunType, Workspace
 
-TO_SAMPLE, FROM_SAMPLE = RunType.RUN_TO_SAMPLE, RunType.SCAN_FROM_SAMPLE
+TO_ARM, FROM_ARM = RunType.RUN_TO_ARM, RunType.SCAN_FROM_ARM
 
 
 def test_the_root_is_the_one_given(tmp_path, monkeypatch):
@@ -103,20 +103,20 @@ def test_the_latest_run_is_the_newest_of_its_type_and_instrument(tmp_path, finis
     finished_run(workspace.run_folder("a"), 1, RunType.SCAN)
     scan = finished_run(workspace.run_folder("b"), 2, RunType.SCAN)
     other = finished_run(workspace.run_folder("c"), 3, RunType.SCAN, instrument="trex_extraction")
-    beam = finished_run(workspace.run_folder("d"), 4, TO_SAMPLE)
+    beam = finished_run(workspace.run_folder("d"), 4, TO_ARM)
     assert workspace.latest_run() == beam
     assert workspace.latest_run(RunType.SCAN) == other
     assert workspace.latest_run(RunType.SCAN, "TRex") == scan
     assert workspace.latest_run(instrument="trex_extraction") == other
-    with pytest.raises(FileNotFoundError, match="type scan_from_sample and instrument TRex"):
-        workspace.latest_run(FROM_SAMPLE, "TRex")
+    with pytest.raises(FileNotFoundError, match="type scan_from_arm and instrument TRex"):
+        workspace.latest_run(FROM_ARM, "TRex")
     with pytest.raises(FileNotFoundError, match="no finished run in"):
         Workspace(tmp_path / "missing").latest_run()
 
 
 def test_clean_keeps_the_newest_runs_the_beam_and_unfinished_folders(tmp_path, finished_run):
     workspace = Workspace(tmp_path)
-    beam = finished_run(workspace.run_folder("a_beam"), 1, TO_SAMPLE)
+    beam = finished_run(workspace.run_folder("a_beam"), 1, TO_ARM)
     runs = [finished_run(workspace.run_folder(f"run{n}"), 10 + n).folder for n in range(4)]
     unfinished = workspace.run_folder("unfinished")
     unfinished.mkdir()
@@ -126,9 +126,9 @@ def test_clean_keeps_the_newest_runs_the_beam_and_unfinished_folders(tmp_path, f
     assert sorted(workspace.runs_folder.iterdir()) == [beam.folder, *runs[2:], unfinished]
 
 
-def test_clean_without_a_type_never_removes_a_run_to_the_sample(tmp_path, finished_run):
+def test_clean_without_a_type_never_removes_a_run_to_an_arm(tmp_path, finished_run):
     workspace = Workspace(tmp_path)
-    beams = [finished_run(workspace.run_folder(f"beam{n}"), n, TO_SAMPLE).folder for n in range(3)]
+    beams = [finished_run(workspace.run_folder(f"beam{n}"), n, TO_ARM).folder for n in range(3)]
     scans = [
         finished_run(workspace.run_folder(f"scan{n}"), 10 + n, RunType.SCAN).folder
         for n in range(2)
@@ -139,12 +139,12 @@ def test_clean_without_a_type_never_removes_a_run_to_the_sample(tmp_path, finish
 
 def test_clean_of_a_type_removes_only_the_older_runs_of_that_type(tmp_path, finished_run):
     workspace = Workspace(tmp_path)
-    beams = [finished_run(workspace.run_folder(f"beam{n}"), n, TO_SAMPLE).folder for n in range(3)]
+    beams = [finished_run(workspace.run_folder(f"beam{n}"), n, TO_ARM).folder for n in range(3)]
     scans = [
         finished_run(workspace.run_folder(f"scan{n}"), 10 + n, RunType.SCAN).folder
         for n in range(3)
     ]
-    assert workspace.clean_runs(keep=1, run_type=TO_SAMPLE) == beams[1::-1]
+    assert workspace.clean_runs(keep=1, run_type=TO_ARM) == beams[1::-1]
     assert sorted(workspace.runs_folder.iterdir()) == [beams[2], *scans]
     assert workspace.clean_runs(keep=2, run_type=RunType.SCAN) == scans[:1]
     assert workspace.clean_runs(keep=5, run_type=RunType.RUN) == []

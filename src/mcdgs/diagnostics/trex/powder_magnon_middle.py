@@ -200,9 +200,12 @@ def simulate(
     folders = {}
     for mode in modes:
         to_name, from_name = run_names(mode)
-        sim = Simulation(define_instrument(mode))
-        to_sample = sim.run_to_sample(folder_name=to_name, ncount=ncount, seed=seed)
-        from_sample = sim.run_from_sample(folder_name=from_name, seed=seed + 1)
+        instrument = define_instrument(mode)
+        sim = Simulation(instrument)
+        to_sample = sim.run_to_arm(
+            instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
+        )
+        from_sample = sim.run_from_arm(instrument.sample_pos, folder_name=from_name, seed=seed + 1)
         folders[mode] = (to_sample.folder, from_sample.folder)
     return folders
 

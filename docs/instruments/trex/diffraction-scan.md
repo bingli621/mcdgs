@@ -25,7 +25,7 @@ it onto the Ewald spheres of the sub-pulses.
 
 ## The scan
 
-`simulate` runs only the part from `sample_pos` to the detector, with `scan_from_sample` of
+`simulate` runs only the part from `sample_pos` to the detector, with `scan_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle
 starts from the beam file of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), the
 6,629,716 neutrons at `sample_pos` from 1e9 rays of the masked source: the beam before the

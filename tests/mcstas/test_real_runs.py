@@ -127,12 +127,14 @@ def test_a_split_run_gives_the_intensity_and_geometry_of_a_direct_run(sim):
     direct_run = sim.scan("width", [0.1], ncount=1e5, seed=1, n_jobs=1)
     direct = read_pixels(direct_run.folder, "detector", "source", "sample_pos")[0][1]
 
-    to_sample = sim.run_to_sample(ncount=1e5, mpi=None)
+    arm = sim.instrument.sample_pos
+    to_sample = sim.run_to_arm(arm, ncount=1e5, mpi=None)
     assert to_sample.beam_file.is_file() and sim.beam_run == to_sample.name
-    assert to_sample.run_type is RunType.RUN_TO_SAMPLE and Run.load(to_sample.folder) == to_sample
-    from_sample = sim.run_from_sample(seed=2, mpi=None)
+    assert to_sample.run_type is RunType.RUN_TO_ARM and Run.load(to_sample.folder) == to_sample
+    assert to_sample.arm == "sample_pos"
+    from_sample = sim.run_from_arm(arm, seed=2, mpi=None)
     assert Run.load(from_sample.folder) == from_sample
-    assert from_sample.run_type is RunType.RUN_FROM_SAMPLE
+    assert from_sample.run_type is RunType.RUN_FROM_ARM
     assert from_sample.beam_run == to_sample.name and from_sample.ncount is None
     split = read_pixels(from_sample.folder, "detector", "source", "sample_pos", [0, 0, 1])[0][1]
 
@@ -143,16 +145,16 @@ def test_a_split_run_gives_the_intensity_and_geometry_of_a_direct_run(sim):
     assert np.allclose(pixel[:, 2], DETECTOR_AT)
 
     # an instrument parameter given to the part from the sample reaches McStas
-    narrow = sim.run_from_sample(seed=2, mpi=None, width=0.05)
+    narrow = sim.run_from_arm(arm, seed=2, mpi=None, width=0.05)
     assert narrow.instr_params == {"width": 0.05}
     pixels = read_pixels(narrow.folder, "detector", "source", "sample_pos", [0, 0, 1])[0][1]
     assert pixels.sum().value < 0.75 * split.sum().value
 
-    scan = sim.scan_from_sample("width", [0.1, 0.05], seed=3, n_jobs=2)
+    scan = sim.scan_from_arm(arm, "width", [0.1, 0.05], seed=3, n_jobs=2)
     points = read_pixels(scan.folder, "detector", "source", "sample_pos", [0, 0, 1])
     assert [params["width"] for params, _ in points] == [0.1, 0.05]
     assert points[1][1].sum().value < points[0][1].sum().value
-    assert (scan.run_type, scan.values) == (RunType.SCAN_FROM_SAMPLE, [0.1, 0.05])
+    assert (scan.run_type, scan.values) == (RunType.SCAN_FROM_ARM, [0.1, 0.05])
     assert scan.beam_run == to_sample.name
 
 
@@ -225,8 +227,8 @@ def test_a_split_run_compiles_with_the_masked_source(tmp_path):
         Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05, choppers=[disk]
     )
     sim = Simulation(small, Workspace(tmp_path))
-    assert sim.run_to_sample(ncount=1e4, mpi=None).beam_file.is_file()
-    assert sim.run_from_sample(seed=2, mpi=None).data_file.is_file()
+    assert sim.run_to_arm(small.sample_pos, ncount=1e4, mpi=None).beam_file.is_file()
+    assert sim.run_from_arm(small.sample_pos, seed=2, mpi=None).data_file.is_file()
 
 
 @pytest.mark.parametrize("mode", ["FF", "RR"])

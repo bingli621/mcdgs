@@ -6,7 +6,7 @@ import pytest
 
 from mcdgs.mcstas import Run, RunType, monitor_file, recorded_instr_params
 
-TO_SAMPLE, FROM_SAMPLE = RunType.RUN_TO_SAMPLE, RunType.SCAN_FROM_SAMPLE
+TO_ARM, FROM_ARM = RunType.RUN_TO_ARM, RunType.SCAN_FROM_ARM
 
 STARTED = datetime(2026, 11, 14, 10, 15, tzinfo=timezone(timedelta(hours=1)))
 
@@ -15,7 +15,7 @@ def _scan(folder):
     return Run(
         folder=folder,
         instrument="trex_la2ni7_scan",
-        run_type=RunType.SCAN_FROM_SAMPLE,
+        run_type=RunType.SCAN_FROM_ARM,
         started=STARTED,
         instr_params={"lambda0": 2.5, "bender_in": 1, "beam": "beam.mcpl"},
         finished=STARTED + timedelta(minutes=90),
@@ -23,6 +23,7 @@ def _scan(folder):
         variable="omega",
         values=[0.0, 1.0, 2.0],
         beam_run="trex_to_sample",
+        arm="sample_pos",
     )
 
 
@@ -32,9 +33,9 @@ def test_a_run_type_is_the_name_of_the_method_that_made_the_run():
         "diagnose",
         "analysis",
         "scan",
-        "run_to_sample",
-        "run_from_sample",
-        "scan_from_sample",
+        "run_to_arm",
+        "run_from_arm",
+        "scan_from_arm",
     ]
 
 
@@ -93,8 +94,8 @@ def test_the_folder_is_not_in_the_record_so_a_run_can_be_moved(tmp_path):
     assert moved.data_file == new / "mccode.h5"
 
 
-def test_only_a_run_to_the_sample_has_a_beam_file(tmp_path):
-    to_sample = Run(tmp_path, "TRex", RunType.RUN_TO_SAMPLE, STARTED, {}, ncount=1e8)
+def test_only_a_run_to_an_arm_has_a_beam_file(tmp_path):
+    to_sample = Run(tmp_path, "TRex", RunType.RUN_TO_ARM, STARTED, {}, ncount=1e8)
     assert to_sample.beam_file == tmp_path / "beam.mcpl.gz"
     assert _scan(tmp_path).beam_file is None
 
@@ -104,19 +105,19 @@ def test_a_folder_without_a_record_is_not_a_run(tmp_path):
         Run.load(tmp_path)
 
 
-def test_a_run_from_the_sample_is_normalized_by_the_run_its_beam_is_from(tmp_path, finished_run):
-    beam = finished_run(tmp_path / "beam", 1, TO_SAMPLE)
-    finished_run(tmp_path / "newer_beam", 2, TO_SAMPLE)  # not the one it started from
-    scan = finished_run(tmp_path / "scan", 3, FROM_SAMPLE, beam_run="beam")
+def test_a_run_from_an_arm_is_normalized_by_the_run_its_beam_is_from(tmp_path, finished_run):
+    beam = finished_run(tmp_path / "beam", 1, TO_ARM)
+    finished_run(tmp_path / "newer_beam", 2, TO_ARM)  # not the one it started from
+    scan = finished_run(tmp_path / "scan", 3, FROM_ARM, beam_run="beam")
     assert monitor_file(scan) == beam.folder / "mccode.h5"
     assert monitor_file(beam) == beam.folder / "mccode.h5"  # its own monitor
 
 
-def test_a_run_from_the_sample_without_its_beam_run_raises(tmp_path, finished_run):
-    with pytest.raises(FileNotFoundError, match="no record of the run to the sample"):
-        monitor_file(finished_run(tmp_path / "unknown", 1, FROM_SAMPLE))
+def test_a_run_from_an_arm_without_its_beam_run_raises(tmp_path, finished_run):
+    with pytest.raises(FileNotFoundError, match="no record of the run to the arm"):
+        monitor_file(finished_run(tmp_path / "unknown", 1, FROM_ARM))
     with pytest.raises(FileNotFoundError):
-        monitor_file(finished_run(tmp_path / "removed", 2, FROM_SAMPLE, beam_run="gone"))
+        monitor_file(finished_run(tmp_path / "removed", 2, FROM_ARM, beam_run="gone"))
 
 
 def test_a_numpy_number_is_recorded_as_a_float():

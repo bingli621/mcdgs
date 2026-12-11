@@ -51,7 +51,7 @@ as the bottom of the detector lies below it.
 ## Two runs, split at the sample
 
 As on [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), `simulate` runs McStas in
-each mode in two parts, with `run_to_sample` and `run_from_sample` of
+each mode in two parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
 1. **From the source to `sample_pos`**, with 1e9 rays: about 1.1 minutes on 18 cores.

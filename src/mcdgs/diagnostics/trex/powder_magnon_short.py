@@ -183,12 +183,17 @@ def simulate(
     folders = {}
     for mode in modes:
         to_name, from_name = run_names(mode)
-        sim = Simulation(define_instrument(mode))
+        instrument = define_instrument(mode)
+        sim = Simulation(instrument)
         if beam:
-            to_folder = sim.run_to_sample(folder_name=to_name, ncount=ncount, seed=seed).folder
+            to_folder = sim.run_to_arm(
+                instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
+            ).folder
         else:
             to_folder = Workspace.find().run_folder(to_name)
-        from_sample = sim.run_from_sample(folder_name=from_name, beam_run=to_name, seed=seed + 1)
+        from_sample = sim.run_from_arm(
+            instrument.sample_pos, folder_name=from_name, beam_run=to_name, seed=seed + 1
+        )
         folders[mode] = (Path(to_folder), from_sample.folder)
     return folders
 

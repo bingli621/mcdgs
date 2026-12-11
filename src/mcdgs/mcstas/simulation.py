@@ -5,9 +5,9 @@ write into. It offers:
 
 - ``run``: one run, source -> detector;
 - ``scan``: one run per value of an instrument parameter, source -> detector, in parallel;
-- ``run_to_sample``: source -> ``sample_pos`` once, the beam dumped into an MCPL beam file;
-- ``run_from_sample``: one run from that beam file, ``sample_pos`` -> detector;
-- ``scan_from_sample``: one run per value from that beam file, in parallel.
+- ``run_to_arm``: source -> an :class:`.Arm` once, the beam dumped into an MCPL beam file;
+- ``run_from_arm``: one run from that beam file, the arm -> detector;
+- ``scan_from_arm``: one run per value from that beam file, in parallel.
 
 McStasScript builds the instrument (``set_parameters``, ``run_to``, ``run_from``) and writes its
 ``.instr``; mcrun compiles and runs it (:mod:`.mcstas.mcrun`). A scan is mcrun's own list scan,
@@ -33,6 +33,7 @@ from mcstasscript.interface.instr import McStas_instr
 from numpy.typing import ArrayLike
 
 from mcdgs.core import Instrument
+from mcdgs.core.components import Arm
 from mcdgs.mcstas.builder import build_mcstas
 from mcdgs.mcstas.mcrun import (
     check_scan,
@@ -43,8 +44,6 @@ from mcdgs.mcstas.mcrun import (
 )
 from mcdgs.mcstas.runs import BEAM_FILE, Run, RunType, recorded_instr_params
 from mcdgs.mcstas.workspace import Workspace
-
-SAMPLE_POS = "sample_pos"  # the component a split run cuts the beam at
 
 
 class Simulation:
@@ -65,15 +64,15 @@ class Simulation:
     Attributes
     ----------
     beam_run:
-        The name of the last :meth:`run_to_sample` of this simulation, whose beam the runs from
-        the sample start from unless they name another. ``None`` before the first one: a beam
-        of an earlier session is never guessed, it is named.
+        The name of the last :meth:`run_to_arm` of this simulation, whose beam the runs from
+        the arm start from unless they name another. ``None`` before the first one: a beam of
+        an earlier session is never guessed, it is named.
 
     Notes
     -----
     Each run writes into a new folder of the runs folder, named by its start time and type:
-    ``<time>_run``, ``<time>_scan_<variable>``, ``<time>_run_to_sample``,
-    ``<time>_run_from_sample`` and ``<time>_scan_<variable>_from_sample``, with ``<time>`` e.g.
+    ``<time>_run``, ``<time>_scan_<variable>``, ``<time>_run_to_arm``,
+    ``<time>_run_from_arm`` and ``<time>_scan_<variable>_from_arm``, with ``<time>`` e.g.
     ``20261022-143005``. A ``folder_name`` names the folder instead, and it is then replaced on
     every run. :meth:`.Workspace.list_runs` and :meth:`.Workspace.latest_run` find finished
     runs, and :meth:`.Workspace.clean_runs` removes older ones.
@@ -81,10 +80,10 @@ class Simulation:
     The ``instr_params`` of a run are its instrument parameters by McStas name
     (``Instrument.instr_params``). Those not given keep the instrument's values.
 
-    A split run (:meth:`run_to_sample`, ...) needs a component named ``sample_pos``. Its second
-    part puts ``sample_pos`` at the origin, unrotated, and the beam file holds the neutrons in the
-    frame of ``sample_pos``. So the frame of that part is the frame of ``sample_pos``, and a
-    component after it must be placed ``relative`` to it, not in the lab frame.
+    A split run (:meth:`run_to_arm`, ...) cuts the beam at an :class:`.Arm` of the instrument,
+    e.g. its ``sample_pos``. Its second part puts the arm at the origin, unrotated, and the beam
+    file holds the neutrons in the frame of the arm. So the frame of that part is the frame of the
+    arm, and a component after it must be placed ``relative`` to it, not in the lab frame.
     """
 
     def __init__(self, instrument: Instrument, workspace: Workspace | None = None) -> None:
@@ -103,6 +102,7 @@ class Simulation:
         variable: str | None = None,
         values: list[float] | None = None,
         beam_run: str | None = None,
+        arm: str | None = None,
     ) -> tuple[Run, McStas_instr]:
         """Pick the run folder, build the instrument and make the record of the run.
 
@@ -122,13 +122,15 @@ class Simulation:
             ``variable``. They are recorded and set. If ``None``, none: all keep the
             instrument's values.
         ncount:
-            Number of neutrons, recorded. If ``None``, as from the sample, it is not.
+            Number of neutrons, recorded. If ``None``, as from an arm, it is not.
         seed:
             Random seed, recorded. If ``None``, McStas picks one.
         variable, values:
             The instrument parameter of a scan and its values. Its unit is recorded with them.
         beam_run:
-            The name of the run to the sample a run from the sample starts from.
+            The name of the run to an arm a run from an arm starts from.
+        arm:
+            The name of the arm a run to an arm cuts the beam at, or a run from an arm starts at.
 
         Returns
         -------
@@ -162,26 +164,29 @@ class Simulation:
             values=values,
             variable_unit=None if variable is None else units[variable],
             beam_run=beam_run,
+            arm=arm,
         )
         return run, inst
 
-    def _prepare_from_sample(
+    def _prepare_from_arm(
         self,
+        arm: Arm,
         folder_name: str | None,
         run_type: RunType,
         instr_params: Mapping[str, float],
         beam_run: str | None,
         **prepare: Any,
     ) -> tuple[Run, McStas_instr]:
-        """Prepare a run from the sample: as :meth:`_prepare`, cut to start from a beam file.
+        """Prepare a run from an arm: as :meth:`_prepare`, cut to start from a beam file.
 
         Parameters
         ----------
+        arm:
+            The arm of the instrument to start at: the one the beam was cut at.
         folder_name, run_type, instr_params:
             As in :meth:`_prepare`.
         beam_run:
-            Name of the run to the sample whose beam to start from. If ``None``,
-            :attr:`beam_run`.
+            Name of the run to the arm whose beam to start from. If ``None``, :attr:`beam_run`.
         **prepare:
             The other keywords of :meth:`_prepare`.
 
@@ -189,22 +194,27 @@ class Simulation:
         -------
         :
             The record of the run, not saved yet, and the McStasScript instrument starting at
-            ``sample_pos`` from the beam file.
+            ``arm`` from the beam file.
 
         Raises
         ------
+        TypeError
+            If ``arm`` is not an :class:`.Arm`, before anything runs.
         ValueError
-            If the instrument has no ``sample_pos``, before anything runs.
+            If ``arm`` is not an arm of the instrument, or the beam was cut at another arm,
+            before anything runs.
         FileNotFoundError
-            If there is no run to the sample to start from, before anything runs.
+            If there is no run to the arm to start from, before anything runs.
         """
-        self._check_sample_pos()  # before anything
+        name = self._check_arm(arm)  # before anything
         beam = self.find_beam_run(beam_run, folder_name)
+        if beam.arm != name:
+            raise ValueError(f"{beam.name!r} cut the beam at {beam.arm!r}, not at {name!r}")
         run, inst = self._prepare(
-            folder_name, run_type, instr_params, beam_run=beam.name, **prepare
+            folder_name, run_type, instr_params, beam_run=beam.name, arm=name, **prepare
         )
         # in C quotes, and absolute, because mcrun runs in the build folder
-        inst.run_from(SAMPLE_POS, filename=f'"{(beam.folder / BEAM_FILE).resolve()}"')
+        inst.run_from(name, filename=f'"{(beam.folder / BEAM_FILE).resolve()}"')
         return run, inst
 
     @staticmethod
@@ -295,33 +305,48 @@ class Simulation:
             check_scan(run.folder, run.variable, run.values)
         return run.finish()
 
-    def _check_sample_pos(self) -> None:
-        """Check that the instrument has the component a split run cuts the beam at.
-
-        Raises
-        ------
-        ValueError
-            If the instrument has no ``sample_pos`` component.
-        """
-        if SAMPLE_POS not in self.instrument.components:
-            raise ValueError(f"{self.instrument.name} has no {SAMPLE_POS} component to split at")
-
-    def find_beam_run(self, beam_run: str | None = None, folder_name: str | None = None) -> Run:
-        """Return the run to the sample that a run from the sample starts from.
+    def _check_arm(self, arm: Arm) -> str:
+        """Check that a split run can cut the beam at an arm: one of the instrument's own.
 
         Parameters
         ----------
-        beam_run:
-            The name of the run to the sample, in the runs folder of the workspace. If
-            ``None``, :attr:`beam_run`.
-        folder_name:
-            The folder name of the run from the sample, which must not be that of the run to
-            the sample: the run would remove the beam it starts from.
+        arm:
+            The arm to cut the beam at.
 
         Returns
         -------
         :
-            The run to the sample.
+            The name of the arm in the instrument.
+
+        Raises
+        ------
+        TypeError
+            If ``arm`` is not an :class:`.Arm`.
+        ValueError
+            If ``arm`` is not a component of the instrument.
+        """
+        if not isinstance(arm, Arm):
+            raise TypeError(f"a split run cuts the beam at an Arm, not at a {type(arm).__name__}")
+        if arm.name is None or self.instrument.components.get(arm.name) is not arm:
+            raise ValueError(f"{self.instrument.name} has no arm {arm.name!r} to split at")
+        return arm.name
+
+    def find_beam_run(self, beam_run: str | None = None, folder_name: str | None = None) -> Run:
+        """Return the run to an arm that a run from the arm starts from.
+
+        Parameters
+        ----------
+        beam_run:
+            The name of the run to the arm, in the runs folder of the workspace. If ``None``,
+            :attr:`beam_run`.
+        folder_name:
+            The folder name of the run from the arm, which must not be that of the run to the
+            arm: the run would remove the beam it starts from.
+
+        Returns
+        -------
+        :
+            The run to the arm.
 
         Raises
         ------
@@ -329,12 +354,12 @@ class Simulation:
             If both ``beam_run`` and :attr:`beam_run` are ``None``, or the run is not a
             finished run of the workspace.
         ValueError
-            If the run is not a ``run_to_sample``, or ``folder_name`` is its name.
+            If the run is not a ``run_to_arm``, or ``folder_name`` is its name.
         """
         beam_run = beam_run or self.beam_run
         if beam_run is None:
             raise FileNotFoundError(
-                "no run to the sample: run run_to_sample first, or name an earlier one as beam_run"
+                "no run to an arm: run run_to_arm first, or name an earlier one as beam_run"
             )
         try:
             run = Run.load(self.workspace.run_folder(beam_run))
@@ -342,10 +367,10 @@ class Simulation:
             raise FileNotFoundError(
                 f"no finished run {beam_run!r} in {self.workspace.runs_folder}"
             ) from None
-        if run.run_type is not RunType.RUN_TO_SAMPLE:
-            raise ValueError(f"{beam_run!r} is a {run.run_type} run, not a run_to_sample")
+        if run.run_type is not RunType.RUN_TO_ARM:
+            raise ValueError(f"{beam_run!r} is a {run.run_type} run, not a run_to_arm")
         if folder_name == beam_run:
-            raise ValueError(f"folder_name {folder_name!r} is the run to the sample it starts from")
+            raise ValueError(f"folder_name {folder_name!r} is the run to the arm it starts from")
         return run
 
     def get_scan_points(
@@ -476,26 +501,30 @@ class Simulation:
         # no MPI: the values run in parallel instead
         return self._run_mcrun(run, inst, custom_flags=custom_flags, n_jobs=n_jobs)
 
-    def run_to_sample(
+    def run_to_arm(
         self,
+        arm: Arm,
         folder_name: str | None = None,
         ncount: float = 1e8,
         seed: int | None = None,
         mpi: int | str | None = "auto",
         **instr_params: float,
     ) -> Run:
-        """Simulate source -> ``sample_pos`` and dump the beam to an MCPL file.
+        """Simulate source -> ``arm`` and dump the beam to an MCPL file.
 
         This is part 1 of a split run: run it once, with a large ``ncount``. The run folder also
         holds a ``mccode.h5`` with the incident monitor.
 
-        The beam file only fits instruments with the same components up to ``sample_pos``, and the
-        same instrument parameters they use. Make a new one after changing any of them.
+        The beam file only fits instruments with the same components up to ``arm``, and the same
+        instrument parameters they use. Make a new one after changing any of them.
 
         Parameters
         ----------
+        arm:
+            The arm of the instrument to cut the beam at, e.g. ``instrument.sample_pos``. The
+            beam is dumped in its frame.
         folder_name:
-            Run folder name. If ``None``, ``<time>_run_to_sample``.
+            Run folder name. If ``None``, ``<time>_run_to_arm``.
         ncount:
             Number of neutrons.
         seed:
@@ -513,15 +542,17 @@ class Simulation:
 
         Raises
         ------
+        TypeError
+            If ``arm`` is not an :class:`.Arm`, before anything runs.
         ValueError
-            If the instrument has no ``sample_pos``, before anything runs.
+            If ``arm`` is not an arm of the instrument, before anything runs.
         """
-        self._check_sample_pos()  # before anything
+        name = self._check_arm(arm)  # before anything
         run, inst = self._prepare(
-            folder_name, RunType.RUN_TO_SAMPLE, instr_params, ncount=ncount, seed=seed
+            folder_name, RunType.RUN_TO_ARM, instr_params, ncount=ncount, seed=seed, arm=name
         )
         inst.run_to(
-            SAMPLE_POS,
+            name,
             run_name="beam",
             comment=f"{ncount:g} neutrons",
             filename='"beam.mcpl"',
@@ -533,25 +564,28 @@ class Simulation:
         self.beam_run = run.name
         return run
 
-    def run_from_sample(
+    def run_from_arm(
         self,
+        arm: Arm,
         folder_name: str | None = None,
         beam_run: str | None = None,
         seed: int | None = None,
         mpi: int | str | None = "auto",
         **instr_params: float,
     ) -> Run:
-        """Simulate ``sample_pos`` -> sample -> detector once, from a beam file.
+        """Simulate ``arm`` -> detector once, from a beam file.
 
         This is part 2 of a split run, and may run any time later, even in another session. The
         number of neutrons is the number in the beam file.
 
         Parameters
         ----------
+        arm:
+            The arm of the instrument to start at: the one :meth:`run_to_arm` cut the beam at.
         folder_name:
-            Run folder name. If ``None``, ``<time>_run_from_sample``.
+            Run folder name. If ``None``, ``<time>_run_from_arm``.
         beam_run:
-            Name of the run to the sample whose beam to start from, in the runs folder of the
+            Name of the run to the arm whose beam to start from, in the runs folder of the
             workspace. If ``None``, :attr:`beam_run`, the last one of this simulation.
         seed:
             Random seed. If ``None``, McStas picks one.
@@ -568,18 +602,22 @@ class Simulation:
 
         Raises
         ------
+        TypeError
+            If ``arm`` is not an :class:`.Arm`, before anything runs.
         ValueError
-            If the instrument has no ``sample_pos``, before anything runs.
+            If ``arm`` is not an arm of the instrument, or the beam was cut at another arm,
+            before anything runs.
         FileNotFoundError
-            If there is no run to the sample to start from, before anything runs.
+            If there is no run to the arm to start from, before anything runs.
         """
-        run, inst = self._prepare_from_sample(
-            folder_name, RunType.RUN_FROM_SAMPLE, instr_params, beam_run, seed=seed
+        run, inst = self._prepare_from_arm(
+            arm, folder_name, RunType.RUN_FROM_ARM, instr_params, beam_run, seed=seed
         )
         return self._run_mcrun(run, inst, mpi)
 
-    def scan_from_sample(
+    def scan_from_arm(
         self,
+        arm: Arm,
         variable: str,
         values: ArrayLike,
         folder_name: str | None = None,
@@ -588,23 +626,25 @@ class Simulation:
         seed: int | None = None,
         **instr_params: float,
     ) -> Run:
-        """Simulate ``sample_pos`` -> detector from a beam file, for every value of a parameter.
+        """Simulate ``arm`` -> detector from a beam file, for every value of a parameter.
 
         This is part 2 of a split run, for a scan. It is mcrun's own list scan: the values run in
         parallel, without MPI, all starting from the same beam file. mcrun counts a value only if
-        the instrument has a histogram monitor after ``sample_pos``, which prints its
-        ``Detector:`` line: with event lists alone, it skips every value.
+        the instrument has a histogram monitor after ``arm``, which prints its ``Detector:``
+        line: with event lists alone, it skips every value.
 
         Parameters
         ----------
+        arm:
+            The arm of the instrument to start at: the one :meth:`run_to_arm` cut the beam at.
         variable:
             Instrument parameter to scan, e.g. ``"b_rot"``.
         values:
             Values of ``variable``, e.g. ``np.linspace(-0.5, -0.3, 11)``.
         folder_name:
-            Run folder name. If ``None``, ``<time>_scan_<variable>_from_sample``.
+            Run folder name. If ``None``, ``<time>_scan_<variable>_from_arm``.
         beam_run:
-            Name of the run to the sample whose beam to start from, in the runs folder of the
+            Name of the run to the arm whose beam to start from, in the runs folder of the
             workspace. If ``None``, :attr:`beam_run`, the last one of this simulation.
         n_jobs:
             Number of values run at a time. If ``None``, the number of cores less one.
@@ -624,17 +664,21 @@ class Simulation:
         ------
         KeyError
             If a name is not an instrument parameter, before anything runs.
+        TypeError
+            If ``arm`` is not an :class:`.Arm`, before anything runs.
         ValueError
-            If the instrument has no ``sample_pos``, before anything runs.
+            If ``arm`` is not an arm of the instrument, or the beam was cut at another arm,
+            before anything runs.
         FileNotFoundError
-            If there is no run to the sample to start from, before anything runs.
+            If there is no run to the arm to start from, before anything runs.
         RuntimeError
             If mcrun fails, or skips a value.
         """
         points = self.get_scan_points(variable, values, instr_params)  # checked before anything
-        run, inst = self._prepare_from_sample(
+        run, inst = self._prepare_from_arm(
+            arm,
             folder_name,
-            RunType.SCAN_FROM_SAMPLE,
+            RunType.SCAN_FROM_ARM,
             instr_params,
             beam_run,
             seed=random_seed() if seed is None else seed,  # picked here, to record it

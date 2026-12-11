@@ -144,10 +144,13 @@ def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, Path]:
     :
         The folders of the first and the second part.
     """
-    sim = Simulation(define_instrument())
-    to_sample = sim.run_to_sample(folder_name=TO_SAMPLE, ncount=ncount, seed=seed)
+    instrument = define_instrument()
+    sim = Simulation(instrument)
+    to_sample = sim.run_to_arm(
+        instrument.sample_pos, folder_name=TO_SAMPLE, ncount=ncount, seed=seed
+    )
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    from_sample = sim.run_from_sample(folder_name=FROM_SAMPLE, seed=seed + 1)
+    from_sample = sim.run_from_arm(instrument.sample_pos, folder_name=FROM_SAMPLE, seed=seed + 1)
     return to_sample.folder, from_sample.folder
 
 

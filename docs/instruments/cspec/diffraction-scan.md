@@ -34,7 +34,7 @@ horizontal. Each angle brings other reflections of it onto the Ewald spheres of 
 
 ## The scan
 
-`simulate` runs only the part from `sample_pos` to the panels, with `scan_from_sample` of
+`simulate` runs only the part from `sample_pos` to the panels, with `scan_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle
 starts from the beam file of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), the
 7,490,527 neutrons at `sample_pos` from 1e9 rays of the masked source: the beam before the

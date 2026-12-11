@@ -180,7 +180,7 @@ class Workspace:
             each run keeps its own output.
         label:
             What the run does, for the new name, e.g. ``"run"``, ``"scan_omega"``,
-            ``"run_to_sample"``.
+            ``"run_to_arm"``.
 
         Returns
         -------
@@ -262,11 +262,11 @@ class Workspace:
         run_type:
             The type of the runs to clean: the newest ``keep`` of that type are kept, its older
             ones removed, and the runs of every other type left as they are. If ``None``, the
-            runs of all types are cleaned together, but a ``run_to_sample`` is never removed:
-            its beam file is the expensive simulation every run from the sample starts from, and
+            runs of all types are cleaned together, but a ``run_to_arm`` is never removed: its
+            beam file is the expensive simulation every run from the arm starts from, and
             its ``mccode.h5`` has the incident monitor that normalizes them. It still counts
             toward ``keep``, so fewer other runs may be kept. Clean those with
-            ``run_type=RunType.RUN_TO_SAMPLE``.
+            ``run_type=RunType.RUN_TO_ARM``.
 
         Returns
         -------
@@ -275,7 +275,7 @@ class Workspace:
         """
         runs = self.list_runs()
         if run_type is None:
-            old = [run for run in runs[keep:] if run.run_type is not RunType.RUN_TO_SAMPLE]
+            old = [run for run in runs[keep:] if run.run_type is not RunType.RUN_TO_ARM]
         else:
             old = [run for run in runs if run.run_type is run_type][keep:]
         for run in old:

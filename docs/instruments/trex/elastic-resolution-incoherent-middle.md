@@ -31,8 +31,8 @@ RF and RR. The sample, its focusing window and the banana detector are those of
 
 ## Two runs, split at the sample
 
-As at 1 Å, `simulate` runs McStas in each mode in two parts, with `run_to_sample` and
-`run_from_sample` of [`Simulation`](../../how-to/run-a-simulation.md):
+As at 1 Å, `simulate` runs McStas in each mode in two parts, with `run_to_arm` and
+`run_from_arm` of [`Simulation`](../../how-to/run-a-simulation.md):
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 1.5 minutes
    on 18 cores.

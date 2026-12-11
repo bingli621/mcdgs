@@ -31,7 +31,7 @@ from mcdgs.core import InstrParam
 
 RUN_FILE = "run.json"  # the record of a run, in its folder
 DATA_FILE = "mccode.h5"  # the McStas NeXus file of a run
-BEAM_FILE = "beam.mcpl.gz"  # the beam a run to the sample dumps
+BEAM_FILE = "beam.mcpl.gz"  # the beam a run to an arm dumps
 
 
 class RunType(StrEnum):
@@ -45,9 +45,9 @@ class RunType(StrEnum):
     DIAGNOSE = "diagnose"
     ANALYSIS = "analysis"
     SCAN = "scan"
-    RUN_TO_SAMPLE = "run_to_sample"
-    RUN_FROM_SAMPLE = "run_from_sample"
-    SCAN_FROM_SAMPLE = "scan_from_sample"
+    RUN_TO_ARM = "run_to_arm"
+    RUN_FROM_ARM = "run_from_arm"
+    SCAN_FROM_ARM = "scan_from_arm"
 
 
 @dataclass(frozen=True)
@@ -72,7 +72,7 @@ class Run:
         When McStas finished, with its time zone. ``None`` while the run has not finished, and
         in a record saved before the finish was recorded.
     ncount:
-        The number of neutrons, of a scan per value. ``None`` from the sample, where it is the
+        The number of neutrons, of a scan per value. ``None`` from an arm, where it is the
         number in the beam file.
     seed:
         The random seed given. ``None`` if McStas picked one.
@@ -84,8 +84,11 @@ class Run:
         The unit of ``variable``, as its instrument parameter has it, ``""`` without one.
         ``None`` if the run is no scan, and in a record saved before the unit was recorded.
     beam_run:
-        The name of the run to the sample whose beam a run from the sample started from, in
-        the same runs folder, else ``None``.
+        The name of the run to an arm whose beam a run from an arm started from, in the same
+        runs folder, else ``None``.
+    arm:
+        The name of the arm a run to an arm cut the beam at, or a run from an arm started at,
+        else ``None``.
     """
 
     folder: Path
@@ -100,6 +103,7 @@ class Run:
     values: list[float] | None = None
     variable_unit: str | None = None
     beam_run: str | None = None
+    arm: str | None = None
 
     @property
     def name(self) -> str:
@@ -113,8 +117,8 @@ class Run:
 
     @property
     def beam_file(self) -> Path | None:
-        """The beam file of a run to the sample, ``folder/beam.mcpl.gz``, else ``None``."""
-        return self.folder / BEAM_FILE if self.run_type is RunType.RUN_TO_SAMPLE else None
+        """The beam file of a run to an arm, ``folder/beam.mcpl.gz``, else ``None``."""
+        return self.folder / BEAM_FILE if self.run_type is RunType.RUN_TO_ARM else None
 
     @property
     def duration(self) -> timedelta | None:
@@ -223,8 +227,8 @@ def recorded_instr_params(
 def monitor_file(run: Run) -> Path:
     """Return the file with the incident monitor that normalizes a run.
 
-    A run from the sample has no monitor in its own file, so it is normalized by the run to the
-    sample whose beam it started from, its ``beam_run``.
+    A run from an arm has no monitor in its own file, so it is normalized by the run to the arm
+    whose beam it started from, its ``beam_run``.
 
     Parameters
     ----------
@@ -234,16 +238,16 @@ def monitor_file(run: Run) -> Path:
     Returns
     -------
     :
-        For a run from the sample, the ``mccode.h5`` of its ``beam_run``, in the same runs
-        folder. Otherwise its own ``mccode.h5``.
+        For a run from an arm, the ``mccode.h5`` of its ``beam_run``, in the same runs folder.
+        Otherwise its own ``mccode.h5``.
 
     Raises
     ------
     FileNotFoundError
-        If a run from the sample has no ``beam_run``, or that run is not there any more.
+        If a run from an arm has no ``beam_run``, or that run is not there any more.
     """
-    if run.run_type not in (RunType.RUN_FROM_SAMPLE, RunType.SCAN_FROM_SAMPLE):
+    if run.run_type not in (RunType.RUN_FROM_ARM, RunType.SCAN_FROM_ARM):
         return run.data_file
     if run.beam_run is None:
-        raise FileNotFoundError(f"{run.folder}: no record of the run to the sample it started from")
+        raise FileNotFoundError(f"{run.folder}: no record of the run to the arm it started from")
     return Run.load(run.folder.parent / run.beam_run).data_file

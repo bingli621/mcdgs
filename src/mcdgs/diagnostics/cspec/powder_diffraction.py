@@ -140,9 +140,12 @@ def simulate(beam_run: str = crystal.TO_SAMPLE, seed: int = 2) -> Path:
     :
         The run folder.
     """
-    sim = Simulation(define_instrument())
+    instrument = define_instrument()
+    sim = Simulation(instrument)
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    return sim.run_from_sample(folder_name=FROM_SAMPLE, beam_run=beam_run, seed=seed).folder
+    return sim.run_from_arm(
+        instrument.sample_pos, folder_name=FROM_SAMPLE, beam_run=beam_run, seed=seed
+    ).folder
 
 
 def reduce_runs(

@@ -26,7 +26,7 @@ the other control parameters at their defaults: `nu_mc` = 224 Hz, `n` = 1 and
 
 ## Two runs, split at the sample
 
-As at 3 Å, `simulate` runs McStas in two parts, with `run_to_sample` and `run_from_sample` of
+As at 3 Å, `simulate` runs McStas in two parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 3.6 minutes.

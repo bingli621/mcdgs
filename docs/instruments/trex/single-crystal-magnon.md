@@ -70,7 +70,7 @@ without the resolution of the instrument.
 
 ## The scan
 
-`simulate` runs only the part from `sample_pos` to the detector, with `scan_from_sample` of
+`simulate` runs only the part from `sample_pos` to the detector, with `scan_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md), once per angle. Every angle starts from the beam
 file of [Powder magnon (middle wavelength)](powder-magnon-middle.md): the neutrons at
 `sample_pos` from 5e9 rays of the masked source, at 2 Å in FF. The beam before the sample does
