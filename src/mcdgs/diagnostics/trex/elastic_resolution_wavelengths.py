@@ -32,6 +32,7 @@ from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import (
     MODES,
 )
 from mcdgs.instruments.trex.choppers import Mode
+from mcdgs.instruments.trex.model import TRex
 
 NAME = "trex_elastic_resolution_wavelengths"
 DIAGNOSTICS: tuple[ModuleType, ...] = (short, middle, long)  # by lambda0, short to long
@@ -175,7 +176,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     :
         The paths of the files.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     reduced = reduce_wavelengths(modes)
     # the conditions shared by every lambda0 and mode: those after lambda0
     conditions = short.define_instrument().running_conditions().split(" · ")

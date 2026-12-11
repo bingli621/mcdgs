@@ -221,7 +221,9 @@ def main(
     title = f"LET flux at the entrance of the shutter, {l_min:.3g} to {l_max:.3g} Å"
     fig = compare.plot_comparison(comparison, title)
 
-    return cli.save_figure(fig, cli.output_folder(out, "let_source") / f"{mcstas_run.name}.png")
+    return cli.save_figure(
+        fig, cli.output_folder(out, "let_source", LETSource.name) / f"{mcstas_run.name}.png"
+    )
 
 
 if __name__ == "__main__":

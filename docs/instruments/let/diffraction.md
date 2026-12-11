@@ -184,7 +184,7 @@ pixi run python -c "from mcdgs.diagnostics.let.diffraction import main; main()"
 
 At its defaults, `main` runs both parts, 1e9 rays from the masked source with seed 1, as for the
 figures here. It prints the sub-pulses and saves the figures to
-`mcdgs_workspace/results/let_diffraction/`, or to the folder given as `out`. Running the module,
+`mcdgs_workspace/LET/results/let_diffraction/`, or to the folder given as `out`. Running the module,
 as `pixi run docs-diagnostics` does, only reduces the runs again, without McStas:
 
 ```bash

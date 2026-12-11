@@ -1,11 +1,16 @@
 """The folders that mcdgs writes into.
 
-A :class:`Workspace` is one folder, its ``root``, with a folder for each kind of file::
+A :class:`Workspace` is one folder, its ``root``, with a folder for each kind of file. Each
+instrument has a workspace of its own, in its workfolder (``Instrument.workfolder``) of the
+workspace found (:meth:`Workspace.find`, :meth:`Workspace.for_instrument`)::
 
-    mcdgs_workspace/                 root
-        builds/<instrument name>/    the .instr and .c files and the compiled instrument
-        runs/<run name>/             what McStas wrote in one run
-        results/<name>/              figures, tables and other files made from the runs
+    mcdgs_workspace/                     the workspace found
+        TRex/                            root of the workspace of T-Rex, its workfolder
+            builds/<instrument name>/    the .instr and .c files and the compiled instrument
+            runs/<run name>/             what McStas wrote in one run
+            results/<name>/              figures, tables and other files made from the runs
+        CSPEC/
+            ...
 
 It gives the paths, and looks after what is in them:
 
@@ -85,7 +90,7 @@ class Workspace:
         object.__setattr__(self, "root", Path(self.root))
 
     @classmethod
-    def find(cls, root: str | Path | None = None) -> "Workspace":
+    def find(cls, root: str | Path | None = None, instrument: str | None = None) -> "Workspace":
         """Return the workspace to use.
 
         Parameters
@@ -93,6 +98,9 @@ class Workspace:
         root:
             Its root folder. If ``None``, the folder the environment variable
             ``MCDGS_WORKSPACE`` names, else ``mcdgs_workspace`` in the current folder.
+        instrument:
+            The workfolder of an instrument, e.g. ``"TRex"``: the workspace of that instrument
+            in it, as :meth:`for_instrument` gives it. If ``None``, the workspace itself.
 
         Returns
         -------
@@ -102,7 +110,26 @@ class Workspace:
         """
         if root is None:
             root = os.environ.get(ROOT_VARIABLE) or Path.cwd() / ROOT_NAME
-        return cls(Path(root).expanduser())
+        workspace = cls(Path(root).expanduser())
+        return workspace if instrument is None else workspace.for_instrument(instrument)
+
+    def for_instrument(self, workfolder: str) -> "Workspace":
+        """Return the workspace of one instrument, a folder of this one.
+
+        Each instrument has its own builds, runs and results, apart from those of the others.
+
+        Parameters
+        ----------
+        workfolder:
+            The workfolder of the instrument, its ``Instrument.workfolder``, e.g. ``"TRex"``.
+
+        Returns
+        -------
+        :
+            The workspace with the root ``root/<workfolder>``.
+        """
+        _check_name(workfolder)
+        return Workspace(self.root / workfolder)
 
     @property
     def builds_folder(self) -> Path:

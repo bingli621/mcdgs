@@ -57,12 +57,14 @@ class Simulation:
     instrument:
         The instrument to simulate.
     workspace:
-        The folders to write into: the McStas files into its build folder of the instrument,
-        each run into a folder of its runs folder. If ``None``, :meth:`.Workspace.find`, fixed
-        when the simulation is created.
+        The workspace whose folder of the instrument, its workfolder, to write into: the McStas
+        files into its build folder of the instrument, each run into a folder of its runs
+        folder. If ``None``, :meth:`.Workspace.find`, fixed when the simulation is created.
 
     Attributes
     ----------
+    workspace:
+        The workspace of the instrument: the workfolder of ``instrument`` in the one given.
     beam_run:
         The name of the last :meth:`run_to_arm` of this simulation, whose beam the runs from
         the arm start from unless they name another. ``None`` before the first one: a beam of
@@ -88,7 +90,7 @@ class Simulation:
 
     def __init__(self, instrument: Instrument, workspace: Workspace | None = None) -> None:
         self.instrument = instrument
-        self.workspace = workspace or Workspace.find()
+        self.workspace = (workspace or Workspace.find()).for_instrument(instrument.workfolder)
         self.beam_run: str | None = None
 
     def _prepare(

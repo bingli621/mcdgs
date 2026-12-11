@@ -399,7 +399,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
         f"{instrument.name} · {instrument.params.mode} · choppers parked open · "
         f"λ = {l_min:.3f} to {l_max:.3f} Å"
     )
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     title = "T-Rex, vanadium in the white beam: the banana detector"
     image_figure = plot_detector_image(image, f"{title}\n{conditions}")
     title = "T-Rex, vanadium in the white beam: the pixels of the banana detector"

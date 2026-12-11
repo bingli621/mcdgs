@@ -299,7 +299,7 @@ def reduce_scan(
     ValueError
         If the scan has no angles.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=TRex.name)
     scan = Path(scan or workspace.run_folder(SCAN))
     to_sample = Path(to_sample or workspace.run_folder(BEAM_RUN))
     # the beam of the scan is that of powder_magnon_middle, which its instrument ran
@@ -901,7 +901,7 @@ def analyze(
     reduced = reduce_scan(scan, to_sample)
     conditions = define_instrument().running_conditions()
     sample = crystal()
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     n = reduced.cuts.sizes["subpulse"]
     head = "T-Rex, a bcc antiferromagnet: S(Q, E)"
     figures = [

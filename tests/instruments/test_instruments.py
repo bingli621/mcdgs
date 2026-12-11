@@ -141,3 +141,21 @@ def test_the_disks_of_a_pair_cross_the_beam_in_opposite_directions(cls, pair):
         for name in pair
     ]
     assert directions[0] == -directions[1]
+
+
+@pytest.mark.parametrize("cls", [TRex, CSPEC, LET])
+def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(cls):
+    class Variant(cls):
+        name = "variant"
+
+    assert cls().workfolder == cls.name
+    assert Variant().workfolder == cls.name  # not its own name
+    variant = Variant()
+    variant.name = "renamed"  # an instance may change its own name
+    assert variant.workfolder == cls.name
+
+
+def test_an_instrument_of_its_own_works_in_the_folder_of_its_name():
+    from mcdgs.diagnostics.trex.source import TRexSource
+
+    assert TRexSource().workfolder == "trex_source"

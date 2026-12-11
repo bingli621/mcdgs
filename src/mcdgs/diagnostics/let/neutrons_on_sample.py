@@ -258,7 +258,7 @@ def main(
         f"{scale:.4g} n/s each, transmission {transmission:.4g}"
     )
 
-    folder = cli.output_folder(out, "let_neutrons_on_sample")
+    folder = cli.output_folder(out, "let_neutrons_on_sample", LET.name)
     conditions = instrument.running_conditions()
     if de is not None:
         conditions = f"de = {de:g} · {conditions}"

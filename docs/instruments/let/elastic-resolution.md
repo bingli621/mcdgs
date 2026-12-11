@@ -166,7 +166,7 @@ pixi run python -c "from mcdgs.diagnostics.let.elastic_resolution import main; m
 `main` runs both parts, 1e9 rays from the masked source with seed 1, then `analyze`, which
 prints the table and writes `let_elastic_resolution.png`, `let_elastic_resolution_sqe.png`,
 `let_elastic_resolution_resolution.png` and `let_elastic_resolution_lines.txt` to
-`mcdgs_workspace/results/let_elastic_resolution/`, or to the folder given as `out`. Running the
+`mcdgs_workspace/LET/results/let_elastic_resolution/`, or to the folder given as `out`. Running the
 module, as `pixi run docs-diagnostics` does, only reduces the runs again, without McStas:
 
 ```bash

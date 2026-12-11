@@ -12,7 +12,7 @@ The sub-pulses have about half the Ei of those at 2 Å, 15 to 6 meV, close to th
 the powder is that of :mod:`.diagnostics.cspec.powder_magnon`, so that the two instruments can be
 compared: the same cylinder, the same cell, and the same magnon, from its gap of
 :data:`.cspec.powder_magnon.MAGNON_GAP` to :data:`.cspec.powder_magnon.MAGNON_TOP`, in the same
-S(|Q|, E) file, :func:`.cspec.powder_magnon.sqw_path`. Only the height it scatters into is that of
+S(|Q|, E) table, written into the workspace of T-Rex, :func:`sqw_path`. Only the height it scatters into is that of
 T-Rex, the window of :func:`.solid_angles.detector_window`. The maps are binned as those of CSPEC,
 by ``ENERGY_STEP`` and ``Q_STEP``, and drawn on a color scale up to the ``MAP_PERCENTILE``
 percentile of the bins.
@@ -48,7 +48,7 @@ from mcdgs.diagnostics.trex.powder_magnon_middle import (
     TRexPowderMagnon,
 )
 from mcdgs.instruments.trex.choppers import Mode
-from mcdgs.instruments.trex.model import Params
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
 
@@ -62,12 +62,20 @@ Q_STEP = cspec.Q_STEP  # 1/Å, the bin width in |Q| of the maps, as CSPEC
 MAP_PERCENTILE = 98.0
 
 
+def sqw_path() -> Path:
+    """Return the S(|Q|, E) file of the powder: the table of CSPEC, in the builds of T-Rex.
+
+    It is :func:`.cspec.powder_magnon.sqw_path` in the workspace of T-Rex, so T-Rex writes and
+    reads its own copy, never the one in the workspace of CSPEC.
+    """
+    return cspec.sqw_path(Workspace.find(instrument=TRex.name))
+
+
 # --8<-- [start:instrument]
 def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
     """Return the instrument: :class:`.TRexPowderMagnon` at ``LAMBDA0``, with the powder of CSPEC.
 
-    The bender is in, and the powder reads the S(|Q|, E) file of
-    :func:`.cspec.powder_magnon.sqw_path`.
+    The bender is in, and the powder reads the S(|Q|, E) file of :func:`sqw_path`.
 
     Parameters
     ----------
@@ -84,7 +92,7 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
     """
     # the defaults otherwise, in the mode
     params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN)
-    return TRexPowderMagnon(params=params, sqw_file=cspec.sqw_path())
+    return TRexPowderMagnon(params=params, sqw_file=sqw_path())
 
 
 # --8<-- [end:instrument]
@@ -110,7 +118,7 @@ def simulate(
     """Write the S(|Q|, E) of the powder of CSPEC, then run the instrument in each mode.
 
     As :func:`.trex.powder_magnon_middle.simulate`, with the file of
-    :func:`.cspec.powder_magnon.write_sqw` at :func:`.cspec.powder_magnon.sqw_path`, into the
+    :func:`.cspec.powder_magnon.write_sqw` at :func:`sqw_path`, into the
     folders of :func:`run_names`.
 
     Parameters
@@ -133,7 +141,7 @@ def simulate(
     :
         The folders of the first and the second part, by mode.
     """
-    cspec.write_sqw(cspec.sqw_path())
+    cspec.write_sqw(sqw_path())
     folders = {}
     for mode in modes:
         to_name, from_name = run_names(mode)
@@ -144,7 +152,7 @@ def simulate(
                 instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
             ).folder
         else:
-            to_folder = Workspace.find().run_folder(to_name)
+            to_folder = Workspace.find(instrument=TRex.name).run_folder(to_name)
         from_sample = sim.run_from_arm(
             instrument.sample_pos, folder_name=from_name, beam_run=to_name, seed=seed + 1
         )
@@ -175,7 +183,7 @@ def reduce_runs(
         :func:`.q_e_maps`, and the map of all the sub-pulses together of
         :func:`.combined_q_e_map`, from every pixel.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=TRex.name)
     to_name, from_name = run_names(mode)
     to_sample = Path(to_sample or workspace.run_folder(to_name))
     from_sample = Path(from_sample or workspace.run_folder(from_name))
@@ -224,7 +232,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     :
         The paths of the files.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     files = []
     for mode in modes:
         instrument = define_instrument(mode)

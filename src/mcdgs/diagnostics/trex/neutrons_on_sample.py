@@ -232,7 +232,7 @@ def main(
         f"{scale:.4g} n/s each, transmission {transmission:.4g}"
     )
 
-    folder = cli.output_folder(out, name)
+    folder = cli.output_folder(out, name, TRex.name)
     conditions = instrument.running_conditions()
     files = [
         cli.save_figure(

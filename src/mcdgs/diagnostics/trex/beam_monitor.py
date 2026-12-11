@@ -174,7 +174,7 @@ def main(
     )
 
     fig = compare.plot_comparison(comparison, "T-Rex flux at the beam monitor after guide 4a")
-    return cli.save_figure(fig, cli.output_folder(out, name) / f"{name}.png")
+    return cli.save_figure(fig, cli.output_folder(out, name, TRexBeamMonitor.name) / f"{name}.png")
 
 
 if __name__ == "__main__":

@@ -147,7 +147,7 @@ def reduce_runs(from_sample: str | Path | None = None) -> tuple[sc.DataArray, sc
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the neutrons of
         :func:`.normalized_events`.
     """
-    from_sample = Path(from_sample or Workspace.find().run_folder(FROM_SAMPLE))
+    from_sample = Path(from_sample or Workspace.find(instrument=LET.name).run_folder(FROM_SAMPLE))
     pulses = runs.subpulse_timing_of_run(from_sample, define_instrument())  # as simulate runs it
     binned = runs.read_detector(from_sample)
     return pulses, normalized_events(binned, pulses, runs.pixel_solid_angle(binned))
@@ -179,7 +179,7 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
 
     conditions = define_instrument().running_conditions()
     n = pulses.sizes["subpulse"]
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, LET.name)
     plane = plot_plane(
         events,
         f"LET, La2Ni7: (Qx, Qz) of {n} sub-pulses\n{conditions}",

@@ -77,7 +77,7 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
     :
         The paths of the diagram and of the table of its parameters.
     """
-    folder = cli.output_folder(out, "trex_time_distance")
+    folder = cli.output_folder(out, "trex_time_distance", TRex.name)
 
     # --8<-- [start:time_distance]
     trex = define_instrument()

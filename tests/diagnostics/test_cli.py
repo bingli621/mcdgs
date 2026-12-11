@@ -19,17 +19,17 @@ def test_without_out_there_is_none():
     assert parse_out(None, []) is None
 
 
-def test_without_out_the_folder_is_in_the_results_of_the_workspace(tmp_path, monkeypatch):
+def test_without_out_the_folder_is_in_the_results_of_the_instrument(tmp_path, monkeypatch):
     monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path))
-    folder = output_folder(None, "trex_choppers")
-    assert folder == tmp_path / "results" / "trex_choppers"
+    folder = output_folder(None, "trex_choppers", "TRex")
+    assert folder == tmp_path / "TRex" / "results" / "trex_choppers"
     assert folder.is_dir()  # created with its parents
 
 
 def test_out_is_created_with_its_parents(tmp_path, monkeypatch):
     monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path / "workspace"))
     out = tmp_path / "a" / "b"
-    assert output_folder(out, "trex_choppers") == out
+    assert output_folder(out, "trex_choppers", "TRex") == out
     assert out.is_dir()
     assert not (tmp_path / "workspace").exists()  # the workspace is left alone
 

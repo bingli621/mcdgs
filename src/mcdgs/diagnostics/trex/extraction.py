@@ -196,7 +196,7 @@ def main(
         The paths of the view from above, then of the diagnostics, the diagram and the
         comparison of the path with the bender out, then of those with it in.
     """
-    figure_folder = cli.output_folder(out, Extraction.name)
+    figure_folder = cli.output_folder(out, Extraction.name, Extraction.name)
     # from above: z along the beam, x across it, 16 x 4 in, within TOP_VIEW_LIMITS; mcdisplay
     # draws every component, whatever its WHEN
     top = draw_instrument(

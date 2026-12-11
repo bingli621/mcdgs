@@ -147,11 +147,11 @@ pixi run python -m mcdgs.diagnostics.trex.bender_scan
 ```
 
 This is `main` at its defaults: 1e7 McStas neutrons per angle, and seed 1. The scan goes to
-`mcdgs_workspace/runs/bender_scan/`, the run without the bender to
-`mcdgs_workspace/runs/bender_out/`, each replacing the one of an earlier run, and the figure,
-`bender_scan.png`, to `mcdgs_workspace/results/trex_bender_scan/`.
+`mcdgs_workspace/TRex/runs/bender_scan/`, the run without the bender to
+`mcdgs_workspace/TRex/runs/bender_out/`, each replacing the one of an earlier run, and the figure,
+`bender_scan.png`, to `mcdgs_workspace/TRex/results/trex_bender_scan/`.
 `plot_bender_scan` reads the two runs again, without running McStas: give it
-`define_instrument()` and the records of the runs, `Run.load("mcdgs_workspace/runs/bender_scan")`
+`define_instrument()` and the records of the runs, `Run.load("mcdgs_workspace/TRex/runs/bender_scan")`
 and the same of `bender_out`.
 The figures of the path with the bender in are made by
 [Extraction guides](extraction.md#making-the-figures).

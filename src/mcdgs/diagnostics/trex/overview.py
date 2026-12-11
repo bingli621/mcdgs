@@ -64,7 +64,7 @@ def main(out: Path | None = None) -> list[Path]:
     """
     trex = define_instrument()
     mcstas_instr = build_mcstas(trex)  # in the build folder of T-Rex in the workspace
-    folder = cli.output_folder(out, "trex_overview")
+    folder = cli.output_folder(out, "trex_overview", TRex.name)
     # seen along the beam, the source and the banana detector are wide disks and arcs that
     # cover the guides and the choppers
     first, last = component_range(trex, after="source", before="banana_detector")

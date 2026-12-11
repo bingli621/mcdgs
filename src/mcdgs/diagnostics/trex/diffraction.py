@@ -147,7 +147,7 @@ def reduce_runs(
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the neutrons of
         :func:`.normalized_events`.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=TRex.name)
     to_sample = Path(to_sample or workspace.run_folder(TO_SAMPLE))
     from_sample = Path(from_sample or workspace.run_folder(FROM_SAMPLE))
     # the first part: the incident energy and the time at the sample of each sub-pulse
@@ -181,13 +181,13 @@ def analyze(
     :
         The paths of the (Qx, Qz) plane and of the (Qy, Qz) maps.
     """
-    from_sample = Path(from_sample or Workspace.find().run_folder(FROM_SAMPLE))
+    from_sample = Path(from_sample or Workspace.find(instrument=TRex.name).run_folder(FROM_SAMPLE))
     pulses, events = reduce_runs(to_sample, from_sample)
     print_subpulse_table(pulses, events)
 
     conditions = define_instrument().running_conditions()
     n = pulses.sizes["subpulse"]
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     plane = plot_plane(events, f"T-Rex, La2Ni7: (Qx, Qz) of {n} sub-pulses\n{conditions}")
     maps = plot_vertical_planes(
         events, pulses, f"T-Rex, La2Ni7: (Qy, Qz) of each of {n} sub-pulses\n{conditions}"

@@ -220,5 +220,5 @@ pixi run python -m mcdgs.diagnostics.trex.incident_energy
 
 At its defaults, `main` runs 1e8 McStas rays from the masked source and 1e7 tof neutrons, with seed 1, prints the
 table of each model, and saves the two figures and the graph to
-`mcdgs_workspace/results/trex_incident_energy/`, or to the folder given with `--out`. `sc.show_graph` needs graphviz, which the default pixi
+`mcdgs_workspace/TRex/results/trex_incident_energy/`, or to the folder given with `--out`. `sc.show_graph` needs graphviz, which the default pixi
 environment has.

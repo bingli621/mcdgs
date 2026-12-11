@@ -120,6 +120,6 @@ pixi run python -m mcdgs.diagnostics.cspec.masked_source
 ```
 
 At its defaults, `main` runs 1e8 rays with each source, with seed 1, and saves the figures and
-the table to `mcdgs_workspace/results/cspec_masked_source/`, or to the folder given with
+the table to `mcdgs_workspace/CSPEC/results/cspec_masked_source/`, or to the folder given with
 `--out`. The masked source also writes its region, `source.json` in its run folder: the
 polygons, their area and the acceptance.

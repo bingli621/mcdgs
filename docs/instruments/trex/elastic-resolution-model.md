@@ -334,5 +334,5 @@ McStas, as `pixi run docs-diagnostics` does:
 pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_wavelengths
 ```
 
-It saves the figure to `mcdgs_workspace/results/trex_elastic_resolution_wavelengths/`, or to the
+It saves the figure to `mcdgs_workspace/TRex/results/trex_elastic_resolution_wavelengths/`, or to the
 folder given as `--out`, in about a minute.

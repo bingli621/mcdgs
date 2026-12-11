@@ -173,7 +173,7 @@ def reduce_runs(
         :func:`.normalized_events`, the patterns of :func:`.powder_patterns`, from every
         pixel, and the detector views of :func:`.detector_views`.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=TRex.name)
     to_sample = Path(to_sample or workspace.run_folder(TO_SAMPLE))
     from_sample = Path(from_sample or workspace.run_folder(FROM_SAMPLE))
     # the first part: the incident energy and the time at the sample of each sub-pulse
@@ -210,7 +210,7 @@ def bragg_intensities(
     :
         The lines of :func:`.integrated_intensities`, with their expected intensity.
     """
-    to_sample = Path(to_sample or Workspace.find().run_folder(TO_SAMPLE))
+    to_sample = Path(to_sample or Workspace.find(instrument=TRex.name).run_folder(TO_SAMPLE))
     beam_file = Run.load(to_sample).beam_file
     if beam_file is None:
         raise ValueError(f"{to_sample} is not a run to the sample: it has no beam file")
@@ -257,7 +257,7 @@ def analyze(
 
     conditions = define_instrument().running_conditions()
     n = pulses.sizes["subpulse"]
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     plane = plot_plane(
         events,
         f"T-Rex, Al2O3 powder: (Qx, Qz) of {n} sub-pulses\n{conditions}",

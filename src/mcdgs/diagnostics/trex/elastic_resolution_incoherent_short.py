@@ -248,7 +248,7 @@ def reduce_runs(
         :func:`.energy_spectra` and the maps of :func:`.q_e_maps`, from the pixels of
         :func:`.scattered_pixels`.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=TRex.name)
     to_name, from_name = run_names(mode)
     to_sample = Path(to_sample or workspace.run_folder(to_name))
     from_sample = Path(from_sample or workspace.run_folder(from_name))
@@ -932,7 +932,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     :
         The paths of the files.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     geometries = model_geometries(modes)
     files = []
     lines: dict[Mode, sc.Dataset] = {}

@@ -47,7 +47,7 @@ def main(out: Path | None = None) -> list[Path]:
     :
         The paths of the pictures of the disks, in beam order, then of the two diagrams.
     """
-    folder = cli.output_folder(out, "let_choppers")
+    folder = cli.output_folder(out, "let_choppers", LET.name)
     paths = []
 
     # --8<-- [start:draw_choppers]

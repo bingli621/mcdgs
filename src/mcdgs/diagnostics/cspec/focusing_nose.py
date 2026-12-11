@@ -69,7 +69,7 @@ def main(out: Path | None = None) -> list[Path]:
         The path of the figure.
     """
     mcstas_instr = build_mcstas(define_instrument())  # in the build folder of CSPEC
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, CSPEC.name)
     fig, axes = plt.subplots(1, 2, figsize=(16, 6.5))  # 4:3 views, with their titles
     with tempfile.TemporaryDirectory() as views_folder:  # each view, before they are joined
         for ax, (projection, (title, across)) in zip(axes, VIEWS.items(), strict=True):

@@ -294,7 +294,7 @@ def main(
     print_incident_energies(flights)
 
     conditions = instrument.running_conditions()
-    folder = cli.output_folder(out, "trex_incident_energy")
+    folder = cli.output_folder(out, "trex_incident_energy", TRex.name)
     profiles = plot_time_profiles(comparisons, f"T-Rex direct beam\n{conditions}", MONITOR_LABELS)
     energies = plot_incident_energies(
         flights,

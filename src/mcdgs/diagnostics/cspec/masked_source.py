@@ -150,7 +150,7 @@ def main(
 
     table = summary_table(plain, masked, ncount)
     print(table, end="")
-    folder = cli.output_folder(out, "cspec_masked_source")
+    folder = cli.output_folder(out, "cspec_masked_source", CSPEC.name)
 
     peaks = find_peaks(masked)
     conditions = f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions()}"

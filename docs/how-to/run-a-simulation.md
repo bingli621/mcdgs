@@ -63,13 +63,16 @@ parallel (`--scan_split`), each without MPI, and `mcrun` merges them into one fi
 
 ## Where the files go
 
-Everything is written into one folder, the workspace:
+Everything is written into one folder, the workspace. Each instrument works in a folder of its
+own there, named after its model: `TRex/`, `CSPEC/` or `LET/`. Every variant of an instrument, such
+as the T-Rex of a diagnostics module, works in the folder of its model, so its runs can share a
+beam with the other variants. In the folder of the instrument, `TRex/` here:
 
 | Folder | Contents |
 | ------ | -------- |
-| `mcdgs_workspace/builds/<instrument name>/` | The generated `.instr` and `.c` files and the compiled instrument. |
-| `mcdgs_workspace/runs/<run name>/` | What McStas wrote in one run, the output of `mcrun`, `mcrun.log`, and the record of the run. |
-| `mcdgs_workspace/results/<name>/` | What is made from the runs, such as the figures of a diagnostics module. |
+| `mcdgs_workspace/TRex/builds/<instrument name>/` | The generated `.instr` and `.c` files and the compiled instrument. |
+| `mcdgs_workspace/TRex/runs/<run name>/` | What McStas wrote in one run, the output of `mcrun`, `mcrun.log`, and the record of the run. |
+| `mcdgs_workspace/TRex/results/<name>/` | What is made from the runs, such as the figures of a diagnostics module. |
 
 Without anything else, `mcdgs_workspace/` is in the folder you run Python in. To keep it in one
 place, set the environment variable `MCDGS_WORKSPACE` to a folder, or give the simulation a
@@ -78,8 +81,9 @@ workspace:
 ```python
 from mcdgs.mcstas import Workspace
 
-workspace = Workspace.find("~/trex_workspace")
+workspace = Workspace.find("~/mcdgs_workspace")
 simulation = Simulation(TRex(), workspace)
+simulation.workspace.root  # ~/mcdgs_workspace/TRex, the folder of T-Rex in it
 ```
 
 Each run writes a new folder in `runs/`, named after its start time and what it did, such as

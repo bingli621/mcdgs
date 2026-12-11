@@ -65,7 +65,7 @@ def main(out: Path | None = None) -> list[Path]:
     """
     cspec = define_instrument()
     mcstas_instr = build_mcstas(cspec)  # in the build folder of CSPEC in the workspace
-    folder = cli.output_folder(out, "cspec_overview")
+    folder = cli.output_folder(out, "cspec_overview", CSPEC.name)
     # seen along the beam, the source is a wide disk that covers the guides and the choppers
     first, last = component_range(cspec, after="source", before="sample_pos")
     return [

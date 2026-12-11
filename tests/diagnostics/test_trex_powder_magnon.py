@@ -30,7 +30,9 @@ def test_the_long_instrument_is_the_middle_one_with_the_table_of_cspec():
     instrument = long.define_instrument("RR")
     assert instrument.params.mode == "RR"
     assert list(instrument.components) == list(diagnostic.define_instrument("RR").components)
-    assert instrument.sample.Sqw_coh == str(cspec.sqw_path())
+    assert instrument.sample.Sqw_coh == str(long.sqw_path())
+    assert long.sqw_path().name == cspec.sqw_path().name  # the table of CSPEC
+    assert long.sqw_path().parent.parent.name == "TRex"  # in the workspace of T-Rex
 
 
 def test_the_long_runs_do_not_overwrite_the_middle_ones():

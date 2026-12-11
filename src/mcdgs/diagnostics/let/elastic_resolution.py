@@ -296,7 +296,9 @@ def reduce_runs(from_sample: str | Path | None = None) -> Reduction:
         The sub-pulses, the spectra of :func:`subpulse_spectra` and the maps of
         :func:`subpulse_maps`.
     """
-    from_sample = Path(from_sample or Workspace.find().run_folder(run_names()[1]))
+    from_sample = Path(
+        from_sample or Workspace.find(instrument=LET.name).run_folder(run_names()[1])
+    )
     pulses = runs.subpulse_timing_of_run(from_sample, define_instrument())  # as simulate runs it
     binned = runs.read_detector(from_sample)
     pixels = runs.pixel_solid_angle(binned)
@@ -512,7 +514,7 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     :
         The paths of the files.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, LET.name)
     pulses, spectra, maps = reduce_runs(from_sample)
     conditions = define_instrument().running_conditions()
     lines = sc.concat([resolution.fit_elastic_lines(s) for s in spectra], "subpulse")

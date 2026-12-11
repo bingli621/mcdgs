@@ -64,7 +64,7 @@ def main(out: Path | None = None) -> list[Path]:
     """
     let = define_instrument()
     mcstas_instr = build_mcstas(let)  # in the build folder of LET in the workspace
-    folder = cli.output_folder(out, "let_overview")
+    folder = cli.output_folder(out, "let_overview", LET.name)
     # seen along the beam, the source would cover the guides and the choppers
     first, last = component_range(let, after="source", before="sample_pos")
     # the detector, 3.5 m around the sample and 4 m high, would cover the end of the beamline

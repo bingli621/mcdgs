@@ -104,7 +104,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
 
     table = summary_table(plain, masked, ncount)
     print(table, end="")
-    folder = cli.output_folder(out, name)
+    folder = cli.output_folder(out, name, LET.name)
 
     peaks = find_peaks(masked)
     conditions = f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions()}"

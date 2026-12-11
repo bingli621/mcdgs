@@ -1,7 +1,7 @@
 """The command line of the diagnostics modules, and the files they write.
 
 Each module with a ``main`` runs as ``python -m <module> [--out FOLDER]``. Without ``--out``,
-its files go into a folder of its own in the results folder of the workspace
+its files go into a folder of its own in the results folder of the workspace of its instrument
 (:func:`output_folder`), apart from the McStas runs they are made from.
 :func:`save_figure` and :func:`save_text` write a file and say where, and
 :func:`markdown_table` lays out the tables the documentation includes.
@@ -38,7 +38,7 @@ def parse_out(description: str | None, argv: Sequence[str] | None = None) -> Pat
     return parser.parse_args(argv).out
 
 
-def output_folder(out: Path | None, name: str) -> Path:
+def output_folder(out: Path | None, name: str, workfolder: str) -> Path:
     """Return the folder to write to, created with its parents.
 
     Parameters
@@ -46,15 +46,19 @@ def output_folder(out: Path | None, name: str) -> Path:
     out:
         The folder given with ``--out``, or ``None``.
     name:
-        The name of the folder to use without ``out``, in the results folder of the workspace:
-        that of the module, e.g. ``"trex_choppers"``.
+        The name of the folder to use without ``out``, in the results folder of the workspace
+        of the instrument: that of the module, e.g. ``"trex_choppers"``.
+    workfolder:
+        The workfolder of the instrument, its model's name, e.g. ``TRex.name``.
 
     Returns
     -------
     :
-        ``out``, or without it ``name`` in the results folder of :meth:`.Workspace.find`.
+        ``out``, or without it ``name`` in the results folder of the workspace of the
+        instrument, :meth:`.Workspace.find`.
     """
-    folder = Workspace.find().result_folder(name) if out is None else out
+    workspace = Workspace.find(instrument=workfolder)
+    folder = workspace.result_folder(name) if out is None else out
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 

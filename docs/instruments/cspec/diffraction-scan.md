@@ -111,7 +111,7 @@ pixi run python -m mcdgs.diagnostics.cspec.diffraction_scan
 ```
 
 `main` runs the 31 angles, then saves the GIF and the figure to
-`mcdgs_workspace/results/cspec_diffraction_scan/`, or to the folder given with `--out`. To reduce
+`mcdgs_workspace/CSPEC/results/cspec_diffraction_scan/`, or to the folder given with `--out`. To reduce
 the scan again without McStas:
 
 ```bash

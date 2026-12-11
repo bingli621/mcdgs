@@ -89,7 +89,7 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
         The paths of the diagram, of the table of its parameters and of the diagram with
         ``de`` = ``FILE_DE``.
     """
-    folder = cli.output_folder(out, "let_time_distance")
+    folder = cli.output_folder(out, "let_time_distance", LET.name)
 
     # --8<-- [start:time_distance]
     let = define_instrument()

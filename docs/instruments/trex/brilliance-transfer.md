@@ -172,6 +172,6 @@ pixi run python -m mcdgs.diagnostics.trex.brilliance_transfer
 ```
 
 It saves the three figures, bender out, bender in and the sweep of `lambda0`, to
-`mcdgs_workspace/results/trex_brilliance_transfer/`, or to the folder given with `--out`, and
+`mcdgs_workspace/TRex/results/trex_brilliance_transfer/`, or to the folder given with `--out`, and
 prints the tables of this page. Its runs go to the run folders `trex_moderator_brilliance`,
 `trex_brilliance_transfer` and `trex_brilliance_transfer_bender_in`, about 1 GB of rays.

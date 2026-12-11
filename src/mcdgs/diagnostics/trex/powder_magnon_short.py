@@ -40,7 +40,7 @@ from mcdgs.diagnostics.powder_magnon import (
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.powder_magnon_middle import TIME_DISTANCE_MONITOR, TRexPowderMagnon
 from mcdgs.instruments.trex.choppers import Mode
-from mcdgs.instruments.trex.model import Params
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import write_magnon_sqw
@@ -77,9 +77,9 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
     Parameters
     ----------
     workspace:
-        The workspace. If ``None``, that of :meth:`.Workspace.find`.
+        The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
     """
-    workspace = Workspace.find() if workspace is None else workspace
+    workspace = Workspace.find(instrument=TRex.name) if workspace is None else workspace
     return (workspace.builds_folder / SQW_NAME).resolve()
 
 
@@ -190,7 +190,7 @@ def simulate(
                 instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
             ).folder
         else:
-            to_folder = Workspace.find().run_folder(to_name)
+            to_folder = Workspace.find(instrument=TRex.name).run_folder(to_name)
         from_sample = sim.run_from_arm(
             instrument.sample_pos, folder_name=from_name, beam_run=to_name, seed=seed + 1
         )
@@ -222,7 +222,7 @@ def reduce_runs(
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
         :func:`.q_e_maps`, and the map of :func:`.combined_q_e_map`, from every pixel.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=TRex.name)
     to_name, from_name = run_names(mode)
     to_sample = Path(to_sample or workspace.run_folder(to_name))
     from_sample = Path(from_sample or workspace.run_folder(from_name))
@@ -262,7 +262,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     :
         The paths of the files.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     files = []
     for mode in modes:
         instrument = define_instrument(mode)

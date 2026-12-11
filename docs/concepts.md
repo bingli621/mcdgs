@@ -65,11 +65,12 @@ same object can go to both.
 1. [`build_mcstas`](reference/mcstas.md) turns the instrument into a McStasScript instrument. It
    adds the instrument parameters, then the components in beam order.
 2. [`Simulation`](reference/mcstas.md) has McStasScript write it as a `.instr` file to
-   `mcdgs_workspace/builds/<instrument name>/`, and runs it with McStas's own `mcrun`, which
-   compiles it there. McStasScript only builds the instrument; `mcrun` runs it, a scan as its own
-   list scan. Every run builds the instrument anew, so a change applies to the next run.
-3. Each run writes a folder in `mcdgs_workspace/runs/` with a McStas NeXus file, `mccode.h5`, and
-   the output of `mcrun`, `mcrun.log`.
+   `mcdgs_workspace/<model>/builds/<instrument name>/`, and runs it with McStas's own `mcrun`,
+   which compiles it there. `<model>` is the name of the instrument's model, such as `TRex`, which
+   every variant of T-Rex shares. McStasScript only builds the instrument; `mcrun` runs it, a scan
+   as its own list scan. Every run builds the instrument anew, so a change applies to the next run.
+3. Each run writes a folder in `mcdgs_workspace/<model>/runs/` with a McStas NeXus file,
+   `mccode.h5`, and the output of `mcrun`, `mcrun.log`.
 4. [`read_mcstas_maps`](reference/mcstas.md) reads the time and wavelength maps of monitors of a
    run, in n/s per bin: of a single run as McStasScript loads it, of a scan entry by entry with
    mcstastox, since McStasScript loads only the first. [`read_pixels`](reference/mcstas.md) reads

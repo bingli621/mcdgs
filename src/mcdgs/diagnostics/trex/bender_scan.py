@@ -229,7 +229,9 @@ def main(out: Path | None = None, ncount: float = 1e7, seed: int = 1) -> Path:
     instrument = define_instrument()
     bender_in_scan, bender_out_run = run_bender_scan(instrument, ncount=ncount, seed=seed)
     fig = plot_bender_scan(instrument, bender_in_scan, bender_out_run)
-    return cli.save_figure(fig, cli.output_folder(out, "trex_bender_scan") / "bender_scan.png")
+    return cli.save_figure(
+        fig, cli.output_folder(out, "trex_bender_scan", TRex.name) / "bender_scan.png"
+    )
 
 
 if __name__ == "__main__":

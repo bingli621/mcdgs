@@ -183,7 +183,7 @@ pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_s
 
 At its defaults, `main` runs both parts, 1e9 rays from the masked source with seed 1, as for the
 figures here. It prints the table and saves the three figures and the table to
-`mcdgs_workspace/results/cspec_elastic_resolution_incoherent_short/`, or to the folder given as `out`.
+`mcdgs_workspace/CSPEC/results/cspec_elastic_resolution_incoherent_short/`, or to the folder given as `out`.
 Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
 McStas:
 

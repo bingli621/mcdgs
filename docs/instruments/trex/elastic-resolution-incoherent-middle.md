@@ -157,7 +157,7 @@ pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_mi
 At its defaults, `main` runs both parts in all four modes, 1e9 rays from the masked source with
 seed 1 each, as for the figures here: about a minute and a half per mode. It prints the tables and
 saves the figures and the tables of each mode, and those that compare them, to
-`mcdgs_workspace/results/trex_elastic_resolution_incoherent_middle/`, or to the folder given as
+`mcdgs_workspace/TRex/results/trex_elastic_resolution_incoherent_middle/`, or to the folder given as
 `out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again,
 without McStas:
 

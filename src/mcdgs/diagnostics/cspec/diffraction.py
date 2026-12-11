@@ -152,7 +152,7 @@ def reduce_runs(
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the neutrons of
         :func:`.normalized_events`.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=CSPEC.name)
     to_sample = Path(to_sample or workspace.run_folder(TO_SAMPLE))
     from_sample = Path(from_sample or workspace.run_folder(FROM_SAMPLE))
     # the first part: the incident energy and the time at the sample of each sub-pulse
@@ -191,7 +191,7 @@ def analyze(
 
     conditions = define_instrument().running_conditions()
     n = pulses.sizes["subpulse"]
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, CSPEC.name)
     plane = plot_plane(
         events,
         f"CSPEC, La2Ni7: (Qx, Qz) of {n} sub-pulses\n{conditions}",

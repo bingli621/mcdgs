@@ -226,7 +226,7 @@ def reduce_runs(
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, the spectra of
         :func:`.energy_spectra` and the maps of :func:`.q_e_maps`.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=CSPEC.name)
     to_name, from_name = run_names()
     to_sample = Path(to_sample or workspace.run_folder(to_name))
     from_sample = Path(from_sample or workspace.run_folder(from_name))
@@ -316,7 +316,7 @@ def analyze(out: Path | None = None) -> list[Path]:
     :
         The paths of the files.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, CSPEC.name)
     pulses, spectra, maps = reduce_runs()
     conditions = define_instrument().running_conditions()
     lines = fit_elastic_lines(spectra)

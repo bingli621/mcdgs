@@ -87,9 +87,9 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
     Parameters
     ----------
     workspace:
-        The workspace. If ``None``, that of :meth:`.Workspace.find`.
+        The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
     """
-    workspace = Workspace.find() if workspace is None else workspace
+    workspace = Workspace.find(instrument=TRex.name) if workspace is None else workspace
     return (workspace.builds_folder / SQW_NAME).resolve()
 
 
@@ -234,7 +234,7 @@ def reduce_runs(
         :func:`.q_e_maps`, and the map of all the sub-pulses together of
         :func:`.combined_q_e_map`, from every pixel.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=TRex.name)
     to_name, from_name = run_names(mode)
     to_sample = Path(to_sample or workspace.run_folder(to_name))
     from_sample = Path(from_sample or workspace.run_folder(from_name))
@@ -284,7 +284,7 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     :
         The paths of the files.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     files = []
     for mode in modes:
         pulses, maps, combined = reduce_runs(mode)

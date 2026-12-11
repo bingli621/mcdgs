@@ -173,7 +173,9 @@ def main(
     # wavelength spectrum and the time profile of both, with their error bars
     fig = compare.plot_comparison(comparison, "T-Rex flux at the entrance of guide 1")
 
-    return cli.save_figure(fig, cli.output_folder(out, "trex_source") / f"{mcstas_run.name}.png")
+    return cli.save_figure(
+        fig, cli.output_folder(out, "trex_source", TRexSource.name) / f"{mcstas_run.name}.png"
+    )
 
 
 if __name__ == "__main__":

@@ -221,7 +221,7 @@ def main(
     )
 
     fig = compare.plot_comparison(comparison, "CSPEC flux at the beam monitor after the BBG")
-    return cli.save_figure(fig, cli.output_folder(out, name) / f"{name}.png")
+    return cli.save_figure(fig, cli.output_folder(out, name, CSPECBeamMonitor.name) / f"{name}.png")
 
 
 if __name__ == "__main__":

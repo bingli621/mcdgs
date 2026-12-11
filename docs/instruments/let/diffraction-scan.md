@@ -127,7 +127,7 @@ pixi run python -m mcdgs.diagnostics.let.diffraction_scan
 ```
 
 `main` runs the 31 angles, then saves the GIF and the figure to
-`mcdgs_workspace/results/let_diffraction_scan/`, or to the folder given with `--out`. To reduce
+`mcdgs_workspace/LET/results/let_diffraction_scan/`, or to the folder given with `--out`. To reduce
 the scan again without McStas:
 
 ```bash

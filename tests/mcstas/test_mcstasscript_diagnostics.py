@@ -46,7 +46,7 @@ def test_a_run_gives_the_points_and_views_to_mcstasscript_and_records_it(
     assert fake.ran and fake.points == [{"before": None, "after": "source", "rays": "all"}]
     assert fake.views == [(("x", "y"), {"colormap": "turbo", "bins": 50}), (("l", None), {})]
     assert run.run_type is RunType.DIAGNOSE and run.finished is not None
-    assert run.folder == tmp_path / "runs" / "d" and (run.folder / "run.json").is_file()
+    assert run.folder == tmp_path / "TRex" / "runs" / "d" and (run.folder / "run.json").is_file()
     assert fake.inst._run_settings["NeXus"] is False  # McStasScript keeps them private
     assert (fake.inst._run_settings["ncount"], fake.inst._run_settings["seed"]) == (1e4, 3)
 
@@ -147,7 +147,7 @@ def test_rays_gives_the_variables_of_every_ray_at_each_point(tmp_path):
 def test_the_folders_are_those_of_the_simulation(tmp_path):
     diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
     assert diag.workspace is diag.simulation.workspace
-    assert diag.workspace.root == tmp_path
+    assert diag.workspace.root == tmp_path / "TRex"
 
 
 def test_run_analysis_is_a_run_of_its_own_with_the_intensity_zoomed(tmp_path, monkeypatch):

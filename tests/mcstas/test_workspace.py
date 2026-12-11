@@ -176,3 +176,20 @@ def test_upgrade_records_rewrites_the_legacy_records_so_the_runs_are_listed_agai
     assert runs["beam"].arm == runs["scan"].arm == "sample_pos"
     assert runs["scan"].run_type is FROM_ARM and runs["other"].arm is None
     assert workspace.upgrade_records() == []
+
+
+def test_each_instrument_has_a_workspace_of_its_own(tmp_path, monkeypatch):
+    workspace = Workspace(tmp_path)
+    trex = workspace.for_instrument("TRex")
+    assert trex == Workspace(tmp_path / "TRex")
+    assert trex.run_folder("a") == tmp_path / "TRex" / "runs" / "a"
+    assert trex.build_folder("trex_la2ni7") == tmp_path / "TRex" / "builds" / "trex_la2ni7"
+    monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path))
+    assert Workspace.find(instrument="CSPEC") == Workspace(tmp_path / "CSPEC")
+    assert Workspace.find(tmp_path / "w", instrument="LET").root == tmp_path / "w" / "LET"
+
+
+@pytest.mark.parametrize("workfolder", ["..", "a/b", "/home", ""])
+def test_the_workspace_of_an_instrument_is_a_folder_of_the_workspace(tmp_path, workfolder):
+    with pytest.raises(ValueError, match="one folder name"):
+        Workspace(tmp_path).for_instrument(workfolder)

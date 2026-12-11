@@ -257,7 +257,7 @@ def main(
     print_incident_energies(flights)
 
     conditions = instrument.running_conditions()
-    folder = cli.output_folder(out, "cspec_incident_energy")
+    folder = cli.output_folder(out, "cspec_incident_energy", CSPEC.name)
     profiles = plot_time_profiles([comparison], f"CSPEC direct beam\n{conditions}", MONITOR_LABELS)
     energies = plot_incident_energies(
         flights,

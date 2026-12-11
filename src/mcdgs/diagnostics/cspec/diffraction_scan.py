@@ -161,7 +161,7 @@ def reduce_angles(
     ValueError
         If the scan has no angles.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=CSPEC.name)
     scan = Path(scan or workspace.run_folder(SCAN))
     to_sample = Path(to_sample or workspace.run_folder(plane.TO_SAMPLE))
     # the beam of the scan is that of diffraction, which its instrument ran
@@ -195,14 +195,14 @@ def analyze(
     :
         The paths of the GIF and of the figure.
     """
-    scan = Path(scan or Workspace.find().run_folder(SCAN))
+    scan = Path(scan or Workspace.find(instrument=CSPEC.name).run_folder(SCAN))
     maps = rotation_scan.crop(reduce_angles(scan, to_sample))
     hkl = " ".join(str(i) for i in IN_PLANE)
     title = (
         f"CSPEC, La2Ni7 ({hkl}) in plane\n{define_instrument().running_conditions()}\n"
         "Q in the frame of the crystal at omega = 0"
     )
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, CSPEC.name)
     gif = rotation_scan.animate(maps, folder / f"{NAME}.gif", title)
     print(f"Saved {gif}")
     figure = rotation_scan.plot_scan(maps, title)

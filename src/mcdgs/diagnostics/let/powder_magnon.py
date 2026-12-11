@@ -89,9 +89,9 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
     Parameters
     ----------
     workspace:
-        The workspace. If ``None``, that of :meth:`.Workspace.find`.
+        The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
     """
-    workspace = Workspace.find() if workspace is None else workspace
+    workspace = Workspace.find(instrument=LET.name) if workspace is None else workspace
     return (workspace.builds_folder / SQW_NAME).resolve()
 
 
@@ -245,7 +245,9 @@ def reduce_runs(
         :func:`.q_e_maps`, and the map of all the sub-pulses together of
         :func:`.combined_q_e_map`.
     """
-    from_sample = Path(from_sample or Workspace.find().run_folder(run_names()[1]))
+    from_sample = Path(
+        from_sample or Workspace.find(instrument=LET.name).run_folder(run_names()[1])
+    )
     pulses = runs.subpulse_timing_of_run(from_sample, define_instrument())  # as simulate runs it
     binned = runs.read_detector(from_sample)
     pixels = runs.pixel_solid_angle(binned)
@@ -306,7 +308,7 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
         percentile=MAP_PERCENTILE,
         columns=MAP_COLUMNS,
     )
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, LET.name)
     files = [cli.save_figure(fig, folder / f"{NAME}_sqe.png")]
     plt.close(fig)
     fig = plot_combined_magnon_map(

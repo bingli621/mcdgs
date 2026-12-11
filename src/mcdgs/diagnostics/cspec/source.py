@@ -164,7 +164,9 @@ def main(
     # wavelength spectrum and the time profile of both, with their error bars
     fig = compare.plot_comparison(comparison, "CSPEC flux at the entrance of the guide system")
 
-    return cli.save_figure(fig, cli.output_folder(out, "cspec_source") / f"{mcstas_run.name}.png")
+    return cli.save_figure(
+        fig, cli.output_folder(out, "cspec_source", CSPECSource.name) / f"{mcstas_run.name}.png"
+    )
 
 
 if __name__ == "__main__":

@@ -67,7 +67,7 @@ def test_the_input_folder_is_created(tmp_path):
 def test_by_default_the_input_folder_is_the_build_folder_of_the_workspace(tmp_path, monkeypatch):
     monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path))
     inst = build_mcstas(_Beamline())
-    assert Path(inst.input_path) == tmp_path / "builds" / "beamline"
+    assert Path(inst.input_path) == tmp_path / "beamline" / "builds" / "beamline"
 
 
 def test_the_instrument_parameters_follow_the_params(tmp_path):

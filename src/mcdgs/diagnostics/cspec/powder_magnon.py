@@ -89,9 +89,9 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
     Parameters
     ----------
     workspace:
-        The workspace. If ``None``, that of :meth:`.Workspace.find`.
+        The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
     """
-    workspace = Workspace.find() if workspace is None else workspace
+    workspace = Workspace.find(instrument=CSPEC.name) if workspace is None else workspace
     return (workspace.builds_folder / SQW_NAME).resolve()
 
 
@@ -246,7 +246,7 @@ def reduce_runs(
         :func:`.q_e_maps`, and the map of all the sub-pulses together of
         :func:`.combined_q_e_map`.
     """
-    workspace = Workspace.find()
+    workspace = Workspace.find(instrument=CSPEC.name)
     to_name, from_name = run_names()
     to_sample = Path(to_sample or workspace.run_folder(to_name))
     from_sample = Path(from_sample or workspace.run_folder(from_name))
@@ -309,7 +309,7 @@ def analyze(
         gap=MAGNON_GAP,
         percentile=MAP_PERCENTILE,
     )
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, CSPEC.name)
     files = [cli.save_figure(fig, folder / f"{NAME}_sqe.png")]
     plt.close(fig)
     fig = plot_combined_magnon_map(

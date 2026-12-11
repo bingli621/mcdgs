@@ -140,6 +140,6 @@ them again, with the other files of the T-Rex pages. To make them yourself, run:
 pixi run python -m mcdgs.diagnostics.trex.guides_diagnostics
 ```
 
-It saves the three figures to `mcdgs_workspace/results/trex_guides_diagnostics/`, or to the
+It saves the three figures to `mcdgs_workspace/TRex/results/trex_guides_diagnostics/`, or to the
 folder given with `--out`. The transmissions of the tables are read from the run folders it
 writes, `trex_guides_diagnostics` and `trex_guides_diagnostics_analysis` in the workspace.

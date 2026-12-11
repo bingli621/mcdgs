@@ -79,7 +79,7 @@ bins, and uses the functions of
 [`mcdgs.diagnostics.compare`](../../reference/diagnostics.md#mcdgs.diagnostics.compare) to scale
 tof, print the means and draw the figure. Run as a module, it makes two figures, `let_source.png`,
 over the band of `LET` at its defaults, and `let_source_de_1.1.png`, over that of LET_vanad.instr,
-in `mcdgs_workspace/results/let_source/`, or in the folder given with `--out`. Each has two rows:
+in `mcdgs_workspace/let_source/results/let_source/`, or in the folder given with `--out`. Each has two rows:
 
 - **Top:** the time and wavelength map of McStas and of tof, side by side on one color scale.
 - **Bottom:** the wavelength spectrum, summed over time, and the time profile, summed over

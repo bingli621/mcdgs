@@ -146,7 +146,7 @@ def main(
 
     table = summary_table(plain, masked, ncount)
     print(table, end="")
-    folder = cli.output_folder(out, "trex_masked_source")
+    folder = cli.output_folder(out, "trex_masked_source", TRex.name)
 
     peaks = find_peaks(masked)
     conditions = f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions()}"

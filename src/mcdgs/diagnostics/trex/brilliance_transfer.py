@@ -447,7 +447,7 @@ def main(
     plane = moderator.rays(*RAY_VARIABLES)["before plane"]
     faces = moderator_brilliance(plane, WAVELENGTH_BINS)
 
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, TRex.name)
     figures = []
     sample: dict[str, Rays] = {}  # the rays before sample_pos, by path
     for bender_in in (False, True):

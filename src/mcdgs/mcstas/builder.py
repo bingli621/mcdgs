@@ -236,14 +236,15 @@ def build_mcstas(
         The instrument to build.
     input_path:
         Folder for the McStas files, created if missing. If ``None``, the build folder of the
-        instrument in :meth:`.Workspace.find`.
+        instrument in the workspace of its workfolder, :meth:`.Workspace.find`.
 
     Returns
     -------
     :
         The McStasScript instrument, with the instrument parameters and all components.
     """
-    input_path = Path(input_path or Workspace.find().build_folder(instrument.name))
+    workspace = Workspace.find(instrument=instrument.workfolder)
+    input_path = Path(input_path or workspace.build_folder(instrument.name))
     input_path.mkdir(parents=True, exist_ok=True)
     _copy_local_components(instrument, input_path)  # before McStasScript reads the components
 

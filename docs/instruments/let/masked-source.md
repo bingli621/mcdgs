@@ -151,7 +151,7 @@ pixi run python -m mcdgs.diagnostics.let.masked_source
 ```
 
 At its defaults, `main` runs 1e8 rays with each source, with seed 1, and saves the figures and
-the table to `mcdgs_workspace/results/let_masked_source/`, or to the folder given with `--out`.
+the table to `mcdgs_workspace/LET/results/let_masked_source/`, or to the folder given with `--out`.
 The masked source also writes two files in its run folder: its region, `source.json`, the
 polygons and their area, and `source_sampling.json`, the factors of its weights and the
 acceptance.

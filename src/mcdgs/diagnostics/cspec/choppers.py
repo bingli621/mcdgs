@@ -42,7 +42,7 @@ def main(out: Path | None = None) -> list[Path]:
     :
         The paths of the pictures of the disks, in beam order, then of the diagram.
     """
-    folder = cli.output_folder(out, "cspec_choppers")
+    folder = cli.output_folder(out, "cspec_choppers", CSPEC.name)
     paths = []
 
     # --8<-- [start:draw_choppers]

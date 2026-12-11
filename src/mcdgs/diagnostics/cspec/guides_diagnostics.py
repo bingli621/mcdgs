@@ -87,7 +87,7 @@ def main(
     :
         The paths of the diagnostics, of the transmission and of the diagram.
     """
-    folder = cli.output_folder(out, NAME)
+    folder = cli.output_folder(out, NAME, CSPEC.name)
 
     # --8<-- [start:diagnostics]
     diag = McStasScriptDiagnostics(define_instrument())
