@@ -16,8 +16,11 @@ sample position, before the powder:
 
 and ``sample_xy_monitor``, of :func:`.sample_xy_monitor`, ``XY_WIDTH`` by ``XY_HEIGHT``, wider than
 the beam of either end, which maps where the neutrons cross the sample position in x and y, in
-bins of ``XY_RESOLUTION``. All three leave the neutrons unchanged. Their control parameters are
-those of :class:`.CSPEC`; ``focused`` is set by each run from the beam file.
+bins of ``XY_RESOLUTION``. The four monitors of :func:`subpulse_monitors` map x, y, ``hdiv``
+and ``vdiv`` against the wavelength, x and y on the same ``XY_WIDTH`` by ``XY_HEIGHT``, the
+divergence on the 1 × 1 cm, so each sub-pulse can be told apart. All leave the neutrons
+unchanged. Their control parameters are those of :class:`.CSPEC`; ``focused`` is set by each run
+from the beam file.
 
 With ``slit``, it has ``guide_exit_slit``, ``SLIT_WIDTH`` by ``SLIT_HEIGHT``, 10 × 10 mm, at the
 end of the guide exchanger, ``NOSE_LENGTH`` after ``arm_guide_exchanger``, past the end of
@@ -28,7 +31,9 @@ The beam at the sample position is that of the runs without the slit:
 :func:`plot_divergence` draws the divergence of both ends, each way, summed over the other, and
 :func:`plot_wavelength` the wavelength spectrum of both on the 1 × 1 cm, with the gain of the
 nose, the ratio of the two, of each sub-pulse; :func:`plot_xy` draws the x and y map of both,
-on one color scale, and their profiles along x and along y.
+on one color scale, and their profiles along x and along y. :func:`plot_subpulses` draws the
+profiles in x, y and the divergence each way of every sub-pulse, of :func:`subpulse_profiles`, a
+row for each, open and with the slit.
 
 The powder is that of the runs with the slit, reduced as in
 :mod:`.diagnostics.cspec.powder_diffraction`, per neutron of each sub-pulse at ``mc_monitor``, before the guide exchanger: the same for both ends, so the
@@ -109,6 +114,14 @@ XY_WIDTH = 0.08  # m, of the x and y monitor: wider than the beam of either end,
 XY_HEIGHT = 0.08  # m
 XY_RESOLUTION = 0.001  # m, the width of a bin of x and of y, 1 mm
 POSITION = "sample_xy_monitor"
+# the monitors of each sub-pulse: by the variable of McStas each maps against the wavelength, the
+# name of its component, and the label of its axis
+SUBPULSE_MONITORS = {
+    "x": ("sample_x_lambda_monitor", "x [mm], horizontal"),
+    "y": ("sample_y_lambda_monitor", "y [mm], up"),
+    "hdiv": ("sample_hdiv_lambda_monitor", "Horizontal divergence [deg]"),
+    "vdiv": ("sample_vdiv_lambda_monitor", "Vertical divergence [deg]"),
+}
 SLIT_WIDTH = 0.01  # m, of the slit at the end of the guide, and the diameter of its powder
 SLIT_HEIGHT = 0.01  # m, of the slit, and the height of its powder
 LINE_HALF_RANGE = 4.0  # each elastic line is drawn this many of its widest FWHM either side of 0
@@ -191,6 +204,54 @@ def sample_lambda_monitor(lambda_limits: tuple[float, float]) -> Monitor_nD:
     )
 
 
+def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_nD]:
+    """Create the monitors of each sub-pulse at the sample position: x, y and the divergence.
+
+    Each maps one variable against the wavelength, in bins of
+    ``SAMPLE_MONITOR_LAMBDA_RESOLUTION``, so that the sub-pulses, apart in wavelength, can be
+    summed apart. x and y are mapped on ``XY_WIDTH`` by ``XY_HEIGHT``, in bins of
+    ``XY_RESOLUTION``, as :func:`.sample_xy_monitor`; ``hdiv`` and ``vdiv`` on ``WINDOW_WIDTH`` by
+    ``WINDOW_HEIGHT``, within ± ``MAX_DIVERGENCE`` in bins of ``DIVERGENCE_RESOLUTION``, as
+    :func:`sample_divergence_monitor`.
+
+    Parameters
+    ----------
+    lambda_limits:
+        The wavelengths to cover, in Å.
+
+    Returns
+    -------
+    :
+        A new monitor at ``sample_pos`` for each of ``SUBPULSE_MONITORS``, by its name, that
+        leaves the neutrons unchanged.
+    """
+    l_start, l_stop, l_bins = bins_from_limits(lambda_limits, SAMPLE_MONITOR_LAMBDA_RESOLUTION)
+    x_bins = bins_from_limits((-XY_WIDTH / 2, XY_WIDTH / 2), XY_RESOLUTION)
+    y_bins = bins_from_limits((-XY_HEIGHT / 2, XY_HEIGHT / 2), XY_RESOLUTION)
+    divergence_bins = bins_from_limits((-MAX_DIVERGENCE, MAX_DIVERGENCE), DIVERGENCE_RESOLUTION)
+    axes = {  # by variable: its bins, and the width and the height of the monitor
+        "x": (x_bins, XY_WIDTH, XY_HEIGHT),
+        "y": (y_bins, XY_WIDTH, XY_HEIGHT),
+        "hdiv": (divergence_bins, WINDOW_WIDTH, WINDOW_HEIGHT),
+        "vdiv": (divergence_bins, WINDOW_WIDTH, WINDOW_HEIGHT),
+    }
+    monitors = {}
+    for variable, ((start, stop, n_bins), width, height) in axes.items():
+        name = SUBPULSE_MONITORS[variable][0]
+        monitors[name] = Monitor_nD(
+            xwidth=width,
+            yheight=height,
+            restore_neutron=1,
+            options=(  # the variable then the wavelength: one 2D map
+                f"{variable} limits=[{start} {stop}] bins={n_bins} "
+                f"lambda limits=[{l_start} {l_stop}] bins={l_bins}"
+            ),
+            filename=name,
+            relative="sample_pos",
+        )
+    return monitors
+
+
 def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
     """Place ``sample_pos`` relative to ``arm_guide_exchanger``, where it is.
 
@@ -227,12 +288,13 @@ def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
 
 # --8<-- [start:instrument]
 class CSPECNoseComparison(CSPECWithAl2O3):
-    """CSPEC with an Al2O3 powder, and a divergence, a wavelength and an x and y monitor before it.
+    """CSPEC with an Al2O3 powder, and a divergence, a wavelength and x and y monitors before it.
 
     ``sample_pos`` hangs off ``arm_guide_exchanger``, as :func:`sample_pos_after_exchanger`, so
     the beam can be cut there. The monitors are :func:`sample_divergence_monitor` and
-    :func:`sample_lambda_monitor`, of 1 × 1 cm, and :func:`.sample_xy_monitor`, of ``XY_WIDTH``
-    by ``XY_HEIGHT``, at ``sample_pos``, between the sample monitor and the powder.
+    :func:`sample_lambda_monitor`, of 1 × 1 cm, :func:`.sample_xy_monitor`, of ``XY_WIDTH``
+    by ``XY_HEIGHT``, and those of :func:`subpulse_monitors`, at ``sample_pos``, between the
+    sample monitor and the powder.
 
     With ``slit``, :func:`guide_exit_slit` is at the end of the guide, and the powder is as wide
     and as high as the slit. With ``vanadium``, the sample is the vanadium cylinder of
@@ -267,9 +329,11 @@ class CSPECNoseComparison(CSPECWithAl2O3):
         after = {name: getattr(self, name) for name in ("sample", *detector_panels())}
         for name in after:
             delattr(self, name)
+        band = wavelength_band(self.params.lambda0)
         self.sample_divergence_monitor = sample_divergence_monitor()
-        self.sample_lambda_monitor = sample_lambda_monitor(wavelength_band(self.params.lambda0))
+        self.sample_lambda_monitor = sample_lambda_monitor(band)
         self.sample_xy_monitor = sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION)
+        self.add_components(subpulse_monitors(band))
         self.add_components(after)
         if slit:
             powder = self.sample
@@ -400,9 +464,10 @@ def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.Dat
     -------
     :
         ``DIVERGENCE``, along ``vdiv`` and ``hdiv`` in deg, and ``WAVELENGTH``, along
-        ``wavelength`` in Å, of 1 × 1 cm, and ``POSITION``, along ``y`` and ``x`` in m, as
-        :func:`.read_xy_map`, in n/s per bin, with the squares of the errors of McStas as
-        variances.
+        ``wavelength`` in Å, of 1 × 1 cm, ``POSITION``, along ``y`` and ``x`` in m, as
+        :func:`.read_xy_map`, and the maps of :func:`subpulse_monitors`, by the name of each,
+        along ``wavelength`` and ``x`` or ``y`` in m, or ``hdiv`` or ``vdiv`` in deg, in n/s per
+        bin, with the squares of the errors of McStas as variances.
     """
     limits = instrument.sample_divergence_monitor.bin_limits
     divergence = {  # in the order of the axes of options, hdiv then vdiv
@@ -410,7 +475,15 @@ def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.Dat
         for axis, (start, stop, n_bins) in limits.items()
     }
     wavelength = monitor_bins(instrument.sample_lambda_monitor.bin_limits)
-    maps = read_mcstas_maps(run, {DIVERGENCE: divergence, WAVELENGTH: wavelength})
+    bins = {DIVERGENCE: divergence, WAVELENGTH: wavelength}
+    for variable, (name, _) in SUBPULSE_MONITORS.items():
+        (start, stop, n_bins), lambdas = getattr(instrument, name).bin_limits.values()
+        unit = "m" if variable in ("x", "y") else "deg"
+        bins[name] = {  # in the order of the axes of options, the variable then lambda
+            variable: sc.linspace(variable, start, stop, n_bins + 1, unit=unit),
+            **monitor_bins({"lambda": lambdas}),
+        }
+    maps = read_mcstas_maps(run, bins)
     maps[DIVERGENCE] = maps[DIVERGENCE].transpose(["vdiv", "hdiv"]).copy()
     maps[POSITION] = read_xy_map(instrument.sample_xy_monitor, run)
     return maps
@@ -676,12 +749,139 @@ def plot_xy(monitors: dict[str, dict[str, sc.DataArray]], title: str) -> Figure:
     return fig
 
 
+def plot_subpulses(profiles: dict[str, dict[str, sc.DataArray]], title: str) -> Figure:
+    """Draw the profiles of each sub-pulse of both ends at the sample position, a row for each.
+
+    The columns are x and y, on ``XY_WIDTH`` by ``XY_HEIGHT``, and the horizontal and the
+    vertical divergence, on the 1 × 1 cm, of :func:`subpulse_profiles`, each in n/s per bin, with
+    the errors of McStas. Each panel goes from 0 to just above its highest bin; the panels of a
+    column share their axis.
+
+    Parameters
+    ----------
+    profiles:
+        The profiles of :func:`subpulse_profiles`, of each of ``NOSES``.
+    title:
+        The title of the figure.
+
+    Returns
+    -------
+    :
+        The figure.
+    """
+    first = profiles["unfocused"]
+    n = first["x"].sizes["subpulse"]
+    columns = list(SUBPULSE_MONITORS)
+    fig, axes = plt.subplots(
+        n,
+        len(columns),
+        figsize=(5 * len(columns), 2.4 * n),
+        layout="constrained",
+        sharex="col",
+        squeeze=False,
+    )
+    edges = {
+        variable: first[variable].coords[variable].to(unit="mm")
+        if variable in ("x", "y")
+        else first[variable].coords[variable]
+        for variable in columns
+    }
+    windows = (
+        f"x and y on {XY_WIDTH * 1e3:g} × {XY_HEIGHT * 1e3:g} mm,"
+        f" divergence on {WINDOW_WIDTH * 1e2:g} × {WINDOW_HEIGHT * 1e2:g} cm"
+    )
+    fig.suptitle(f"{title}\n{windows}\n{bins_title(edges)}")
+    wavelengths = first["x"].coords["incident_wavelength"].to(unit="Å").values
+    energies = first["x"].coords["incident_energy"].to(unit="meV").values
+    for column, variable in enumerate(columns):
+        centers = sc.midpoints(edges[variable]).values
+        for s in range(n):
+            ax = axes[s, column]
+            highest = 0.0
+            for nose, by_variable in profiles.items():
+                profile = by_variable[variable]["subpulse", s]
+                _errorbar(ax, centers, profile, NOSES[nose][1])
+                highest = max(highest, float(profile.values.max()))
+            ax.set_ylim(0, 1.05 * highest if highest > 0 else 1)
+            ax.grid(True, alpha=0.3)
+            if column == 0:
+                ax.set_ylabel(
+                    f"{s}: λi = {wavelengths[s]:.3f} Å\nEi = {energies[s]:.2f} meV\nI [n/s per bin]"
+                )
+        axes[0, column].set_title(SUBPULSE_MONITORS[variable][1])
+        axes[-1, column].set_xlabel(SUBPULSE_MONITORS[variable][1])
+        axes[-1, column].set_xlim(centers[0], centers[-1])
+    axes[0, 0].legend(fontsize="small")
+    return fig
+
+
+def subpulse_windows(pulses: sc.DataArray) -> sc.Variable:
+    """Return the edges of the wavelength window of each sub-pulse.
+
+    The window of a sub-pulse runs from halfway to the sub-pulse before to halfway to the one
+    after, the first and the last as wide on their outer side as on their inner one.
+
+    Parameters
+    ----------
+    pulses:
+        The sub-pulses, with their ``incident_wavelength``.
+
+    Returns
+    -------
+    :
+        One more edge than sub-pulses, along ``wavelength``, in Å.
+    """
+    wavelengths = pulses.coords["incident_wavelength"].to(unit="Å").values
+    middles = (wavelengths[1:] + wavelengths[:-1]) / 2
+    edges = np.concatenate(
+        [[2 * wavelengths[0] - middles[0]], middles, [2 * wavelengths[-1] - middles[-1]]]
+    )
+    return sc.array(dims=["wavelength"], values=edges, unit="Å")
+
+
+def subpulse_profiles(
+    monitors: dict[str, dict[str, sc.DataArray]], pulses: sc.DataArray
+) -> dict[str, dict[str, sc.DataArray]]:
+    """Split the maps of :func:`subpulse_monitors` of both ends into their sub-pulses.
+
+    Each map is summed over the wavelength window of each sub-pulse, of :func:`subpulse_windows`.
+
+    Parameters
+    ----------
+    monitors:
+        The monitors of :func:`read_runs`, of each of ``NOSES``.
+    pulses:
+        The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
+
+    Returns
+    -------
+    :
+        Of each of ``NOSES``, by the variable of ``SUBPULSE_MONITORS``: the intensity in n/s per
+        bin, along ``subpulse`` and the variable, with the ``incident_wavelength`` and the
+        ``incident_energy`` of each sub-pulse.
+    """
+    windows = subpulse_windows(pulses)
+    coords = {name: pulses.coords[name] for name in ("incident_wavelength", "incident_energy")}
+    return {
+        nose: {
+            variable: maps[name]
+            .rebin(wavelength=windows)
+            .rename_dims(wavelength="subpulse")
+            .drop_coords("wavelength")
+            .assign_coords(coords)
+            .transpose(["subpulse", variable])
+            .copy()
+            for variable, (name, _) in SUBPULSE_MONITORS.items()
+        }
+        for nose, maps in monitors.items()
+    }
+
+
 def window_gain(monitors: dict[str, dict[str, sc.DataArray]], pulses: sc.DataArray) -> sc.DataArray:
     """Return the gain of the nose on the 1 × 1 cm: the ratio of the flux of each sub-pulse.
 
-    The flux of a sub-pulse is the wavelength spectrum summed over its window: from halfway to
-    the sub-pulse before to halfway to the one after, the first and the last as wide on their
-    outer side as on their inner one.
+    The flux of a sub-pulse is the wavelength spectrum summed over its window, of
+    :func:`subpulse_windows`.
 
     Parameters
     ----------
@@ -696,15 +896,10 @@ def window_gain(monitors: dict[str, dict[str, sc.DataArray]], pulses: sc.DataArr
         The focused over the unfocused flux, with its variances, along ``subpulse``, with the
         ``incident_wavelength`` of each.
     """
-    wavelengths = pulses.coords["incident_wavelength"].to(unit="Å").values
-    middles = (wavelengths[1:] + wavelengths[:-1]) / 2
-    edges = np.concatenate(
-        [[2 * wavelengths[0] - middles[0]], middles, [2 * wavelengths[-1] - middles[-1]]]
-    )
+    windows = subpulse_windows(pulses)
     flux = {}
     for nose, maps in monitors.items():
         spectrum = maps[WAVELENGTH]
-        windows = sc.array(dims=["wavelength"], values=edges, unit="Å")
         summed = spectrum.rebin(wavelength=windows).rename_dims(wavelength="subpulse")
         flux[nose] = sc.DataArray(
             summed.data, coords={"incident_wavelength": pulses.coords["incident_wavelength"]}
@@ -1077,11 +1272,12 @@ def analyze(
     It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. From
     the runs without the slit: ``cspec_nose_comparison_divergence.png``, of
     :func:`plot_divergence`, ``cspec_nose_comparison_wavelength.png``, of
-    :func:`plot_wavelength`, and ``cspec_nose_comparison_xy.png``, of :func:`plot_xy`. From the
-    runs with the slit: ``cspec_nose_comparison_q.png`` and ``cspec_nose_comparison_q_log.png``,
-    of :func:`plot_patterns` on a linear and on a log scale,
-    ``cspec_nose_comparison_gain.png``, of :func:`plot_gains`, and
-    ``cspec_nose_comparison_xy_slit.png``, of :func:`plot_xy`. From the runs with the slit and
+    :func:`plot_wavelength`, ``cspec_nose_comparison_xy.png``, of :func:`plot_xy`, and
+    ``cspec_nose_comparison_subpulses.png``, of :func:`plot_subpulses`. From the runs with the
+    slit: ``cspec_nose_comparison_q.png`` and ``cspec_nose_comparison_q_log.png``, of
+    :func:`plot_patterns` on a linear and on a log scale, ``cspec_nose_comparison_gain.png``, of
+    :func:`plot_gains`, ``cspec_nose_comparison_xy_slit.png``, of :func:`plot_xy`, and
+    ``cspec_nose_comparison_subpulses_slit.png``, of :func:`plot_subpulses`. From the runs with the slit and
     the vanadium: ``cspec_nose_comparison_vanadium.png``, of :func:`plot_elastic_lines`,
     ``cspec_nose_comparison_resolution.png``, of :func:`plot_resolution`, and the tables of
     :func:`.lines_table` of both ends, ``cspec_nose_comparison_lines_unfocused.txt`` and
@@ -1101,15 +1297,17 @@ def analyze(
     Returns
     -------
     :
-        The paths of the divergence, the wavelength, the x and y, the powder on a linear and on
-        a log scale, the gain and the x and y with the slit figure, then of the elastic lines,
-        the resolution and the two tables of the lines.
+        The paths of the divergence, the wavelength, the x and y, the sub-pulses, the powder on
+        a linear and on a log scale, the gain, the x and y and the sub-pulses with the slit
+        figure, then of the elastic lines, the resolution and the two tables of the lines.
     """
     pulses = subpulses(to_exchanger)
     open_monitors = read_runs(open_runs or run_folders())
     slit_runs = slit_runs or run_folders(slit=True)
     slit_monitors = read_runs(slit_runs, slit=True)
     patterns = reduce_powder(slit_runs, pulses)
+    open_profiles = subpulse_profiles(open_monitors, pulses)
+    slit_profiles = subpulse_profiles(slit_monitors, pulses)
     open_gain = window_gain(open_monitors, pulses)
     slit_gain = window_gain(slit_monitors, pulses)
     gain = powder_gain(patterns)
@@ -1133,6 +1331,8 @@ def analyze(
     )
     position = plot_xy(open_monitors, f"CSPEC beam at the sample position\n{conditions}")
     n = pulses.sizes["subpulse"]
+    subpulse_title = f"CSPEC beam at the sample position, each of {n} sub-pulses"
+    by_subpulse = plot_subpulses(open_profiles, f"{subpulse_title}\n{conditions}")
     powder_title = (
         f"CSPEC, Al2O3 powder: I(|Q|) of each of {n} sub-pulses, unfocused guide and focusing"
         f" nose\n{slit}\n{conditions}"
@@ -1168,14 +1368,17 @@ def analyze(
     position_slit = plot_xy(
         slit_monitors, f"CSPEC beam at the sample position\n{slit}\n{conditions}"
     )
+    by_subpulse_slit = plot_subpulses(slit_profiles, f"{subpulse_title}\n{slit}\n{conditions}")
     return [
         cli.save_figure(divergence, folder / f"{NAME}_divergence.png"),
         cli.save_figure(wavelength, folder / f"{NAME}_wavelength.png"),
         cli.save_figure(position, folder / f"{NAME}_xy.png"),
+        cli.save_figure(by_subpulse, folder / f"{NAME}_subpulses.png"),
         cli.save_figure(powder, folder / f"{NAME}_q.png"),
         cli.save_figure(powder_log, folder / f"{NAME}_q_log.png"),
         cli.save_figure(gains, folder / f"{NAME}_gain.png"),
         cli.save_figure(position_slit, folder / f"{NAME}_xy_slit.png"),
+        cli.save_figure(by_subpulse_slit, folder / f"{NAME}_subpulses_slit.png"),
         cli.save_figure(vanadium_lines, folder / f"{NAME}_vanadium.png"),
         cli.save_figure(resolution, folder / f"{NAME}_resolution.png"),
         *tables,

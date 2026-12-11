@@ -104,8 +104,8 @@ the instrument as of that run.
 [`mcdgs.diagnostics.cspec.nose_comparison`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/nose_comparison.py),
 compares the unfocused guide and the focusing nose:
 
-- the beam at the sample position: its divergence and its wavelength spectrum on 1 × 1 cm, and
-  where it crosses the sample position in x and y;
+- the beam at the sample position: its divergence and its wavelength spectrum on 1 × 1 cm,
+  where it crosses the sample position in x and y, and all four for each sub-pulse;
 - the [Al2O3 powder](powder-diffraction.md), with a 10 × 10 mm slit at the end of the guide and a
   powder of the same size: its intensity in |Q| for each sub-pulse;
 - a vanadium cylinder of the same size in its place, with the slit: the elastic line of each
@@ -116,13 +116,20 @@ compares the unfocused guide and the focusing nose:
 
 `CSPECNoseComparison` is `CSPECWithAl2O3` of [Diffraction (powder)](powder-diffraction.md), at
 the default control parameters, with the [masked source](masked-source.md). Before the powder,
-at `sample_pos`, it has three monitors that leave the neutrons unchanged:
+at `sample_pos`, it has seven monitors that leave the neutrons unchanged:
 
 | Monitor | Size | Bins |
 | ------- | ---- | ---- |
 | `sample_divergence_monitor` | 1 × 1 cm | horizontal and vertical divergence, ±3°, 0.05° |
 | `sample_lambda_monitor` | 1 × 1 cm | wavelength, over the band of `lambda0`, 0.02 Å |
 | `sample_xy_monitor` | 80 × 80 mm | x and y, 1 mm |
+| `sample_x_lambda_monitor` | 80 × 80 mm | x, 1 mm, and wavelength, 0.02 Å |
+| `sample_y_lambda_monitor` | 80 × 80 mm | y, 1 mm, and wavelength, 0.02 Å |
+| `sample_hdiv_lambda_monitor` | 1 × 1 cm | horizontal divergence, ±3°, 0.05°, and wavelength, 0.02 Å |
+| `sample_vdiv_lambda_monitor` | 1 × 1 cm | vertical divergence, ±3°, 0.05°, and wavelength, 0.02 Å |
+
+The last four map x, y and the divergence against the wavelength, so that each sub-pulse can be
+summed on its own.
 
 With `slit`, it also has `guide_exit_slit`, a 10 × 10 mm `Slit` 0.751 m after
 `arm_guide_exchanger`: past the exit of the unfocused guide, 0.75 m long, and at the exit of the
@@ -155,10 +162,10 @@ before the guide exchanger, the same for all six runs.
 
 | Run | `focused` | Slit | Gives |
 | --- | --------- | ---- | ----- |
-| unfocused guide | 0 | none | divergence, wavelength, x and y |
-| focusing nose | 1 | none | divergence, wavelength, x and y |
-| unfocused guide, slit | 0 | 10 × 10 mm | powder, gain, x and y |
-| focusing nose, slit | 1 | 10 × 10 mm | powder, gain, x and y |
+| unfocused guide | 0 | none | divergence, wavelength, x and y, each sub-pulse |
+| focusing nose | 1 | none | divergence, wavelength, x and y, each sub-pulse |
+| unfocused guide, slit | 0 | 10 × 10 mm | powder, gain, x and y, each sub-pulse |
+| focusing nose, slit | 1 | 10 × 10 mm | powder, gain, x and y, each sub-pulse |
 | unfocused guide, vanadium | 0 | 10 × 10 mm | elastic line |
 | focusing nose, vanadium | 1 | 10 × 10 mm | elastic line |
 
@@ -228,6 +235,26 @@ The slit cuts the cross away. The beam still spreads on its way from the slit to
 
 Through the slit, the nose takes 1.55 times the neutrons of the unfocused guide to the sample
 position, and 1.83 times on the central 1 × 1 cm: 5.75e6 n/s against 3.14e6 n/s.
+
+## The beam of each sub-pulse
+
+![The profiles in x and y and the divergence each way at the sample position, of each sub-pulse, of both ends](figures/nose-comparison/cspec_nose_comparison_subpulses.png)
+
+`plot_subpulses` draws the beam at the sample position one sub-pulse to a row: its profile in x
+and in y on the 80 × 80 mm, and its horizontal and vertical divergence on the central 1 × 1 cm,
+in n/s per bin. `subpulse_profiles` sums the maps of each over the wavelength window of the
+sub-pulse, as `window_gain` does. Each panel goes from 0 to just above its highest bin.
+
+The beam has the same shape in every sub-pulse, from 2.33 to 3.67 Å, and only its intensity
+changes, as the spectrum does: neither end sorts the neutrons by wavelength across the sample.
+The spot of the nose, with its cross out to ±40 mm in x, and its divergence out to about ±2°,
+are there in each. Sub-pulse 13, the tail of the pulse, has about 30 times fewer neutrons, and is
+the noisiest.
+
+![The same, with the 10 × 10 mm slit at the end of the guide](figures/nose-comparison/cspec_nose_comparison_subpulses_slit.png)
+
+With the slit, the same holds: in every sub-pulse the nose gives a narrower and higher peak in
+x, a higher one in y, and a wider divergence each way.
 
 ## The powder
 
