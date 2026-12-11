@@ -18,8 +18,8 @@ In the order of the beam, then the focusing nose, which is also the order of :da
     a plane of reciprocal space.
 14. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
 15. :mod:`.powder_magnon`: the S(Q, E) of a powder magnon in every sub-pulse.
-16. :mod:`.focusing_nose`: the focusing nose, drawn from the side and from above, on the page of
-    :mod:`.nose_comparison`.
+16. :mod:`.focusing_nose`: the focusing nose and the unfocused guide, drawn from the side and from
+    above, on the page of :mod:`.nose_comparison`.
 17. :mod:`.nose_comparison`: the unfocused guide and the focusing nose compared, at the sample and
     on the powder.
 

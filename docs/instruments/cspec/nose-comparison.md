@@ -10,7 +10,7 @@ Nucl. Instrum. Meth. A 1040, 2022). Each is a stack of mirrors, each mirror curv
 the beam into an ellipse with the same two focal points as the others. One optic focuses in y, the
 other in x.
 
-This page describes the nose and draws it, then
+This page describes the nose and draws it and the unfocused guide, then
 [compares it with the unfocused guide](#the-comparison), at the sample position, on a powder
 and on vanadium.
 
@@ -57,9 +57,9 @@ without building the instrument again, such as `sim.run(..., focused=1)`.
 
 ## Seen from the side and from above
 
-The instrument of this page is `CSPEC` with the focusing nose. mcdisplay draws every component,
-whatever its `WHEN`, so the unfocused guide is taken out, and so are the detector panels, which
-would cover the end of the guide:
+The instrument of these drawings is `CSPEC` with one end of the guide exchanger. mcdisplay draws
+every component, whatever its `WHEN`, so the other end is taken out, and so are the detector
+panels, which would cover the end of the guide:
 
 <!-- fmt:off -->
 ```python
@@ -70,8 +70,9 @@ would cover the end of the guide:
 ![The focusing nose of CSPEC, from the side and from above](figures/focusing-nose/cspec_focusing_nose.png)
 
 Both views run from 158.6 to 160.0 m in z, from the end of W03-09-02 to the sample, and are
-stretched across the beam: y from −0.45 to −0.395 m from the side, x from 0.33 to 0.36 m from
-above. The beam axis is at y = −0.4224 m, and turns from x = 0.343 to 0.347 m.
+stretched across the beam, by the same 55 mm both ways: y from −0.45 to −0.395 m from the side,
+x from 0.3175 to 0.3725 m from above. The beam axis is at y = −0.4224 m, and turns from
+x = 0.343 to 0.347 m.
 
 - From the side (projection `zy`), the green block on the left is the end of W03-09-02. The dark
   blue lines are the 8 mirrors of `nose_vertical`, from 158.86 to 159.31 m: 4 on each side of
@@ -83,10 +84,19 @@ above. The beam axis is at y = −0.4224 m, and turns from x = 0.343 to 0.347 m.
   4 on each side of the axis. The outer ones curve: this part of their ellipse holds its widest
   point, halfway between the two focal points.
 
-The drawing needs McStas, so it is not made with the site:
-[`mcdgs.diagnostics.cspec.focusing_nose`](../../reference/diagnostics.md) draws it with
-McStasScript's `show_instrument` (mcdisplay), and `pixi run docs-diagnostics` runs it. It shows the
-instrument as of that run.
+![The unfocused guide W03-10-01 of CSPEC, from the side and from above](figures/focusing-nose/cspec_unfocused_guide.png)
+
+The unfocused guide is drawn the same way, in the same views, with the nose taken out in its
+place. The blue block is `guide_10_01`, from 158.86 to 159.61 m, in front of the green end of
+W03-09-02: 49 mm high from the side, from −0.447 to −0.398 m, and 22.6 mm wide from above,
+straight along the axis as it turns. The guide is no narrower at its exit, so the beam leaves it
+as wide as it came in. The yellow lines mark `arm_guide_exchanger`, and the magenta line at
+160.0 m is `sample_pos`.
+
+The drawings need McStas, so they are not made with the site:
+[`mcdgs.diagnostics.cspec.focusing_nose`](../../reference/diagnostics.md) draws them with
+McStasScript's `show_instrument` (mcdisplay), and `pixi run docs-diagnostics` runs it. They show
+the instrument as of that run.
 
 ## The comparison
 
