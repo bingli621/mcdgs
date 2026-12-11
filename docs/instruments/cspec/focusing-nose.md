@@ -73,6 +73,9 @@ above. The beam axis is at y = −0.4224 m, and turns from x = 0.343 to 0.347 m.
   4 on each side of the axis. The outer ones curve: this part of their ellipse holds its widest
   point, halfway between the two focal points.
 
+[Focusing nose comparison](nose-comparison.md) compares the beam of the nose at the sample, and
+on a powder, with that of the unfocused guide.
+
 The figure needs McStas, so it is not made with the site:
 [`mcdgs.diagnostics.cspec.focusing_nose`](../../reference/diagnostics.md) draws it with
 McStasScript's `show_instrument` (mcdisplay), and `pixi run docs-diagnostics` runs it. It shows the

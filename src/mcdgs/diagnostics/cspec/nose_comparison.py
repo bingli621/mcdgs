@@ -4,7 +4,7 @@ The guide exchanger of CSPEC holds either the unfocused guide W03-10-01, with ``
 the focusing nose, with ``focused`` 1. Everything before it is the same, so McStas runs in three
 parts with :class:`.Simulation`: once from the source to ``arm_guide_exchanger``, at the start of
 the guide exchanger, which dumps the beam there into a beam file, then from that beam to the
-detector panels twice, once with each end.
+detector panels with each end: open, and with the slit.
 
 :class:`CSPECNoseComparison` is :class:`.powder_diffraction.CSPECWithAl2O3`, the Al2O3 powder on
 ``sample_pos``, with two monitors of ``WINDOW_WIDTH`` by ``WINDOW_HEIGHT``, 1 × 1 cm, at the
@@ -16,33 +16,41 @@ sample position, before the powder:
 
 and ``sample_xy_monitor``, of :func:`.sample_xy_monitor`, ``XY_WIDTH`` by ``XY_HEIGHT``, wider than
 the beam of either end, which maps where the neutrons cross the sample position in x and y, in
-bins of ``XY_RESOLUTION``. All three leave the neutrons unchanged. Their control parameters are those of :class:`.CSPEC`;
-``focused`` is set by each run from the beam file.
+bins of ``XY_RESOLUTION``. All three leave the neutrons unchanged. Their control parameters are
+those of :class:`.CSPEC`; ``focused`` is set by each run from the beam file.
 
+With ``slit``, it has ``guide_exit_slit``, ``SLIT_WIDTH`` by ``SLIT_HEIGHT``, 10 × 10 mm, at the
+end of the guide exchanger, ``NOSE_LENGTH`` after ``arm_guide_exchanger``, past the end of
+either guide, and its powder is as wide as the slit and as high: 10 mm across and 10 mm high.
+Without it, the powder is that of :class:`.CSPECWithAl2O3`, 20 mm across.
+
+The beam at the sample position is that of the runs without the slit:
 :func:`plot_divergence` draws the divergence of both ends, each way, summed over the other, and
 :func:`plot_wavelength` the wavelength spectrum of both on the 1 × 1 cm, with the gain of the
 nose, the ratio of the two, of each sub-pulse; :func:`plot_xy` draws the x and y map of both,
 on one color scale, and their profiles along x and along y.
 
-The powder is reduced as in :mod:`.diagnostics.cspec.powder_diffraction`, per neutron of each
-sub-pulse at ``mc_monitor``, before the guide exchanger: the same for both ends, so the
+The powder is that of the runs with the slit, reduced as in
+:mod:`.diagnostics.cspec.powder_diffraction`, per neutron of each sub-pulse at ``mc_monitor``, before the guide exchanger: the same for both ends, so the
 patterns of the two compare as they are. :func:`plot_patterns` draws the patterns of both, one
-panel for each sub-pulse, on a log scale; :func:`plot_gains` the gain of the nose in the powder,
-the ratio of the intensity past the direct beam, of every sub-pulse, beside that on the 1 × 1 cm.
+panel for each sub-pulse, on a linear and on a log scale; :func:`plot_gains` the gain of the nose in the powder,
+the ratio of the intensity past the direct beam, of every sub-pulse, beside that on the 1 × 1 cm
+with the slit; and :func:`plot_xy` the beam at the sample position with the slit.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
 
     pixi run python -c "from mcdgs.diagnostics.cspec.nose_comparison import main; main()"
 
-:func:`simulate_from_exchanger` runs only the two ends again, from the beam file of an earlier
-:func:`simulate`, such as after a change after the guide exchanger.
+:func:`simulate_from_exchanger` runs only the two ends again, open or with the slit, from the
+beam file of an earlier :func:`simulate`, such as after a change after the guide exchanger.
 
 Running the module only reduces the runs again, without McStas, with :func:`analyze`::
 
     pixi run python -m mcdgs.diagnostics.cspec.nose_comparison
 """
 
+from dataclasses import replace
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -52,7 +60,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 from mcdgs.core import bins_from_limits
-from mcdgs.core.components import Arm, Monitor_nD
+from mcdgs.core.components import Arm, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.cspec.powder_diffraction import CSPECWithAl2O3
@@ -65,6 +73,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
 )
 from mcdgs.diagnostics.powder_diffraction import powder_patterns
 from mcdgs.instruments.cspec.detectors import detector_panels
+from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_LAMBDA_RESOLUTION
 from mcdgs.instruments.cspec.sources import wavelength_band
@@ -86,11 +95,33 @@ XY_WIDTH = 0.08  # m, of the x and y monitor: wider than the beam of either end,
 XY_HEIGHT = 0.08  # m
 XY_RESOLUTION = 0.001  # m, the width of a bin of x and of y, 1 mm
 POSITION = "sample_xy_monitor"
+SLIT_WIDTH = 0.01  # m, of the slit at the end of the guide, and the diameter of its powder
+SLIT_HEIGHT = 0.01  # m, of the slit, and the height of its powder
 
 
-def from_exchanger(nose: str) -> str:
-    """Return the run folder name of the run from the guide exchanger with one of ``NOSES``."""
-    return f"{NAME}_run_from_exchanger_{nose}"
+def from_exchanger(nose: str, slit: bool = False) -> str:
+    """Return the run folder name of the run from the guide exchanger with one of ``NOSES``.
+
+    With ``slit``, that of the run with the slit at the end of the guide.
+    """
+    return f"{NAME}_run_from_exchanger_{nose}" + ("_slit" if slit else "")
+
+
+def guide_exit_slit() -> Slit:
+    """Create the slit at the end of the guide exchanger, ``SLIT_WIDTH`` by ``SLIT_HEIGHT``.
+
+    Returns
+    -------
+    :
+        A new slit, ``NOSE_LENGTH`` after ``arm_guide_exchanger``, on its axis: past the end of
+        the unfocused guide, 0.75 m long, and at that of the focusing nose.
+    """
+    return Slit(
+        xwidth=SLIT_WIDTH,
+        yheight=SLIT_HEIGHT,
+        at=[0, 0, NOSE_LENGTH],
+        relative="arm_guide_exchanger",
+    )
 
 
 def sample_divergence_monitor() -> Monitor_nD:
@@ -183,17 +214,24 @@ class CSPECNoseComparison(CSPECWithAl2O3):
     :func:`sample_lambda_monitor`, of 1 × 1 cm, and :func:`.sample_xy_monitor`, of ``XY_WIDTH``
     by ``XY_HEIGHT``, at ``sample_pos``, between the sample monitor and the powder.
 
+    With ``slit``, :func:`guide_exit_slit` is at the end of the guide, and the powder is as wide
+    and as high as the slit.
+
     Parameters
     ----------
     params:
         Control parameters.
     source_masked:
         As in :class:`.CSPEC`. True by default, as :class:`.CSPECWithAl2O3`.
+    slit:
+        True puts the slit at the end of the guide, and makes the powder its size.
     """
 
     name = "cspec_nose_comparison"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
+    def __init__(
+        self, params: Params = DEFAULT_PARAMS, source_masked: bool = True, slit: bool = False
+    ) -> None:
         super().__init__(params=params, source_masked=source_masked)
         # in the same place, but hanging off the guide exchanger, where the beam is cut
         self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
@@ -205,24 +243,43 @@ class CSPECNoseComparison(CSPECWithAl2O3):
         self.sample_lambda_monitor = sample_lambda_monitor(wavelength_band(self.params.lambda0))
         self.sample_xy_monitor = sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION)
         self.add_components(after)
+        if slit:
+            powder = self.sample
+            if not isinstance(powder, PowderN):
+                raise TypeError("the sample of CSPECWithAl2O3 is not a PowderN powder")
+            self.sample = replace(powder, radius=SLIT_WIDTH / 2, yheight=SLIT_HEIGHT)
+            # the slit goes after the guide: what follows it is set again after it
+            names = list(self.components)
+            downstream = names[names.index("nose_horizontal") + 1 :]
+            after = {name: getattr(self, name) for name in downstream}
+            for name in after:
+                delattr(self, name)
+            self.guide_exit_slit = guide_exit_slit()
+            self.add_components(after)
 
 
-def define_instrument() -> CSPECNoseComparison:
-    """Return the instrument of this diagnostic: :class:`CSPECNoseComparison` at its defaults."""
+def define_instrument(slit: bool = False) -> CSPECNoseComparison:
+    """Return the instrument of this diagnostic: :class:`CSPECNoseComparison` at its defaults.
+
+    Parameters
+    ----------
+    slit:
+        As :class:`CSPECNoseComparison`.
+    """
     params = Params()  # the default control parameters; each run sets focused
-    return CSPECNoseComparison(params=params)
+    return CSPECNoseComparison(params=params, slit=slit)
 
 
 # --8<-- [end:instrument]
 
 
-def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, dict[str, Path]]:
+def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, dict[str, Path], dict[str, Path]]:
     """Run :class:`CSPECNoseComparison` in McStas, split at ``arm_guide_exchanger``.
 
     The first part runs from the source to ``arm_guide_exchanger`` into ``TO_EXCHANGER``, with
-    ``mc_monitor`` and the beam file; then, from that beam, each of ``NOSES`` runs through the
-    powder to the detector panels, into :func:`from_exchanger`, all in the runs folder of
-    :meth:`.Workspace.find`. Each replaces the folder of an earlier run.
+    ``mc_monitor`` and the beam file; then, from that beam, each of ``NOSES`` runs to the
+    detector panels, open and with the slit, as :func:`simulate_from_exchanger`, all in the runs
+    folder of :meth:`.Workspace.find`. Each replaces the folder of an earlier run.
 
     Parameters
     ----------
@@ -235,39 +292,43 @@ def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, dict[str, Path]]
     Returns
     -------
     :
-        The folder of the first part, and that of the run of each of ``NOSES``.
+        The folder of the first part, and those of the runs of ``NOSES``, open and with the slit.
     """
     instrument = define_instrument()
     sim = Simulation(instrument)
     arm = instrument.arm_guide_exchanger
     to_exchanger = sim.run_to_arm(arm, folder_name=TO_EXCHANGER, ncount=ncount, seed=seed)
-    return to_exchanger.folder, simulate_from_exchanger(seed=seed + 1)
+    open_runs = simulate_from_exchanger(seed=seed + 1)
+    slit_runs = simulate_from_exchanger(seed=seed + 1, slit=True)
+    return to_exchanger.folder, open_runs, slit_runs
 
 
-def simulate_from_exchanger(seed: int = 2) -> dict[str, Path]:
+def simulate_from_exchanger(seed: int = 2, slit: bool = False) -> dict[str, Path]:
     """Run :class:`CSPECNoseComparison` from the beam file of ``TO_EXCHANGER``, with each end.
 
     Each of ``NOSES`` runs from ``arm_guide_exchanger`` through the powder to the detector
     panels, into :func:`from_exchanger`, in the runs folder of :meth:`.Workspace.find`, replacing
     the folder of an earlier run. The run to the guide exchanger of :func:`simulate` must be
-    there.
+    there: the slit is after the cut, so both instruments share its beam.
 
     Parameters
     ----------
     seed:
         Seed of the random numbers of both runs: by default that :func:`simulate` gives them.
+    slit:
+        True runs the instrument with the slit at the end of the guide, and its powder.
 
     Returns
     -------
     :
         The folder of the run of each of ``NOSES``.
     """
-    instrument = define_instrument()
+    instrument = define_instrument(slit=slit)
     sim = Simulation(instrument)
     return {
         nose: sim.run_from_arm(
             instrument.arm_guide_exchanger,
-            folder_name=from_exchanger(nose),
+            folder_name=from_exchanger(nose, slit=slit),
             beam_run=TO_EXCHANGER,
             seed=seed,
             focused=focused,
@@ -306,42 +367,94 @@ def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.Dat
     return maps
 
 
-def reduce_runs(
-    to_exchanger: str | Path | None = None, from_runs: dict[str, Path] | None = None
-) -> tuple[sc.DataArray, dict[str, dict[str, sc.DataArray]], dict[str, sc.DataArray]]:
-    """Reduce the runs of :func:`simulate`, without running McStas.
-
-    The sub-pulses are those of the run to the guide exchanger, at ``mc_monitor``: the same for
-    both ends. The neutrons of each run are reduced to the powder patterns of
-    :func:`.powder_patterns`, from every pixel, as :mod:`.diagnostics.cspec.powder_diffraction`.
+def run_folders(slit: bool = False) -> dict[str, Path]:
+    """Return the folders of the runs of ``NOSES`` from the guide exchanger, as :func:`simulate`.
 
     Parameters
     ----------
-    to_exchanger, from_runs:
-        The run to the guide exchanger and the run of each of ``NOSES``. If ``None``,
-        ``TO_EXCHANGER`` and :func:`from_exchanger`, in the runs folder of
+    slit:
+        True gives those with the slit at the end of the guide.
+
+    Returns
+    -------
+    :
+        The folder of the run of each of ``NOSES``, in the runs folder of :meth:`.Workspace.find`.
+    """
+    workspace = Workspace.find(instrument=CSPEC.name)
+    return {nose: workspace.run_folder(from_exchanger(nose, slit=slit)) for nose in NOSES}
+
+
+def subpulses(to_exchanger: str | Path | None = None) -> sc.DataArray:
+    """Find the sub-pulses of the run to the guide exchanger, at ``mc_monitor``.
+
+    They are the same for every run from the guide exchanger, with either end, open or with the
+    slit.
+
+    Parameters
+    ----------
+    to_exchanger:
+        The run to the guide exchanger. If ``None``, ``TO_EXCHANGER``, in the runs folder of
         :meth:`.Workspace.find`.
 
     Returns
     -------
     :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`; the monitors of
-        :func:`read_monitors` of each of ``NOSES``; and its patterns.
+        The sub-pulses of :func:`.sample_runs.subpulse_timing`.
     """
     workspace = Workspace.find(instrument=CSPEC.name)
-    instrument = define_instrument()
     to_exchanger = Path(to_exchanger or workspace.run_folder(TO_EXCHANGER))
-    from_runs = from_runs or {nose: workspace.run_folder(from_exchanger(nose)) for nose in NOSES}
-    pulses = runs.subpulse_timing_of_run(to_exchanger, instrument)
-    monitors, patterns = {}, {}
+    return runs.subpulse_timing_of_run(to_exchanger, define_instrument())
+
+
+def read_runs(from_runs: dict[str, Path], slit: bool = False) -> dict[str, dict[str, sc.DataArray]]:
+    """Read the monitors of the runs of ``NOSES``, as :func:`read_monitors`, without McStas.
+
+    Parameters
+    ----------
+    from_runs:
+        The folder of the run of each of ``NOSES``.
+    slit:
+        Whether the runs had the slit at the end of the guide.
+
+    Returns
+    -------
+    :
+        The monitors of each of ``NOSES``.
+    """
+    instrument = define_instrument(slit=slit)
+    return {
+        nose: read_monitors(Run.load(Path(folder)), instrument)
+        for nose, folder in from_runs.items()
+    }
+
+
+def reduce_powder(from_runs: dict[str, Path], pulses: sc.DataArray) -> dict[str, sc.DataArray]:
+    """Reduce the neutrons of the runs of ``NOSES`` to their powder patterns, without McStas.
+
+    The neutrons of each run are reduced to the patterns of :func:`.powder_patterns`, from every
+    pixel, as :mod:`.diagnostics.cspec.powder_diffraction`, per neutron of each sub-pulse at
+    ``mc_monitor``, before the guide exchanger.
+
+    Parameters
+    ----------
+    from_runs:
+        The folder of the run of each of ``NOSES``.
+    pulses:
+        The sub-pulses of :func:`subpulses`.
+
+    Returns
+    -------
+    :
+        The patterns of each of ``NOSES``.
+    """
+    patterns = {}
     for nose, folder in from_runs.items():
-        monitors[nose] = read_monitors(Run.load(Path(folder)), instrument)
         binned = runs.read_detector(folder)
         pixels, angles = runs.pixel_solid_angle(binned), two_theta(binned)
         binned.bins.coords["two_theta"] = sc.bins_like(binned, angles)  # each neutron, its pixel's
         events = normalized_events(binned, pulses, pixels)
         patterns[nose] = powder_patterns(events, pulses, angles, pixels)
-    return pulses, monitors, patterns
+    return patterns
 
 
 def _errorbar(ax: Axes, x: np.ndarray, data: sc.DataArray, label: str) -> None:
@@ -369,7 +482,7 @@ def plot_divergence(monitors: dict[str, dict[str, sc.DataArray]], title: str) ->
     Parameters
     ----------
     monitors:
-        The monitors of :func:`reduce_runs`, of each of ``NOSES``.
+        The monitors of :func:`read_runs`, of each of ``NOSES``.
     title:
         The title of the figure.
 
@@ -416,7 +529,7 @@ def plot_xy(monitors: dict[str, dict[str, sc.DataArray]], title: str) -> Figure:
     Parameters
     ----------
     monitors:
-        The monitors of :func:`reduce_runs`, of each of ``NOSES``.
+        The monitors of :func:`read_runs`, of each of ``NOSES``.
     title:
         The title of the figure.
 
@@ -487,7 +600,7 @@ def window_gain(monitors: dict[str, dict[str, sc.DataArray]], pulses: sc.DataArr
     Parameters
     ----------
     monitors:
-        The monitors of :func:`reduce_runs`, of each of ``NOSES``.
+        The monitors of :func:`read_runs`, of each of ``NOSES``.
     pulses:
         The sub-pulses, with their ``incident_wavelength``.
 
@@ -534,7 +647,7 @@ def plot_wavelength(
     Parameters
     ----------
     monitors:
-        The monitors of :func:`reduce_runs`, of each of ``NOSES``.
+        The monitors of :func:`read_runs`, of each of ``NOSES``.
     gain:
         The gain of :func:`window_gain`.
     title:
@@ -576,7 +689,7 @@ def powder_gain(patterns: dict[str, sc.DataArray]) -> sc.DataArray:
     Parameters
     ----------
     patterns:
-        The patterns of :func:`reduce_runs`, of each of ``NOSES``.
+        The patterns of :func:`reduce_powder`, of each of ``NOSES``.
 
     Returns
     -------
@@ -596,21 +709,24 @@ def powder_gain(patterns: dict[str, sc.DataArray]) -> sc.DataArray:
     return scattering["focused"] / scattering["unfocused"]
 
 
-def plot_patterns(patterns: dict[str, sc.DataArray], title: str) -> Figure:
-    """Draw the powder patterns of both ends, one panel for each sub-pulse, on a log scale.
+def plot_patterns(patterns: dict[str, sc.DataArray], title: str, log: bool = False) -> Figure:
+    """Draw the powder patterns of both ends, one panel for each sub-pulse.
 
-    Each panel has the pattern of each end of :func:`reduce_runs` where the pixels of the
-    sub-pulse see the bin and it is above 0, per neutron of the sub-pulse at ``mc_monitor``,
-    the scale from a third of the weakest percent of the bins of all panels,
-    with its errors, from the direct beam, ``|Q| > DIRECT_BEAM_RADIUS``, on. The panels share
-    their axes.
+    Each panel has the pattern of each end of :func:`reduce_powder` where the pixels of the
+    sub-pulse see the bin, per neutron of the sub-pulse at ``mc_monitor``, with its errors, from
+    the direct beam, ``|Q| > DIRECT_BEAM_RADIUS``, on. The panels share their |Q| axis. On a
+    linear scale, each panel goes from 0 to just above its highest bin; on a log scale, the
+    panels share the intensity axis, of the bins above 0 alone, from a third of the weakest
+    percent of the bins of all panels.
 
     Parameters
     ----------
     patterns:
-        The patterns of :func:`reduce_runs`, of each of ``NOSES``.
+        The patterns of :func:`reduce_powder`, of each of ``NOSES``.
     title:
         The title of the figure.
+    log:
+        True draws the intensity on a log scale.
 
     Returns
     -------
@@ -627,7 +743,7 @@ def plot_patterns(patterns: dict[str, sc.DataArray], title: str) -> Figure:
         figsize=(5 * columns, 3.6 * rows),
         layout="constrained",
         sharex=True,
-        sharey=True,
+        sharey=log,  # on a linear scale, each sub-pulse fills its own panel
         squeeze=False,
     )
     edges = first.coords["Q"]
@@ -646,7 +762,7 @@ def plot_patterns(patterns: dict[str, sc.DataArray], title: str) -> Figure:
             continue
         for nose, pattern in patterns.items():
             values, variances = pattern.values[s], pattern.variances[s]
-            drawn = past_beam & np.isfinite(values) & (values > 0)
+            drawn = past_beam & np.isfinite(values) & (values > 0 if log else True)
             ax.errorbar(
                 q[drawn],
                 values[drawn],
@@ -659,12 +775,17 @@ def plot_patterns(patterns: dict[str, sc.DataArray], title: str) -> Figure:
                 label=NOSES[nose][1],
             )
         ax.set(
-            yscale="log",
+            yscale="log" if log else "linear",
             title=f"{s}: λi = {wavelengths[s]:.3f} Å, Ei = {energies[s]:.2f} meV",
         )
+        if not log:
+            highest = max(
+                float(np.nanmax(pattern.values[s][past_beam])) for pattern in patterns.values()
+            )
+            ax.set_ylim(0, 1.05 * highest)
         ax.grid(True, alpha=0.3)
-    # from the weakest percent of the bins, so that a nearly empty bin does not set the scale
-    axes.flat[0].set_ylim(np.percentile(shown, 1) / 3, 2 * shown.max())
+    if log:  # from the weakest percent of the bins, so that a nearly empty bin does not set it
+        axes.flat[0].set_ylim(np.percentile(shown, 1) / 3, 2 * shown.max())
     axes.flat[0].set_xlim(DIRECT_BEAM_RADIUS, q[-1])
     axes.flat[0].legend(fontsize="small")
     for ax in axes[-1]:
@@ -706,83 +827,114 @@ def plot_gains(gain: sc.DataArray, flux_gain: sc.DataArray, title: str) -> Figur
     return fig
 
 
+def _print_gains(
+    monitors: dict[str, dict[str, sc.DataArray]],
+    pulses: sc.DataArray,
+    flux_gain: sc.DataArray,
+    gain: sc.DataArray | None,
+    label: str,
+) -> None:
+    """Print the flux of both ends on the 1 × 1 cm, and the gains of each sub-pulse."""
+    totals = {nose: maps[WAVELENGTH].sum().value for nose, maps in monitors.items()}
+    print(
+        f"{label}, on 1 × 1 cm: unfocused {totals['unfocused']:.4g} n/s, focused"
+        f" {totals['focused']:.4g} n/s, gain {totals['focused'] / totals['unfocused']:.3f}"
+    )
+    wavelengths = pulses.coords["incident_wavelength"].to(unit="Å").values
+    for s, wavelength in enumerate(wavelengths):
+        line = (
+            f"  λi = {wavelength:.3f} Å: gain on 1 × 1 cm {flux_gain.values[s]:.3f}"
+            f" ± {np.sqrt(flux_gain.variances[s]):.3f}"
+        )
+        if gain is not None:
+            line += f", in the powder {gain.values[s]:.3f} ± {np.sqrt(gain.variances[s]):.3f}"
+        print(line)
+
+
 def analyze(
     out: Path | None = None,
     to_exchanger: str | Path | None = None,
-    from_runs: dict[str, Path] | None = None,
+    open_runs: dict[str, Path] | None = None,
+    slit_runs: dict[str, Path] | None = None,
 ) -> list[Path]:
     """Reduce the runs of :func:`simulate`, print the gains and save the figures.
 
-    It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. The
-    figures are ``cspec_nose_comparison_divergence.png``, of :func:`plot_divergence`,
-    ``cspec_nose_comparison_wavelength.png``, of :func:`plot_wavelength`, and
-    ``cspec_nose_comparison_q.png``, of :func:`plot_patterns`,
+    It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. From
+    the runs without the slit: ``cspec_nose_comparison_divergence.png``, of
+    :func:`plot_divergence`, ``cspec_nose_comparison_wavelength.png``, of
+    :func:`plot_wavelength`, and ``cspec_nose_comparison_xy.png``, of :func:`plot_xy`. From the
+    runs with the slit: ``cspec_nose_comparison_q.png`` and ``cspec_nose_comparison_q_log.png``,
+    of :func:`plot_patterns` on a linear and on a log scale,
     ``cspec_nose_comparison_gain.png``, of :func:`plot_gains`, and
-    ``cspec_nose_comparison_xy.png``, of :func:`plot_xy`.
+    ``cspec_nose_comparison_xy_slit.png``, of :func:`plot_xy`.
 
     Parameters
     ----------
     out:
         Folder of the figures. If ``None``, ``cspec_nose_comparison`` in the results folder of
         :meth:`.Workspace.find`.
-    to_exchanger, from_runs:
-        As :func:`reduce_runs`.
+    to_exchanger:
+        As :func:`subpulses`.
+    open_runs, slit_runs:
+        The folder of the run of each of ``NOSES``, without and with the slit. If ``None``, those
+        of :func:`run_folders`.
 
     Returns
     -------
     :
-        The paths of the divergence, the wavelength, the powder, the gain and the x and y
-        figure.
+        The paths of the divergence, the wavelength, the x and y, the powder on a linear and on
+        a log scale, the gain and the x and y with the slit figure.
     """
-    pulses, monitors, patterns = reduce_runs(to_exchanger, from_runs)
+    pulses = subpulses(to_exchanger)
+    open_monitors = read_runs(open_runs or run_folders())
+    slit_runs = slit_runs or run_folders(slit=True)
+    slit_monitors = read_runs(slit_runs, slit=True)
+    patterns = reduce_powder(slit_runs, pulses)
+    open_gain = window_gain(open_monitors, pulses)
+    slit_gain = window_gain(slit_monitors, pulses)
     gain = powder_gain(patterns)
-    flux_gain = window_gain(monitors, pulses)
-    totals = {nose: maps[WAVELENGTH].sum().value for nose, maps in monitors.items()}
-    print(
-        f"on 1 × 1 cm: unfocused {totals['unfocused']:.4g} n/s, focused {totals['focused']:.4g}"
-        f" n/s, gain {totals['focused'] / totals['unfocused']:.3f}"
-    )
-    for wavelength, flux, flux_var, powder, powder_var in zip(
-        pulses.coords["incident_wavelength"].to(unit="Å").values,
-        flux_gain.values,
-        flux_gain.variances,
-        gain.values,
-        gain.variances,
-        strict=True,
-    ):
-        print(
-            f"λi = {wavelength:.3f} Å: gain on 1 × 1 cm {flux:.3f} ± {np.sqrt(flux_var):.3f},"
-            f" in the powder {powder:.3f} ± {np.sqrt(powder_var):.3f}"
-        )
+    _print_gains(open_monitors, pulses, open_gain, None, "open")
+    _print_gains(slit_monitors, pulses, slit_gain, gain, "with the 10 × 10 mm slit")
 
     conditions = define_instrument().running_conditions()
+    slit = (
+        f"{SLIT_WIDTH * 1e3:g} × {SLIT_HEIGHT * 1e3:g} mm slit at the end of the guide,"
+        f" powder {SLIT_WIDTH * 1e3:g} mm across and {SLIT_HEIGHT * 1e3:g} mm high"
+    )
     folder = cli.output_folder(out, NAME, CSPEC.name)
     divergence = plot_divergence(
-        monitors, f"CSPEC divergence at the sample position, 1 × 1 cm\n{conditions}"
+        open_monitors, f"CSPEC divergence at the sample position, 1 × 1 cm\n{conditions}"
     )
     wavelength = plot_wavelength(
-        monitors,
-        flux_gain,
+        open_monitors,
+        open_gain,
         f"CSPEC wavelength spectrum at the sample position, 1 × 1 cm\n{conditions}",
     )
+    position = plot_xy(open_monitors, f"CSPEC beam at the sample position\n{conditions}")
     n = pulses.sizes["subpulse"]
-    powder = plot_patterns(
-        patterns,
+    powder_title = (
         f"CSPEC, Al2O3 powder: I(|Q|) of each of {n} sub-pulses, unfocused guide and focusing"
-        f" nose\n{conditions}",
+        f" nose\n{slit}\n{conditions}"
     )
+    powder = plot_patterns(patterns, powder_title)
+    powder_log = plot_patterns(patterns, powder_title, log=True)
     gains = plot_gains(
         gain,
-        flux_gain,
-        f"CSPEC: gain of the focusing nose over the unfocused guide, each sub-pulse\n{conditions}",
+        slit_gain,
+        f"CSPEC: gain of the focusing nose over the unfocused guide, each sub-pulse\n{slit}\n"
+        f"{conditions}",
     )
-    position = plot_xy(monitors, f"CSPEC beam at the sample position\n{conditions}")
+    position_slit = plot_xy(
+        slit_monitors, f"CSPEC beam at the sample position\n{slit}\n{conditions}"
+    )
     return [
         cli.save_figure(divergence, folder / f"{NAME}_divergence.png"),
         cli.save_figure(wavelength, folder / f"{NAME}_wavelength.png"),
-        cli.save_figure(powder, folder / f"{NAME}_q.png"),
-        cli.save_figure(gains, folder / f"{NAME}_gain.png"),
         cli.save_figure(position, folder / f"{NAME}_xy.png"),
+        cli.save_figure(powder, folder / f"{NAME}_q.png"),
+        cli.save_figure(powder_log, folder / f"{NAME}_q_log.png"),
+        cli.save_figure(gains, folder / f"{NAME}_gain.png"),
+        cli.save_figure(position_slit, folder / f"{NAME}_xy_slit.png"),
     ]
 
 
@@ -801,8 +953,8 @@ def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Pa
     :
         The paths of the figures, as :func:`analyze`.
     """
-    to_exchanger, from_runs = simulate(ncount=ncount, seed=seed)
-    return analyze(out, to_exchanger, from_runs)
+    to_exchanger, open_runs, slit_runs = simulate(ncount=ncount, seed=seed)
+    return analyze(out, to_exchanger, open_runs, slit_runs)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,9 @@ In the order of the beam, which is also the order of :data:`PAGES`:
 14. :mod:`.diffraction_scan`: a diffraction scan of the crystal, turned through its angles, mapping
     a plane of reciprocal space.
 15. :mod:`.powder_diffraction`: the Debye-Scherrer rings of an Al2O3 powder.
-16. :mod:`.powder_magnon`: the S(Q, E) of a powder magnon in every sub-pulse.
+16. :mod:`.nose_comparison`: the unfocused guide and the focusing nose compared, at the sample and
+    on the powder.
+17. :mod:`.powder_magnon`: the S(Q, E) of a powder magnon in every sub-pulse.
 
 :mod:`.sample_runs` reduces the runs split at the sample of the diagnostics with a sample.
 """
@@ -41,5 +43,6 @@ PAGES: tuple[tuple[str, str], ...] = (
     ("diffraction", "diffraction"),
     ("diffraction_scan", "diffraction-scan"),
     ("powder_diffraction", "powder-diffraction"),
+    ("nose_comparison", "nose-comparison"),
     ("powder_magnon", "powder-magnon"),
 )

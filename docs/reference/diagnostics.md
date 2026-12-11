@@ -34,7 +34,8 @@ T-Rex, and
 [Elastic resolution (long wavelength)](../instruments/cspec/elastic-resolution-incoherent-long.md),
 [Diffraction (single-crystal)](../instruments/cspec/diffraction.md),
 [Diffraction scan](../instruments/cspec/diffraction-scan.md),
-[Diffraction (powder)](../instruments/cspec/powder-diffraction.md) and
+[Diffraction (powder)](../instruments/cspec/powder-diffraction.md),
+[Focusing nose comparison](../instruments/cspec/nose-comparison.md) and
 [Powder magnon](../instruments/cspec/powder-magnon.md) for CSPEC, and the [overview](../instruments/let/index.md), the
 [source](../instruments/let/source.md), the [choppers](../instruments/let/choppers.md), the
 [time-distance diagram](../instruments/let/time-distance.md), the
@@ -162,6 +163,8 @@ T-Rex, and
 ::: mcdgs.diagnostics.cspec.diffraction_scan
 
 ::: mcdgs.diagnostics.cspec.powder_diffraction
+
+::: mcdgs.diagnostics.cspec.nose_comparison
 
 ::: mcdgs.diagnostics.cspec.powder_magnon
 

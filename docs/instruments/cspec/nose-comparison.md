@@ -1,0 +1,183 @@
+# Focusing nose comparison
+
+The guide exchanger of CSPEC holds either the unfocused guide W03-10-01 or the
+[focusing nose](focusing-nose.md). `CSPECNoseComparison`, in
+[`mcdgs.diagnostics.cspec.nose_comparison`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/nose_comparison.py),
+compares the two:
+
+- the beam at the sample position: its divergence and its wavelength spectrum on 1 × 1 cm, and
+  where it crosses the sample position in x and y;
+- the [Al2O3 powder](powder-diffraction.md), with a 10 × 10 mm slit at the end of the guide and a
+  powder of the same size: its intensity in |Q| for each sub-pulse.
+
+In short, the nose spreads the beam out to about ±2° both ways, and squeezes it into a spot about
+6 mm wide and 14 mm high. On the central 1 × 1 cm it gives 2.6 times the flux of the unfocused
+guide. With the slit and the 10 mm powder, the Bragg lines are about 2 times stronger, with the
+same position and width.
+
+## The setup
+
+`CSPECNoseComparison` is `CSPECWithAl2O3` of [Diffraction (powder)](powder-diffraction.md), at
+the default control parameters, with the [masked source](masked-source.md). Before the powder,
+at `sample_pos`, it has three monitors that leave the neutrons unchanged:
+
+| Monitor | Size | Bins |
+| ------- | ---- | ---- |
+| `sample_divergence_monitor` | 1 × 1 cm | horizontal and vertical divergence, ±3°, 0.05° |
+| `sample_lambda_monitor` | 1 × 1 cm | wavelength, over the band of `lambda0`, 0.02 Å |
+| `sample_xy_monitor` | 80 × 80 mm | x and y, 1 mm |
+
+With `slit`, it also has `guide_exit_slit`, a 10 × 10 mm `Slit` 0.751 m after
+`arm_guide_exchanger`: past the exit of the unfocused guide, 0.75 m long, and at the exit of the
+nose. The slit is 0.393 m before `sample_pos`. Its powder is a cylinder as wide and as high as
+the slit, 10 mm across and 10 mm high; without the slit, it is 20 mm across, as in
+[Diffraction (powder)](powder-diffraction.md).
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/cspec/nose_comparison.py:instrument"
+```
+<!-- fmt:on -->
+
+In `CSPEC`, `sample_pos` hangs off `arm_iscs`, at the start of the guide. A run that starts at
+`arm_guide_exchanger` cannot see it, so here `sample_pos` hangs off `arm_guide_exchanger`,
+1.144 m after it, at the same place and turned the same way.
+
+## The runs
+
+Everything before the guide exchanger is the same for both ends, so `simulate` cuts the beam at
+`arm_guide_exchanger` once: 1e9 rays from the masked source, in 201 seconds on 18 cores, of
+which 8,412,531 neutrons reach the arm. From that beam, each end runs to the detector panels
+twice, without and with the slit, `focused` = 0 or 1, in about 14 seconds each. The sub-pulses
+are those of `mc_monitor`, before the guide exchanger, the same for all four runs.
+
+| Run | `focused` | Slit | Gives |
+| --- | --------- | ---- | ----- |
+| unfocused guide | 0 | none | divergence, wavelength, x and y |
+| focusing nose | 1 | none | divergence, wavelength, x and y |
+| unfocused guide, slit | 0 | 10 × 10 mm | powder, gain, x and y |
+| focusing nose, slit | 1 | 10 × 10 mm | powder, gain, x and y |
+
+## The divergence
+
+![The horizontal and the vertical divergence at the sample position, on 1 × 1 cm, of both ends](figures/nose-comparison/cspec_nose_comparison_divergence.png)
+
+`plot_divergence` draws the divergence on the central 1 × 1 cm, each way summed over the other,
+in n/s per bin of 0.05°. The legend gives the total and the root mean square of the divergence:
+the profiles are spiky, so a width at half maximum would be set by a single bin.
+
+| | Horizontal, rms | Vertical, rms | Reach |
+| - | --------------- | ------------- | ----- |
+| Unfocused guide | 0.56° | 0.36° | ±1.2° horizontally, ±0.9° vertically |
+| Focusing nose | 0.67° | 0.83° | ±1.9° both ways |
+
+- **The unfocused guide** passes the divergence of the guide in front, sharply cut where the
+  m = 3.5 coating stops reflecting, and spiky, in the pattern of its reflections.
+- **The nose** fills the divergence out to about ±2° both ways, more than twice as far
+  vertically, with smooth wings: its mirrors turn the beam toward the sample from wider angles.
+
+## The wavelength spectrum
+
+![The wavelength spectrum on 1 × 1 cm of both ends, and the gain of the nose for each sub-pulse](figures/nose-comparison/cspec_nose_comparison_wavelength.png)
+
+`plot_wavelength` draws the spectrum on the central 1 × 1 cm, in n/s per bin of 0.02 Å: the 14
+sub-pulses of `lambda0` = 3 Å. `window_gain` sums the spectrum of each end over the window of
+each sub-pulse, halfway to the one before and the one after, and divides one by the other.
+
+| | Unfocused guide | Focusing nose | Gain |
+| - | --------------- | ------------- | ---- |
+| Flux on 1 × 1 cm | 5.98e6 n/s | 1.54e7 n/s | 2.58 |
+
+The gain is 2.54 to 2.72 from sub-pulse 0 to 12, and 2.95 ± 0.09 in sub-pulse 13, the tail of
+the pulse.
+
+## The beam at the sample position
+
+![The beam at the sample position in x and y, of both ends, with their profiles](figures/nose-comparison/cspec_nose_comparison_xy.png)
+
+`plot_xy` draws where the neutrons cross the sample position, in n/s per bin of 1 × 1 mm, on one
+color scale, with the 1 × 1 cm of the other monitors drawn in white, and below, the profile
+along x and along y of both, with their full width at half maximum.
+
+| | Total | FWHM in x | FWHM in y |
+| - | ----- | --------- | --------- |
+| Unfocused guide | 6.52e7 n/s | 19.2 mm | 48.1 mm |
+| Focusing nose | 7.49e7 n/s | 6.4 mm | 14.1 mm |
+
+The nose takes 15 % more neutrons to the sample position, but puts them in a spot: that is why
+the 1 × 1 cm gains 2.6 times. Around the spot is a faint cross along x and along y, which
+reaches the edge of the map, ±40 mm, in x, so the total of the nose may be a little low. These
+are likely the neutrons that only one of the two optics turned toward the sample, focused one way
+only.
+
+## The beam with the slit
+
+![The beam at the sample position in x and y, of both ends, with the 10 × 10 mm slit at the end of the guide](figures/nose-comparison/cspec_nose_comparison_xy_slit.png)
+
+The slit cuts the cross away. The beam still spreads on its way from the slit to the sample,
+0.393 m, so at the sample position it is about 20 mm across, wider than the powder:
+
+| With the slit | Total | FWHM in x | FWHM in y |
+| ------------- | ----- | --------- | --------- |
+| Unfocused guide | 5.71e6 n/s | 13.7 mm | 9.9 mm |
+| Focusing nose | 8.85e6 n/s | 6.3 mm | 10.5 mm |
+
+Through the slit, the nose takes 1.55 times the neutrons of the unfocused guide to the sample
+position, and 1.83 times on the central 1 × 1 cm: 5.75e6 n/s against 3.14e6 n/s.
+
+## The powder
+
+The powder of the runs with the slit is reduced as in
+[Diffraction (powder)](powder-diffraction.md#the-reduction): per neutron of each sub-pulse at
+`mc_monitor`. `mc_monitor` is before the guide exchanger, the same for both ends, so the
+patterns of the two compare as they are.
+
+![The intensity in |Q| of each of the 14 sub-pulses, with the slit, of both ends, on a linear scale](figures/nose-comparison/cspec_nose_comparison_q.png)
+
+`plot_patterns` draws both ends on a panel for each sub-pulse, each bin as a point with its
+error. On the linear scale, each panel goes from 0 to just above its highest bin. The nose
+makes every line about twice as high, in the same place and with the same width: the extra
+divergence it brings does not widen the lines at this resolution.
+
+![The intensity in |Q| of each of the 14 sub-pulses, with the slit, of both ends, on a log scale](figures/nose-comparison/cspec_nose_comparison_q_log.png)
+
+On the log scale, the panels share their intensity axis. The incoherent scattering between the
+lines, about 1e-6 1/sr with the unfocused guide, rises by the same factor as the lines, so the
+ratio of the lines to it does not change. Sub-pulse 13, the tail of the pulse, is the noisiest
+in both.
+
+## The gain
+
+![The gain of the nose for each sub-pulse, in the powder and on 1 × 1 cm, with the slit](figures/nose-comparison/cspec_nose_comparison_gain.png)
+
+`powder_gain` integrates the pattern of each sub-pulse past the direct beam, |Q| > 0.2 Å⁻¹, and
+divides that of the nose by that of the unfocused guide. `plot_gains` draws it beside the gain
+on the central 1 × 1 cm of the runs with the slit:
+
+| Sub-pulse | λi | Gain on 1 × 1 cm | Gain in the powder |
+| --------- | -- | ---------------- | ------------------ |
+| 0 | 2.331 Å | 2.01 ± 0.03 | 2.22 ± 0.03 |
+| 3 | 2.666 Å | 1.89 ± 0.02 | 2.09 ± 0.02 |
+| 6 | 3.000 Å | 1.84 ± 0.02 | 2.01 ± 0.02 |
+| 9 | 3.334 Å | 1.74 ± 0.02 | 1.92 ± 0.02 |
+| 12 | 3.669 Å | 1.74 ± 0.02 | 1.94 ± 0.02 |
+| 13 | 3.780 Å | 1.80 ± 0.08 | 1.69 ± 0.08 |
+
+- **The powder gains about 2 times**, a little more at short wavelengths: 2.2 in sub-pulse 0,
+  1.9 in sub-pulse 11.
+- **It gains more than the 1 × 1 cm**, by about 10 %: the powder is a cylinder, 10 mm across,
+  which also catches the beam just outside the central 1 × 1 cm, where the spot of the nose is
+  still bright.
+- Without the slit, with the powder 20 mm across, the powder gained 1.8 to 2.1 as well, as the
+  wide cross of the nose then reached it too.
+
+## Running it
+
+`main` runs `simulate`, the cut and all four runs, then `analyze`, which reduces them and draws
+the figures. `simulate_from_exchanger` runs the two ends again, without or with the slit, from
+the beam at the guide exchanger, for a change after it. Run the module to reduce the runs
+again, without McStas:
+
+```
+pixi run python -m mcdgs.diagnostics.cspec.nose_comparison
+```

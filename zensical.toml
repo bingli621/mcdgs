@@ -64,6 +64,7 @@ nav = [
     { "Diffraction (single-crystal)" = "instruments/cspec/diffraction.md" },
     { "Diffraction scan" = "instruments/cspec/diffraction-scan.md" },
     { "Diffraction (powder)" = "instruments/cspec/powder-diffraction.md" },
+    { "Focusing nose comparison" = "instruments/cspec/nose-comparison.md" },
     { "Powder magnon" = "instruments/cspec/powder-magnon.md" },
   ] },
   { "LET" = [
