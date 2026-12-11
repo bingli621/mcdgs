@@ -15,6 +15,8 @@ It gives the paths, and looks after what is in them:
 - :meth:`Workspace.list_runs` and :meth:`Workspace.latest_run` find the finished runs, by their
   records (:class:`.Run`).
 - :meth:`Workspace.clean_runs` removes older runs, and :meth:`Workspace.clean_builds` the builds.
+- :meth:`Workspace.upgrade_records` rewrites the records of the split runs saved before a split
+  run could be cut at any arm, so they are read again.
 
 Nothing here knows McStas or an instrument, and no folder is created before something is written
 into it.
@@ -27,7 +29,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from mcdgs.mcstas.runs import RUN_FILE, Run, RunType
+from mcdgs.mcstas.runs import RUN_FILE, Run, RunType, upgrade_record
 
 ROOT_VARIABLE = "MCDGS_WORKSPACE"  # the environment variable naming the root
 ROOT_NAME = "mcdgs_workspace"  # the root in the current folder, without the variable
@@ -298,3 +300,27 @@ class Workspace:
         for build in builds:
             shutil.rmtree(build)
         return builds
+
+    def upgrade_records(self, dry_run: bool = False) -> list[Path]:
+        """Rewrite the legacy records of the split runs, as :func:`.upgrade_record` does.
+
+        A record of a ``run_to_sample``, ``run_from_sample`` or ``scan_from_sample``, from before
+        a split run could be cut at any arm, cannot be read: it stops :meth:`list_runs`,
+        :meth:`latest_run` and :meth:`clean_runs`. Each becomes a record of a run cut at
+        ``sample_pos``, which every one of them was.
+
+        Parameters
+        ----------
+        dry_run:
+            True only lists the records to rewrite, and leaves them as they are.
+
+        Returns
+        -------
+        :
+            The folders of the legacy records, rewritten or with ``dry_run`` to be rewritten,
+            sorted by name. Empty if there is no ``runs_folder``.
+        """
+        if not self.runs_folder.is_dir():
+            return []
+        folders = sorted(d for d in self.runs_folder.iterdir() if (d / RUN_FILE).is_file())
+        return [folder for folder in folders if upgrade_record(folder, dry_run)]

@@ -11,6 +11,7 @@ without the instrument.
 - :func:`recorded_instr_params` gives the instrument parameters of a run as its record keeps
   them.
 - :func:`monitor_file` gives the file a run is normalized by.
+- :func:`upgrade_record` rewrites a record saved before a split run could be cut at any arm.
 
 The :class:`.Workspace` picks the folder of a new run, finds the finished runs and removes older
 ones.
@@ -32,6 +33,13 @@ from mcdgs.core import InstrParam
 RUN_FILE = "run.json"  # the record of a run, in its folder
 DATA_FILE = "mccode.h5"  # the McStas NeXus file of a run
 BEAM_FILE = "beam.mcpl.gz"  # the beam a run to an arm dumps
+# the run types of the split runs before they could be cut at any arm: always at sample_pos
+LEGACY_RUN_TYPES = {
+    "run_to_sample": "run_to_arm",
+    "run_from_sample": "run_from_arm",
+    "scan_from_sample": "scan_from_arm",
+}
+LEGACY_ARM = "sample_pos"  # the arm of every split run of a legacy record
 
 
 class RunType(StrEnum):
@@ -176,9 +184,17 @@ class Run:
         ------
         FileNotFoundError
             If the folder has no ``run.json``: it is not a finished run.
+        ValueError
+            If the record is a legacy one, of a ``run_to_sample`` or the like: upgrade it with
+            :func:`upgrade_record` or :meth:`.Workspace.upgrade_records`.
         """
         folder = Path(folder)
         record = json.loads((folder / RUN_FILE).read_text())
+        if record["run_type"] in LEGACY_RUN_TYPES:
+            raise ValueError(
+                f"{folder}: a legacy {record['run_type']} record; upgrade it with "
+                "Workspace.upgrade_records()"
+            )
         finished = record.get("finished")  # not in a record from before it was recorded
         record |= {
             "run_type": RunType(record["run_type"]),
@@ -222,6 +238,42 @@ def recorded_instr_params(
         for name, value in used.items()
         if name != variable
     }
+
+
+def upgrade_record(folder: str | Path, dry_run: bool = False) -> bool:
+    """Rewrite the record of a split run saved before a split run could be cut at any arm.
+
+    Such a record has the run type ``run_to_sample``, ``run_from_sample`` or
+    ``scan_from_sample``, and no ``arm``: every one of them was cut at ``sample_pos``. Its run
+    type becomes ``run_to_arm``, ``run_from_arm`` or ``scan_from_arm``, and its ``arm``
+    ``"sample_pos"``. Nothing else of it changes.
+
+    Parameters
+    ----------
+    folder:
+        The run folder, with its ``run.json``.
+    dry_run:
+        True only says whether the record would change, and leaves it as it is.
+
+    Returns
+    -------
+    :
+        Whether the record is a legacy one: rewritten, or with ``dry_run`` to be rewritten.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the folder has no ``run.json``.
+    """
+    path = Path(folder) / RUN_FILE
+    record = json.loads(path.read_text())
+    if record["run_type"] not in LEGACY_RUN_TYPES:
+        return False
+    if not dry_run:
+        record["run_type"] = LEGACY_RUN_TYPES[record["run_type"]]
+        record["arm"] = LEGACY_ARM
+        path.write_text(json.dumps(record, indent=2) + "\n")  # as Run.save writes it
+    return True
 
 
 def monitor_file(run: Run) -> Path:

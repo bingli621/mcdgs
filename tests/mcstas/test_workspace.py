@@ -1,3 +1,4 @@
+import json
 import re
 from pathlib import Path
 
@@ -149,3 +150,29 @@ def test_clean_of_a_type_removes_only_the_older_runs_of_that_type(tmp_path, fini
     assert workspace.clean_runs(keep=2, run_type=RunType.SCAN) == scans[:1]
     assert workspace.clean_runs(keep=5, run_type=RunType.RUN) == []
     assert sorted(workspace.runs_folder.iterdir()) == [beams[2], *scans[1:]]
+
+
+def test_upgrade_records_rewrites_the_legacy_records_so_the_runs_are_listed_again(
+    tmp_path, finished_run
+):
+    workspace = Workspace(tmp_path)
+    assert workspace.upgrade_records() == []  # no runs folder
+    beam = finished_run(workspace.run_folder("beam"), 1, TO_ARM)
+    scan = finished_run(workspace.run_folder("scan"), 2, FROM_ARM, beam_run="beam")
+    finished_run(workspace.run_folder("other"), 3)
+    for run, legacy in [(beam, "run_to_sample"), (scan, "scan_from_sample")]:
+        record = json.loads((run.folder / "run.json").read_text())
+        record["run_type"] = legacy
+        del record["arm"]
+        (run.folder / "run.json").write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="legacy"):
+        workspace.list_runs()
+
+    assert workspace.upgrade_records(dry_run=True) == [beam.folder, scan.folder]
+    with pytest.raises(ValueError, match="legacy"):
+        workspace.list_runs()  # a dry run changes nothing
+    assert workspace.upgrade_records() == [beam.folder, scan.folder]
+    runs = {run.name: run for run in workspace.list_runs()}
+    assert runs["beam"].arm == runs["scan"].arm == "sample_pos"
+    assert runs["scan"].run_type is FROM_ARM and runs["other"].arm is None
+    assert workspace.upgrade_records() == []

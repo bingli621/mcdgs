@@ -1,10 +1,12 @@
 import json
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
 
 from mcdgs.mcstas import Run, RunType, monitor_file, recorded_instr_params
+from mcdgs.mcstas.runs import upgrade_record
 
 TO_ARM, FROM_ARM = RunType.RUN_TO_ARM, RunType.SCAN_FROM_ARM
 
@@ -124,3 +126,49 @@ def test_a_numpy_number_is_recorded_as_a_float():
     recorded = recorded_instr_params([], {"omega": np.float64(2.5), "n": np.int64(3)})
     assert recorded == {"omega": 2.5, "n": 3.0}
     assert all(type(value) is float for value in recorded.values())  # JSON takes them
+
+
+def _legacy(folder, run_type, **fields):
+    """A record as a split run saved it before it could be cut at any arm: no arm."""
+    run = Run(folder, "TRex", RunType.RUN, STARTED, {"omega": 5.0}, **fields)
+    run.save()
+    record = json.loads((folder / "run.json").read_text())
+    del record["arm"]
+    record["run_type"] = run_type
+    (folder / "run.json").write_text(json.dumps(record, indent=2) + "\n")
+    return run
+
+
+def test_a_legacy_record_cannot_be_read_and_says_how_to_upgrade_it(tmp_path):
+    _legacy(tmp_path, "run_to_sample", ncount=1e9)
+    with pytest.raises(ValueError, match="legacy run_to_sample record; upgrade it"):
+        Run.load(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("legacy", "run_type"),
+    [
+        ("run_to_sample", RunType.RUN_TO_ARM),
+        ("run_from_sample", RunType.RUN_FROM_ARM),
+        ("scan_from_sample", RunType.SCAN_FROM_ARM),
+    ],
+)
+def test_a_legacy_record_becomes_a_split_run_at_sample_pos(tmp_path, legacy, run_type):
+    run = _legacy(tmp_path, legacy, beam_run="beam", seed=3)
+    assert upgrade_record(tmp_path)
+    assert Run.load(tmp_path) == replace(run, run_type=run_type, arm="sample_pos")
+    assert not upgrade_record(tmp_path)  # once only
+
+
+def test_a_dry_run_leaves_a_legacy_record_as_it_is(tmp_path):
+    _legacy(tmp_path, "run_to_sample", ncount=1e9)
+    before = (tmp_path / "run.json").read_text()
+    assert upgrade_record(tmp_path, dry_run=True)
+    assert (tmp_path / "run.json").read_text() == before
+
+
+def test_a_record_of_another_run_is_not_upgraded(tmp_path):
+    Run(tmp_path, "TRex", RunType.SCAN, STARTED, {}).save()
+    before = (tmp_path / "run.json").read_text()
+    assert not upgrade_record(tmp_path)
+    assert (tmp_path / "run.json").read_text() == before
