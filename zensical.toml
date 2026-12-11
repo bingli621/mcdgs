@@ -52,7 +52,6 @@ nav = [
     { "McStas instrument file" = "instruments/cspec/instr-file.md" },
     { "Source" = "instruments/cspec/source.md" },
     { "Guide transmission" = "instruments/cspec/guides.md" },
-    { "Focusing nose" = "instruments/cspec/focusing-nose.md" },
     { "Beam monitor" = "instruments/cspec/beam-monitor.md" },
     { "Choppers" = "instruments/cspec/choppers.md" },
     { "Time-distance diagram" = "instruments/cspec/time-distance.md" },
@@ -64,8 +63,8 @@ nav = [
     { "Diffraction (single-crystal)" = "instruments/cspec/diffraction.md" },
     { "Diffraction scan" = "instruments/cspec/diffraction-scan.md" },
     { "Diffraction (powder)" = "instruments/cspec/powder-diffraction.md" },
-    { "Focusing nose comparison" = "instruments/cspec/nose-comparison.md" },
     { "Powder magnon" = "instruments/cspec/powder-magnon.md" },
+    { "Focusing nose comparison" = "instruments/cspec/nose-comparison.md" },
   ] },
   { "LET" = [
     { "Overview" = "instruments/let/index.md" },

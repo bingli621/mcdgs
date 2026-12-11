@@ -23,7 +23,6 @@ documentation. See [Source](../instruments/trex/source.md),
 T-Rex, and
 [Source](../instruments/cspec/source.md),
 [Guide transmission](../instruments/cspec/guides.md),
-[Focusing nose](../instruments/cspec/focusing-nose.md),
 [Beam monitor](../instruments/cspec/beam-monitor.md),
 [Choppers](../instruments/cspec/choppers.md),
 [Time-distance diagram](../instruments/cspec/time-distance.md),
@@ -35,8 +34,8 @@ T-Rex, and
 [Diffraction (single-crystal)](../instruments/cspec/diffraction.md),
 [Diffraction scan](../instruments/cspec/diffraction-scan.md),
 [Diffraction (powder)](../instruments/cspec/powder-diffraction.md),
-[Focusing nose comparison](../instruments/cspec/nose-comparison.md) and
-[Powder magnon](../instruments/cspec/powder-magnon.md) for CSPEC, and the [overview](../instruments/let/index.md), the
+[Powder magnon](../instruments/cspec/powder-magnon.md) and
+[Focusing nose comparison](../instruments/cspec/nose-comparison.md) for CSPEC, and the [overview](../instruments/let/index.md), the
 [source](../instruments/let/source.md), the [choppers](../instruments/let/choppers.md), the
 [time-distance diagram](../instruments/let/time-distance.md), the
 [neutrons on sample](../instruments/let/neutrons-on-sample.md), the
@@ -164,9 +163,11 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.cspec.powder_diffraction
 
-::: mcdgs.diagnostics.cspec.nose_comparison
-
 ::: mcdgs.diagnostics.cspec.powder_magnon
+
+::: mcdgs.diagnostics.cspec.focusing_nose
+
+::: mcdgs.diagnostics.cspec.nose_comparison
 
 ::: mcdgs.diagnostics.let.overview
 
