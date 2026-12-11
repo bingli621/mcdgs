@@ -12,25 +12,31 @@ sample position, before the powder:
 
 - ``sample_divergence_monitor``, the horizontal and the vertical divergence, ``hdiv`` and
   ``vdiv``, within ± ``MAX_DIVERGENCE``, in bins of ``DIVERGENCE_RESOLUTION``;
-- ``sample_lambda_monitor``, the wavelength, over the band of ``lambda0``.
+- ``sample_lambda_monitor``, the wavelength, over the band of ``lambda0``;
 
-Both leave the neutrons unchanged. Their control parameters are those of :class:`.CSPEC`;
+and ``sample_xy_monitor``, of :func:`.sample_xy_monitor`, ``XY_WIDTH`` by ``XY_HEIGHT``, wider than
+the beam of either end, which maps where the neutrons cross the sample position in x and y, in
+bins of ``XY_RESOLUTION``. All three leave the neutrons unchanged. Their control parameters are those of :class:`.CSPEC`;
 ``focused`` is set by each run from the beam file.
 
 :func:`plot_divergence` draws the divergence of both ends, each way, summed over the other, and
 :func:`plot_wavelength` the wavelength spectrum of both on the 1 × 1 cm, with the gain of the
-nose, the ratio of the two, in each bin.
+nose, the ratio of the two, of each sub-pulse; :func:`plot_xy` draws the x and y map of both,
+on one color scale, and their profiles along x and along y.
 
 The powder is reduced as in :mod:`.diagnostics.cspec.powder_diffraction`, per neutron of each
 sub-pulse at ``mc_monitor``, before the guide exchanger: the same for both ends, so the
-patterns of the two compare as they are. :func:`plot_patterns` draws the patterns of both,
-summed over the sub-pulses, and the gain of the nose in the powder, the ratio of the intensity
-past the direct beam, of every sub-pulse, beside the gain of the wavelength spectrum.
+patterns of the two compare as they are. :func:`plot_patterns` draws the patterns of both, one
+panel for each sub-pulse, on a log scale; :func:`plot_gains` the gain of the nose in the powder,
+the ratio of the intensity past the direct beam, of every sub-pulse, beside that on the 1 × 1 cm.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
 
     pixi run python -c "from mcdgs.diagnostics.cspec.nose_comparison import main; main()"
+
+:func:`simulate_from_exchanger` runs only the two ends again, from the beam file of an earlier
+:func:`simulate`, such as after a change after the guide exchanger.
 
 Running the module only reduces the runs again, without McStas, with :func:`analyze`::
 
@@ -52,6 +58,11 @@ from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.cspec.powder_diffraction import CSPECWithAl2O3
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
 from mcdgs.diagnostics.elastic_resolution import two_theta
+from mcdgs.diagnostics.neutrons_on_sample import (
+    full_width_at_half_maximum,
+    read_xy_map,
+    sample_xy_monitor,
+)
 from mcdgs.diagnostics.powder_diffraction import powder_patterns
 from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
@@ -71,6 +82,10 @@ MAX_DIVERGENCE = 3.0  # deg, either way, of the divergence monitor
 DIVERGENCE_RESOLUTION = 0.05  # deg, the width of a divergence bin
 DIVERGENCE = "sample_divergence_monitor"
 WAVELENGTH = "sample_lambda_monitor"
+XY_WIDTH = 0.08  # m, of the x and y monitor: wider than the beam of either end, 40 × 60 mm
+XY_HEIGHT = 0.08  # m
+XY_RESOLUTION = 0.001  # m, the width of a bin of x and of y, 1 mm
+POSITION = "sample_xy_monitor"
 
 
 def from_exchanger(nose: str) -> str:
@@ -161,11 +176,12 @@ def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
 
 # --8<-- [start:instrument]
 class CSPECNoseComparison(CSPECWithAl2O3):
-    """CSPEC with an Al2O3 powder, and a divergence and a wavelength monitor of 1 × 1 cm before it.
+    """CSPEC with an Al2O3 powder, and a divergence, a wavelength and an x and y monitor before it.
 
     ``sample_pos`` hangs off ``arm_guide_exchanger``, as :func:`sample_pos_after_exchanger`, so
     the beam can be cut there. The monitors are :func:`sample_divergence_monitor` and
-    :func:`sample_lambda_monitor`, at ``sample_pos``, between the sample monitor and the powder.
+    :func:`sample_lambda_monitor`, of 1 × 1 cm, and :func:`.sample_xy_monitor`, of ``XY_WIDTH``
+    by ``XY_HEIGHT``, at ``sample_pos``, between the sample monitor and the powder.
 
     Parameters
     ----------
@@ -187,6 +203,7 @@ class CSPECNoseComparison(CSPECWithAl2O3):
             delattr(self, name)
         self.sample_divergence_monitor = sample_divergence_monitor()
         self.sample_lambda_monitor = sample_lambda_monitor(wavelength_band(self.params.lambda0))
+        self.sample_xy_monitor = sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION)
         self.add_components(after)
 
 
@@ -224,17 +241,43 @@ def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, dict[str, Path]]
     sim = Simulation(instrument)
     arm = instrument.arm_guide_exchanger
     to_exchanger = sim.run_to_arm(arm, folder_name=TO_EXCHANGER, ncount=ncount, seed=seed)
-    from_runs = {
+    return to_exchanger.folder, simulate_from_exchanger(seed=seed + 1)
+
+
+def simulate_from_exchanger(seed: int = 2) -> dict[str, Path]:
+    """Run :class:`CSPECNoseComparison` from the beam file of ``TO_EXCHANGER``, with each end.
+
+    Each of ``NOSES`` runs from ``arm_guide_exchanger`` through the powder to the detector
+    panels, into :func:`from_exchanger`, in the runs folder of :meth:`.Workspace.find`, replacing
+    the folder of an earlier run. The run to the guide exchanger of :func:`simulate` must be
+    there.
+
+    Parameters
+    ----------
+    seed:
+        Seed of the random numbers of both runs: by default that :func:`simulate` gives them.
+
+    Returns
+    -------
+    :
+        The folder of the run of each of ``NOSES``.
+    """
+    instrument = define_instrument()
+    sim = Simulation(instrument)
+    return {
         nose: sim.run_from_arm(
-            arm, folder_name=from_exchanger(nose), seed=seed + 1, focused=focused
+            instrument.arm_guide_exchanger,
+            folder_name=from_exchanger(nose),
+            beam_run=TO_EXCHANGER,
+            seed=seed,
+            focused=focused,
         ).folder
         for nose, (focused, _) in NOSES.items()
     }
-    return to_exchanger.folder, from_runs
 
 
 def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.DataArray]:
-    """Read the divergence and the wavelength map of the 1 × 1 cm monitors of one run.
+    """Read the divergence, the wavelength and the x and y map of the monitors of one run.
 
     Parameters
     ----------
@@ -247,7 +290,9 @@ def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.Dat
     -------
     :
         ``DIVERGENCE``, along ``vdiv`` and ``hdiv`` in deg, and ``WAVELENGTH``, along
-        ``wavelength`` in Å, in n/s per bin, with the squares of the errors of McStas as variances.
+        ``wavelength`` in Å, of 1 × 1 cm, and ``POSITION``, along ``y`` and ``x`` in m, as
+        :func:`.read_xy_map`, in n/s per bin, with the squares of the errors of McStas as
+        variances.
     """
     limits = instrument.sample_divergence_monitor.bin_limits
     divergence = {  # in the order of the axes of options, hdiv then vdiv
@@ -257,6 +302,7 @@ def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.Dat
     wavelength = monitor_bins(instrument.sample_lambda_monitor.bin_limits)
     maps = read_mcstas_maps(run, {DIVERGENCE: divergence, WAVELENGTH: wavelength})
     maps[DIVERGENCE] = maps[DIVERGENCE].transpose(["vdiv", "hdiv"]).copy()
+    maps[POSITION] = read_xy_map(instrument.sample_xy_monitor, run)
     return maps
 
 
@@ -356,6 +402,78 @@ def plot_divergence(monitors: dict[str, dict[str, sc.DataArray]], title: str) ->
         ax.grid(True, alpha=0.4)
         ax.legend()
     axes[0].set_ylabel("Intensity [n/s per bin]")
+    return fig
+
+
+def plot_xy(monitors: dict[str, dict[str, sc.DataArray]], title: str) -> Figure:
+    """Draw where the neutrons of both ends cross the sample position, in x and y.
+
+    On top, the x and y map of each, in n/s per bin, on one color scale, with the 1 × 1 cm of the
+    other monitors drawn on it; below, the profiles of both, the maps summed over y, against x,
+    and over x, against y, with the errors of McStas, and in the legend the total and the full
+    width at half maximum.
+
+    Parameters
+    ----------
+    monitors:
+        The monitors of :func:`reduce_runs`, of each of ``NOSES``.
+    title:
+        The title of the figure.
+
+    Returns
+    -------
+    :
+        The figure.
+    """
+    maps = {nose: m[POSITION] for nose, m in monitors.items()}
+    fig = plt.figure(figsize=(14, 12), layout="constrained")
+    first = next(iter(maps.values()))
+    fig.suptitle(f"{title}\n{bins_title({'x': first.coords['x'], 'y': first.coords['y']})}")
+    axes = fig.subplot_mosaic([list(NOSES), ["x", "y"]], height_ratios=(3, 2))
+    highest = max(float(m.values.max()) for m in maps.values())
+    half_width, half_height = WINDOW_WIDTH / 2 * 1e3, WINDOW_HEIGHT / 2 * 1e3  # mm
+    for nose, xy_map in maps.items():
+        ax = axes[nose]
+        mesh = ax.pcolormesh(
+            xy_map.coords["x"].to(unit="mm").values,
+            xy_map.coords["y"].to(unit="mm").values,
+            xy_map.values,
+            cmap="turbo",
+            vmin=0,
+            vmax=highest,
+        )
+        ax.add_patch(
+            plt.Rectangle(
+                (-half_width, -half_height),
+                2 * half_width,
+                2 * half_height,
+                fill=False,
+                edgecolor="white",
+                lw=1,
+            )
+        )
+        ax.set(
+            title=f"{NOSES[nose][1]}: {xy_map.sum().value:.3g} n/s",
+            xlabel="x [mm], horizontal",
+            ylabel="y [mm], up",
+            aspect="equal",
+        )
+    fig.colorbar(mesh, ax=[axes[nose] for nose in NOSES], label="Intensity [n/s per bin]")
+    for axis, summed in (("x", "y"), ("y", "x")):
+        ax = axes[axis]
+        for nose, xy_map in maps.items():
+            profile = xy_map.sum(summed)
+            centers = sc.midpoints(profile.coords[axis]).to(unit="mm").values
+            fwhm = full_width_at_half_maximum(centers, profile.values)
+            _errorbar(ax, centers, profile, f"{NOSES[nose][1]}: FWHM {fwhm:.1f} mm")
+        ax.set(
+            title=f"Summed over {summed}",
+            xlabel=f"{axis} [mm]",
+            ylabel="Intensity [n/s per bin]",
+        )
+        ax.set_ylim(bottom=0)
+        ax.grid(True, alpha=0.4)
+        ax.legend()
     return fig
 
 
@@ -478,23 +596,92 @@ def powder_gain(patterns: dict[str, sc.DataArray]) -> sc.DataArray:
     return scattering["focused"] / scattering["unfocused"]
 
 
-def plot_patterns(
-    patterns: dict[str, sc.DataArray],
-    gain: sc.DataArray,
-    flux_gain: sc.DataArray,
-    title: str,
-) -> Figure:
-    """Draw the powder patterns of both ends, summed over the sub-pulses, and the gain of the nose.
+def plot_patterns(patterns: dict[str, sc.DataArray], title: str) -> Figure:
+    """Draw the powder patterns of both ends, one panel for each sub-pulse, on a log scale.
 
-    On top, the patterns of :func:`reduce_runs`, each the sum of those of its sub-pulses, where
-    some sub-pulse sees the bin, per neutron of its sub-pulse at ``mc_monitor``. Below, the
-    gain of :func:`powder_gain` of each sub-pulse at its wavelength, beside that of the flux on
-    the 1 × 1 cm, of :func:`window_gain`.
+    Each panel has the pattern of each end of :func:`reduce_runs` where the pixels of the
+    sub-pulse see the bin and it is above 0, per neutron of the sub-pulse at ``mc_monitor``,
+    the scale from a third of the weakest percent of the bins of all panels,
+    with its errors, from the direct beam, ``|Q| > DIRECT_BEAM_RADIUS``, on. The panels share
+    their axes.
 
     Parameters
     ----------
     patterns:
         The patterns of :func:`reduce_runs`, of each of ``NOSES``.
+    title:
+        The title of the figure.
+
+    Returns
+    -------
+    :
+        The figure.
+    """
+    first = patterns["unfocused"]
+    n = first.sizes["subpulse"]
+    columns = 4
+    rows = -(-n // columns)  # enough rows for every sub-pulse
+    fig, axes = plt.subplots(
+        rows,
+        columns,
+        figsize=(5 * columns, 3.6 * rows),
+        layout="constrained",
+        sharex=True,
+        sharey=True,
+        squeeze=False,
+    )
+    edges = first.coords["Q"]
+    window = bin_edges("E/Ei", *DEFAULT_ENERGY_TRANSFER_RATIO)
+    fig.suptitle(f"{title}\n{bins_title({'|Q|': edges, 'E/Ei': window})}")
+    q = sc.midpoints(edges).values
+    past_beam = q > DIRECT_BEAM_RADIUS
+    wavelengths = first.coords["incident_wavelength"].to(unit="Å").values
+    energies = first.coords["incident_energy"].to(unit="meV").values
+    shown = np.concatenate(
+        [p.values[:, past_beam][p.values[:, past_beam] > 0] for p in patterns.values()]
+    )
+    for s, ax in enumerate(axes.flat):
+        if s >= n:
+            ax.set_visible(False)
+            continue
+        for nose, pattern in patterns.items():
+            values, variances = pattern.values[s], pattern.variances[s]
+            drawn = past_beam & np.isfinite(values) & (values > 0)
+            ax.errorbar(
+                q[drawn],
+                values[drawn],
+                yerr=np.sqrt(variances[drawn]),
+                fmt="o-",
+                ms=1,
+                lw=0.6,
+                elinewidth=0.4,
+                capsize=0,
+                label=NOSES[nose][1],
+            )
+        ax.set(
+            yscale="log",
+            title=f"{s}: λi = {wavelengths[s]:.3f} Å, Ei = {energies[s]:.2f} meV",
+        )
+        ax.grid(True, alpha=0.3)
+    # from the weakest percent of the bins, so that a nearly empty bin does not set the scale
+    axes.flat[0].set_ylim(np.percentile(shown, 1) / 3, 2 * shown.max())
+    axes.flat[0].set_xlim(DIRECT_BEAM_RADIUS, q[-1])
+    axes.flat[0].legend(fontsize="small")
+    for ax in axes[-1]:
+        ax.set_xlabel("|Q| [1/Å]")
+    for ax in axes[:, 0]:
+        ax.set_ylabel(f"I [{first.unit} per neutron at mc_monitor]")
+    for ax in axes.flat[n - columns : n]:  # the last of each column, above a hidden one
+        ax.xaxis.set_tick_params(labelbottom=True)
+        ax.set_xlabel("|Q| [1/Å]")
+    return fig
+
+
+def plot_gains(gain: sc.DataArray, flux_gain: sc.DataArray, title: str) -> Figure:
+    """Draw the gain of the nose in the powder and on the 1 × 1 cm, of each sub-pulse.
+
+    Parameters
+    ----------
     gain:
         The gain of :func:`powder_gain`.
     flux_gain:
@@ -507,50 +694,15 @@ def plot_patterns(
     :
         The figure.
     """
-    fig, (top, bottom) = plt.subplots(
-        2, 1, figsize=(14, 10), layout="constrained", height_ratios=(2, 1)
-    )
-    edges = patterns["unfocused"].coords["Q"]
-    window = bin_edges("E/Ei", *DEFAULT_ENERGY_TRANSFER_RATIO)
-    fig.suptitle(f"{title}\n{bins_title({'|Q|': edges, 'E/Ei': window})}")
-    q = sc.midpoints(edges).values
-    highest = 0.0
-    for nose, pattern in patterns.items():
-        seen = np.isfinite(pattern.values).any(axis=0)  # where some sub-pulse sees the bin
-        seen_q = sc.array(dims=["Q"], values=seen)
-        summed = sc.DataArray(
-            sc.array(
-                dims=["Q"],
-                values=np.nan_to_num(pattern.values).sum(0),
-                variances=np.nan_to_num(pattern.variances).sum(0),
-                unit=pattern.unit,
-            )
-        )
-        _errorbar(top, q[seen], summed[seen_q], NOSES[nose][1])
-        highest = max(highest, float(summed.values[seen & (q > DIRECT_BEAM_RADIUS)].max()))
-    top.set(
-        xlim=(0, q[-1]),
-        ylim=(0, 1.05 * highest),
-        xlabel="|Q| [1/Å]",
-        ylabel=f"Intensity [{patterns['unfocused'].unit} per neutron at the mc_monitor]",
-        title="Summed over the sub-pulses",
-    )
-    top.grid(True, alpha=0.3)
-    top.legend()
-
-    _draw_gain(bottom, flux_gain, "flux on the 1 × 1 cm", "C0")
-    _draw_gain(bottom, gain, "Al2O3 powder, past the direct beam", "C3")
-    bottom.axhline(1, color="gray", lw=0.8, ls="--")
-    wavelengths = gain.coords["incident_wavelength"].to(unit="Å").values
-    bottom.set(
-        xlim=(wavelengths.min() - 0.2, wavelengths.max() + 0.2),
-        xlabel="Wavelength [Å]",
-        ylabel="Gain, focusing nose / unfocused guide",
-        title="Each sub-pulse",
-    )
-    bottom.set_ylim(bottom=0)
-    bottom.grid(True, alpha=0.4)
-    bottom.legend()
+    fig, ax = plt.subplots(figsize=(12, 5), layout="constrained")
+    fig.suptitle(title)
+    _draw_gain(ax, flux_gain, "flux on the 1 × 1 cm", "C0")
+    _draw_gain(ax, gain, "Al2O3 powder, past the direct beam", "C3")
+    ax.axhline(1, color="gray", lw=0.8, ls="--")
+    ax.set(xlabel="Wavelength [Å]", ylabel="Gain, focusing nose / unfocused guide")
+    ax.set_ylim(bottom=0)
+    ax.grid(True, alpha=0.4)
+    ax.legend()
     return fig
 
 
@@ -564,7 +716,9 @@ def analyze(
     It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. The
     figures are ``cspec_nose_comparison_divergence.png``, of :func:`plot_divergence`,
     ``cspec_nose_comparison_wavelength.png``, of :func:`plot_wavelength`, and
-    ``cspec_nose_comparison_q.png``, of :func:`plot_patterns`.
+    ``cspec_nose_comparison_q.png``, of :func:`plot_patterns`,
+    ``cspec_nose_comparison_gain.png``, of :func:`plot_gains`, and
+    ``cspec_nose_comparison_xy.png``, of :func:`plot_xy`.
 
     Parameters
     ----------
@@ -577,7 +731,8 @@ def analyze(
     Returns
     -------
     :
-        The paths of the divergence, the wavelength and the powder figure.
+        The paths of the divergence, the wavelength, the powder, the gain and the x and y
+        figure.
     """
     pulses, monitors, patterns = reduce_runs(to_exchanger, from_runs)
     gain = powder_gain(patterns)
@@ -613,15 +768,21 @@ def analyze(
     n = pulses.sizes["subpulse"]
     powder = plot_patterns(
         patterns,
+        f"CSPEC, Al2O3 powder: I(|Q|) of each of {n} sub-pulses, unfocused guide and focusing"
+        f" nose\n{conditions}",
+    )
+    gains = plot_gains(
         gain,
         flux_gain,
-        f"CSPEC, Al2O3 powder: I(|Q|) of {n} sub-pulses, unfocused guide and focusing nose\n"
-        f"{conditions}",
+        f"CSPEC: gain of the focusing nose over the unfocused guide, each sub-pulse\n{conditions}",
     )
+    position = plot_xy(monitors, f"CSPEC beam at the sample position\n{conditions}")
     return [
         cli.save_figure(divergence, folder / f"{NAME}_divergence.png"),
         cli.save_figure(wavelength, folder / f"{NAME}_wavelength.png"),
         cli.save_figure(powder, folder / f"{NAME}_q.png"),
+        cli.save_figure(gains, folder / f"{NAME}_gain.png"),
+        cli.save_figure(position, folder / f"{NAME}_xy.png"),
     ]
 
 
