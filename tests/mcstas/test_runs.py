@@ -46,14 +46,6 @@ def test_a_saved_run_is_read_back_as_it_was(tmp_path):
     assert Run.load(str(tmp_path)) == scan
 
 
-def test_a_scan_recorded_before_its_unit_was_has_none(tmp_path):
-    _scan(tmp_path).save()
-    record = json.loads((tmp_path / "run.json").read_text())
-    del record["variable_unit"]
-    (tmp_path / "run.json").write_text(json.dumps(record))
-    assert Run.load(tmp_path).variable_unit is None
-
-
 def test_a_run_without_the_optional_values_is_read_back_as_it_was(tmp_path):
     run = Run(tmp_path, "TRex", RunType.RUN, STARTED, {"omega": 5.0}, ncount=1e7)
     run.save()
@@ -73,14 +65,14 @@ def test_finish_saves_the_run_with_the_time_now_and_leaves_the_run_as_it_was(tmp
     assert Run.load(tmp_path) == finished
 
 
-def test_a_record_from_before_the_finish_was_recorded_is_read_without_it(tmp_path):
+@pytest.mark.parametrize("field", ["finished", "variable_unit", "instr_digest"])
+def test_a_record_without_a_field_is_refused(tmp_path, field):
     _scan(tmp_path).save()
     record = json.loads((tmp_path / "run.json").read_text())
-    del record["finished"]
+    del record[field]
     (tmp_path / "run.json").write_text(json.dumps(record))
-    old = Run.load(tmp_path)
-    assert old.finished is None and old.duration is None
-    assert old.started == STARTED
+    with pytest.raises(ValueError, match=field):
+        Run.load(tmp_path)
 
 
 def test_the_folder_is_not_in_the_record_so_a_run_can_be_moved(tmp_path):

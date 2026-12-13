@@ -21,7 +21,7 @@ read from its record, never from the name of its folder.
 
 import json
 from collections.abc import Iterable, Mapping
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 from numbers import Real
@@ -69,8 +69,7 @@ class Run:
         The value of every instrument parameter in the run, by McStas name. Of a scan, the
         ``variable`` is left out: its values are in ``values``.
     finished:
-        When McStas finished, with its time zone. ``None`` while the run has not finished, and
-        in a record saved before the finish was recorded.
+        When McStas finished, with its time zone. ``None`` while the run has not finished.
     ncount:
         The number of neutrons, of a scan per value. ``None`` from an arm, where it is the
         number in the beam file.
@@ -82,7 +81,7 @@ class Run:
         The values of ``variable``, in the order of the entries of the file, else ``None``.
     variable_unit:
         The unit of ``variable``, as its instrument parameter has it, ``""`` without one.
-        ``None`` if the run is no scan, and in a record saved before the unit was recorded.
+        ``None`` if the run is no scan.
     beam_run:
         The name of the run to an arm whose beam a run from an arm started from, in the same
         runs folder, else ``None``.
@@ -182,10 +181,15 @@ class Run:
         ------
         FileNotFoundError
             If the folder has no ``run.json``: it is not a finished run.
+        ValueError
+            If the record lacks a field of :class:`Run`, as one saved by an older mcdgs may.
         """
         folder = Path(folder)
         record = json.loads((folder / RUN_FILE).read_text())
-        finished = record.get("finished")  # not in a record from before it was recorded
+        missing = {field.name for field in fields(cls)} - {"folder"} - record.keys()
+        if missing:
+            raise ValueError(f"the record of {folder} lacks {', '.join(sorted(missing))}")
+        finished = record["finished"]
         record |= {
             "run_type": RunType(record["run_type"]),
             "started": datetime.fromisoformat(record["started"]),
