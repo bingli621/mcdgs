@@ -6,8 +6,9 @@ with a magnon in reach of the sub-pulse of ``ei``, 3.7 meV, whose arrival window
 energy transfer of 3 meV: the same cell of :data:`.MAGNON_A`, so the same zone centers in |Q|,
 with a gap of ``MAGNON_GAP`` and a top of ``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``,
 narrower than the resolution of LET at the lowest Ei. The six sub-pulses of LET reach from 46 to
-0.86 meV, so the maps span only ``ENERGY_LIMIT`` and ``Q_LIMIT``, around the band. The powder
-scatters once, within ``d_phi`` of the horizontal plane, the height of the banana, and absorbs
+0.86 meV, so the maps span only ``ENERGY_LIMIT`` and ``Q_LIMIT``, around the band. As on T-Rex
+and CSPEC, the powder also scatters elastically: its table holds the Bragg rings of the cell at
+E = 0, and it scatters incoherently with ``SIGMA_INC``. It scatters once, within ``d_phi`` of the horizontal plane, the height of the banana, and absorbs
 the neutrons it does not scatter: the banana runs through 0°, and LET has no beamstop.
 
 :func:`simulate` writes the S(|Q|, E) file of the powder into the builds folder of the workspace,
@@ -20,7 +21,8 @@ The reduction is that of :mod:`.diagnostics.let.sample_runs`: the sub-pulses at 
 every pixel of the banana, the neutrons of each sub-pulse normalized by the solid angle of their
 pixel and by its flux, and :func:`.q_e_maps`, S(Q, E) normalized by the coverage of each bin.
 :func:`.plot_magnon_maps` draws the six maps in one figure, energy gain and energy loss, on a color
-scale up to the ``MAP_PERCENTILE`` percentile of the bins, with the edges of the band of the model,
+scale up to the ``MAP_PERCENTILE`` percentile of the bins of the magnon, so that the elastic line
+saturates, with the edges of the band of the model,
 :func:`.magnon_band`, over them. :func:`.combined_q_e_map` pools the neutrons of all the
 sub-pulses, then normalizes them once by the flux times the coverage of each, and
 :func:`.plot_combined_magnon_map` draws that one map. :func:`.plot_time_distance` draws the
@@ -55,6 +57,7 @@ from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import powder_magnon, write_magnon_sqw
+from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
 
 NAME = "let_powder_magnon"
 SQW_NAME = "let_powder_magnon.sqw"  # in the builds folder of the workspace; not that of CSPEC
@@ -67,6 +70,8 @@ MAGNON_WIDTH = 0.005  # meV, the σ of the line
 SQW_E_STEP = 0.0025  # meV, the spacing of E of the table, finer than the line
 SQW_Q_MAX = 10.0  # 1/Å, past the largest |Q| of LET, 2 ki sin 70° at the highest Ei
 P_INTERACT = 0.9  # the fraction of the neutrons made to scatter in the powder
+SIGMA_INC = MAGNON_SIGMA_INC  # barns per cell: the incoherent line of the powder, elastic
+INCOHERENT = SIGMA_INC / MAGNON_SIGMA_COH  # its weight against the coherent S, for the model
 SAMPLE_SPLIT = 4  # each neutron of the beam goes through the powder this many times
 NCOUNT = 1e9  # McStas rays of the first part, from the masked source
 ENERGY_STEP = 0.02  # meV, the bin width in E of the maps
@@ -99,7 +104,8 @@ def write_sqw(path: str | Path) -> Path:
     """Write the S(|Q|, E) of the magnon of this diagnostic with :func:`.write_magnon_sqw`.
 
     The magnon has ``MAGNON_JS``, ``MAGNON_GAP`` and ``MAGNON_WIDTH``; the table runs to
-    ``SQW_Q_MAX`` in |Q|, in steps of ``SQW_E_STEP`` in E.
+    ``SQW_Q_MAX`` in |Q|, in steps of ``SQW_E_STEP`` in E, with the Bragg rings of the cell at
+    E = 0.
 
     Parameters
     ----------
@@ -118,6 +124,7 @@ def write_sqw(path: str | Path) -> Path:
         width=MAGNON_WIDTH,
         q_max=SQW_Q_MAX,
         e_step=SQW_E_STEP,
+        rings=True,
     )
 
 
@@ -125,7 +132,9 @@ def write_sqw(path: str | Path) -> Path:
 def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     """Return the powder of :func:`.powder_magnon`, scattering once towards the detector.
 
-    It scatters within ``d_phi`` of the horizontal plane, the height of the banana, makes
+    Besides its table, the magnon and the Bragg rings of :func:`write_sqw`, it scatters
+    incoherently, with ``SIGMA_INC``: elastic, the same in every direction, as vanadium. It
+    scatters within ``d_phi`` of the horizontal plane, the height of the banana, makes
     ``P_INTERACT`` of the neutrons scatter, and absorbs the others. Each neutron goes through it
     ``SAMPLE_SPLIT`` times (McStas SPLIT), to fill S(Q, E) more smoothly.
 
@@ -142,6 +151,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
         p_interact=P_INTERACT,
         split=SAMPLE_SPLIT,
         extend=runs.ABSORB_UNSCATTERED,
+        sigma_inc=SIGMA_INC,
     )
 
 
@@ -192,7 +202,7 @@ def run_names() -> tuple[str, str]:
     return f"{NAME}_run_to_sample", f"{NAME}_run_from_sample"
 
 
-def simulate(ncount: float = NCOUNT, seed: int = 1) -> tuple[Path, Path]:
+def simulate(ncount: float = NCOUNT, seed: int = 1, beam: bool = True) -> tuple[Path, Path]:
     """Write the S(|Q|, E) of the powder, then run :class:`LETPowderMagnon` in McStas.
 
     The file is that of :func:`write_sqw`, at :func:`sqw_path`: McStas reads it when the
@@ -207,6 +217,10 @@ def simulate(ncount: float = NCOUNT, seed: int = 1) -> tuple[Path, Path]:
         every neutron of the beam file.
     seed:
         Seed of the random numbers of the first part; the second part takes ``seed + 1``.
+    beam:
+        True runs the first part too. False runs only the second, from the beam file of an
+        earlier first part in the folder of :func:`run_names`: the beam at ``sample_pos`` does
+        not depend on the sample.
 
     Returns
     -------
@@ -217,10 +231,17 @@ def simulate(ncount: float = NCOUNT, seed: int = 1) -> tuple[Path, Path]:
     to_name, from_name = run_names()
     instrument = define_instrument()
     sim = Simulation(instrument)
-    to_sample = sim.run_to_arm(instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed)
+    if beam:
+        to_folder = sim.run_to_arm(
+            instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
+        ).folder
+    else:
+        to_folder = Workspace.find(instrument=LET.name).run_folder(to_name)
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    from_sample = sim.run_from_arm(instrument.sample_pos, folder_name=from_name, seed=seed + 1)
-    return to_sample.folder, from_sample.folder
+    from_sample = sim.run_from_arm(
+        instrument.sample_pos, folder_name=from_name, beam_run=to_name, seed=seed + 1
+    )
+    return Path(to_folder), from_sample.folder
 
 
 def reduce_runs(
@@ -319,6 +340,8 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
         js=MAGNON_JS,
         gap=MAGNON_GAP,
         percentile=MAP_PERCENTILE,
+        rings=True,
+        incoherent=INCOHERENT,
     )
     files.append(cli.save_figure(fig, folder / f"{NAME}_combined_sqe.png"))
     plt.close(fig)
