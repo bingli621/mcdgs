@@ -9,9 +9,9 @@ masked source simulates its band. With `bender_in`, the beam goes through the
 [bender](bender-scan.md) and the cold guide 4b instead of the thermal guide 4a.
 
 The beam on the sample is a train of 15 sub-pulses, from 2.32 to 3.68 Å, with Ei from 15.2 to
-6.0 meV. Their elastic lines are 0.16 to 0.62 meV wide in FF, 2.7 to 4.4 % of Ei, and 0.11 to
-0.37 meV in RR, 1.8 to 2.5 % of Ei. At 1 Å they are 5.3 to 17 % of Ei in FF and 3.3 to 9.8 % in
-RR, and at [2 Å](elastic-resolution-incoherent-middle.md) 3.5 to 7.4 % in FF and 2.2 to 4.3 % in
+6.0 meV. Their elastic lines are 0.16 to 0.63 meV wide in FF, 2.7 to 4.4 % of Ei, and 0.11 to
+0.37 meV in RR, 1.8 to 2.5 % of Ei. At 1 Å they are 5.3 to 17 % of Ei in FF and 3.2 to 9.3 % in
+RR, and at [2 Å](elastic-resolution-incoherent-middle.md) 3.6 to 7.3 % in FF and 2.2 to 4.3 % in
 RR. One setting of the reduction differs from 1 Å to follow such narrow lines. It is listed
 under [The reduction](#the-reduction).
 
@@ -34,9 +34,11 @@ modes, FF, FR, RF and RR. The sample, its focusing window and the banana detecto
 As at 1 Å, `simulate` runs McStas in each mode in two parts, with `run_to_arm` and
 `run_from_arm` of [`Simulation`](../../how-to/run-a-simulation.md):
 
-1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 1.4 minutes
-   on 18 cores.
-2. **From that beam through the vanadium to the detector**, in about 4 seconds. 3.57 million
+1. **From the source to `sample_pos`**, the beam each mode shares with the other diagnostics at
+   its settings, `trex_beam_3A_ff_bender_in` and the others. FR, RF and RR take 1e9 rays from the
+   masked source, about 1.4 minutes each on 18 cores; FF takes the 5e9 rays of the
+   [powder magnon at 3 Å](powder-magnon-long.md), in 7.5 minutes.
+2. **From that beam through the vanadium to the detector**, in about 4 seconds. 17.9 million
    neutrons reach the detector in FF, 0.89 million in RR.
 
 The 15 sub-pulses bring 5.2 × 10⁷ n/s to the pre-sample monitor in FF and 8.6 × 10⁶ n/s in RR,
@@ -46,10 +48,10 @@ a sixth. The figures below are of FF, except in [FF and RR](#ff-and-rr) and
 ## The reduction
 
 The reduction is that of [1 Å](elastic-resolution-incoherent-short.md#the-reduction).
-`scattered_pixels` leaves out the pixels within 5° of the beam: they hold 2.83 million of the
-3.57 million neutrons in FF, the direct beam that passes the beamstop. The 38,760 pixels kept
-cover 2.11 sr, from 5.0° to 143.7° of $2\theta$, and hold 737,521 neutrons. Only 274 of them fall
-outside every arrival window. One setting of `elastic_resolution_incoherent_long` differs:
+`scattered_pixels` leaves out the pixels within 5° of the beam: they hold 14.2 million of the
+17.9 million neutrons in FF, the direct beam that passes the beamstop. The 38,760 pixels kept
+cover 2.11 sr, from 5.0° to 143.7° of $2\theta$, and hold 3,690,965 neutrons. Only 1,366 of them
+fall outside every arrival window. One setting of `elastic_resolution_incoherent_long` differs:
 
 | | 1 Å | 3 Å | Why |
 | - | - | - | - |
@@ -85,19 +87,19 @@ to 0.8 Ei, with each bin a point with its error and the Gaussian fitted to it.
 
 - **One line per sub-pulse, and nothing else.** No sub-pulse has neutrons beyond ±0.9 meV,
   although the windows span ±4.8 to ±12.2 meV.
-- **The intensity falls with the wavelength**, from 4.8 × 10⁻³ per steradian at 2.32 Å to
+- **The intensity falls with the wavelength**, from 4.7 × 10⁻³ per steradian at 2.32 Å to
   2.5 × 10⁻³ at 3.68 Å, as the absorption of vanadium grows with the wavelength.
 
 ## The Gaussian fits
 
 `fit_elastic_lines` fits a Gaussian to the line of each sub-pulse against Ef, as at
 [1 Å](elastic-resolution-incoherent-short.md#the-gaussian-fits), over the bins of at least 20 %
-of the highest. $\chi^2$ per degree of freedom is 0.6 to 1.3 in FF, and 0.6 to 1.8 over the four
+of the highest. $\chi^2$ per degree of freedom is 1.0 to 2.1 in FF, and 0.6 to 2.1 over the four
 modes. `analyze` prints the table:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-long/trex_elastic_resolution_incoherent_long_ff_lines.txt"
 
-Every center lies 0.010 to 0.033 meV above its Ei in FF, 0.01 to 0.04 meV in every mode. So the
+Every center lies 0.010 to 0.029 meV above its Ei in FF, 0.01 to 0.04 meV in every mode. So the
 Ei of each sub-pulse and its time at the sample agree with what the detector sees.
 
 ## FF and RR
@@ -121,13 +123,13 @@ gives the numbers side by side:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-long/trex_elastic_resolution_incoherent_long_modes.txt"
 
-- **RR is almost twice as fine, for a sixth of the flux.** Its lines are 0.56 to 0.66 times as
+- **RR is almost twice as fine, for a sixth of the flux.** Its lines are 0.56 to 0.67 times as
   wide as those of FF, and it keeps 0.16 to 0.17 of the flux, about the same share at every Ei.
-  At 9.09 meV, the Ei of `lambda0`, RR has 0.189 meV with 6.9 × 10⁵ n/s, FF 0.323 meV with
+  At 9.09 meV, the Ei of `lambda0`, RR has 0.189 meV with 6.9 × 10⁵ n/s, FF 0.325 meV with
   4.2 × 10⁶ n/s.
 - **RF does more than FR, for less**, as at 1 Å. The narrow slits of the pulse-shaping choppers
-  alone make the lines 0.79 to 0.88 times as wide as in FF and keep half of the flux; those of the
-  monochromatic choppers alone make them 0.81 to 0.93 times as wide and keep a third. At
+  alone make the lines 0.79 to 0.89 times as wide as in FF and keep half of the flux; those of the
+  monochromatic choppers alone make them 0.82 to 0.92 times as wide and keep a third. At
   9.09 meV, RF has 0.260 meV, FR 0.283 meV.
 - **The analytic model follows McStas.** In every mode it gives the width of the 13 middle
   sub-pulses within 6 %, most within 3 %. It is wider at the two ends of the band, by up to 19 %
@@ -137,14 +139,14 @@ gives the numbers side by side:
 - **The pulse-shaping choppers set the width in FF.** At 9.09 meV, the
   [terms of the model](elastic-resolution-model.md) are 0.315 meV from the pulse-shaping
   choppers, 0.238 meV from the monochromatic choppers and 0.050 meV from the sample, 0.332 meV
-  together, against 0.323 meV in McStas.
+  together, against 0.325 meV in McStas.
 
 ## The bender
 
 These runs have the bender in. With it out, through the thermal guide 4a, the same runs give:
 
 - **The same resolution.** The FWHM of every sub-pulse is the same within the errors of the
-  fits, in every mode: 0.623 against 0.621 meV at 15.2 meV in FF, 0.365 against 0.374 meV in RR.
+  fits, in every mode: 0.623 against 0.627 meV at 15.2 meV in FF, 0.365 against 0.374 meV in RR.
   The width comes from the choppers and the sample, not the guide.
 - **Less than half of the flux.** The bender multiplies the flux at the pre-sample monitor by
   2.1 at 15.2 meV and 2.3 at 6.0 meV, and by 2.6 to 2.7 in the middle of the band: 2.0 × 10⁷ n/s
@@ -166,12 +168,13 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_long import main; main()"
 ```
 
-At its defaults, `main` runs both parts in all four modes, 1e9 rays from the masked source with
-seed 1 each, as for the figures here: about a minute and a half per mode. It prints the tables and
-saves the figures and the tables of each mode, and those that compare them, to
+At its defaults, `main` runs, in all four modes, the beam at `sample_pos` with seed 1 if it is not
+there yet, then the part from it with seed 2, as for the figures here: the beam of FF, 5e9 rays,
+takes 7.5 minutes, and those of the other modes, 1e9 rays, about a minute and a half each. It prints
+the tables and saves the figures and the tables of each mode, and those that compare them, to
 `mcdgs_workspace/TRex/results/trex_elastic_resolution_incoherent_long/`, or to the folder given as
-`out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again,
-without McStas:
+`out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
+McStas; with `--simulate`, it runs `main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_long

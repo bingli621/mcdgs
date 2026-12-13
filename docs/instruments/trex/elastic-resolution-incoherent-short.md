@@ -54,10 +54,14 @@ As on [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample
 each mode in two parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
-1. **From the source to `sample_pos`**, with 1e9 rays: about 1.1 minutes on 18 cores.
-   Its folder holds the pre-sample and beamstop monitors and the beam at `sample_pos`.
+1. **From the source to `sample_pos`**, the beam each mode shares with the other diagnostics at
+   its settings, from `beam_run` of `sample_runs`: `trex_beam_1A_ff_bender_out` and the others.
+   FF, FR and RF take 1e9 rays from the masked source, about 1.1 minutes each on 18 cores; RR
+   takes the 2e10 rays of the [powder magnon at 1 Å](powder-magnon-short.md), in 22 minutes. Its
+   folder holds the pre-sample and beamstop monitors and the beam at `sample_pos`, and a
+   diagnostic that finds it there with the same instrument does not run it again.
 2. **From that beam through the vanadium to the detector**: about 5 seconds. 1.49 million
-   neutrons reach the detector in FF, 0.41 million in RR.
+   neutrons reach the detector in FF, 8.19 million in RR, from its 20 times more rays.
 
 RR lets a sixth of the neutrons of FF through, 3.1 × 10⁶ n/s at the pre-sample monitor against
 1.8 × 10⁷ n/s. `reduce_runs` and `analyze` read the runs of a mode again without McStas. The
@@ -101,7 +105,7 @@ no neutron. The fit drops the empty bins, so in the tails it sees only the bins 
 hold one, which lifts the tails and widens the Gaussian. On 0.05 meV bins, the FWHM of the
 highest sub-pulse came out at 50.5 meV in FF and 61.5 meV in FR. On 0.25 meV bins it is 37.8 and
 35.8 meV, and coarser bins change it little more: 36.9 and 34.3 meV on 0.5 meV bins. Below about
-100 meV the bins make no difference. The narrowest line, 0.95 meV in RR, still spans four bins.
+100 meV the bins make no difference. The narrowest line, 0.92 meV in RR, still spans almost four bins.
 
 ### Shorter sub-pulses
 
@@ -210,9 +214,11 @@ studied.
 
 ![The elastic line of each of the 12 sub-pulses at 1 Å in RR, stacked from the highest Ei at the top to the lowest at the bottom, each with its Gaussian fit](figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_rr.png)
 
-The same spectra and fits in RR. Every line is narrower than in FF, and the fits are as good,
-with $\chi^2$ per degree of freedom from 0.2 to 4.0, most near 1. Each sub-pulse has nearly the
-Ei it has in FF: they differ by 0.5 % at most, 217.65 meV against 216.98 meV for the highest:
+The same spectra and fits in RR. Every line is narrower than in FF. With 20 times the rays of FF,
+the errors are small enough to show that the lines are not quite Gaussian: $\chi^2$ per degree of
+freedom runs from 1.1 at the highest Ei to 17.5 at the lowest, while the FWHM is known to 0.5 % or
+better. Each sub-pulse has nearly the
+Ei it has in FF: they differ by 0.5 % at most, 217.64 meV against 216.98 meV for the highest:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_rr_lines.txt"
 
@@ -233,8 +239,8 @@ geometry alone. `resolution_table` gives the numbers side by side:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-short/trex_elastic_resolution_incoherent_short_modes.txt"
 
-- **RR is almost twice as fine.** Its lines are 0.52 to 0.62 times as wide as those of FF: from
-  0.95 meV at 29.0 meV to 21 meV at 218 meV, 3.3 % to 9.8 % of Ei, against 5.3 % to 17 % in FF.
+- **RR is almost twice as fine.** Its lines are 0.53 to 0.60 times as wide as those of FF: from
+  0.92 meV at 29.0 meV to 20 meV at 218 meV, 3.2 % to 9.3 % of Ei, against 5.3 % to 17 % in FF.
 - **For a sixth of the flux.** Every sub-pulse keeps 0.15 to 0.18 of its flux in RR, about
   the same share at every Ei: 2.9 × 10⁵ against 1.7 × 10⁶ n/s at 81.8 meV, the Ei of `lambda0`.
   The narrow slits of the pulse-shaping and monochromatic choppers shorten each sub-pulse, which
@@ -247,9 +253,9 @@ geometry alone. `resolution_table` gives the numbers side by side:
 - **The narrow monochromatic slits cost more than their width.** They are 0.57 of the wide
   ones, 2.5° against 4.4°, as the narrow pulse-shaping slits are, 20° against 35°. RF keeps
   about that share of the flux, a half; FR keeps a third.
-- **FWHM / Ei grows with Ei in every mode**, to 17 % in FF and 9.8 % in RR at the highest Ei.
+- **FWHM / Ei grows with Ei in every mode**, to 17 % in FF and 9.3 % in RR at the highest Ei.
 - **The analytic model follows McStas.** From 37 to 217 meV it gives the width within 7 % in
-  every mode, most within 3 %. At the lowest Ei, 28.9 meV, it is 6 to 29 % wider than McStas.
+  every mode, most within 3 %. At the lowest Ei, 28.9 meV, it is 9 to 29 % wider than McStas.
   That sub-pulse brings a quarter of the flux of the one before it, so the bandwidth choppers
   most likely cut it, which the model leaves out; this has not been checked.
 
@@ -261,12 +267,13 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import main; main()"
 ```
 
-At its defaults, `main` runs both parts in all four modes, 1e9 rays from the masked source with
-seed 1 each, as for the figures here: about a minute per mode. It prints the tables and saves the
-figures and the tables of each mode, and those that compare them, to
+At its defaults, `main` runs, in all four modes, the beam at `sample_pos` with seed 1 if it is not
+there yet, then the part from it with seed 2, as for the figures here: the beam of RR, 2e10 rays,
+takes 22 minutes, and those of the other modes, 1e9 rays, about a minute each. It prints the tables
+and saves the figures and the tables of each mode, and those that compare them, to
 `mcdgs_workspace/TRex/results/trex_elastic_resolution_incoherent_short/`, or to the folder given as
-`out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again,
-without McStas:
+`out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
+McStas; with `--simulate`, it runs `main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_short

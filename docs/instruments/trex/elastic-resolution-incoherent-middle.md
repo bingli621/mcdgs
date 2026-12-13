@@ -34,9 +34,11 @@ RF and RR. The sample, its focusing window and the banana detector are those of
 As at 1 Å, `simulate` runs McStas in each mode in two parts, with `run_to_arm` and
 `run_from_arm` of [`Simulation`](../../how-to/run-a-simulation.md):
 
-1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 1.5 minutes
-   on 18 cores.
-2. **From that beam through the vanadium to the detector**, in about 7 seconds. 4.09 million
+1. **From the source to `sample_pos`**, the beam each mode shares with the other diagnostics at
+   its settings, `trex_beam_2A_ff_bender_out` and the others. FR, RF and RR take 1e9 rays from the
+   masked source, about 1.2 minutes each on 18 cores; FF takes the 5e9 rays of the
+   [powder magnon at 2 Å](powder-magnon-middle.md), in 6.7 minutes.
+2. **From that beam through the vanadium to the detector**, in about 7 seconds. 20.4 million
    neutrons reach the detector in FF, 1.04 million in RR.
 
 The 15 sub-pulses bring 2.5 × 10⁷ n/s to the pre-sample monitor in FF and 4.3 × 10⁶ n/s in RR,
@@ -46,9 +48,9 @@ a sixth. The figures below are of FF, except in [FF and RR](#ff-and-rr) and
 ## The reduction
 
 The reduction is that of [1 Å](elastic-resolution-incoherent-short.md#the-reduction).
-`scattered_pixels` leaves out the pixels within 5° of the beam: they hold 2.69 million of the
-4.09 million neutrons in FF, the direct beam that passes the beamstop. The 38,760 pixels kept
-cover 2.11 sr, from 5.0° to 143.7° of $2\theta$, and hold 1,403,295 neutrons. Only 491 of them
+`scattered_pixels` leaves out the pixels within 5° of the beam: they hold 13.4 million of the
+20.4 million neutrons in FF, the direct beam that passes the beamstop. The 38,760 pixels kept
+cover 2.11 sr, from 5.0° to 143.7° of $2\theta$, and hold 7,003,791 neutrons. Only 2,512 of them
 fall outside every arrival window. One setting of `elastic_resolution_incoherent_middle` differs:
 
 | | 1 Å | 2 Å | Why |
@@ -93,13 +95,13 @@ to 0.8 Ei, with each bin a point with its error and the Gaussian fitted to it.
 
 `fit_elastic_lines` fits a Gaussian to the line of each sub-pulse against Ef, as at
 [1 Å](elastic-resolution-incoherent-short.md#the-gaussian-fits), over the bins of at least 20 %
-of the highest. $\chi^2$ per degree of freedom is 0.7 to 1.8 in FF, 0.5 to 1.6 in RR and 0.9 to
-2.3 in RF. In FR it is 1.0 to 6.4: there the lines have a flat top, which a Gaussian does not
+of the highest. $\chi^2$ per degree of freedom is 0.8 to 5.4 in FF, whose five times more rays
+show that the lines are not quite Gaussian, 0.5 to 1.6 in RR and 0.9 to 2.3 in RF. In FR it is 1.0 to 6.4: there the lines have a flat top, which a Gaussian does not
 follow (see [All four modes](#all-four-modes)). `analyze` prints the table:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_ff_lines.txt"
 
-Every center lies 0.016 to 0.066 meV above its Ei in FF, and 0.014 to 0.075 meV in RF and RR.
+Every center lies 0.015 to 0.073 meV above its Ei in FF, and 0.014 to 0.075 meV in RF and RR.
 In FR it is 0.015 to 0.074 meV, and 0.114 meV for the first sub-pulse. So the Ei of each
 sub-pulse and its time at the sample agree with what the detector sees.
 
@@ -108,8 +110,8 @@ sub-pulse and its time at the sample agree with what the detector sees.
 ![The elastic line of each of the 15 sub-pulses at 2 Å in RR, stacked from the highest Ei at the top to the lowest at the bottom, each with its Gaussian fit](figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_rr.png)
 
 The same spectra and fits in RR. Every line is narrower than in FF, from 0.25 meV at 11.4 meV to
-2.0 meV at 47.2 meV, and the fits are as good, with $\chi^2$ per degree of freedom from 0.5 to
-1.6. Each sub-pulse has nearly the Ei it has in FF, within 0.6 %:
+2.0 meV at 47.2 meV, and with $\chi^2$ per degree of freedom from 0.5 to 1.6, from a fifth of
+the rays of FF. Each sub-pulse has nearly the Ei it has in FF, within 0.6 %:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_rr_lines.txt"
 
@@ -124,12 +126,12 @@ gives the numbers side by side:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-middle/trex_elastic_resolution_incoherent_middle_modes.txt"
 
-- **RR is almost twice as fine, for a sixth of the flux.** Its lines are 0.54 to 0.63 times as
+- **RR is almost twice as fine, for a sixth of the flux.** Its lines are 0.54 to 0.62 times as
   wide as those of FF, and it keeps 0.15 to 0.18 of the flux, about the same share at every Ei.
-  At 20.45 meV, the Ei of `lambda0`, RR has 0.592 meV with 2.8 × 10⁵ n/s, FF 1.063 meV with
+  At 20.45 meV, the Ei of `lambda0`, RR has 0.592 meV with 2.8 × 10⁵ n/s, FF 1.068 meV with
   1.7 × 10⁶ n/s.
 - **RF does more than FR, for less**, as at 1 Å and 3 Å. The narrow slits of the pulse-shaping
-  choppers alone make the lines 0.78 to 0.82 times as wide as in FF, 0.90 at the lowest Ei, and
+  choppers alone make the lines 0.78 to 0.82 times as wide as in FF, 0.89 at the lowest Ei, and
   keep half of the flux; those of the monochromatic choppers alone make them 0.83 to 0.93 times
   as wide and keep a third. At 20.45 meV, RF has 0.846 meV, FR 0.954 meV.
 - **FR has flat-topped lines.** Its wide pulse-shaping opening and narrow monochromatic one add
@@ -138,13 +140,13 @@ gives the numbers side by side:
   model there, within 5 %.
 - **The analytic model follows McStas.** In every mode it gives the width of the 13 middle
   sub-pulses within 5 %, most within 4 %. It is wider at the two ends of the band, by up to 21 %
-  in FR and 15 % in FF. The first and the last sub-pulse each bring a third to a half of the flux
+  in FR and 14 % in FF. The first and the last sub-pulse each bring a third to a half of the flux
   of their neighbor, so the bandwidth choppers most likely cut them, which the model leaves out;
   this has not been checked.
 - **The pulse-shaping choppers set the width in FF.** At 20.45 meV, the
   [terms of the model](elastic-resolution-model.md) are 1.062 meV from the pulse-shaping
   choppers, 0.802 meV from the monochromatic choppers and 0.111 meV from the sample, 1.104 meV
-  together, against 1.063 meV in McStas.
+  together, against 1.068 meV in McStas.
 
 ## Making the figures
 
@@ -154,12 +156,13 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_middle import main; main()"
 ```
 
-At its defaults, `main` runs both parts in all four modes, 1e9 rays from the masked source with
-seed 1 each, as for the figures here: about a minute and a half per mode. It prints the tables and
-saves the figures and the tables of each mode, and those that compare them, to
+At its defaults, `main` runs, in all four modes, the beam at `sample_pos` with seed 1 if it is not
+there yet, then the part from it with seed 2, as for the figures here: the beam of FF, 5e9 rays,
+takes 6.7 minutes, and those of the other modes, 1e9 rays, about a minute each. It prints the tables
+and saves the figures and the tables of each mode, and those that compare them, to
 `mcdgs_workspace/TRex/results/trex_elastic_resolution_incoherent_middle/`, or to the folder given as
-`out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again,
-without McStas:
+`out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
+McStas; with `--simulate`, it runs `main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_middle

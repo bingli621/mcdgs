@@ -223,7 +223,7 @@ pixi run python -c "from mcdgs.diagnostics.cspec.powder_diffraction import main;
 At its defaults, `main` runs from the beam of the crystal with seed 2, as for the figures here.
 It prints the sub-pulses and saves the figures to
 `mcdgs_workspace/CSPEC/results/cspec_powder_diffraction/`, or to the folder given as `out`. Running
-the module, as `pixi run docs-diagnostics` does, only reduces the run again, without McStas:
+the module, as `pixi run docs-diagnostics` does, only reduces the run again, without McStas; with `--simulate`, it runs `main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.cspec.powder_diffraction
