@@ -59,7 +59,7 @@ from mcdgs.diagnostics.trex.mask_a_source import (
     transmit_train,
 )
 from mcdgs.diagnostics.trex.masked_source import TRexToSampleMonitor
-from mcdgs.instruments.trex.model import Params
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.instruments.trex.sources import PATH_SPREAD_FRACTION
 
 WIDE_SPREAD = 1e-3  # the path spread of the wide mask, ten times PATH_SPREAD_FRACTION
@@ -547,7 +547,7 @@ def main(out: Path | None = None, ncount: float = NCOUNT, seed: int = 1) -> list
         f"against {PATH_SPREAD_FRACTION:g} and {WIDE_SPREAD:g}"
     )
 
-    folder = cli.output_folder(out, "trex_mask_validation")
+    folder = cli.output_folder(out, "trex_mask_validation", TRex.name)
     conditions = f"ncount = {int(ncount):,}, {wide_instrument.running_conditions()}"
     return [
         cli.save_figure(

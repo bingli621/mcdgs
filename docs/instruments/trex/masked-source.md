@@ -36,7 +36,8 @@ the same values as the disks themselves:
 The path through the guides may be longer than the guide axis, by up to `PATH_SPREAD_FRACTION` =
 1e-4 of the path (FIXME, not in Table of Optics v3.2), which widens each window a little more for
 slow neutrons. [Validating the mask](../../how-to/mask-a-source.md#validating-the-mask-against-bouncing-neutrons)
-tests whether that is enough.
+shows that it is enough at `lambda0` = 2 Å: no neutron passing mc2 flies more than 4.6e-5 of
+the path beyond the guide axis, and none is lost. Other `lambda0` are not tested yet.
 
 `TRex` takes the masked source with `source_masked=True`:
 

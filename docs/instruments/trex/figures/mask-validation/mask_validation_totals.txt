@@ -1,0 +1,5 @@
+| Mask | Path spread | At the sample | Relative error |
+| ---- | ----------- | ------------- | -------------- |
+| Default | 0.0001 | 2.546e+07 n/s | 0.19% |
+| Wide | 0.001 | 2.556e+07 n/s | 0.27% |
+| Default over wide | | 0.9960 ± 0.0033 | |

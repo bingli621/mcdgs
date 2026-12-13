@@ -312,10 +312,28 @@ beyond the one the mask takes, checks the $\theta^2/2$ estimate, and must stay w
 for the wide mask to be wide enough. A second run with the default mask compares the intensity
 at the sample. The same test, with a list monitor after the last disk, applies to any instrument.
 
-!!! warning "Not run yet"
+At `lambda0` = 2 Å, with 1e8 rays and seed 1 for each mask:
 
-    The test is written but has not been run at production statistics. Its figures and tables
-    will go here once it has.
+![The neutrons that pass mc2 from the wide mask, at emission, over the polygons of both masks](../instruments/trex/figures/mask-validation/mask_validation_neutrons.png)
+
+--8<-- "docs/instruments/trex/figures/mask-validation/mask_validation_loss.txt"
+
+![The flight path of each neutron to mc2 beyond the mask's, against its wavelength](../instruments/trex/figures/mask-validation/mask_validation_excess_path.png)
+
+--8<-- "docs/instruments/trex/figures/mask-validation/mask_validation_totals.txt"
+
+- **Nothing is lost.** All 345,271 neutrons that pass mc2 from the wide mask were emitted inside
+  the default one, in each of the 17 sub-pulses from 1.2 to 2.8 Å. In the polygon nearest
+  `lambda0` they fill the middle of the default mask, clear of its edges.
+- **The flight path stays within the mask.** Beyond the path the mask takes, a neutron flies
+  6.3e-6 of the path to mc2 at the median, 3.2e-5 at the 99.9th percentile and 4.6e-5 at most:
+  under half of the default 1e-4, as the $\theta^2/2$ estimate of 5e-5 at 2 Å says. It grows
+  slowly with the wavelength, to its largest at 2.5 to 2.6 Å.
+- **The same intensity at the sample.** The default mask gives 0.9960 ± 0.0033 of the wide one,
+  within its error bars of 1.
+
+The test covers the frame of `lambda0` = 2 Å only. Other settings, up to the 2.9 Å of the
+estimate's 1.5e-4, are not tested yet.
 
 ```bash
 pixi run python -m mcdgs.diagnostics.trex.mask_validation

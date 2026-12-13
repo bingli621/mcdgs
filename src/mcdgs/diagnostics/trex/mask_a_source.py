@@ -44,7 +44,7 @@ from mcdgs.core.components.monitors import time_lambda_options
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import MONITOR, SourceRun, run_source
 from mcdgs.diagnostics.trex.masked_source import TRexToSampleMonitor
-from mcdgs.instruments.trex.model import Params
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.instruments.trex.monitors import SOURCE_MONITOR_Z
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import read_mcstas_maps
@@ -844,7 +844,7 @@ def main(out: Path | None = None, ncounts: Sequence[float] = NCOUNTS, seed: int 
     table = statistics_table(runs)
     print(region_table, table, sep="\n", end="")
 
-    folder = cli.output_folder(out, "trex_mask_a_source")
+    folder = cli.output_folder(out, "trex_mask_a_source", TRex.name)
     conditions = masked_instrument.running_conditions()
     rays_ncount = RAYS_NCOUNT if RAYS_NCOUNT in source_maps else max(ncounts)
     plain_map, masked_map = source_maps[rays_ncount]
