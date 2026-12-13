@@ -154,7 +154,7 @@ In `CSPEC`, `sample_pos` hangs off `arm_iscs`, at the start of the guide. A run 
 ## The runs
 
 Everything before the guide exchanger is the same for both ends, so `simulate` cuts the beam at
-`arm_guide_exchanger` once: 1e9 rays from the masked source, in 201 seconds on 18 cores, of
+`arm_guide_exchanger` once: 1e9 rays from the masked source, in 3.6 minutes on 18 cores, of
 which 8,412,531 neutrons reach the arm. From that beam, each end runs to the detector panels
 three times: without the slit, with the slit and the powder, and with the slit and the
 vanadium, `focused` = 0 or 1, in 11 to 14 seconds each. The sub-pulses are those of `mc_monitor`,

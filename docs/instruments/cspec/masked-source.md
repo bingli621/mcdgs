@@ -68,9 +68,9 @@ sub-pulse:
   less, 0.06 times the error of the plain source.
 - **A seventh of the error.** From the same 1e8 rays, the plain source has an error of 1.13 % and
   the masked source 0.15 %. The plain source would need about 5.7e9 rays to do as well.
-- **About as dear per ray.** The masked run takes 27 s, the plain one 21 s, which varies from
+- **About as dear per ray.** The masked run takes 29 s, the plain one 23 s, which varies from
   run to run. The figure of merit, one over the relative error squared times the time, is about
-  42 times higher with the masked source. The gain is smaller than for T-Rex, about 135 times,
+  44 times higher with the masked source. The gain is smaller than for T-Rex, about 140 times,
   as the choppers of CSPEC pass more of the sampled plane, 1.9 % against 0.7 %.
 
 ## The figures
