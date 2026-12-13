@@ -142,7 +142,8 @@ def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> TRexMaskVali
     :
         The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
     """
-    instrument = TRexMaskValidation(Params(lambda0=LAMBDA0), path_spread_fraction)
+    params = Params(lambda0=LAMBDA0)
+    instrument = TRexMaskValidation(params, path_spread_fraction)
     if path_spread_fraction != WIDE_SPREAD:
         instrument.name = "trex_mask_validation_default"
     return instrument
@@ -391,7 +392,7 @@ def plot_neutrons(
     On the left, all of them on (emission time, wavelength); on the right, the polygon of the
     default region nearest ``LAMBDA0`` against the time a neutron would reach mc2 straight from
     the source's origin, emission time + ``mc2_path`` / v, where the edges of the monochromatic
-    choppers stand upright. The neutrons the default region holds are grey, those outside red.
+    choppers stand upright. The neutrons the default region holds are gray, those outside red.
 
     Parameters
     ----------

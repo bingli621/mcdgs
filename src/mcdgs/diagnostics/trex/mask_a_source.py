@@ -122,7 +122,8 @@ def define_instrument(source_masked: bool = False) -> TRexMaskASource:
     :
         The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
     """
-    return TRexMaskASource(Params(lambda0=LAMBDA0), source_masked=source_masked)
+    params = Params(lambda0=LAMBDA0)
+    return TRexMaskASource(params, source_masked=source_masked)
 
 
 # --8<-- [end:instrument]

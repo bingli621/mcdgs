@@ -30,7 +30,8 @@ Each instrument takes the masked source with `source_masked=True`:
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 
-trex = TRex(params=Params(lambda0=2.0), source_masked=True)
+params = Params(lambda0=2.0)
+trex = TRex(params=params, source_masked=True)
 run = Simulation(trex).run(ncount=1e7, seed=1)
 ```
 
