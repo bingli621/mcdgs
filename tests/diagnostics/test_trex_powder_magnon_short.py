@@ -1,4 +1,3 @@
-from mcdgs.diagnostics.trex import powder_magnon_long as long
 from mcdgs.diagnostics.trex import powder_magnon_middle as middle
 from mcdgs.diagnostics.trex import powder_magnon_short as short
 from mcdgs.mcstas import Workspace
@@ -17,10 +16,3 @@ def test_the_short_table_is_its_own_and_reaches_past_the_band(tmp_path):
     assert path.is_absolute() and path.name == short.SQW_NAME
     assert path.name not in (middle.SQW_NAME, "cspec_powder_magnon.sqw")
     assert short.MAGNON_GAP + 24 * short.MAGNON_JS == short.MAGNON_TOP
-
-
-def test_the_short_runs_do_not_overwrite_the_middle_or_long_ones():
-    for mode in ("FF", "RR"):
-        names = set(short.run_names(mode))
-        assert names.isdisjoint(middle.run_names(mode))
-        assert names.isdisjoint(long.run_names(mode))

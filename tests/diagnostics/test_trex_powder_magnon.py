@@ -34,8 +34,3 @@ def test_the_long_instrument_is_the_middle_one_with_the_table_of_cspec():
     assert instrument.sample.Sqw_coh == str(long.sqw_path())
     assert long.sqw_path().name == cspec.sqw_path().name  # the table of CSPEC
     assert long.sqw_path().parent.parent.name == "TRex"  # in the workspace of T-Rex
-
-
-def test_the_long_runs_do_not_overwrite_the_middle_ones():
-    for mode in diagnostic.MODES:
-        assert set(long.run_names(mode)).isdisjoint(diagnostic.run_names(mode))

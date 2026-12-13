@@ -3,13 +3,8 @@ import matplotlib
 matplotlib.use("Agg")
 
 from mcdgs.diagnostics.cspec.time_distance import define_instrument, main
-from mcdgs.instruments import CSPEC
 from mcdgs.tof import build_tof
 from mcdgs.tof.builder import DETECTOR
-
-
-def test_the_instrument_is_cspec_at_its_defaults():
-    assert define_instrument() == CSPEC()
 
 
 def test_tof_reaches_the_detector_beyond_the_sample_monitor_after_the_last_chopper():

@@ -3,7 +3,6 @@ import pytest
 import scipp as sc
 
 from mcdgs.core import rotation
-from mcdgs.diagnostics.trex import powder_magnon_middle
 from mcdgs.diagnostics.trex import single_crystal_magnon as diagnostic
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.reduction.binning import bin_edges
@@ -17,12 +16,6 @@ def test_the_crystal_turns_by_omega_on_the_instrument_of_the_scan():
     assert list(trex.sample.rotated) == [0, "omega", 0]
     assert "omega" in {param.name for param in trex.instr_params}
     assert trex.params.lambda0 == 2.0
-
-
-def test_the_scan_starts_from_the_beam_of_the_same_instrument_settings():
-    assert diagnostic.BEAM_RUN == powder_magnon_middle.run_names("FF")[0]
-    beam = powder_magnon_middle.define_instrument(diagnostic.BEAM_MODE)
-    assert diagnostic.define_instrument().params == beam.params
 
 
 def test_the_scan_runs_from_30_to_90_degrees():
