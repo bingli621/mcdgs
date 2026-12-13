@@ -2,7 +2,8 @@
 
 [`mcdgs.diagnostics.trex.powder_magnon_short`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon_short.py)
 draws the S(Q, E) of a powder magnon in each sub-pulse of T-Rex at `lambda0` = 1 Å, in RR, with
-the bender out, and the S(Q, E) of all the sub-pulses together. Everything else is as on
+the bender out, and the S(Q, E) of all the sub-pulses together. The powder scatters elastically
+too, on the Bragg rings of its cell and incoherently. Everything else is as on
 [Powder magnon (middle wavelength)](powder-magnon-middle.md), at 2 Å: the same instrument, the
 same two runs and the same reduction. The choppers are phased to `lambda0`, and the masked source
 simulates its band, as on
@@ -33,7 +34,9 @@ window of the banana detector, but it reads a table of its own,
 | \|Q\| of the table | 0 to 24 Å⁻¹, in steps of 0.05 Å⁻¹ | 0 to 10 Å⁻¹, in steps of 0.02 Å⁻¹ |
 | Steps of E of the table | 0.05 meV | 0.02 meV |
 
-The cell is the same, so are the zone centers in |Q|. The line, $\sigma$ = 0.1 meV, is still far
+The cell is the same, so are the zone centers in |Q|, and so are the Bragg rings at E = 0 and
+the incoherent line of
+[the middle-wavelength page](powder-magnon-middle.md#bragg-rings-and-the-incoherent-line). The line, $\sigma$ = 0.1 meV, is still far
 narrower than the narrowest elastic line at 1 Å in RR, 1.5 meV FWHM at 29 meV. The table runs to
 24 Å⁻¹, past the largest |Q| the detector reaches, about 23 Å⁻¹, at the largest 2θ for the
 highest Ei on the gain side.
@@ -50,15 +53,14 @@ highest Ei on the gain side.
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample): from the source to
 `sample_pos` with 2e10 rays, in 22 minutes, then from that beam through the powder to the
 detector, in 11 s. `simulate(beam=False)` runs only the second part, from the beam file of an
-earlier first part. Each neutron of the beam goes through the powder 4 times, which gives
-19.7 million detector events. That is 4 times the rays of the pages at 2 and 3 Å, for the reason
-below.
+earlier first part. Each neutron of the beam goes through the powder 4 times. The first part has
+4 times the rays of the pages at 2 and 3 Å, for the reason below.
 
-Far more of the neutrons that should scatter are lost than at 2 or 3 Å: McStas reports that 61 %
-of them, 44.8 million of 73.6 million, are transmitted instead, because it finds no (|Q|, E) of
-the table that sends them towards the detector. The table spans the reach of the highest Ei, up to
-24 Å⁻¹ and 100 meV, and most of it is out of reach of the lower Ei: at 29 meV a neutron reaches
-at most about 7.5 Å⁻¹, and loses at most 29 meV. At 3 Å it is 2.4 %.
+Far more of the neutrons that should scatter are lost than at 2 or 3 Å: McStas reports that a
+large part of them are transmitted instead, because it finds no (|Q|, E) of the table that sends
+them towards the detector. The table spans the reach of the highest Ei, up to 24 Å⁻¹ and
+100 meV, and most of it is out of reach of the lower Ei: at 29 meV a neutron reaches at most
+about 7.5 Å⁻¹, and loses at most 29 meV.
 
 `reduce_runs` is that of the middle-wavelength page, with every pixel of the detector, in bins of
 1 meV and 0.1 Å⁻¹: the arrival windows are up to 350 meV tall, 14 times those at 2 Å.
@@ -66,14 +68,16 @@ at most about 7.5 Å⁻¹, and loses at most 29 meV. At 3 Å it is 2.4 %.
 ## S(Q, E) of each sub-pulse
 
 `plot_magnon_maps` draws the 12 maps, in rows of 4, over the whole arrival windows, from −175 to
-175 meV, with the edges of the band of the model as dashed white lines. The color scale stops at
-the 99th percentile of the bins, below the direct beam at E = 0 and |Q| ≈ 0.
+175 meV, with the edges of the band of the model as dashed white lines. The color scale is set by
+the magnon, as at 2 Å: it stops at the 99th percentile of the bins at |E| of the gap, 5 meV, or
+more, so the elastic line and the direct beam, at E = 0 and |Q| ≈ 0, saturate.
 
-![S(Q, E) of the powder magnon in each of the 12 sub-pulses of T-Rex at 1 Å in RR with the bender out, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides](figures/powder-magnon-short/trex_powder_magnon_short_rr_sqe.png)
+![S(Q, E) of the powder magnon in each of the 12 sub-pulses of T-Rex at 1 Å in RR with the bender out, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides, and the saturated elastic line at E = 0 with the Bragg rings on it](figures/powder-magnon-short/trex_powder_magnon_short_rr_sqe.png)
 
-Every map is bright between the two bands of the model and empty between them, around E = 0,
-apart from the direct beam: the sample puts nothing in the gap, and RR keeps the elastic region
-clean. The intensity is not even across the band. It is brightest in its middle, at 40 to 70 meV,
+Every map is bright inside the two bands of the model. Between them, around E = 0, lies only the
+elastic line, saturated, with the Bragg rings on it as blocks at small |Q|: RR keeps the rest of
+the gap clean. The line is widest at the highest Ei, whose resolution is coarsest, and there the
+rings at large |Q| merge into it. The intensity is not even across the band. It is brightest in its middle, at 40 to 70 meV,
 and weakest near the gap: at large |Q| a powder averages the magnon over the whole zone, so each
 row of the table is the density of states of the magnon, which is small at the bottom of the band
 and peaks inside it. At small |Q| the bottom edge of the band rises from the gap in the arches
@@ -106,9 +110,12 @@ $$
 with $w_n$ the weight of the neutron. This is the normalization of MDNorm for several incident
 energies. Each sub-pulse weighs by $\Phi_i C_i$, as its neutrons do, so the map is S(Q, E) per
 steradian and per meV, in the unit of the maps of each sub-pulse, from all the neutrons that reach
-a bin, whatever their Ei. `plot_combined_magnon_map` draws it on the left, on the color scale of
-the maps of each sub-pulse. On the right is the model, `magnon_powder_map`: the S(|Q|, E) of the
-powder, without resolution, in the same bins and white where no sub-pulse reaches. At the center of
+a bin, whatever their Ei. `plot_combined_magnon_map` draws it on the left, on a color scale set
+by the magnon, as the maps of each sub-pulse, but to the 95th percentile of its bins rather than
+the 99th: above about 15 Å⁻¹ only the two highest Ei reach, and their noisy bins would otherwise
+set the top of the scale and leave the band dim. On the right is the model, `magnon_powder_map` with
+the elastic part of `powder_elastic_map`: the S(|Q|, E) of the powder, without resolution, in
+the same bins and white where no sub-pulse reaches. At the center of
 each bin of |Q|, it histograms the energies of the magnon over 200,000 directions, 10 times those
 of the table of the powder, so that it is smooth on the bins. Both have the edges of the band over
 them, dashed, and the outline of the (|Q|, E) each Ei reaches, the bins of its own map that are
@@ -116,16 +123,19 @@ not white, in solid white lines. Their color scales are their own: the model is 
 factor between the two, from the cross section, the density of the powder and its scattering
 forced by McStas, is not set here.
 
-![S(Q, E) of the powder magnon of all the 12 sub-pulses of T-Rex together, at 1 Å in RR with the bender out, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon-short/trex_powder_magnon_short_rr_combined_sqe.png)
+![S(Q, E) of the powder magnon of all the 12 sub-pulses of T-Rex together, at 1 Å in RR with the bender out, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines, and the saturated elastic line at E = 0](figures/powder-magnon-short/trex_powder_magnon_short_rr_combined_sqe.png)
 
 Together the sub-pulses cover the whole band, gap to top on both sides, from about 1 to
-20 Å⁻¹. Its level is that of the maps of each sub-pulse, about 8e-5 sr⁻¹ meV⁻¹ in the middle of
-the band, not 12 times it, as it should be for S(Q, E). Below about 60 meV, many sub-pulses reach
+20 Å⁻¹. Its level is that of the maps of each sub-pulse, not 12 times it, as it should be for
+S(Q, E). Below about 60 meV, many sub-pulses reach
 each bin, and the map is smooth. Above it, only the five highest Ei reach, and above about
 15 Å⁻¹ only the two highest, so the map is noisier there. Below about 10 Å⁻¹ the middle of the band is striped in |Q|, as in the maps of each
 sub-pulse.
 
-The model has the same structure: the empty gap, the band brightest at 35 to 70 meV, the arches at
+The elastic line runs across the map, with the Bragg rings on it below about 5 Å⁻¹. Past about
+12 Å⁻¹ only the highest Ei reach it, and there it is several meV wide: their resolution.
+
+The model has the same structure: the gap empty but for the elastic line, the band brightest at 35 to 70 meV, the arches at
 small |Q|, and the stripes in |Q|, which are ridges where the energies of the magnon over a sphere
 of |Q| pile up. Its brightest bins, at |Q| of 1 to 3 Å⁻¹ along the low-angle edge of the coverage,
 are where the McStas map is brightest too: they come from the sample. The resolution at 1 Å, 1.5

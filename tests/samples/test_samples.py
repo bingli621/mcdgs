@@ -25,10 +25,13 @@ from mcdgs.samples import (
 )
 from mcdgs.samples.inelastic.powder import (
     MAGNON_JS,
+    bragg_rings,
     magnon_band,
     magnon_energies,
+    powder_elastic_map,
     sphere_directions,
 )
+from mcdgs.tof.sample import read_blocks
 
 MAGNON_FM = {  # a ferromagnet of couplings along a, as SpinWave_BCO requires
     "radius": 0.005, "yheight": 0.01, "a1": 4.0, "a2": 4.0, "a3": 4.0, "j": 0.0,
@@ -284,3 +287,47 @@ def test_the_ferromagnet_weighs_every_q_alike_but_the_polarization_and_the_bose_
     energies = sample.dispersion(q)
     bose = 1 + 1 / np.expm1(energies / (sample.T / 11.605))
     assert sample.intensity(q) == pytest.approx(2 * sample.S * bose)
+
+
+def test_the_bragg_rings_are_the_lengths_of_the_cubic_lattice_with_their_multiplicities():
+    tau, weight = bragg_rings(6.0)
+    n = (tau * 4.0 / (2 * np.pi)) ** 2
+    assert n.round(9).tolist() == [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14]  # never 7
+    multiplicity = weight * 2 * 4.0 * n  # weight = m / (2 a n)
+    assert multiplicity[:5].round(9).tolist() == [6, 12, 8, 6, 24]
+    # spread over |Q|, the rings average to S = 1, as one atom scatters: here from 20 to 40 1/Å
+    tau, weight = bragg_rings(40.0)
+    assert weight[tau > 20.0].sum() / 20.0 == pytest.approx(1.0, rel=0.01)
+
+
+def test_the_rings_in_the_table_are_elastic_and_keep_their_weight_and_their_q(tmp_path):
+    plain = write_magnon_sqw(tmp_path / "plain.sqw", q_max=4.0, directions=1000)
+    ringed = write_magnon_sqw(tmp_path / "rings.sqw", q_max=4.0, directions=1000, rings=True)
+    q, energy, table = read_blocks(ringed)
+    table = table.reshape(q.size, energy.size)
+    elastic = table - read_blocks(plain)[2].reshape(q.size, energy.size)
+    zero = energy == 0.0
+    assert np.all(elastic[:, ~zero] == 0)  # only at E = 0: the magnon is unchanged
+    in_q = elastic[:, zero][:, 0] * 0.02  # integrated over E
+    tau, weight = bragg_rings(4.0)
+    assert in_q.sum() * 0.02 == pytest.approx(weight.sum(), rel=1e-4)
+    first = q < 1.9  # the (100) ring alone
+    assert (q[first] * in_q[first]).sum() / in_q[first].sum() == pytest.approx(tau[0], abs=1e-4)
+    assert "Bragg rings" in ringed.read_text().splitlines()[0]
+
+
+def test_the_elastic_model_puts_the_rings_and_the_line_at_e_zero():
+    q_edges = np.arange(0.0, 3.05, 0.1)
+    energy_edges = np.arange(-2.0, 2.25, 0.25)  # 0 is an edge: half on each side
+    model = powder_elastic_map(q_edges, energy_edges, incoherent=0.2)
+    assert np.all(model[energy_edges[:-1] < -0.25] == 0)
+    assert np.all(model[energy_edges[:-1] > 0.0] == 0)
+    below, above = model[energy_edges[:-1] == -0.25][0], model[energy_edges[:-1] == 0.0][0]
+    assert np.array_equal(below, above)
+    total = (below + above) * 0.25  # over E
+    _, weight = bragg_rings(3.0)
+    assert (total - 0.2).sum() * 0.1 == pytest.approx(weight.sum())
+    assert total[0] == pytest.approx(0.2)  # the line alone, below the first ring
+    # a bin of E around 0 holds all of it
+    centered = powder_elastic_map(q_edges, np.array([-0.5, 0.5]), rings=False, incoherent=1.0)
+    assert centered == pytest.approx(np.ones((1, 30)))

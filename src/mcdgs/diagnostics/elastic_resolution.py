@@ -30,6 +30,7 @@ import warnings
 import matplotlib.pyplot as plt
 import numpy as np
 import scipp as sc
+from matplotlib.colors import Colormap, LogNorm, Normalize
 from matplotlib.figure import Figure
 from scipy.optimize import curve_fit
 
@@ -54,6 +55,9 @@ MAP_COLUMNS = 5  # the maps of the sub-pulses, in rows of this many
 # the top of the color scale of the maps, as a percentile of the bins with neutrons: a bin on the
 # edge of the coverage, with little of it, can stand far above the rest
 MAP_PERCENTILE = 99.9
+# the bottom of a log color scale, as a percentile of the bins with neutrons: the few emptiest
+# bins, single neutrons of a small weight, would stretch it over decades of nothing else
+LOG_FLOOR_PERCENTILE = 1.0
 
 
 def two_theta(binned: sc.DataArray) -> sc.Variable:
@@ -615,11 +619,73 @@ def q_e_maps(
     return maps
 
 
+def map_color_scale(
+    values: np.ndarray,
+    percentile: float = MAP_PERCENTILE,
+    log: bool = False,
+    scale_bins: np.ndarray | None = None,
+) -> tuple[Colormap, Normalize]:
+    """Return the colormap and the color scale of S(Q, E) maps of ``values``.
+
+    Linear: turbo, from 0 to the ``percentile`` percentile of the bins with neutrons, those above
+    0. Log: viridis, from the ``LOG_FLOOR_PERCENTILE`` percentile of those bins to the
+    ``percentile`` one. :func:`masked_map` masks what is white on either: a bin no neutron can
+    reach, NaN, and on a log scale an empty one, 0; a bin below the floor has its color.
+
+    Parameters
+    ----------
+    values:
+        The values of all the maps that share the scale; NaN where no neutron can reach.
+    percentile:
+        The top of the scale, as a percentile of the bins with neutrons.
+    log:
+        True for a log scale.
+    scale_bins:
+        True for the bins that set the scale, of the shape of ``values``: such as those of an
+        excitation, so that a far brighter elastic line saturates instead. If ``None``, all.
+
+    Returns
+    -------
+    :
+        The colormap and the color scale, for ``pcolormesh``.
+
+    Examples
+    --------
+    >>> cmap, norm = map_color_scale(np.array([0.0, 1.0, 10.0, 100.0, np.nan]), 100.0, log=True)
+    >>> cmap.name, type(norm).__name__, float(norm.vmax)
+    ('viridis', 'LogNorm', 100.0)
+    >>> bins = np.array([True, True, True, False, False])
+    >>> float(map_color_scale(np.array([0.0, 1.0, 10.0, 100.0, np.nan]), 100.0, scale_bins=bins)[1].vmax)
+    10.0
+    """
+    chosen = values if scale_bins is None else values[np.broadcast_to(scale_bins, values.shape)]
+    filled = chosen[chosen > 0]
+    top = float(np.nanpercentile(filled, percentile))
+    if log:
+        cmap = plt.get_cmap("viridis").with_extremes(bad="white")
+        return cmap, LogNorm(vmin=float(np.nanpercentile(filled, LOG_FLOOR_PERCENTILE)), vmax=top)
+    return plt.get_cmap("turbo").with_extremes(bad="white"), Normalize(vmin=0.0, vmax=top)
+
+
+def masked_map(values: np.ndarray, log: bool = False) -> np.ma.MaskedArray:
+    """Return the values of a map to draw: masked where NaN, and, on a log scale, where 0 or less.
+
+    Examples
+    --------
+    >>> masked_map(np.array([0.0, 1.0, np.nan]), log=True).mask.tolist()
+    [True, False, True]
+    """
+    masked = np.ma.masked_invalid(values)
+    return np.ma.masked_less_equal(masked, 0.0) if log else masked
+
+
 def plot_q_e_maps(
     maps: sc.DataArray,
     title: str,
     columns: int = MAP_COLUMNS,
     percentile: float = MAP_PERCENTILE,
+    log: bool = False,
+    scale_bins: np.ndarray | None = None,
 ) -> Figure:
     """Draw the S(Q,E) map of every sub-pulse, |Q| across and E up, from the highest Ei.
 
@@ -629,6 +695,9 @@ def plot_q_e_maps(
     the scale if it is empty; a bin it cannot reach, NaN in :func:`q_e_maps`, is white. So the
     colored area of each map is its coverage: its arrival window between the smallest and the
     largest 2θ of the pixels.
+
+    With ``log``, the scale is log instead, viridis, as :func:`map_color_scale`: for maps whose
+    bins span decades, such as Bragg rings over a magnon. Its empty bins are white too.
 
     Parameters
     ----------
@@ -641,6 +710,12 @@ def plot_q_e_maps(
     percentile:
         The top of the color scale, as a percentile of the bins with neutrons. A lower one
         saturates more bins, and shows the weaker ones in more of the scale.
+    log:
+        True for a log color scale.
+    scale_bins:
+        The bins that set the color scale, as :func:`map_color_scale`: along the bins of
+        ``energy_transfer`` then ``Q``, the same in every map, or also along ``subpulse`` first.
+        If ``None``, all.
 
     Returns
     -------
@@ -653,8 +728,7 @@ def plot_q_e_maps(
     energies = maps.coords["incident_energy"].to(unit="meV").values
     order = np.argsort(-energies)  # the highest Ei first
     rows = -(-order.size // columns)
-    top = float(np.nanpercentile(maps.values[maps.values > 0], percentile))
-    cmap = plt.get_cmap("turbo").with_extremes(bad="white")
+    cmap, norm = map_color_scale(maps.values, percentile, log, scale_bins)
     with plt.rc_context({"font.size": FONT_SIZE}):
         fig, axes = plt.subplots(
             rows,
@@ -674,10 +748,9 @@ def plot_q_e_maps(
             mesh = ax.pcolormesh(
                 q,
                 energy,
-                np.ma.masked_invalid(maps.values[i]),  # white where the sub-pulse cannot reach
+                masked_map(maps.values[i], log),  # white where the sub-pulse cannot reach
                 cmap=cmap,
-                vmin=0.0,
-                vmax=top,
+                norm=norm,
             )
             ax.set(
                 xlim=(q[0], q[-1]), ylim=(energy[0], energy[-1]), title=f"{i}: Ei = {ei:.1f} meV"
@@ -693,7 +766,7 @@ def plot_q_e_maps(
                 mesh,
                 ax=axes,
                 shrink=0.6,
-                extend="max",
+                extend="both" if log else "max",
                 label="S(Q, E) [1/(sr·meV)], normalized by the coverage of each bin",
             )
     return fig

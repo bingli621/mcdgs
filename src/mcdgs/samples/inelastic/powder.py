@@ -2,7 +2,9 @@
 
 :func:`powder_magnon` returns an :class:`.Isotropic_Sqw` that reads the S(|Q|, E) of a file, which
 :func:`write_magnon_sqw` writes: the magnon of a simple-cubic ferromagnet, averaged over the
-directions of Q, as a powder has it.
+directions of Q, as a powder has it, and, if asked, the Bragg rings of its cell,
+:func:`bragg_rings`, at E = 0. :func:`powder_elastic_map` is the elastic part of the model: those
+rings, and the incoherent line of a ``sigma_inc``, in the bins of a map.
 """
 
 from pathlib import Path
@@ -14,9 +16,11 @@ from scipy.ndimage import gaussian_filter1d
 from mcdgs.core.components import Isotropic_Sqw
 
 __all__ = [
+    "bragg_rings",
     "magnon_band",
     "magnon_energies",
     "magnon_powder_map",
+    "powder_elastic_map",
     "powder_magnon",
     "sphere_directions",
     "write_magnon_sqw",
@@ -34,6 +38,9 @@ SQW_Q_STEP = 0.02  # 1/Å
 SQW_E_STEP = 0.02  # meV
 SQW_DIRECTIONS = 20_000
 MAGNON_SIGMA_COH = 5.0  # barns per cell: only the scale of the intensity
+# barns per cell, for a powder that also scatters incoherently: a fifth of MAGNON_SIGMA_COH, so
+# that the elastic part, the rings and the incoherent line, is about as strong as the magnon
+MAGNON_SIGMA_INC = 1.0
 
 
 def sphere_directions(n: int = SQW_DIRECTIONS) -> np.ndarray:
@@ -91,6 +98,50 @@ def magnon_energies(
     (5.0, 20.0)
     """
     return gap + 4 * js * (3 - np.cos(np.asarray(q) * a).sum(axis=-1))
+
+
+def bragg_rings(q_max: float, a: float = MAGNON_A) -> tuple[np.ndarray, np.ndarray]:
+    """Return the Bragg rings of a powder of the simple-cubic cell, up to ``q_max``.
+
+    Each ring is a reciprocal-lattice length, ``τ = (2π / a) √(h² + k² + l²)``, with its
+    multiplicity ``m``, the number of (h, k, l) of that length. The cell holds one atom, so every
+    reflection has the same structure factor, and the Debye-Waller factor is 1. The elastic
+    coherent S(|Q|) of the powder is then ``m (2π)³ / (a³ 4π τ²)`` times δ(|Q| − τ) at each ring:
+    the points of the reciprocal lattice spread over the sphere of radius τ. Averaged over |Q|,
+    the rings give S(|Q|) = 1, the scattering of one atom, as each side of the magnon of
+    :func:`write_magnon_sqw` is one magnon.
+
+    Parameters
+    ----------
+    q_max:
+        The largest |Q|, in 1/Å.
+    a:
+        Lattice constant, in Å.
+
+    Returns
+    -------
+    :
+        The |Q| of each ring, τ, in 1/Å, increasing, and its weight, the integral of S(|Q|)
+        over it, in 1/Å.
+
+    Examples
+    --------
+    The rings of (100), (110) and (111), whose weights are ``m / (2 a n)``, with
+    ``n = h² + k² + l²``:
+
+    >>> tau, weight = bragg_rings(3.0)
+    >>> tau.round(4).tolist(), weight.round(4).tolist()
+    ([1.5708, 2.2214, 2.7207], [0.75, 0.75, 0.3333])
+    """
+    largest = int(np.floor(q_max * a / (2 * np.pi)))  # the largest |h|, |k| or |l|
+    h = np.arange(-largest, largest + 1)
+    hkl = np.stack(np.meshgrid(h, h, h, indexing="ij"), axis=-1).reshape(-1, 3)
+    n = (hkl**2).sum(axis=1)
+    n = n[(n > 0) & (2 * np.pi / a * np.sqrt(n) <= q_max)]
+    values, multiplicity = np.unique(n, return_counts=True)
+    tau = 2 * np.pi / a * np.sqrt(values)
+    weight = multiplicity * (2 * np.pi) ** 3 / (a**3 * 4 * np.pi * tau**2)
+    return tau, weight
 
 
 def magnon_band(
@@ -186,6 +237,68 @@ def magnon_powder_map(
     return model
 
 
+def powder_elastic_map(
+    q_edges: np.ndarray,
+    energy_edges: np.ndarray,
+    rings: bool = True,
+    incoherent: float = 0.0,
+    a: float = MAGNON_A,
+) -> np.ndarray:
+    """Return the elastic S(|Q|, E) of the powder in bins of |Q| and E: the rest of the model.
+
+    The elastic part is a δ at E = 0: in the bin of E that holds 0, or half in each of the two
+    bins whose common edge it is. In |Q|, each ring of :func:`bragg_rings`, if ``rings``, is in
+    the bin that holds it, its weight divided by the width of the bin; the incoherent line is the
+    same at every |Q|, ``incoherent``, the ratio of ``sigma_inc`` to ``sigma_coh``: the
+    incoherent S is 1, weighted against the coherent S by the cross-sections, as
+    :class:`.Isotropic_Sqw` weights them. Add it to :func:`magnon_powder_map`.
+
+    Parameters
+    ----------
+    q_edges:
+        The bin edges of |Q|, in 1/Å, increasing.
+    energy_edges:
+        The bin edges of E, in meV, increasing.
+    rings:
+        True to have the Bragg rings.
+    incoherent:
+        The ratio of ``sigma_inc`` to ``sigma_coh``; 0 for none.
+    a:
+        Lattice constant, in Å.
+
+    Returns
+    -------
+    :
+        S(|Q|, E) in 1/meV, along the bins of E, then those of |Q|.
+
+    Examples
+    --------
+    The (100) ring, 0.75 over 1/Å, in a bin of 0.5 1/Å, and the line of 0.2, split over the two
+    bins of 1 meV either side of 0:
+
+    >>> model = powder_elastic_map(np.array([1.5, 2.0]), np.array([-1.0, 0.0, 1.0]), incoherent=0.2)
+    >>> model[:, 0].round(4).tolist()
+    [0.85, 0.85]
+    """
+    widths = np.diff(energy_edges)
+    q_widths = np.diff(q_edges)
+    in_q = np.full(q_widths.size, float(incoherent))
+    if rings:
+        tau, weight = bragg_rings(float(q_edges[-1]), a)
+        inside = tau >= q_edges[0]
+        bins = np.searchsorted(q_edges, tau[inside], side="right") - 1
+        bins = np.minimum(bins, q_widths.size - 1)  # a ring on the last edge, in the last bin
+        np.add.at(in_q, bins, weight[inside] / q_widths[bins])
+    in_e = np.zeros(widths.size)
+    on_edge = np.isclose(energy_edges, 0.0, atol=1e-9 * float(np.max(np.abs(energy_edges))))
+    if on_edge[1:-1].any():  # 0 is the edge of two bins: half in each
+        edge = int(np.flatnonzero(on_edge)[0])
+        in_e[[edge - 1, edge]] = 0.5
+    elif energy_edges[0] < 0 < energy_edges[-1]:
+        in_e[np.searchsorted(energy_edges, 0.0) - 1] = 1.0
+    return np.outer(in_e / widths, in_q)
+
+
 def write_magnon_sqw(
     path: str | Path,
     a: float = MAGNON_A,
@@ -196,6 +309,7 @@ def write_magnon_sqw(
     q_step: float = SQW_Q_STEP,
     e_step: float = SQW_E_STEP,
     directions: int = SQW_DIRECTIONS,
+    rings: bool = False,
 ) -> Path:
     """Write the S(|Q|, E) of the magnon of a powder, for :class:`.Isotropic_Sqw`.
 
@@ -212,6 +326,11 @@ def write_magnon_sqw(
     mirror one, and ``classical`` 0 in its header: with ``T=-1``, no detailed balance, the powder
     scatters it as it is.
 
+    With ``rings``, the table holds the Bragg rings of the cell too, :func:`bragg_rings`, elastic:
+    at E = 0, each split between the two values of |Q| about it, so that its weight and its mean
+    |Q| are kept, and spread over the one value of E, so that its integral over E is its weight.
+    They are as narrow as the table: ``q_step`` and ``e_step``.
+
     Parameters
     ----------
     path:
@@ -226,6 +345,8 @@ def write_magnon_sqw(
         The spacing of E, in meV.
     directions:
         The number of directions averaged over.
+    rings:
+        True to add the Bragg rings, at E = 0.
 
     Returns
     -------
@@ -246,10 +367,20 @@ def write_magnon_sqw(
     # the gain side, the magnon annihilated: the loss side mirrored, a Bose factor of 1
     energy = np.concatenate([-loss[:0:-1], loss])
     table = np.concatenate([created[:, :0:-1], created], axis=1)
+    if rings:
+        tau, weight = bragg_rings(float(q[-1]), a)
+        below = np.minimum((tau / q_step).astype(int), q.size - 2)  # the value of |Q| below
+        above = tau / q_step - below  # the share of the value above
+        elastic = np.zeros(q.size)
+        np.add.at(elastic, below, weight * (1 - above) / q_step)
+        np.add.at(elastic, below + 1, weight * above / q_step)
+        table[:, loss.size - 1] += elastic / e_step  # E = 0
     with path.open("w") as f:
         f.write(
             "# S(|Q|, E) of the magnon of a simple-cubic ferromagnet, averaged over the "
-            "directions of Q\n"
+            "directions of Q"
+            + (", and the Bragg rings of its cell at E = 0" if rings else "")
+            + "\n"
             f"# a = {a} Å, J S = {js} meV, gap = {gap} meV, line σ = {width} meV, "
             f"{directions} directions\n"
             "# classical 0\n"
@@ -269,7 +400,9 @@ def powder_magnon(sqw_file: str | Path, **params: Any) -> Isotropic_Sqw:
     A solid cylinder 20 mm across and 10 mm high, the size of :func:`.vanadium`, so the sample
     adds the same to the resolution. One simple-cubic cell of :data:`MAGNON_A` is the
     scattering unit, with a coherent cross-section of :data:`MAGNON_SIGMA_COH`, which sets only
-    the scale of the intensity; it neither absorbs nor scatters incoherently. S(|Q|, E) is taken
+    the scale of the intensity; it neither absorbs nor scatters incoherently: give ``sigma_inc``,
+    such as :data:`MAGNON_SIGMA_INC`, for an incoherent line, elastic and the same in every
+    direction, as from vanadium. S(|Q|, E) is taken
     as it is: no detailed balance (``T=-1``, ``classical=0``) and no scaling (``norm=1``).
 
     No focusing is set: it depends on the instrument. Give the height of the detector seen from
@@ -282,7 +415,7 @@ def powder_magnon(sqw_file: str | Path, **params: Any) -> Isotropic_Sqw:
         folder McStas runs in, so give an absolute one.
     **params:
         Further ``Isotropic_Sqw`` parameters, or changes to the defaults (e.g. ``name``,
-        ``at``, ``relative``, ``order``, ``d_phi``, ``p_interact``).
+        ``at``, ``relative``, ``order``, ``d_phi``, ``p_interact``, ``sigma_inc``).
 
     Returns
     -------

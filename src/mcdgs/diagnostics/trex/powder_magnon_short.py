@@ -13,7 +13,8 @@ is one of its own, in reach of them: the same cell of :data:`.MAGNON_A`, so the 
 narrower than the narrowest FWHM at 1 Å, 1.5 meV. Its S(|Q|, E) table runs to ``SQW_Q_MAX``,
 past 2 ki at the highest Ei, in steps of ``SQW_Q_STEP`` and ``SQW_E_STEP``, in its own file,
 :func:`sqw_path`. The maps are binned by ``ENERGY_STEP`` and ``Q_STEP``, and drawn on a color scale
-up to the ``MAP_PERCENTILE`` percentile of the bins.
+up to the ``MAP_PERCENTILE`` percentile of the bins of the magnon, those of the map of all the
+sub-pulses together up to the ``COMBINED_PERCENTILE`` one.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
@@ -38,7 +39,11 @@ from mcdgs.diagnostics.powder_magnon import (
     plot_time_distance,
 )
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.diagnostics.trex.powder_magnon_middle import TIME_DISTANCE_MONITOR, TRexPowderMagnon
+from mcdgs.diagnostics.trex.powder_magnon_middle import (
+    INCOHERENT,
+    TIME_DISTANCE_MONITOR,
+    TRexPowderMagnon,
+)
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation, Workspace
@@ -66,6 +71,9 @@ Q_STEP = 0.1  # 1/Å, the bin width in |Q| of the maps
 # the top of the color scale, as a percentile of the bins with neutrons: below the direct beam,
 # in the few bins at E = 0 and the smallest |Q|
 MAP_PERCENTILE = 99.0
+# that of the map of all the sub-pulses together: lower, below the noise where only the highest
+# Ei reach, above about 15 1/Å, so that the band fills the scale; its model keeps MAP_PERCENTILE
+COMBINED_PERCENTILE = 95.0
 MAP_COLUMNS = 4  # the panels in each row: the 12 sub-pulses in 3 rows of 4
 
 
@@ -87,7 +95,8 @@ def write_sqw(path: str | Path) -> Path:
     """Write the S(|Q|, E) of the magnon of this diagnostic with :func:`.write_magnon_sqw`.
 
     The magnon has ``MAGNON_JS``, ``MAGNON_GAP`` and ``MAGNON_WIDTH``; the table runs to
-    ``SQW_Q_MAX`` in steps of ``SQW_Q_STEP`` and ``SQW_E_STEP``.
+    ``SQW_Q_MAX`` in steps of ``SQW_Q_STEP`` and ``SQW_E_STEP``, with the Bragg rings of the
+    cell.
 
     Parameters
     ----------
@@ -107,6 +116,7 @@ def write_sqw(path: str | Path) -> Path:
         q_max=SQW_Q_MAX,
         q_step=SQW_Q_STEP,
         e_step=SQW_E_STEP,
+        rings=True,
     )
 
 
@@ -286,7 +296,10 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
             f"together\n{conditions} · bender out",
             js=MAGNON_JS,
             gap=MAGNON_GAP,
-            percentile=MAP_PERCENTILE,
+            percentile=COMBINED_PERCENTILE,
+            model_percentile=MAP_PERCENTILE,
+            rings=True,
+            incoherent=INCOHERENT,
         )
         files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_combined_sqe.png"))
         plt.close(fig)

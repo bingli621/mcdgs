@@ -95,7 +95,7 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
     return (workspace.builds_folder / SQW_NAME).resolve()
 
 
-def write_sqw(path: str | Path) -> Path:
+def write_sqw(path: str | Path, rings: bool = False) -> Path:
     """Write the S(|Q|, E) of the magnon of this diagnostic with :func:`.write_magnon_sqw`.
 
     The magnon has ``MAGNON_JS``, ``MAGNON_GAP`` and ``MAGNON_WIDTH``; the table runs to
@@ -105,6 +105,9 @@ def write_sqw(path: str | Path) -> Path:
     ----------
     path:
         The file to write.
+    rings:
+        True to add the Bragg rings of the cell, at E = 0, as :mod:`.trex.powder_magnon_long`
+        does; CSPEC itself has none.
 
     Returns
     -------
@@ -118,6 +121,7 @@ def write_sqw(path: str | Path) -> Path:
         width=MAGNON_WIDTH,
         q_max=SQW_Q_MAX,
         e_step=SQW_E_STEP,
+        rings=rings,
     )
 
 

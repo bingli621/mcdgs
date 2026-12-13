@@ -10,7 +10,7 @@ figure shows how each sub-pulse blurs a dispersive excitation over its whole Q�
 follows [Powder magnon (middle wavelength) of T-Rex](../trex/powder-magnon-middle.md), with a
 magnon scaled to the incident energies of CSPEC.
 [Powder magnon (long wavelength)](../trex/powder-magnon-long.md) runs T-Rex at 3 Å with this
-powder, and compares the two instruments.
+magnon, and with the Bragg rings and the incoherent line that this powder does not have yet.
 
 The reduction and the figure are those of T-Rex. The parts both instruments share are in
 [`mcdgs.diagnostics.powder_magnon`](../../reference/diagnostics.md).
@@ -191,10 +191,10 @@ own: the model is one magnon on each side, in 1/meV.
 ![S(Q, E) of the powder magnon of all the 14 sub-pulses of CSPEC together, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon/cspec_powder_magnon_combined_sqe.png)
 
 Together the 14 sub-pulses cover the whole band, 1 to 8 meV on both sides, from about 0.2 to
-6 Å⁻¹. As on [T-Rex at 3 Å](../trex/powder-magnon-long.md), with the same powder, bright ridges
+6 Å⁻¹. As on [T-Rex at 3 Å](../trex/powder-magnon-long.md), with the same magnon, bright ridges
 cross inside the band, where the energies of the magnon over a sphere of |Q| pile up, and the map
 is brightest at small |Q|, along the low-angle edge of the coverage. The frame overlap at the top
-of the windows stands out more than on T-Rex: the horizontal stripes on the loss side, at 5 to
+of the windows stands out: the horizontal stripes on the loss side, at 5 to
 6.5 meV from 1.1 to 2.7 Å⁻¹, are the bright top rows of sub-pulses 7 to 12.
 
 The ridges are those of the model, at the same |Q| and E, only broadened by the resolution, and

@@ -95,3 +95,34 @@ def test_the_combined_map_and_the_maps_of_each_sub_pulse_must_share_their_bins()
     )
     with pytest.raises(ValueError, match="bins of Q"):
         magnon.plot_combined_magnon_map(combined, maps, "test", js=15 / 24, gap=5.0)
+
+
+def test_the_maps_can_be_log_and_the_model_holds_the_elastic_part():
+    values = np.random.default_rng(1).random((80, 60))
+    values[:5] = 0.0  # empty bins: white on a log scale
+    combined = sc.DataArray(
+        sc.array(dims=["energy_transfer", "Q"], values=values, unit="1/sr/meV"),
+        coords={
+            "energy_transfer": sc.linspace("energy_transfer", -20.0, 20.0, 81, unit="meV"),
+            "Q": sc.linspace("Q", 0.0, 6.0, 61, unit="1/Å"),
+        },
+    )
+    maps = sc.DataArray(
+        sc.array(dims=["subpulse", "energy_transfer", "Q"], values=values[None]),
+        coords={
+            **{key: combined.coords[key] for key in ("energy_transfer", "Q")},
+            "incident_energy": sc.array(dims=["subpulse"], values=[30.0], unit="meV"),
+        },
+    )
+    fig = magnon.plot_magnon_maps(maps, "test", js=15 / 24, gap=5.0, log=True)
+    (panel,) = [ax for ax in fig.axes if ax.get_title().startswith("0:")]
+    assert panel.collections[0].norm.__class__.__name__ == "LogNorm"
+    assert panel.collections[0].get_array().mask[:5].all()  # the empty bins
+    fig = magnon.plot_combined_magnon_map(
+        combined, maps, "test", js=15 / 24, gap=5.0, directions=1000, rings=True, incoherent=0.2
+    )
+    _, model = [ax for ax in fig.axes if ax.get_title()]
+    assert model.collections[0].norm.__class__.__name__ == "Normalize"  # linear by default
+    drawn = model.collections[0].get_array().reshape(values.shape)
+    at_zero = drawn[39:41].filled(0).mean()  # the two bins either side of E = 0
+    assert at_zero > 10 * drawn[45:60].filled(0).mean()  # the elastic part, above the magnon

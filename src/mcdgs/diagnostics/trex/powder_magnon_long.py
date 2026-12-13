@@ -42,6 +42,7 @@ from mcdgs.diagnostics.powder_magnon import (
 )
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.powder_magnon_middle import (
+    INCOHERENT,
     MODES,
     NCOUNT,
     TIME_DISTANCE_MONITOR,
@@ -118,7 +119,8 @@ def simulate(
     """Write the S(|Q|, E) of the powder of CSPEC, then run the instrument in each mode.
 
     As :func:`.trex.powder_magnon_middle.simulate`, with the file of
-    :func:`.cspec.powder_magnon.write_sqw` at :func:`sqw_path`, into the
+    :func:`.cspec.powder_magnon.write_sqw`, with the Bragg rings of the cell, at
+    :func:`sqw_path`, into the
     folders of :func:`run_names`.
 
     Parameters
@@ -141,7 +143,7 @@ def simulate(
     :
         The folders of the first and the second part, by mode.
     """
-    cspec.write_sqw(sqw_path())
+    cspec.write_sqw(sqw_path(), rings=True)
     folders = {}
     for mode in modes:
         to_name, from_name = run_names(mode)
@@ -256,6 +258,8 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
             js=cspec.MAGNON_JS,
             gap=cspec.MAGNON_GAP,
             percentile=MAP_PERCENTILE,
+            rings=True,
+            incoherent=INCOHERENT,
         )
         files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_combined_sqe.png"))
         plt.close(fig)

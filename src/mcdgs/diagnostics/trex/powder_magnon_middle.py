@@ -63,12 +63,19 @@ from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import powder_magnon, write_magnon_sqw
-from mcdgs.samples.inelastic.powder import MAGNON_GAP, MAGNON_JS
+from mcdgs.samples.inelastic.powder import (
+    MAGNON_GAP,
+    MAGNON_JS,
+    MAGNON_SIGMA_COH,
+    MAGNON_SIGMA_INC,
+)
 
 NAME = "trex_powder_magnon"
 SQW_NAME = "powder_magnon.sqw"  # in the builds folder of the workspace
 MODES: tuple[Mode, ...] = ("FF",)  # high flux
 P_INTERACT = 0.9  # the fraction of the neutrons made to scatter in the powder
+SIGMA_INC = MAGNON_SIGMA_INC  # barns per cell: the incoherent line of the powder, elastic
+INCOHERENT = SIGMA_INC / MAGNON_SIGMA_COH  # its weight against the coherent S, for the model
 SAMPLE_SPLIT = 4  # each neutron of the beam goes through the powder this many times
 NCOUNT = 5e9  # McStas rays of the first part, from the masked source
 ENERGY_STEP = 0.25  # meV, the bin width in E of the maps
@@ -97,7 +104,9 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
 def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     """Return the powder of :func:`.powder_magnon`, scattering once towards the detector.
 
-    It scatters within ``d_phi`` of the horizontal plane, the height of the window of
+    Besides its table, the magnon and the Bragg rings of :func:`simulate`, it scatters
+    incoherently, with ``SIGMA_INC``: elastic, the same in every direction, as vanadium. It
+    scatters within ``d_phi`` of the horizontal plane, the height of the window of
     :func:`.solid_angles.detector_window`, and makes ``P_INTERACT`` of the neutrons scatter. Each
     neutron goes through it ``SAMPLE_SPLIT`` times (McStas SPLIT), to fill S(Q, E) more smoothly.
 
@@ -113,6 +122,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
         d_phi=detector_window()["focus_ah"],
         p_interact=P_INTERACT,
         split=SAMPLE_SPLIT,
+        sigma_inc=SIGMA_INC,
     )
 
 
@@ -171,14 +181,18 @@ def run_names(mode: Mode) -> tuple[str, str]:
 
 
 def simulate(
-    ncount: float = NCOUNT, seed: int = 1, modes: tuple[Mode, ...] = MODES
+    ncount: float = NCOUNT,
+    seed: int = 1,
+    modes: tuple[Mode, ...] = MODES,
+    beam: bool = True,
 ) -> dict[Mode, tuple[Path, Path]]:
     """Write the S(|Q|, E) of the powder, then run :class:`TRexPowderMagnon` in each mode.
 
-    The file is that of :func:`.write_magnon_sqw` at its defaults, at :func:`sqw_path`: McStas
-    reads it when the instrument starts, in both parts. In each mode, the first part runs from
-    the source to ``sample_pos``, the second from that beam through the powder to the detector,
-    both into the folders of :func:`run_names`. Each replaces the folder of an earlier run.
+    The file is that of :func:`.write_magnon_sqw` at its defaults, with the Bragg rings of the
+    cell, at :func:`sqw_path`: McStas reads it when the instrument starts, in both parts. In each
+    mode, the first part runs from the source to ``sample_pos``, the second from that beam
+    through the powder to the detector, both into the folders of :func:`run_names`. Each replaces
+    the folder of an earlier run.
 
     Parameters
     ----------
@@ -190,23 +204,32 @@ def simulate(
         ``seed + 1``.
     modes:
         The modes to run.
+    beam:
+        True runs the first part too. False runs only the second, from the beam file of an
+        earlier first part in the folder of :func:`run_names`: the beam at ``sample_pos`` does
+        not depend on the sample.
 
     Returns
     -------
     :
         The folders of the first and the second part, by mode.
     """
-    write_magnon_sqw(sqw_path())
+    write_magnon_sqw(sqw_path(), rings=True)
     folders = {}
     for mode in modes:
         to_name, from_name = run_names(mode)
         instrument = define_instrument(mode)
         sim = Simulation(instrument)
-        to_sample = sim.run_to_arm(
-            instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
+        if beam:
+            to_folder = sim.run_to_arm(
+                instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
+            ).folder
+        else:
+            to_folder = Workspace.find(instrument=TRex.name).run_folder(to_name)
+        from_sample = sim.run_from_arm(
+            instrument.sample_pos, folder_name=from_name, beam_run=to_name, seed=seed + 1
         )
-        from_sample = sim.run_from_arm(instrument.sample_pos, folder_name=from_name, seed=seed + 1)
-        folders[mode] = (to_sample.folder, from_sample.folder)
+        folders[mode] = (Path(to_folder), from_sample.folder)
     return folders
 
 
@@ -307,6 +330,8 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
             js=MAGNON_JS,
             gap=MAGNON_GAP,
             percentile=MAP_PERCENTILE,
+            rings=True,
+            incoherent=INCOHERENT,
         )
         files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_combined_sqe.png"))
         plt.close(fig)
