@@ -189,7 +189,7 @@ Together the sub-pulses cover the plane from Qx = −6 to 1.5 Å⁻¹ and Qz = �
 the rings stand where the model puts them, with the same pattern of bright and faint. In the
 simulation they are thicker than the two contours, by the resolution, and the most at large
 |Q|: the ring at (−3 0 −2) is smeared towards the edge of the coverage. A faint haze between the
-rings, near (−2.5, 2.5) Å⁻¹, is the arcs of the lowest Ei. The scale factor here, 2.8e-4, is
+rings, near (−2.5, 2.5) Å⁻¹, is the arcs of the lowest Ei. The scale factor here, 2.9e-4, is
 fitted on its own, and does not compare with that of the cut.
 
 ## Making the figures
