@@ -143,7 +143,7 @@ def simulate(
     :
         The folders of the first and the second part, by mode.
     """
-    cspec.write_sqw(sqw_path(), rings=True)
+    cspec.write_sqw(sqw_path())
     folders = {}
     for mode in modes:
         to_name, from_name = run_names(mode)

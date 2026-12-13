@@ -6,7 +6,7 @@ from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import detector
 from mcdgs.diagnostics.cspec.incident_energy import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.cspec.sample_runs import MONITOR
 from mcdgs.mcstas import Workspace
-from mcdgs.samples.inelastic.powder import magnon_band
+from mcdgs.samples.inelastic.powder import bragg_rings, magnon_band
 
 
 def test_the_powder_reads_its_own_table_and_scatters_once_towards_the_panels(tmp_path):
@@ -17,6 +17,7 @@ def test_the_powder_reads_its_own_table_and_scatters_once_towards_the_panels(tmp
     assert (sample.name, sample.order, sample.p_interact) == ("sample", 1, diagnostic.P_INTERACT)
     assert sample.d_phi == pytest.approx(detector_window()["focus_ah"])
     assert sample.split == diagnostic.SAMPLE_SPLIT
+    assert sample.sigma_inc == diagnostic.SIGMA_INC > 0  # the incoherent line
 
 
 def test_the_instrument_has_the_powder_the_panels_and_finer_bins_at_mc_monitor(tmp_path):
@@ -48,5 +49,11 @@ def test_the_table_is_a_density_in_energy_on_both_sides_past_the_top(tmp_path):
     assert energy[1] - energy[0] == pytest.approx(diagnostic.SQW_E_STEP)
     assert energy[-1] > diagnostic.MAGNON_TOP and energy[0] == pytest.approx(-energy[-1])
     assert table.shape == (q.size, energy.size)
-    loss = table[:, energy >= 0]  # one magnon on the loss side, and the same on the gain side
+    loss = table[:, energy > 0]  # one magnon on the loss side, and the same on the gain side
     assert loss.sum(axis=1) * diagnostic.SQW_E_STEP == pytest.approx(1, abs=2e-3)
+    elastic = table[:, energy == 0][:, 0]  # the Bragg rings, at E = 0
+    assert elastic.max() > 100 * loss.max()
+    tau, _ = bragg_rings(diagnostic.SQW_Q_MAX)
+    step = q[1] - q[0]
+    near = np.abs(q[elastic > 0][:, None] - tau[None]).min(axis=1)
+    assert np.all(near < step)  # only at the rings, each split between its two values of |Q|

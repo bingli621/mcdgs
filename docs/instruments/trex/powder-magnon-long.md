@@ -2,10 +2,9 @@
 
 [`mcdgs.diagnostics.trex.powder_magnon_long`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon_long.py)
 draws the S(Q, E) of a powder magnon in each sub-pulse of T-Rex at `lambda0` = 3 Å, with the
-bender in. It holds the magnon of [Powder magnon of CSPEC](../cspec/powder-magnon.md), for the
-Ei of both instruments, with the Bragg rings and the incoherent line of
-[the middle-wavelength page](powder-magnon-middle.md#bragg-rings-and-the-incoherent-line), which
-the powder of CSPEC does not have yet. Everything else is as on
+bender in. It holds the powder of [Powder magnon of CSPEC](../cspec/powder-magnon.md), with
+its Bragg rings and its incoherent line, so the two instruments can be compared on the same
+sample at about the same Ei. Everything else is as on
 [Powder magnon (middle wavelength)](powder-magnon-middle.md), at 2 Å: the same instrument, the
 same two runs and the same reduction. Two control parameters change, as on
 [Elastic resolution (long wavelength)](elastic-resolution-incoherent-long.md). The choppers are
@@ -71,9 +70,8 @@ them instead, where it finds no (|Q|, E) of the table that sends them towards th
 
 ### T-Rex and CSPEC
 
-The two instruments see the same magnon at about the same Ei, but not yet the same sample: the
-powder of CSPEC has no Bragg rings and no incoherent line. They will be compared again once it
-has them.
+The two instruments see the same powder at about the same Ei. Their comparison, measured on
+the powder of the magnon alone, is to be made again on this one.
 
 ## S(Q, E) of all the sub-pulses together
 
