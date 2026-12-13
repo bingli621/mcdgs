@@ -1,8 +1,9 @@
 # Diagnostics
 
 Setups that study one part of an instrument, and what reads their results. Each module with a
-`main` runs as `python -m <module> [--out FOLDER]`, and makes the files of one page of the
-documentation. See [Source](../instruments/trex/source.md),
+`main` runs as `python -m <module> [--out FOLDER] [--simulate]`, and makes the files of one page of
+the documentation. The diagnostics with a sample share their beam at the sample, as
+`sample_beams` says. See [Source](../instruments/trex/source.md),
 [Extraction guides](../instruments/trex/extraction.md),
 [Bender](../instruments/trex/bender-scan.md), [Guide transmission](../instruments/trex/guides.md),
 [Brilliance transfer](../instruments/trex/brilliance-transfer.md),
@@ -16,11 +17,14 @@ documentation. See [Source](../instruments/trex/source.md),
 [Elastic resolution (short wavelength)](../instruments/trex/elastic-resolution-incoherent-short.md),
 [Elastic resolution (middle wavelength)](../instruments/trex/elastic-resolution-incoherent-middle.md),
 [Elastic resolution (long wavelength)](../instruments/trex/elastic-resolution-incoherent-long.md),
+[Analytic resolution](../instruments/trex/elastic-resolution-model.md),
 [Diffraction (single-crystal)](../instruments/trex/diffraction.md),
 [Diffraction scan](../instruments/trex/diffraction-scan.md),
 [Diffraction (powder)](../instruments/trex/powder-diffraction.md),
-[Powder magnon (middle wavelength)](../instruments/trex/powder-magnon-middle.md) and
-[Powder magnon (long wavelength)](../instruments/trex/powder-magnon-long.md) for what they show for
+[Powder magnon (short wavelength)](../instruments/trex/powder-magnon-short.md),
+[Powder magnon (middle wavelength)](../instruments/trex/powder-magnon-middle.md),
+[Powder magnon (long wavelength)](../instruments/trex/powder-magnon-long.md) and
+[Single-crystal magnon](../instruments/trex/single-crystal-magnon.md) for what they show for
 T-Rex, and
 [Source](../instruments/cspec/source.md),
 [Guide transmission](../instruments/cspec/guides.md),
@@ -53,6 +57,8 @@ T-Rex, and
 ::: mcdgs.diagnostics.cli
 
 ::: mcdgs.diagnostics.docs
+
+::: mcdgs.diagnostics.sample_beams
 
 ::: mcdgs.diagnostics.drawing
 

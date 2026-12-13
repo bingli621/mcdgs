@@ -18,6 +18,8 @@ draws. Run it to do both::
 Running the module only reduces the runs again, without McStas, with :func:`analyze`::
 
     pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_middle
+
+With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from pathlib import Path
@@ -92,14 +94,16 @@ def define_instrument(mode: Mode = "FF") -> TRexElasticResolution:
 
 
 def run_names(mode: Mode) -> tuple[str, str]:
-    """Return the run folders of a mode: the part to ``sample_pos``, and the part from it.
+    """Return the run folders of a mode: the beam at ``sample_pos``, and the part from it.
+
+    The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
 
     Examples
     --------
-    >>> run_names("RR")[0]
-    'trex_elastic_resolution_incoherent_middle_rr_run_to_sample'
+    >>> run_names("RR")
+    ('trex_beam_2A_rr_bender_out', 'trex_elastic_resolution_incoherent_middle_rr_run_from_sample')
     """
-    return f"{NAME}_{mode.lower()}_run_to_sample", f"{NAME}_{mode.lower()}_run_from_sample"
+    return runs.beam_name(define_instrument(mode).params), f"{NAME}_{mode.lower()}_run_from_sample"
 
 
 def model_geometries(modes: tuple[Mode, ...] = MODES) -> dict[Mode, model.ResolutionGeometry]:
@@ -119,7 +123,7 @@ def model_geometries(modes: tuple[Mode, ...] = MODES) -> dict[Mode, model.Resolu
 
 
 def simulate(
-    ncount: float = 1e9, seed: int = 1, modes: tuple[Mode, ...] = MODES
+    seed: int = runs.SAMPLE_SEED, modes: tuple[Mode, ...] = MODES
 ) -> dict[Mode, tuple[Path, Path]]:
     """Run the instrument of :func:`define_instrument` in McStas in each mode, in two parts.
 
@@ -128,12 +132,9 @@ def simulate(
 
     Parameters
     ----------
-    ncount:
-        Number of McStas rays of the first part, from the masked source. The second part runs
-        every neutron of the beam file.
     seed:
-        Seed of the random numbers of the first part, in every mode; the second part takes
-        ``seed + 1``.
+        Seed of the random numbers of the second part, in every mode. The beam has its own,
+        :data:`.sample_runs.BEAM_SEED`.
     modes:
         The modes to run.
 
@@ -144,15 +145,13 @@ def simulate(
     """
     folders = {}
     for mode in modes:
-        to_name, from_name = run_names(mode)
         instrument = define_instrument(mode)
-        sim = Simulation(instrument)
-        to_sample = sim.run_to_arm(
-            instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
-        )
+        beam = runs.beam_run(instrument.params)  # made only if it is not there yet
         # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-        from_sample = sim.run_from_arm(instrument.sample_pos, folder_name=from_name, seed=seed + 1)
-        folders[mode] = (to_sample.folder, from_sample.folder)
+        from_sample = Simulation(instrument).run_from_arm(
+            instrument.sample_pos, folder_name=run_names(mode)[1], beam_run=beam.name, seed=seed
+        )
+        folders[mode] = (beam.folder, from_sample.folder)
     return folders
 
 
@@ -285,14 +284,14 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     return files
 
 
-def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Path]:
+def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     """Run McStas in every mode with :func:`simulate`, then reduce and draw with :func:`analyze`.
 
     Parameters
     ----------
     out:
         Folder of the files, as :func:`analyze`.
-    ncount, seed:
+    seed:
         As :func:`simulate`.
 
     Returns
@@ -300,9 +299,13 @@ def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Pa
     :
         The paths of the files.
     """
-    simulate(ncount=ncount, seed=seed)
+    simulate(seed=seed)
     return analyze(out)
 
 
 if __name__ == "__main__":
-    analyze(out=cli.parse_out(__doc__))  # McStas runs only with main, a few minutes per mode
+    args = cli.parse_args(__doc__)
+    if args.simulate:
+        main(out=args.out)  # McStas, then the reduction
+    else:
+        analyze(out=args.out)  # the reduction of the runs already there, without McStas

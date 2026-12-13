@@ -40,9 +40,10 @@ scatters into differs from CSPEC: that of the window of the banana detector of T
 `simulate` runs the two parts of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample): from the source to
 `sample_pos` with 5e9 rays, in 7.4 minutes, then from that beam through the powder to the
-detector. The beam at `sample_pos` does not depend on the sample, so `simulate(beam=False)` runs
-only the second part, from the beam file of an earlier first part. Each neutron of the beam goes
-through the powder 4 times.
+detector. The beam at `sample_pos` does not depend on the sample, so it is the one the
+diagnostics at 3 Å in FF with the bender in share, `trex_beam_3A_ff_bender_in`: `simulate` makes it
+only if it is not there yet, and otherwise runs only the second part. Each neutron of the beam
+goes through the powder 4 times.
 
 `reduce_runs` is that of the middle-wavelength page, with every pixel of the detector, in the
 bins of CSPEC: 0.1 meV and 0.05 Å⁻¹.

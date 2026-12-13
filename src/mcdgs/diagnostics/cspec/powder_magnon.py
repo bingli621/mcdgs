@@ -39,6 +39,8 @@ draws. Run it to do both::
 Running the module only reduces the runs again, without McStas, with :func:`analyze`::
 
     pixi run python -m mcdgs.diagnostics.cspec.powder_magnon
+
+With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from pathlib import Path
@@ -76,7 +78,6 @@ P_INTERACT = 0.9  # the fraction of the neutrons made to scatter in the powder
 SIGMA_INC = MAGNON_SIGMA_INC  # barns per cell: the incoherent line of the powder, elastic
 INCOHERENT = SIGMA_INC / MAGNON_SIGMA_COH  # its weight against the coherent S, for the model
 SAMPLE_SPLIT = 4  # each neutron of the beam goes through the powder this many times
-NCOUNT = 5e9  # McStas rays of the first part, from the masked source
 ENERGY_STEP = 0.1  # meV, the bin width in E of the maps
 Q_STEP = 0.05  # 1/Å, the bin width in |Q| of the maps
 # the top of the color scale, as a percentile of the bins of the magnon: lower than for vanadium,
@@ -194,35 +195,32 @@ def define_instrument() -> CSPECPowderMagnon:
 
 
 def run_names() -> tuple[str, str]:
-    """Return the run folders: the part to ``sample_pos``, and the part from it.
+    """Return the run folders: the beam at ``sample_pos``, and the part from it.
+
+    The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
 
     Examples
     --------
-    >>> run_names()[1]
-    'cspec_powder_magnon_run_from_sample'
+    >>> run_names()
+    ('cspec_beam_3A', 'cspec_powder_magnon_run_from_sample')
     """
-    return f"{NAME}_run_to_sample", f"{NAME}_run_from_sample"
+    return runs.beam_name(define_instrument().params), f"{NAME}_run_from_sample"
 
 
-def simulate(ncount: float = NCOUNT, seed: int = 1, beam: bool = True) -> tuple[Path, Path]:
+def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
     """Write the S(|Q|, E) of the powder, then run :class:`CSPECPowderMagnon` in McStas.
 
-    The file is that of :func:`write_sqw`, at :func:`sqw_path`: McStas reads it when the
-    instrument starts, in both parts. The first part runs from the source to ``sample_pos``, the
-    second from that beam through the powder to the detector panels, both into the folders of
-    :func:`run_names`. Each replaces the folder of an earlier run.
+    The file is that of :func:`write_sqw`, at :func:`sqw_path`: McStas reads it when the second
+    part starts. The first part is the beam at ``sample_pos`` the diagnostics share, of
+    :func:`.sample_runs.beam_run`, made only if it is not there yet; the second runs from that
+    beam through the powder to the detector panels. Both are in the folders of :func:`run_names`;
+    the second replaces the folder of an earlier run.
 
     Parameters
     ----------
-    ncount:
-        Number of McStas rays of the first part, from the masked source. The second part runs
-        every neutron of the beam file.
     seed:
-        Seed of the random numbers of the first part; the second part takes ``seed + 1``.
-    beam:
-        True runs the first part too. False runs only the second, from the beam file of an
-        earlier first part in the folder of :func:`run_names`: the beam at ``sample_pos`` does
-        not depend on the sample.
+        Seed of the random numbers of the second part. The beam has its own,
+        :data:`.sample_runs.BEAM_SEED`.
 
     Returns
     -------
@@ -230,20 +228,13 @@ def simulate(ncount: float = NCOUNT, seed: int = 1, beam: bool = True) -> tuple[
         The folders of the first and the second part.
     """
     write_sqw(sqw_path())
-    to_name, from_name = run_names()
     instrument = define_instrument()
-    sim = Simulation(instrument)
-    if beam:
-        to_folder = sim.run_to_arm(
-            instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
-        ).folder
-    else:
-        to_folder = Workspace.find(instrument=CSPEC.name).run_folder(to_name)
+    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    from_sample = sim.run_from_arm(
-        instrument.sample_pos, folder_name=from_name, beam_run=to_name, seed=seed + 1
+    from_sample = Simulation(instrument).run_from_arm(
+        instrument.sample_pos, folder_name=run_names()[1], beam_run=beam.name, seed=seed
     )
-    return Path(to_folder), from_sample.folder
+    return beam.folder, from_sample.folder
 
 
 def reduce_runs(
@@ -356,14 +347,14 @@ def analyze(
     return files
 
 
-def main(out: Path | None = None, ncount: float = NCOUNT, seed: int = 1) -> list[Path]:
+def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     """Run McStas with :func:`simulate`, then reduce and draw with :func:`analyze`.
 
     Parameters
     ----------
     out:
         Folder of the figures, as :func:`analyze`.
-    ncount, seed:
+    seed:
         As :func:`simulate`.
 
     Returns
@@ -371,9 +362,13 @@ def main(out: Path | None = None, ncount: float = NCOUNT, seed: int = 1) -> list
     :
         The paths of the figures.
     """
-    to_sample, from_sample = simulate(ncount=ncount, seed=seed)
+    to_sample, from_sample = simulate(seed=seed)
     return analyze(out, to_sample, from_sample)
 
 
 if __name__ == "__main__":
-    analyze(out=cli.parse_out(__doc__))  # McStas runs only with main
+    args = cli.parse_args(__doc__)
+    if args.simulate:
+        main(out=args.out)  # McStas, then the reduction
+    else:
+        analyze(out=args.out)  # the reduction of the runs already there, without McStas

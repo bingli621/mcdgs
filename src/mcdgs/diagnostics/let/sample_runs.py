@@ -2,8 +2,15 @@
 
 A diagnostic with a sample, such as :mod:`.diagnostics.let.diffraction`, runs McStas in two parts
 with :class:`.Simulation`: from the source to ``SAMPLE``, which dumps the beam there into a beam
-file, then from that beam through the sample to ``DETECTOR``. This module reduces both, with
-:mod:`mcdgs.reduction`:
+file, then from that beam through the sample to ``DETECTOR``.
+
+The beam at ``SAMPLE`` does not depend on the sample, so the diagnostics share it, as
+:mod:`.diagnostics.sample_beams` says: :func:`beam_run` gives the beam of a set of control
+parameters, made by :func:`beam_instrument`, LET without a sample, into the run folder of
+:func:`beam_name`, with ``BEAM_NCOUNT`` rays and ``BEAM_SEED``. McStas runs only if that folder
+does not hold that beam already. The second parts take ``SAMPLE_SEED``.
+
+This module reduces both parts, with :mod:`mcdgs.reduction`:
 
 1. :func:`subpulse_timing` finds the sub-pulses at ``MONITOR``, ``sample_monitor``, with
    :func:`.find_patches`, as :mod:`.diagnostics.let.neutrons_on_sample` does. ``sample_monitor``
@@ -31,6 +38,7 @@ from pathlib import Path
 import numpy as np
 import scipp as sc
 
+from mcdgs.diagnostics.sample_beams import name_suffix, run_beam, sample_free
 from mcdgs.instruments.let.detectors import (
     BANANA_HEIGHT,
     BANANA_RADIUS,
@@ -38,7 +46,7 @@ from mcdgs.instruments.let.detectors import (
     BANANA_THETA_LIMITS,
     BANANA_Y_BINS,
 )
-from mcdgs.instruments.let.model import LET
+from mcdgs.instruments.let.model import LET, Params
 from mcdgs.instruments.let.samples import ABSORB_UNSCATTERED
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -49,9 +57,15 @@ from mcdgs.reduction.solid_angle import rectangle_solid_angle
 __all__ = [
     "ABSORB_UNSCATTERED",
     "BEAM_DIRECTION",
+    "BEAM_NCOUNT",
+    "BEAM_SEED",
     "DETECTOR",
     "MONITOR",
     "SAMPLE",
+    "SAMPLE_SEED",
+    "beam_instrument",
+    "beam_name",
+    "beam_run",
     "detector_half_height",
     "pixel_solid_angle",
     "read_detector",
@@ -63,6 +77,66 @@ MONITOR = "sample_monitor"  # times the sub-pulses, at the sample, before it
 DETECTOR = "banana_detector"
 SAMPLE = "sample_pos"
 BEAM_DIRECTION = (0.0, 0.0, 1.0)  # the incident beam in the frame of sample_pos
+BEAM_SEED = 1  # the random seed of every beam
+SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
+BEAM_NCOUNT = 1e9  # McStas rays of every beam, from the masked source
+# the control parameters that act on the sample alone: a beam has their defaults
+SAMPLE_PARAMS = ("omega",)
+
+
+def beam_instrument(params: Params) -> LET:
+    """Return the instrument the beams at ``SAMPLE`` are made with: LET, masked, no sample.
+
+    Every diagnostic with a sample has these components up to ``SAMPLE``, so its second part can
+    start from this beam.
+
+    Parameters
+    ----------
+    params:
+        The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults.
+    """
+    return LET(params=sample_free(params, SAMPLE_PARAMS), source_masked=True)
+
+
+def beam_name(params: Params) -> str:
+    """Return the run folder of the beam of ``params``: its incident energy.
+
+    The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
+    ``SAMPLE_PARAMS`` are not, since the beam does not depend on them.
+
+    Examples
+    --------
+    >>> beam_name(Params(omega=30.0))
+    'let_beam_3.7meV'
+    >>> beam_name(Params(ei=8.0, res="HR"))
+    'let_beam_8meV_res_HR'
+    """
+    params = sample_free(params, SAMPLE_PARAMS)
+    return f"let_beam_{params.ei:g}meV" + name_suffix(params, ("ei",))
+
+
+def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
+    """Return the beam at ``SAMPLE`` of ``params``, and run McStas only if it is not there yet.
+
+    The beam is that of :func:`beam_instrument`, with ``BEAM_NCOUNT`` rays and ``BEAM_SEED``, in
+    the run folder of :func:`beam_name`, as :func:`.run_beam` gives it.
+
+    Parameters
+    ----------
+    params:
+        The control parameters of the run that starts from the beam.
+    mpi:
+        Number of MPI processes, or ``"auto"``, if McStas runs.
+
+    Returns
+    -------
+    :
+        The run to ``SAMPLE``, with its beam file.
+    """
+    instrument = beam_instrument(params)
+    return run_beam(
+        instrument, instrument.sample_pos, beam_name(params), BEAM_NCOUNT, BEAM_SEED, mpi
+    )
 
 
 def detector_half_height() -> float:

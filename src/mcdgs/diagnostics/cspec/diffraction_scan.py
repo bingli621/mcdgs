@@ -58,7 +58,9 @@ class CSPECWithRotatingLa2Ni7(CSPEC):
     """CSPEC with a La2Ni7 crystal on a goniometer, turned by ``omega`` about the vertical.
 
     The crystal is that of :func:`.la2ni7`, with ``IN_PLANE`` in the horizontal plane at
-    ``omega`` = 0, split ``SCAN_SPLIT`` times.
+    ``omega`` = 0, split ``SCAN_SPLIT`` times. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
+    as in every diagnostic with a sample, so the components up to the sample are those of the
+    beam it starts from.
 
     Parameters
     ----------
@@ -73,6 +75,7 @@ class CSPECWithRotatingLa2Ni7(CSPEC):
 
     def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
         super().__init__(sample=crystal(), params=params, source_masked=source_masked)
+        self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
 
 
 def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
@@ -100,16 +103,16 @@ def define_instrument() -> CSPECWithRotatingLa2Ni7:
 # --8<-- [end:instrument]
 
 
-def simulate(omegas: np.ndarray = OMEGAS, beam_run: str = plane.TO_SAMPLE, seed: int = 1) -> Path:
-    """Run the scan from ``sample_pos`` to the detector panels, once per angle, from a beam file.
+def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
+    """Run the scan from ``sample_pos`` to the detector panels, once per angle, from the shared beam.
+
+    The beam is that of :func:`.sample_runs.beam_run`, the one of
+    :mod:`.diagnostics.cspec.diffraction`, made only if it is not there yet.
 
     Parameters
     ----------
     omegas:
         The angles of the crystal, in deg.
-    beam_run:
-        The name of the run to the sample whose beam to start from: by default that of
-        :mod:`.diagnostics.cspec.diffraction`.
     seed:
         Seed of the random numbers; angle ``n`` takes ``seed + n * 1024``.
 
@@ -120,9 +123,9 @@ def simulate(omegas: np.ndarray = OMEGAS, beam_run: str = plane.TO_SAMPLE, seed:
         per angle.
     """
     instrument = define_instrument()
-    sim = Simulation(instrument)
-    scan = sim.scan_from_arm(
-        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam_run, seed=seed
+    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    scan = Simulation(instrument).scan_from_arm(
+        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
     )
     return scan.folder
 
@@ -211,8 +214,6 @@ def analyze(
 
 def main(out: Path | None = None) -> list[Path]:
     """Run the scan with :func:`simulate`, then reduce and draw it with :func:`analyze`.
-
-    The beam file must exist: run :mod:`.diagnostics.cspec.diffraction` first.
 
     Parameters
     ----------

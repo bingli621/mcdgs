@@ -3,6 +3,13 @@
 A diagnostic with a sample, such as :mod:`.diagnostics.cspec.diffraction`, runs McStas in two
 parts with :class:`.Simulation`: from the source to ``SAMPLE``, which holds ``MONITOR`` and dumps
 the beam there into a beam file, then from that beam through the sample to the detector panels.
+
+The beam at ``SAMPLE`` does not depend on the sample, so the diagnostics share it, as
+:mod:`.diagnostics.sample_beams` says: :func:`beam_run` gives the beam of a set of control
+parameters, made by :func:`beam_instrument`, CSPEC without a sample, into the run folder of
+:func:`beam_name`, with :func:`beam_ncount` rays and ``BEAM_SEED``. McStas runs only if that
+folder does not hold that beam already. The second parts take ``SAMPLE_SEED``.
+
 This module reduces both parts, with :mod:`mcdgs.reduction`:
 
 1. :func:`timing_monitor` is ``mc_monitor``, the monitor after the monochromatic choppers, with
@@ -32,6 +39,7 @@ import scipp as sc
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics.cspec.incident_energy import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.elastic_resolution import BEAM_DIRECTION
+from mcdgs.diagnostics.sample_beams import name_suffix, run_beam, sample_free
 from mcdgs.instruments.cspec.detectors import (
     PANEL_HEIGHT,
     PANEL_PIXELS,
@@ -53,8 +61,14 @@ from mcdgs.reduction.solid_angle import rectangle_solid_angle
 
 __all__ = [
     "BEAM_DIRECTION",
+    "BEAM_SEED",
     "MONITOR",
     "SAMPLE",
+    "SAMPLE_SEED",
+    "beam_instrument",
+    "beam_name",
+    "beam_ncount",
+    "beam_run",
     "pixel_solid_angle",
     "read_detector",
     "subpulse_timing",
@@ -64,6 +78,14 @@ __all__ = [
 
 MONITOR = "mc_monitor"  # times the sub-pulses, before the sample
 SAMPLE = "sample_pos"
+BEAM_SEED = 1  # the random seed of every beam
+SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
+BEAM_NCOUNT = 1e9  # McStas rays of a beam, from the masked source
+# the beams with more rays, by name: that of the powder magnon, whose second part needs them.
+# The other diagnostics at these settings read the same beam.
+BEAM_NCOUNTS = {"cspec_beam_3A": 5e9}
+# the control parameters that act on the sample alone: a beam has their defaults
+SAMPLE_PARAMS = ("omega",)
 
 
 def timing_monitor(params: Params) -> Monitor_nD:
@@ -81,6 +103,75 @@ def timing_monitor(params: Params) -> Monitor_nD:
     """
     return mc_monitor(
         lambda_limits=wavelength_band(params.lambda0), time_resolution=MC_MONITOR_TIME_RESOLUTION
+    )
+
+
+def beam_instrument(params: Params) -> CSPEC:
+    """Return the instrument the beams at ``SAMPLE`` are made with: CSPEC, masked, no sample.
+
+    Its ``mc_monitor`` is :func:`timing_monitor`, as in every diagnostic with a sample, so they
+    all have these components up to ``SAMPLE``, and their second parts can start from this beam.
+
+    Parameters
+    ----------
+    params:
+        The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults.
+    """
+    params = sample_free(params, SAMPLE_PARAMS)
+    instrument = CSPEC(params=params, source_masked=True)
+    instrument.mc_monitor = timing_monitor(params)  # in its place, with finer time bins
+    return instrument
+
+
+def beam_name(params: Params) -> str:
+    """Return the run folder of the beam of ``params``: its wavelength.
+
+    The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
+    ``SAMPLE_PARAMS`` are not, since the beam does not depend on them.
+
+    Examples
+    --------
+    >>> beam_name(Params(lambda0=8.0, omega=30.0))
+    'cspec_beam_8A'
+    >>> beam_name(Params(focused=True))
+    'cspec_beam_3A_focused_True'
+    """
+    params = sample_free(params, SAMPLE_PARAMS)
+    return f"cspec_beam_{params.lambda0:g}A" + name_suffix(params, ("lambda0",))
+
+
+def beam_ncount(params: Params) -> float:
+    """Return the number of McStas rays of the beam of ``params``.
+
+    Examples
+    --------
+    >>> beam_ncount(Params()), beam_ncount(Params(lambda0=8.0))
+    (5000000000.0, 1000000000.0)
+    """
+    return BEAM_NCOUNTS.get(beam_name(params), BEAM_NCOUNT)
+
+
+def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
+    """Return the beam at ``SAMPLE`` of ``params``, and run McStas only if it is not there yet.
+
+    The beam is that of :func:`beam_instrument`, with :func:`beam_ncount` rays and ``BEAM_SEED``,
+    in the run folder of :func:`beam_name`, as :func:`.run_beam` gives it.
+
+    Parameters
+    ----------
+    params:
+        The control parameters of the run that starts from the beam.
+    mpi:
+        Number of MPI processes, or ``"auto"``, if McStas runs.
+
+    Returns
+    -------
+    :
+        The run to ``SAMPLE``, with its beam file.
+    """
+    instrument = beam_instrument(params)
+    return run_beam(
+        instrument, instrument.sample_pos, beam_name(params), beam_ncount(params), BEAM_SEED, mpi
     )
 
 

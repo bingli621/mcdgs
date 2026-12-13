@@ -8,10 +8,10 @@ that reaches it once, from one magnon, into the window of :func:`scan_window`, s
 ``SAMPLE_SPLIT`` times.
 
 :func:`simulate` runs only the part from ``sample_pos`` to the detector, once per angle of
-``OMEGAS``, 30° to 90°, from the beam file ``BEAM_RUN`` of
-:mod:`.diagnostics.trex.powder_magnon_middle`, at the default ``lambda0`` of :class:`.Params`,
-2 Å, in FF, 5e9 rays from the masked source: the beam before the sample does not depend on the
-sample.
+``OMEGAS``, 30° to 90°, from the beam ``BEAM_RUN`` the diagnostics share, of
+:func:`.sample_runs.beam_run`, at the default ``lambda0`` of :class:`.Params`, 2 Å, in FF, the one
+:mod:`.diagnostics.trex.powder_magnon_middle` reads too: the beam before the sample does not
+depend on the sample.
 
 :func:`reduce_scan` reduces each angle to S(Q, E) along Qx, (h 0 0), the Q with ``|Qy|`` and
 ``|Qz|`` below ``Q_HALF_WIDTH`` in the frame of the crystal at ``omega`` = 0, and in the
@@ -41,6 +41,8 @@ resolution of the instrument, scaled to the simulation by one factor. :func:`mai
 Running the module only reduces the scan again, without McStas, with :func:`analyze`::
 
     pixi run python -m mcdgs.diagnostics.trex.single_crystal_magnon
+
+With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from pathlib import Path
@@ -60,7 +62,6 @@ from mcdgs.core.components import SpinWave_BCO
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction_scan import crystal_frame
 from mcdgs.diagnostics.elastic_resolution import scattered_fractions, scattered_pixels
-from mcdgs.diagnostics.trex import powder_magnon_middle as beam
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import MIN_TWO_THETA
 from mcdgs.diagnostics.trex.solid_angles import detector_window
@@ -75,7 +76,7 @@ from mcdgs.samples import crystal_magnon
 NAME = "trex_single_crystal_magnon"
 SCAN = f"{NAME}_omega_from_sample"  # the run folder of the scan, sample_pos -> detector
 BEAM_MODE: Mode = "FF"  # the mode of the beam file, and of the scan
-BEAM_RUN = beam.run_names(BEAM_MODE)[0]  # 2 Å, FF, 5e9 rays from the masked source
+BEAM_RUN = runs.beam_name(Params(mode=BEAM_MODE))  # the shared beam: 2 Å, FF
 OMEGAS = np.arange(30.0, 91.0, 1.0)  # deg, the angles of the scan
 # McStas SPLIT on the crystal, at each angle: the scan holds some 50 GB of neutrons per split
 SAMPLE_SPLIT = 2
@@ -181,16 +182,17 @@ def define_instrument() -> TRexWithRotatingMagnonCrystal:
 # --8<-- [end:instrument]
 
 
-def simulate(omegas: np.ndarray = OMEGAS, beam_run: str = BEAM_RUN, seed: int = 1) -> Path:
-    """Run the scan from ``sample_pos`` to the detector, once per angle, from a beam file.
+def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
+    """Run the scan from ``sample_pos`` to the detector, once per angle, from the shared beam.
+
+    The beam is ``BEAM_RUN``, that of :func:`.sample_runs.beam_run` in ``BEAM_MODE``, which
+    :mod:`.diagnostics.trex.powder_magnon_middle` reads too, made only if it is not there yet.
+    Every neutron of it runs at every angle.
 
     Parameters
     ----------
     omegas:
         The angles of the crystal, in deg.
-    beam_run:
-        The name of the run to the sample whose beam to start from: by default that of
-        :mod:`.diagnostics.trex.powder_magnon_middle`. Every neutron of it runs at every angle.
     seed:
         Seed of the random numbers; angle ``n`` takes ``seed + n * 1024``.
 
@@ -201,9 +203,9 @@ def simulate(omegas: np.ndarray = OMEGAS, beam_run: str = BEAM_RUN, seed: int = 
         per angle.
     """
     instrument = define_instrument()
-    sim = Simulation(instrument)
-    scan = sim.scan_from_arm(
-        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam_run, seed=seed
+    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    scan = Simulation(instrument).scan_from_arm(
+        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
     )
     return scan.folder
 
@@ -302,8 +304,8 @@ def reduce_scan(
     workspace = Workspace.find(instrument=TRex.name)
     scan = Path(scan or workspace.run_folder(SCAN))
     to_sample = Path(to_sample or workspace.run_folder(BEAM_RUN))
-    # the beam of the scan is that of powder_magnon_middle, which its instrument ran
-    pulses = runs.subpulse_timing_of_run(to_sample, beam.define_instrument(BEAM_MODE))
+    # the beam of the scan, as its instrument made it
+    pulses = runs.subpulse_timing_of_run(to_sample, runs.beam_instrument(Params(mode=BEAM_MODE)))
     n_pulses = pulses.sizes["subpulse"]
     energy = bin_edges("energy_transfer", *ENERGY_LIMITS, unit="meV")
     qx = bin_edges("Qx", *QX_LIMITS, unit="1/Å")
@@ -956,10 +958,8 @@ def analyze(
     return [cli.save_figure(fig, folder / f"{NAME}_{suffix}.png") for fig, suffix in figures]
 
 
-def main(out: Path | None = None, seed: int = 1) -> list[Path]:
+def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     """Run the scan with :func:`simulate`, then reduce and draw it with :func:`analyze`.
-
-    The beam file must exist: run :mod:`.diagnostics.trex.powder_magnon_middle` first.
 
     Parameters
     ----------
@@ -978,4 +978,8 @@ def main(out: Path | None = None, seed: int = 1) -> list[Path]:
 
 
 if __name__ == "__main__":
-    analyze(out=cli.parse_out(__doc__))  # McStas runs only with main
+    args = cli.parse_args(__doc__)
+    if args.simulate:
+        main(out=args.out)  # McStas, then the reduction
+    else:
+        analyze(out=args.out)  # the reduction of the runs already there, without McStas

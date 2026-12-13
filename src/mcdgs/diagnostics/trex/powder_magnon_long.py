@@ -25,6 +25,8 @@ draws. Run it to do both::
 Running the module only reduces the runs again, without McStas, with :func:`analyze`::
 
     pixi run python -m mcdgs.diagnostics.trex.powder_magnon_long
+
+With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from pathlib import Path
@@ -44,7 +46,6 @@ from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.powder_magnon_middle import (
     INCOHERENT,
     MODES,
-    NCOUNT,
     TIME_DISTANCE_MONITOR,
     TRexPowderMagnon,
 )
@@ -100,21 +101,20 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
 
 
 def run_names(mode: Mode) -> tuple[str, str]:
-    """Return the run folders of a mode: the part to ``sample_pos``, and the part from it.
+    """Return the run folders of a mode: the beam at ``sample_pos``, and the part from it.
+
+    The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
 
     Examples
     --------
-    >>> run_names("FF")[0]
-    'trex_powder_magnon_long_ff_run_to_sample'
+    >>> run_names("FF")
+    ('trex_beam_3A_ff_bender_in', 'trex_powder_magnon_long_ff_run_from_sample')
     """
-    return f"{NAME}_{mode.lower()}_run_to_sample", f"{NAME}_{mode.lower()}_run_from_sample"
+    return runs.beam_name(define_instrument(mode).params), f"{NAME}_{mode.lower()}_run_from_sample"
 
 
 def simulate(
-    ncount: float = NCOUNT,
-    seed: int = 1,
-    modes: tuple[Mode, ...] = MODES,
-    beam: bool = True,
+    seed: int = runs.SAMPLE_SEED, modes: tuple[Mode, ...] = MODES
 ) -> dict[Mode, tuple[Path, Path]]:
     """Write the S(|Q|, E) of the powder of CSPEC, then run the instrument in each mode.
 
@@ -125,18 +125,11 @@ def simulate(
 
     Parameters
     ----------
-    ncount:
-        Number of McStas rays of the first part, from the masked source. The second part runs
-        every neutron of the beam file.
     seed:
-        Seed of the random numbers of the first part, in every mode; the second part takes
-        ``seed + 1``.
+        Seed of the random numbers of the second part, in every mode. The beam has its own,
+        :data:`.sample_runs.BEAM_SEED`.
     modes:
         The modes to run.
-    beam:
-        True runs the first part too. False runs only the second, from the beam file of an
-        earlier first part in the folder of :func:`run_names`: the beam at ``sample_pos`` does
-        not depend on the sample.
 
     Returns
     -------
@@ -146,19 +139,12 @@ def simulate(
     cspec.write_sqw(sqw_path())
     folders = {}
     for mode in modes:
-        to_name, from_name = run_names(mode)
         instrument = define_instrument(mode)
-        sim = Simulation(instrument)
-        if beam:
-            to_folder = sim.run_to_arm(
-                instrument.sample_pos, folder_name=to_name, ncount=ncount, seed=seed
-            ).folder
-        else:
-            to_folder = Workspace.find(instrument=TRex.name).run_folder(to_name)
-        from_sample = sim.run_from_arm(
-            instrument.sample_pos, folder_name=from_name, beam_run=to_name, seed=seed + 1
+        beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+        from_sample = Simulation(instrument).run_from_arm(
+            instrument.sample_pos, folder_name=run_names(mode)[1], beam_run=beam.name, seed=seed
         )
-        folders[mode] = (Path(to_folder), from_sample.folder)
+        folders[mode] = (beam.folder, from_sample.folder)
     return folders
 
 
@@ -273,14 +259,14 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     return files
 
 
-def main(out: Path | None = None, ncount: float = NCOUNT, seed: int = 1) -> list[Path]:
+def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     """Run McStas in every mode with :func:`simulate`, then reduce and draw with :func:`analyze`.
 
     Parameters
     ----------
     out:
         Folder of the files, as :func:`analyze`.
-    ncount, seed:
+    seed:
         As :func:`simulate`.
 
     Returns
@@ -288,9 +274,13 @@ def main(out: Path | None = None, ncount: float = NCOUNT, seed: int = 1) -> list
     :
         The paths of the files.
     """
-    simulate(ncount=ncount, seed=seed)
+    simulate(seed=seed)
     return analyze(out)
 
 
 if __name__ == "__main__":
-    analyze(out=cli.parse_out(__doc__))  # McStas runs only with main
+    args = cli.parse_args(__doc__)
+    if args.simulate:
+        main(out=args.out)  # McStas, then the reduction
+    else:
+        analyze(out=args.out)  # the reduction of the runs already there, without McStas

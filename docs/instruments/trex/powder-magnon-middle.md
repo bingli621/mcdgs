@@ -103,8 +103,9 @@ absolute.
 the two parts of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample): from the source to
 `sample_pos` with 5e9 rays, then from that beam through the powder to the detector. Each neutron of
 the beam goes through the powder 4 times. The beam at `sample_pos` does not depend on the sample,
-so `simulate(beam=False)` runs only the second part, from the beam file of an earlier first
-part.
+so it is the one the diagnostics at 2 Å in FF share, `trex_beam_2A_ff_bender_out`, also that of
+the [crystal](diffraction.md): `simulate` makes it only if it is not there yet, and otherwise runs
+only the second part.
 
 `reduce_runs` is the reduction of the vanadium: the sub-pulses of `subpulse_timing`, the
 neutrons of each sub-pulse divided by the solid angle of their pixel and by its flux, and
@@ -143,7 +144,7 @@ past them is the resolution of that sub-pulse. Between the two bands the sample 
 elastic line, at E = 0, and nothing beyond them, so whatever else lies there comes from the
 instrument or the reduction.
 
-![S(Q, E) of the powder magnon in each of the 15 sub-pulses in FF, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides, and the saturated elastic line at E = 0 with the Bragg rings on it](figures/powder-magnon-middle/trex_powder_magnon_ff_sqe.png)
+![S(Q, E) of the powder magnon in each of the 15 sub-pulses in FF, |Q| across and E up, from the highest Ei to the lowest, over the energy gain and the energy loss, normalized by the coverage of each bin, with the edges of the band of the model as dashed white lines on both sides, and the saturated elastic line at E = 0 with the Bragg rings on it](figures/powder-magnon-middle/trex_powder_magnon_middle_ff_sqe.png)
 
 The elastic line runs across every map, saturated, and widens with Ei: it is the elastic
 resolution of each sub-pulse, as on
@@ -201,7 +202,7 @@ the (|Q|, E) each Ei reaches, in solid white lines. Their color scales are their
 the magnon as on the maps of each sub-pulse, so the elastic line saturates on both: the model is
 one magnon on each side, in 1/meV.
 
-![S(Q, E) of the powder magnon of all the 15 sub-pulses of T-Rex together, at 2 Å in FF, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides and the saturated elastic line with the Bragg rings at E = 0, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon-middle/trex_powder_magnon_ff_combined_sqe.png)
+![S(Q, E) of the powder magnon of all the 15 sub-pulses of T-Rex together, at 2 Å in FF, |Q| across and E up, the neutrons pooled and normalized by the flux times the coverage of every sub-pulse, with the edges of the band of the model as dashed white lines on both sides and the saturated elastic line with the Bragg rings at E = 0, beside the model in the same bins, where the sub-pulses reach, with the outline of the reach of each Ei as solid white lines](figures/powder-magnon-middle/trex_powder_magnon_middle_ff_combined_sqe.png)
 
 Together the 15 sub-pulses cover the whole band, 5 to 20 meV on both sides, from about 0.3 to
 10 Å⁻¹. The band is brightest in its middle, at 10 to 15 meV, and its edges follow the arches of
@@ -232,7 +233,7 @@ take the color of their final wavelength, past the ends of the scale for the lar
 The few neutrons left with almost no energy arrive far later than the rest, so the time axis
 stops at the 99th percentile of the arrivals, and those few rays run off the right edge.
 
-![Time-distance diagram of T-Rex with the powder magnon in tof, one pulse, from pre_sample_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/powder-magnon-middle/trex_powder_magnon_ff_time_distance.png)
+![Time-distance diagram of T-Rex with the powder magnon in tof, one pulse, from pre_sample_monitor to the detector: the sub-pulses rise steeply to the sample, each in its own color, then fan out to the detector, colored by their final wavelength](figures/powder-magnon-middle/trex_powder_magnon_middle_ff_time_distance.png)
 
 Each sub-pulse rises steeply to the sample, then fans out: steeper for the neutrons that gain
 energy, shallower for those that lose it, and in between, at the slope it came in with, for
@@ -244,7 +245,7 @@ those that keep it. The shallowest rays, the neutrons that lose the most energy,
 pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import main; main()"
 ```
 
-This runs McStas, then `analyze`, which writes `trex_powder_magnon_ff_sqe.png`,
-`trex_powder_magnon_ff_combined_sqe.png` and
-`trex_powder_magnon_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
+This runs McStas, then `analyze`, which writes `trex_powder_magnon_middle_ff_sqe.png`,
+`trex_powder_magnon_middle_ff_combined_sqe.png` and
+`trex_powder_magnon_middle_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
 without McStas.

@@ -92,8 +92,9 @@ masked source, in the two parts of
 
 1. **From the source to `sample_pos`**, with 5e9 rays, in 19 minutes.
 2. **From that beam through the powder to the panels**, in 17 seconds. Each neutron of the beam
-   goes through the powder 4 times. The beam at `sample_pos` does not depend on the sample, so
-   `simulate(beam=False)` runs only this part, from the beam file of an earlier first part.
+   goes through the powder 4 times. The beam at `sample_pos` does not depend on the sample, so it
+   is the one the diagnostics of CSPEC at 3 Å share, `cspec_beam_3A`: `simulate` makes it only if
+   it is not there yet, and otherwise runs only this part.
 
 `reduce_runs` is the reduction of the vanadium: the sub-pulses of `subpulse_timing` at
 `mc_monitor`, every pixel of the panels, the neutrons of each sub-pulse divided by the solid

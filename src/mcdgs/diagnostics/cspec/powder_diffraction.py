@@ -11,9 +11,10 @@ control parameters are those of :class:`.CSPEC`. The powder spreads each Bragg c
 repeats each neutron reaching the powder ``SAMPLE_SPLIT`` times, with its weight divided among
 them.
 
-:func:`simulate` runs only the part from ``sample_pos`` to the detector panels, with
-:class:`.Simulation`, from the beam file of :mod:`.diagnostics.cspec.diffraction`: the beam before
-the sample does not depend on the sample, so the powder takes that of the crystal.
+:func:`simulate` runs the part from ``sample_pos`` to the detector panels, with
+:class:`.Simulation`, from the beam the diagnostics share, that of
+:mod:`.diagnostics.cspec.diffraction` (:func:`.sample_runs.beam_run`): the beam before the sample
+does not depend on the sample, so the powder takes that of the crystal.
 
 The reduction is that of :mod:`.diagnostics.cspec.diffraction`, with the sub-pulses of its run to
 the sample, and the same neutrons and normalization: per incident neutron and per steradian.
@@ -49,6 +50,8 @@ Running the module only reduces the runs again, without McStas, with :func:`anal
 and the detector views alone::
 
     pixi run python -m mcdgs.diagnostics.cspec.powder_diffraction
+
+With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from pathlib import Path
@@ -120,32 +123,32 @@ def define_instrument() -> CSPECWithAl2O3:
 # --8<-- [end:instrument]
 
 
-def simulate(beam_run: str = crystal.TO_SAMPLE, seed: int = 2) -> Path:
-    """Run :class:`CSPECWithAl2O3` in McStas from ``sample_pos`` to the panels, from a beam file.
+def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
+    """Run :class:`CSPECWithAl2O3` in McStas, from the shared beam at ``sample_pos``.
 
-    The run goes into ``FROM_SAMPLE`` in the runs folder of :meth:`.Workspace.find`, replacing
-    the folder of an earlier run. It runs every neutron of the beam file.
+    The first part is the beam the diagnostics share, of :func:`.sample_runs.beam_run`, the one
+    of :mod:`.diagnostics.cspec.diffraction`: made only if it is not there yet. The second runs
+    every neutron of it through the powder to the panels, into ``FROM_SAMPLE`` in the runs
+    folder of :meth:`.Workspace.find`, and replaces an earlier run.
 
     Parameters
     ----------
-    beam_run:
-        The name of the run to the sample whose beam to start from: by default that of
-        :mod:`.diagnostics.cspec.diffraction`, which :func:`.diffraction.simulate` makes.
     seed:
-        Seed of the random numbers: by default that of the second part of
-        :func:`.diffraction.simulate`.
+        Seed of the random numbers of the second part. The beam has its own,
+        :data:`.sample_runs.BEAM_SEED`.
 
     Returns
     -------
     :
-        The run folder.
+        The folders of the first and the second part.
     """
     instrument = define_instrument()
-    sim = Simulation(instrument)
+    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    return sim.run_from_arm(
-        instrument.sample_pos, folder_name=FROM_SAMPLE, beam_run=beam_run, seed=seed
-    ).folder
+    from_sample = Simulation(instrument).run_from_arm(
+        instrument.sample_pos, folder_name=FROM_SAMPLE, beam_run=beam.name, seed=seed
+    )
+    return beam.folder, from_sample.folder
 
 
 def reduce_runs(
@@ -288,16 +291,14 @@ def analyze(
     ]
 
 
-def main(out: Path | None = None, beam_run: str = crystal.TO_SAMPLE, seed: int = 2) -> list[Path]:
+def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     """Run McStas with :func:`simulate`, then reduce and draw it with :func:`analyze`.
-
-    The beam file of ``beam_run`` must be there: :func:`.diffraction.simulate` makes it.
 
     Parameters
     ----------
     out:
         Folder of the figures, as :func:`analyze`.
-    beam_run, seed:
+    seed:
         As :func:`simulate`.
 
     Returns
@@ -305,10 +306,13 @@ def main(out: Path | None = None, beam_run: str = crystal.TO_SAMPLE, seed: int =
     :
         The paths of the figures, as :func:`analyze`.
     """
-    from_sample = simulate(beam_run=beam_run, seed=seed)
-    to_sample = Workspace.find(instrument=CSPEC.name).run_folder(beam_run)
+    to_sample, from_sample = simulate(seed=seed)
     return analyze(out, to_sample, from_sample)
 
 
 if __name__ == "__main__":
-    analyze(out=cli.parse_out(__doc__))  # McStas runs only with main
+    args = cli.parse_args(__doc__)
+    if args.simulate:
+        main(out=args.out)  # McStas, then the reduction
+    else:
+        analyze(out=args.out)  # the reduction of the runs already there, without McStas

@@ -98,16 +98,16 @@ def define_instrument() -> TRexWithRotatingLa2Ni7:
 # --8<-- [end:instrument]
 
 
-def simulate(omegas: np.ndarray = OMEGAS, beam_run: str = plane.TO_SAMPLE, seed: int = 1) -> Path:
-    """Run the scan from ``sample_pos`` to the detector, once per angle, from a beam file.
+def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
+    """Run the scan from ``sample_pos`` to the detector, once per angle, from the shared beam.
+
+    The beam is that of :func:`.sample_runs.beam_run`, the one of
+    :mod:`.diagnostics.trex.diffraction`, made only if it is not there yet.
 
     Parameters
     ----------
     omegas:
         The angles of the crystal, in deg.
-    beam_run:
-        The name of the run to the sample whose beam to start from: by default that of
-        :mod:`.diagnostics.trex.diffraction`.
     seed:
         Seed of the random numbers; angle ``n`` takes ``seed + n * 1024``.
 
@@ -118,9 +118,9 @@ def simulate(omegas: np.ndarray = OMEGAS, beam_run: str = plane.TO_SAMPLE, seed:
         per angle.
     """
     instrument = define_instrument()
-    sim = Simulation(instrument)
-    scan = sim.scan_from_arm(
-        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam_run, seed=seed
+    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    scan = Simulation(instrument).scan_from_arm(
+        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
     )
     return scan.folder
 
@@ -212,8 +212,6 @@ def analyze(
 
 def main(out: Path | None = None) -> list[Path]:
     """Run the scan with :func:`simulate`, then reduce and draw it with :func:`analyze`.
-
-    The beam file must exist: run :mod:`.diagnostics.trex.diffraction` first.
 
     Parameters
     ----------

@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 from mcdgs.diagnostics.cli import (
     markdown_table,
     output_folder,
+    parse_args,
     parse_out,
     save_figure,
     save_text,
@@ -17,6 +18,12 @@ def test_out_is_read_from_the_command_line():
 
 def test_without_out_there_is_none():
     assert parse_out(None, []) is None
+
+
+def test_simulate_is_read_from_the_command_line_and_off_without_it():
+    assert parse_args(None, ["--simulate", "--out", "a"]) == (Path("a"), True)
+    assert parse_args(None, []) == (None, False)
+    assert parse_out(None, ["--simulate"]) is None  # every module takes it
 
 
 def test_without_out_the_folder_is_in_the_results_of_the_instrument(tmp_path, monkeypatch):

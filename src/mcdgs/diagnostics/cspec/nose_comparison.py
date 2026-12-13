@@ -59,6 +59,8 @@ beam file of an earlier :func:`simulate`, such as after a change after the guide
 Running the module only reduces the runs again, without McStas, with :func:`analyze`::
 
     pixi run python -m mcdgs.diagnostics.cspec.nose_comparison
+
+With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from dataclasses import replace
@@ -383,10 +385,11 @@ def simulate(
     """Run :class:`CSPECNoseComparison` in McStas, split at ``arm_guide_exchanger``.
 
     The first part runs from the source to ``arm_guide_exchanger`` into ``TO_EXCHANGER``, with
-    ``mc_monitor`` and the beam file; then, from that beam, each of ``NOSES`` runs to the
+    ``mc_monitor`` and the beam file, only if that folder does not hold the same beam already
+    (:meth:`.Simulation.same_beam`); then, from that beam, each of ``NOSES`` runs to the
     detector panels, open and with the slit, and with the slit and the vanadium, as
-    :func:`simulate_from_exchanger`, all in the runs folder of :meth:`.Workspace.find`. Each
-    replaces the folder of an earlier run.
+    :func:`simulate_from_exchanger`, all in the runs folder of :meth:`.Workspace.find`. Each of
+    those replaces the folder of an earlier run.
 
     Parameters
     ----------
@@ -405,7 +408,9 @@ def simulate(
     instrument = define_instrument()
     sim = Simulation(instrument)
     arm = instrument.arm_guide_exchanger
-    to_exchanger = sim.run_to_arm(arm, folder_name=TO_EXCHANGER, ncount=ncount, seed=seed)
+    to_exchanger = sim.run_to_arm(
+        arm, folder_name=TO_EXCHANGER, ncount=ncount, seed=seed, reuse=True
+    )
     open_runs = simulate_from_exchanger(seed=seed + 1)
     slit_runs = simulate_from_exchanger(seed=seed + 1, slit=True)
     vanadium_runs = simulate_from_exchanger(seed=seed + 1, slit=True, vanadium=True)
@@ -1405,4 +1410,8 @@ def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Pa
 
 
 if __name__ == "__main__":
-    analyze(out=cli.parse_out(__doc__))  # McStas runs only with main
+    args = cli.parse_args(__doc__)
+    if args.simulate:
+        main(out=args.out)  # McStas, then the reduction
+    else:
+        analyze(out=args.out)  # the reduction of the runs already there, without McStas

@@ -1,8 +1,11 @@
 """The command line of the diagnostics modules, and the files they write.
 
-Each module with a ``main`` runs as ``python -m <module> [--out FOLDER]``. Without ``--out``,
-its files go into a folder of its own in the results folder of the workspace of its instrument
-(:func:`output_folder`), apart from the McStas runs they are made from.
+Each module with a ``main`` runs as ``python -m <module> [--out FOLDER] [--simulate]``
+(:func:`parse_args`). Without ``--out``, its files go into a folder of its own in the results
+folder of the workspace of its instrument (:func:`output_folder`), apart from the McStas runs
+they are made from. A module that runs McStas in its ``main`` but, run as a module, only reduces
+the runs already there, runs ``main`` with ``--simulate``; the others take the option and run as
+they always do.
 :func:`save_figure` and :func:`save_text` write a file and say where, and
 :func:`markdown_table` lays out the tables the documentation includes.
 """
@@ -10,6 +13,7 @@ its files go into a folder of its own in the results folder of the workspace of 
 import argparse
 from collections.abc import Iterable, Sequence
 from pathlib import Path
+from typing import NamedTuple
 
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
@@ -17,8 +21,44 @@ from matplotlib.figure import Figure
 from mcdgs.mcstas import Workspace
 
 
+class CommandLine(NamedTuple):
+    """The arguments of a diagnostics module, as :func:`parse_args` reads them."""
+
+    out: Path | None
+    """The folder of the files, from ``--out``, or ``None``."""
+    simulate: bool
+    """Whether ``--simulate`` was given: run McStas, not only reduce the runs already there."""
+
+
+def parse_args(description: str | None, argv: Sequence[str] | None = None) -> CommandLine:
+    """Read ``--out`` and ``--simulate`` from the command line.
+
+    Parameters
+    ----------
+    description:
+        What the module does, for ``--help``: its docstring.
+    argv:
+        The arguments. If ``None``, those of the command line.
+
+    Returns
+    -------
+    :
+        The folder given with ``--out``, or ``None``, and whether ``--simulate`` was given.
+    """
+    first_line = description.strip().splitlines()[0] if description else None
+    parser = argparse.ArgumentParser(description=first_line)
+    parser.add_argument("--out", type=Path, help="folder to write the files to")
+    parser.add_argument(
+        "--simulate",
+        action="store_true",
+        help="run McStas too, where the module would only reduce the runs already there",
+    )
+    args = parser.parse_args(argv)
+    return CommandLine(args.out, args.simulate)
+
+
 def parse_out(description: str | None, argv: Sequence[str] | None = None) -> Path | None:
-    """Read ``--out`` from the command line.
+    """Read ``--out`` from the command line, as :func:`parse_args`, which also takes ``--simulate``.
 
     Parameters
     ----------
@@ -32,10 +72,7 @@ def parse_out(description: str | None, argv: Sequence[str] | None = None) -> Pat
     :
         The folder given with ``--out``, or ``None``.
     """
-    first_line = description.strip().splitlines()[0] if description else None
-    parser = argparse.ArgumentParser(description=first_line)
-    parser.add_argument("--out", type=Path, help="folder to write the files to")
-    return parser.parse_args(argv).out
+    return parse_args(description, argv).out
 
 
 def output_folder(out: Path | None, name: str, workfolder: str) -> Path:

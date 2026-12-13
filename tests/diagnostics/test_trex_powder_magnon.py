@@ -11,7 +11,7 @@ def test_the_powder_reads_the_table_of_the_workspace_and_scatters_once_towards_t
     tmp_path,
 ):
     path = diagnostic.sqw_path(Workspace(tmp_path / "ws"))
-    assert path.is_absolute() and path == (tmp_path / "ws" / "builds" / "powder_magnon.sqw")
+    assert path.is_absolute() and path == (tmp_path / "ws" / "builds" / diagnostic.SQW_NAME)
     sample = diagnostic.sample(path)
     assert sample.Sqw_coh == str(path)
     assert (sample.name, sample.order, sample.p_interact) == ("sample", 1, diagnostic.P_INTERACT)

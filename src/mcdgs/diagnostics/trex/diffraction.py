@@ -45,6 +45,8 @@ Running the module only reduces the runs again, without McStas, with :func:`anal
 :func:`reduce_runs` gives the sub-pulses and the neutrons alone::
 
     pixi run python -m mcdgs.diagnostics.trex.diffraction
+
+With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from pathlib import Path
@@ -60,7 +62,7 @@ from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import la2ni7
 
 NAME = "trex_diffraction"
-TO_SAMPLE = f"{NAME}_run_to_sample"  # the run folder of the first part, source -> sample_pos
+TO_SAMPLE = runs.beam_name(DEFAULT_PARAMS)  # the beam the diagnostics share: the first part
 FROM_SAMPLE = f"{NAME}_run_from_sample"  # that of the second part, sample_pos -> detector
 SAMPLE_SPLIT = 10  # McStas SPLIT on the crystal: each neutron reaching it is repeated this often
 
@@ -96,23 +98,19 @@ def define_instrument() -> TRexWithLa2Ni7:
 # --8<-- [end:instrument]
 
 
-def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, Path]:
+def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
     """Run :class:`TRexWithLa2Ni7` in McStas, in two parts split at ``sample_pos``.
 
-    The first part runs from the source to ``sample_pos`` into ``TO_SAMPLE``, with the monitors
-    of the incident energy and the beam file; the second from that beam through the crystal to
-    the detector, into ``FROM_SAMPLE``, both in the runs folder of :meth:`.Workspace.find`. Each
-    replaces the folder of an earlier run.
+    The first part is the beam at ``sample_pos`` the diagnostics share, ``TO_SAMPLE``, of
+    :func:`.sample_runs.beam_run`, with the monitors of the incident energy: made only if it is
+    not there yet. The second runs from that beam through the crystal to the detector, into
+    ``FROM_SAMPLE``, in the runs folder of :meth:`.Workspace.find`, and replaces an earlier run.
 
     Parameters
     ----------
-    ncount:
-        Number of McStas rays of the first part. With the masked source nearly every ray reaches
-        the sample: 1e8 rays leave about as many neutrons in the beam file as 1e10 of the plain
-        source, and 1e9 about ten times as many. The second part, and every angle of
-        :mod:`.diagnostics.trex.diffraction_scan`, runs every neutron of the beam file.
     seed:
-        Seed of the random numbers of the first part; the second part takes ``seed + 1``.
+        Seed of the random numbers of the second part. The beam has its own,
+        :data:`.sample_runs.BEAM_SEED`.
 
     Returns
     -------
@@ -120,13 +118,12 @@ def simulate(ncount: float = 1e9, seed: int = 1) -> tuple[Path, Path]:
         The folders of the first and the second part.
     """
     instrument = define_instrument()
-    sim = Simulation(instrument)
-    to_sample = sim.run_to_arm(
-        instrument.sample_pos, folder_name=TO_SAMPLE, ncount=ncount, seed=seed
-    )
+    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    from_sample = sim.run_from_arm(instrument.sample_pos, folder_name=FROM_SAMPLE, seed=seed + 1)
-    return to_sample.folder, from_sample.folder
+    from_sample = Simulation(instrument).run_from_arm(
+        instrument.sample_pos, folder_name=FROM_SAMPLE, beam_run=beam.name, seed=seed
+    )
+    return beam.folder, from_sample.folder
 
 
 def reduce_runs(
@@ -198,14 +195,14 @@ def analyze(
     ]
 
 
-def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Path]:
+def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     """Run McStas with :func:`simulate`, then reduce and draw it with :func:`analyze`.
 
     Parameters
     ----------
     out:
         Folder of the figures, as :func:`analyze`.
-    ncount, seed:
+    seed:
         As :func:`simulate`.
 
     Returns
@@ -213,9 +210,13 @@ def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Pa
     :
         The paths of the figures, as :func:`analyze`.
     """
-    to_sample, from_sample = simulate(ncount=ncount, seed=seed)
+    to_sample, from_sample = simulate(seed=seed)
     return analyze(out, to_sample, from_sample)
 
 
 if __name__ == "__main__":
-    analyze(out=cli.parse_out(__doc__))  # McStas runs only with main, about two minutes
+    args = cli.parse_args(__doc__)
+    if args.simulate:
+        main(out=args.out)  # McStas, then the reduction
+    else:
+        analyze(out=args.out)  # the reduction of the runs already there, without McStas

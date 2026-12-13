@@ -76,6 +76,28 @@ def test_docs_runs_every_instrument_without_arguments(monkeypatch):
     assert run[0][2] == "mcdgs.diagnostics.trex.overview"
 
 
+def test_docs_with_simulate_passes_it_to_every_page(monkeypatch):
+    run = []
+    monkeypatch.setattr(
+        docs.subprocess,
+        "run",
+        lambda command, check: run.append(command) or docs.subprocess.CompletedProcess(command, 0),
+    )
+    assert docs.main(["let", "--simulate"]) == 0
+    assert len(run) == len(let_diagnostics.PAGES)
+    assert all(command[-1] == "--simulate" for command in run)
+
+
+@pytest.mark.parametrize("name", MODULES)
+def test_every_page_takes_simulate(name):
+    """With --simulate, the pages that only reduce run their main, McStas included."""
+    source = inspect.getsource(importlib.import_module(name))
+    main_block = source[source.index('if __name__ == "__main__":') :]
+    assert "parse_out(__doc__)" in main_block or "parse_args(__doc__)" in main_block
+    if "analyze(out=" in main_block and name not in ANALYSES:  # it reduces the runs there
+        assert "args.simulate" in main_block and "main(out=args.out)" in main_block
+
+
 def test_docs_stops_at_the_first_page_that_fails(monkeypatch):
     run = []
 

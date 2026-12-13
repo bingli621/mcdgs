@@ -3,7 +3,15 @@
 A diagnostic with a sample, such as :mod:`.diagnostics.trex.diffraction`, runs McStas in two
 parts with :class:`.Simulation`: from the source to ``SAMPLE``, which holds the monitors of
 ``MONITORS`` and dumps the beam there into a beam file, then from that beam through the sample to
-``DETECTOR``. This module reduces both parts, with :mod:`mcdgs.reduction`:
+``DETECTOR``.
+
+The beam at ``SAMPLE`` does not depend on the sample, so the diagnostics share it, as
+:mod:`.diagnostics.sample_beams` says: :func:`beam_run` gives the beam of a set of control
+parameters, made by :func:`beam_instrument`, T-Rex without a sample, into the run folder of
+:func:`beam_name`, with :func:`beam_ncount` rays and ``BEAM_SEED``. McStas runs only if that
+folder does not hold that beam already. The second parts take ``SAMPLE_SEED``.
+
+This module reduces both parts, with :mod:`mcdgs.reduction`:
 
 1. :func:`subpulse_timing` finds the sub-pulses at the pre-sample and beamstop monitors of the
    first part with :func:`.find_patches`: both come before ``SAMPLE`` in beam order. It gives each
@@ -27,6 +35,7 @@ from pathlib import Path
 import numpy as np
 import scipp as sc
 
+from mcdgs.diagnostics.sample_beams import name_suffix, run_beam, sample_free
 from mcdgs.instruments.trex.detectors import (
     BANANA_HEIGHT,
     BANANA_RADIUS,
@@ -34,7 +43,7 @@ from mcdgs.instruments.trex.detectors import (
     BANANA_THETA_LIMITS,
     BANANA_Y_BINS,
 )
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Run, read_detector_pixels, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import time_at_sample
@@ -43,9 +52,15 @@ from mcdgs.reduction.solid_angle import rectangle_solid_angle
 
 __all__ = [
     "BEAM_DIRECTION",
+    "BEAM_SEED",
     "DETECTOR",
     "MONITORS",
     "SAMPLE",
+    "SAMPLE_SEED",
+    "beam_instrument",
+    "beam_name",
+    "beam_ncount",
+    "beam_run",
     "pixel_solid_angle",
     "read_detector",
     "subpulse_timing",
@@ -56,6 +71,93 @@ MONITORS = ("pre_sample_monitor", "beamstop_monitor")  # in beam order
 DETECTOR = "banana_detector"
 SAMPLE = "sample_pos"
 BEAM_DIRECTION = (0.0, 0.0, 1.0)  # the incident beam in the frame of sample_pos: along arm_mc
+BEAM_SEED = 1  # the random seed of every beam
+SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
+BEAM_NCOUNT = 1e9  # McStas rays of a beam, from the masked source
+# the beams with more rays, by name: those of the powder magnons, whose second parts need them.
+# The other diagnostics at these settings read the same beam.
+BEAM_NCOUNTS = {
+    # the powder transmits most of the neutrons of the high Ei at 1 Å, which reach little of its
+    # table: 4 times the rays at 2 and 3 Å
+    "trex_beam_1A_rr_bender_out": 2e10,
+    "trex_beam_2A_ff_bender_out": 5e9,
+    "trex_beam_3A_ff_bender_in": 5e9,
+}
+# the control parameters that act on the sample alone: a beam has their defaults
+SAMPLE_PARAMS = ("omega",)
+
+
+def beam_instrument(params: Params) -> TRex:
+    """Return the instrument the beams at ``SAMPLE`` are made with: T-Rex, masked, no sample.
+
+    Every diagnostic with a sample has these components up to ``SAMPLE``, so its second part can
+    start from this beam.
+
+    Parameters
+    ----------
+    params:
+        The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults.
+    """
+    return TRex(params=sample_free(params, SAMPLE_PARAMS), source_masked=True)
+
+
+def beam_name(params: Params) -> str:
+    """Return the run folder of the beam of ``params``: its wavelength, mode and bender.
+
+    The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
+    ``SAMPLE_PARAMS`` are not, since the beam does not depend on them.
+
+    Examples
+    --------
+    >>> beam_name(Params(lambda0=1.0, mode="RR", omega=30.0))
+    'trex_beam_1A_rr_bender_out'
+    >>> beam_name(Params(bender_in=True, b_rot=-0.5))
+    'trex_beam_2A_ff_bender_in_b_rot_-0.5'
+    """
+    params = sample_free(params, SAMPLE_PARAMS)
+    bender = "in" if params.bender_in else "out"
+    name = f"trex_beam_{params.lambda0:g}A_{params.mode.lower()}_bender_{bender}"
+    return name + name_suffix(params, ("lambda0", "mode", "bender_in"))
+
+
+def beam_ncount(params: Params) -> float:
+    """Return the number of McStas rays of the beam of ``params``.
+
+    Examples
+    --------
+    >>> beam_ncount(Params(mode="FF")), beam_ncount(Params(mode="RR"))
+    (5000000000.0, 1000000000.0)
+    """
+    return BEAM_NCOUNTS.get(beam_name(params), BEAM_NCOUNT)
+
+
+def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
+    """Return the beam at ``SAMPLE`` of ``params``, and run McStas only if it is not there yet.
+
+    The beam is that of :func:`beam_instrument`, with :func:`beam_ncount` rays and ``BEAM_SEED``,
+    in the run folder of :func:`beam_name`, as :func:`.run_beam` gives it.
+
+    Parameters
+    ----------
+    params:
+        The control parameters of the run that starts from the beam.
+    mpi:
+        Number of MPI processes, or ``"auto"``, if McStas runs.
+
+    Returns
+    -------
+    :
+        The run to ``SAMPLE``, with its beam file.
+    """
+    instrument = beam_instrument(params)
+    return run_beam(
+        instrument,
+        instrument.sample_pos,
+        beam_name(params),
+        beam_ncount(params),
+        BEAM_SEED,
+        mpi,
+    )
 
 
 def subpulse_timing(

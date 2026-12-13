@@ -73,8 +73,9 @@ masked source, in the two parts of
 1. **From the source to `sample_pos`**, with 1e9 rays, in 6 minutes.
 2. **From that beam through `sample_monitor` and the powder to the banana**, in 7 seconds. Each
    neutron of the beam goes through the powder 4 times. The beam at `sample_pos` does not depend
-   on the sample, so `simulate(beam=False)` runs only this part, from the beam file of an
-   earlier first part.
+   on the sample, so it is the one every diagnostic of LET at its defaults shares,
+   `let_beam_3.7meV`: `simulate` makes it only if it is not there yet, and otherwise runs only
+   this part.
 
 `reduce_runs` is the reduction of [Diffraction (single-crystal)](diffraction.md#the-reduction):
 the sub-pulses of `subpulse_timing` at `sample_monitor`, every pixel of the banana, the neutrons

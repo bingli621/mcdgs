@@ -6,6 +6,11 @@ instruments named, in that order, as
 ``python -m <module> --out docs/instruments/<instrument>/figures/<folder>``. Each runs in a
 process of its own, and the first that fails stops the rest, since one may read the files of
 another. Run it from the root of the repository, then commit what it changes.
+
+Most pages run McStas each time. Those that run it in two parts, split at the sample, only reduce
+the runs already in the workspace; ``--simulate`` passes ``--simulate`` to every page, so they
+run McStas first, as on an empty workspace: ``pixi run docs-diagnostics --simulate``. Their
+beams at the sample are made once and shared (:mod:`.diagnostics.sample_beams`).
 """
 
 import argparse
@@ -27,18 +32,21 @@ INSTRUMENTS: dict[str, ModuleType] = {
 DOCS = Path("docs/instruments")  # from the root of the repository
 
 
-def commands(instruments: Sequence[str]) -> list[list[str]]:
+def commands(instruments: Sequence[str], simulate: bool = False) -> list[list[str]]:
     """Return the command line of each page of the instruments, in the order they run.
 
     Parameters
     ----------
     instruments:
         The keys of :data:`INSTRUMENTS`, in the order to run them.
+    simulate:
+        True adds ``--simulate``, so every page runs McStas.
 
     Returns
     -------
     :
-        One ``python -m <module> --out <folder>`` per page, with the Python of this process.
+        One ``python -m <module> --out <folder> [--simulate]`` per page, with the Python of this
+        process.
     """
     return [
         [
@@ -47,6 +55,7 @@ def commands(instruments: Sequence[str]) -> list[list[str]]:
             f"{INSTRUMENTS[instrument].__name__}.{module}",
             "--out",
             str(DOCS / instrument / "figures" / folder),
+            *(["--simulate"] if simulate else []),
         ]
         for instrument in instruments
         for module, folder in INSTRUMENTS[instrument].PAGES
@@ -59,8 +68,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     Parameters
     ----------
     argv:
-        The arguments: the instruments, all of them if none. If ``None``, those of the command
-        line.
+        The arguments: the instruments, all of them if none, and ``--simulate``. If ``None``,
+        those of the command line.
 
     Returns
     -------
@@ -76,8 +85,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         metavar="INSTRUMENT",
         help=f"one of {', '.join(INSTRUMENTS)}; all of them if none is given",
     )
-    instruments = parser.parse_args(argv).instruments or list(INSTRUMENTS)
-    for command in commands(instruments):
+    parser.add_argument(
+        "--simulate",
+        action="store_true",
+        help="run McStas in every page, also in those that otherwise only reduce earlier runs",
+    )
+    args = parser.parse_args(argv)
+    instruments = args.instruments or list(INSTRUMENTS)
+    for command in commands(instruments, args.simulate):
         print(f"$ python -m {' '.join(command[2:])}", flush=True)
         returncode = subprocess.run(command, check=False).returncode
         if returncode != 0:

@@ -52,9 +52,10 @@ highest Ei on the gain side.
 `simulate` runs the two parts of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample): from the source to
 `sample_pos` with 2e10 rays, in 22 minutes, then from that beam through the powder to the
-detector, in 11 s. `simulate(beam=False)` runs only the second part, from the beam file of an
-earlier first part. Each neutron of the beam goes through the powder 4 times. The first part has
-4 times the rays of the pages at 2 and 3 Å, for the reason below.
+detector, in 11 s. The beam is the one the diagnostics at 1 Å in RR share,
+`trex_beam_1A_rr_bender_out`, also that of the vanadium in RR: `simulate` makes it only if it is
+not there yet, and otherwise runs only the second part. Each neutron of the beam goes through the
+powder 4 times. The beam has 4 times the rays of those at 2 and 3 Å, for the reason below.
 
 Far more of the neutrons that should scatter are lost than at 2 or 3 Å: McStas reports that a
 large part of them are transmitted instead, because it finds no (|Q|, E) of the table that sends
