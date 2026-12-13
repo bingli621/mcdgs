@@ -27,10 +27,20 @@ def test_the_credit_of_mcstas_and_mcstasscript_is_kept_word_for_word(tmp_path):
     assert "* Mads Bertelsen in 2019 while employed at the \n" in text
 
 
-def test_the_identification_is_mcdgs_with_its_version_ess_dmsc_and_ess(tmp_path):
+def test_the_identification_is_mcdgs_with_its_version_and_ess_dmsc(tmp_path):
     header = _header(_written(CSPEC(), tmp_path))
     assert f"* Written by: mcdgs {version('mcdgs')}\n" in header
-    assert "* Origin: ESS DMSC\n* %INSTRUMENT_SITE: ESS\n" in header
+    assert "* Origin: ESS DMSC\n" in header
+
+
+@pytest.mark.parametrize(("instrument", "site"), [(CSPEC, "ESS"), (TRex, "ESS"), (LET, "ISIS")])
+def test_the_site_is_where_the_instrument_is(tmp_path, instrument, site):
+    header = _header(_written(instrument(), tmp_path))
+    assert f"* Origin: ESS DMSC\n* %INSTRUMENT_SITE: {site}\n" in header
+
+
+def test_without_a_site_there_is_no_instrument_site():
+    assert "%INSTRUMENT_SITE" not in instr_header("X", "", "", [])
 
 
 def test_mcstasscript_placeholders_are_gone(tmp_path):
@@ -75,15 +85,15 @@ def test_the_rest_of_the_file_is_mcstasscripts(tmp_path):
 
 def test_the_date_is_written_as_mcstasscript_writes_it():
     date = datetime.datetime(2026, 12, 10, 17, 16, 37)
-    assert "* Date: 17:16:37 on December 10, 2026\n" in instr_header("X", "", [], date)
+    assert "* Date: 17:16:37 on December 10, 2026\n" in instr_header("X", "", "", [], date)
 
 
 def test_without_a_summary_the_description_is_the_name():
-    assert "* X, as built by mcdgs.\n" in instr_header("X", "", [])
+    assert "* X, as built by mcdgs.\n" in instr_header("X", "", "", [])
 
 
 def test_a_parameter_without_a_unit_has_empty_brackets():
-    assert "* focused: [] a switch\n" in instr_header("X", "", [("focused", "", "a switch")])
+    assert "* focused: [] a switch\n" in instr_header("X", "", "", [("focused", "", "a switch")])
 
 
 def test_a_file_without_mcstasscripts_header_raises():

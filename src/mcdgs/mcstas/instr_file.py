@@ -6,7 +6,7 @@ replaces that header with :func:`instr_header`, which keeps McStasScript's own:
 
 - the McStas copyright and the credit to McStasScript, word for word;
 - ``Written by``, which here is mcdgs and its version, ``Date`` and ``Origin``;
-- ``%INSTRUMENT_SITE``, which here is ESS.
+- ``%INSTRUMENT_SITE``, which here is where the instrument is, such as ESS or ISIS.
 
 It fills in the rest: the one-line description of the instrument, a ``%Description`` saying that
 mcdgs generated the file, the unit of each parameter in ``%Parameters``, and the repository of
@@ -26,7 +26,6 @@ from mcstasscript.interface import instr
 
 REPOSITORY = "https://github.com/bingli621/mcdgs"
 ORIGIN = "ESS DMSC"  # McStasScript's own
-SITE = "ESS"  # %INSTRUMENT_SITE
 BORDER = 80 * "*"  # of McStasScript's header comment, "/****...", "****.../"
 
 # McStasScript's header up to the instrument name, word for word, its trailing spaces included
@@ -69,6 +68,7 @@ def author() -> str:
 def instr_header(
     name: str,
     summary: str,
+    site: str,
     parameters: Iterable[tuple[str, str, str]],
     date: datetime.datetime | None = None,
 ) -> str:
@@ -81,6 +81,9 @@ def instr_header(
     summary:
         What the instrument is, after its name: ``"the cold chopper spectrometer at ESS"``.
         If empty, the one-line description is only the name.
+    site:
+        Where the instrument is, its ``%INSTRUMENT_SITE``: ``"ESS"``. If empty, the header has
+        no ``%INSTRUMENT_SITE``.
     parameters:
         ``(name, unit, comment)`` of each instrument parameter, in the order of
         ``DEFINE INSTRUMENT``. A parameter without a unit, such as a switch, has ``""``.
@@ -103,7 +106,7 @@ def instr_header(
         f"* Written by: {author()}",
         f"* Date: {date:%H:%M:%S on %B %d, %Y}",  # as McStasScript writes it
         f"* Origin: {ORIGIN}",
-        f"* %INSTRUMENT_SITE: {SITE}",
+        *([f"* %INSTRUMENT_SITE: {site}"] if site else []),
         "* ",
         f"* {what}, as built by mcdgs.",
         "* ",
@@ -162,6 +165,8 @@ class McdgsInstr(instr.McStas_instr):
         The McStas instrument name.
     summary:
         What the instrument is, as :func:`instr_header` takes it.
+    site:
+        Where the instrument is, as :func:`instr_header` takes it.
     units:
         The unit of each instrument parameter, by name. McStasScript keeps a unit only as a
         pint unit, so mcdgs gives its own, as written in the instrument.
@@ -169,9 +174,12 @@ class McdgsInstr(instr.McStas_instr):
         McStasScript's keywords, such as ``input_path``.
     """
 
-    def __init__(self, name: str, summary: str, units: Mapping[str, str], **kwargs: Any) -> None:
+    def __init__(
+        self, name: str, summary: str, site: str, units: Mapping[str, str], **kwargs: Any
+    ) -> None:
         super().__init__(name, **kwargs)
         self.summary = summary
+        self.site = site
         self.units = dict(units)
 
     def write_full_instrument(self) -> None:
@@ -181,5 +189,5 @@ class McdgsInstr(instr.McStas_instr):
         parameters = [
             (p.name, self.units.get(p.name, ""), p.comment or "") for p in self.parameters
         ]
-        header = instr_header(self.name, self.summary, parameters)
+        header = instr_header(self.name, self.summary, self.site, parameters)
         path.write_text(replace_header(path.read_text(), header))

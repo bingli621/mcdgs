@@ -132,6 +132,7 @@ class LET(Instrument):
     params_class = Params
     name = "LET"  # the McStas instrument name
     summary = "the cold multi-chopper spectrometer at ISIS"
+    site = "ISIS"
 
     if TYPE_CHECKING:  # the guides and the monitors are set by name: see add_components
 

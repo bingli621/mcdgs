@@ -276,6 +276,7 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
     mcstas_instr = McdgsInstr(
         instrument.name,
         summary=instrument.summary,
+        site=instrument.site,
         units={p.name: p.unit for p in instrument.instr_params},
         input_path=str(input_path),
     )
