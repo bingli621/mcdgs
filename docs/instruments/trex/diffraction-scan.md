@@ -17,7 +17,7 @@ defaults.
 | Crystal | La2Ni7, as on [Diffraction (single-crystal)](diffraction.md#the-setup) |
 | Orientation at omega = 0 | c* along the beam; (2 1 0) in the horizontal plane, to the left of the beam |
 | omega | −30° to 30°, in 31 steps of 2° |
-| `SPLIT` | 10, as for one angle on [Diffraction (single-crystal)](diffraction.md#the-setup) |
+| `SPLIT` | 2, a fifth of that of [Diffraction (single-crystal)](diffraction.md#the-setup): the beam has 5e9 rays, and a split of 10 would give each angle 163 million neutrons, more than its reduction holds in memory |
 
 With (2 1 0) in the horizontal plane, 2a* + b* and c* span it, so turning the crystal about the
 vertical keeps that plane of reciprocal space horizontal. Each angle brings other reflections of
@@ -30,8 +30,8 @@ it onto the Ewald spheres of the sub-pulses.
 from the beam of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample),
 `trex_beam_2A_ff_bender_out`, the 33,115,613 neutrons at `sample_pos` from 5e9 rays of the masked
 source: the beam before the sample does not depend on the crystal, and `simulate` runs it first only
-if it is not there yet. The 31 angles take 2.5 minutes on 18 cores, 17 at a time, and about 29 GB,
-in one file with one entry per angle.
+if it is not there yet. The 31 angles take 1.4 minutes on 18 cores, 17 at a time, 32.6 million
+neutrons each, and about 24 GB, in one file with one entry per angle.
 
 ## The reduction
 

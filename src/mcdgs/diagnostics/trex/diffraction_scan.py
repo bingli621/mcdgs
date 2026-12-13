@@ -6,9 +6,11 @@
 through the horizontal plane of the instrument, so every angle sees more of it.
 
 :func:`simulate` runs only the part from ``sample_pos`` to the detector, once per angle of
-``OMEGAS``, from the beam file of :mod:`.diagnostics.trex.diffraction`: the beam before the sample
+``OMEGAS``, from the beam of :mod:`.diagnostics.trex.diffraction`: the beam before the sample
 does not depend on the crystal. The crystal repeats each neutron that reaches it ``SCAN_SPLIT``
-times, fewer than in :mod:`.diagnostics.trex.diffraction`, since every angle lists its own neutrons.
+times, fewer than in :mod:`.diagnostics.trex.diffraction`, since every angle lists its own neutrons:
+from the 5e9 rays of the shared beam, a split of 10 would give each angle 163 million neutrons,
+more than the reduction of an angle holds in memory.
 
 :func:`reduce_angles` reduces each angle with :func:`.diffraction_scan.reduce_scan`, as
 :mod:`.diagnostics.trex.diffraction` does, per incident neutron and per steradian, with the
@@ -45,7 +47,7 @@ from mcdgs.samples import la2ni7
 NAME = "trex_diffraction_scan"
 SCAN = f"{NAME}_omega_from_sample"  # the run folder of the scan, sample_pos -> detector
 OMEGAS = np.arange(-30.0, 31.0, 2.0)  # deg, the angles of the scan
-SCAN_SPLIT = 10  # McStas SPLIT on the crystal, at each angle
+SCAN_SPLIT = 2  # McStas SPLIT on the crystal, at each angle: for 5x the rays of diffraction
 Q_LIMIT = (
     10.0  # 1/Å: the map spans -Q_LIMIT to Q_LIMIT in Qx and Qz, beyond 2 ki of every sub-pulse
 )

@@ -127,14 +127,14 @@ that fraction is the direct beam past the beamstop, and the neutrons the crystal
 
 | Sub-pulse | λi | Ei | Flux | Direct beam | Scattered |
 | --------- | -- | -- | ---- | ----------- | --------- |
-| 0 | 1.317 Å | 47.17 meV | 8.2e5 n/s | 1.7 % | 0.14 % |
-| 1 | 1.418 Å | 40.71 meV | 2.0e6 n/s | 4.6 % | 0.35 % |
-| 3 | 1.613 Å | 31.46 meV | 2.2e6 n/s | 9.4 % | 0.53 % |
+| 0 | 1.317 Å | 47.17 meV | 8.1e5 n/s | 1.7 % | 0.13 % |
+| 1 | 1.418 Å | 40.71 meV | 2.0e6 n/s | 4.6 % | 0.34 % |
+| 3 | 1.613 Å | 31.46 meV | 2.2e6 n/s | 9.4 % | 0.54 % |
 | 7 | 2.000 Å | 20.45 meV | 1.7e6 n/s | 22.7 % | 0.35 % |
-| 10 | 2.290 Å | 15.59 meV | 1.7e6 n/s | 36.6 % | 0.35 % |
-| 14 | 2.683 Å | 11.36 meV | 4.5e5 n/s | 59.3 % | 0.03 % |
+| 10 | 2.290 Å | 15.59 meV | 1.7e6 n/s | 36.6 % | 0.36 % |
+| 14 | 2.683 Å | 11.36 meV | 4.5e5 n/s | 59.5 % | 0.03 % |
 
-The direct beam past the beamstop grows with the wavelength, from 1.7 % to 59 %: the guides pass
+The direct beam past the beamstop grows with the wavelength, from 1.7 % to 60 %: the guides pass
 the long wavelengths at larger angles, so their beam spreads more over the 3 m to the beamstop.
 The crystal scatters 0.03 to 0.5 % of each sub-pulse into the detector.
 
