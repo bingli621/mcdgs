@@ -31,12 +31,15 @@ The guides and choppers take nearly all the time of a run, and they do not depen
 So `simulate` runs McStas in two parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
-1. **From the source to `sample_pos`**, here with 1e9 rays: about a minute and a half on
-   18 cores. Its folder holds the pre-sample and beamstop monitors, which come before
-   `sample_pos` in beam order, and the beam at `sample_pos`, a beam file of 6,629,716 neutrons.
-   With the masked source nearly every ray reaches the sample: 1e10 rays of the plain source
-   took about 10 minutes, for less than a tenth as many.
-2. **From that beam through the crystal to the detector**: under ten seconds. It can run again,
+1. **From the source to `sample_pos`**: the beam that every diagnostic at 2 Å in FF with the
+   bender out shares, `trex_beam_2A_ff_bender_out` of `beam_run` in `sample_runs`. It holds
+   5e9 rays, those the [powder magnon at 2 Å](powder-magnon-middle.md) needs, which took
+   6.7 minutes on 18 cores. Its folder holds the pre-sample and beamstop monitors, which come
+   before `sample_pos` in beam order, and the beam at `sample_pos`, a beam file of 33,115,613
+   neutrons. A diagnostic that finds it there, from the same instrument up to the sample, does
+   not run it again. With the masked source nearly every ray reaches the sample: 1e10 rays of
+   the plain source took about 10 minutes, for less than a fiftieth as many.
+2. **From that beam through the crystal to the detector**: about ten seconds. It can run again,
    with another crystal or orientation, from the same beam.
 
 The second part runs in the frame of `sample_pos`: the sample is the origin, z is the axis of
@@ -143,11 +146,11 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.trex.diffraction import main; main()"
 ```
 
-At its defaults, `main` runs both parts, 1e9 rays from the masked source with seed 1, as for
-the figures here. It prints the sub-pulses and saves the figures to
-`mcdgs_workspace/TRex/results/trex_diffraction/`, or to the folder given as `out`.
-Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
-McStas; with `--simulate`, it runs `main`, McStas first:
+At its defaults, `main` runs the beam at `sample_pos` with seed 1 if it is not there yet, then the
+part from it with seed 2, as for the figures here. It prints the sub-pulses and saves the figures to
+`mcdgs_workspace/TRex/results/trex_diffraction/`, or to the folder given as `out`. Running the
+module, as `pixi run docs-diagnostics` does, only reduces the runs again, without McStas; with
+`--simulate`, it runs `main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.trex.diffraction

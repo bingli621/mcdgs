@@ -248,4 +248,4 @@ pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import main
 This runs McStas, then `analyze`, which writes `trex_powder_magnon_middle_ff_sqe.png`,
 `trex_powder_magnon_middle_ff_combined_sqe.png` and
 `trex_powder_magnon_middle_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
-without McStas.
+without McStas; with `--simulate`, it runs `main`, McStas first.

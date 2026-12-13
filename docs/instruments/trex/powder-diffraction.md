@@ -42,8 +42,8 @@ at the sample.
 [crystal](diffraction.md#two-runs-split-at-the-sample), with 1e9 rays from the masked source:
 
 1. **From the source to `sample_pos`**: 1.3 minutes on 18 cores. Through the closed slit, the
-   beam file at `sample_pos` holds 2,211,316 neutrons, a third of the 6,629,716 of the crystal,
-   whose slit is open. The beam before the sample goes through the closed slit, so it is not
+   beam file at `sample_pos` holds 2,211,316 neutrons, a third of what as many rays bring through
+   the open slit of the crystal. The beam before the sample goes through the closed slit, so it is not
    that of the crystal.
 2. **From that beam through the powder to the detector**: a few seconds.
 
@@ -255,8 +255,8 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.trex.powder_diffraction import main; main()"
 ```
 
-At its defaults, `main` runs both parts, 1e9 rays from the masked source with seed 1, as for the
-figures here. It prints the sub-pulses and saves the figures to
+At its defaults, `main` runs the beam at `sample_pos`, 1e9 rays from the masked source with seed 1,
+if it is not there yet, then the part from it with seed 2, as for the figures here. It prints the sub-pulses and saves the figures to
 `mcdgs_workspace/TRex/results/trex_powder_diffraction/`, or to the folder given as `out`. Running the
 module, as `pixi run docs-diagnostics` does, only reduces the runs again, without McStas; with `--simulate`, it runs `main`, McStas first:
 

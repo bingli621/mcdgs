@@ -123,4 +123,4 @@ This runs McStas, then `analyze`, which writes `trex_powder_magnon_long_ff_sqe.p
 `trex_powder_magnon_long_ff_combined_sqe.png` and
 `trex_powder_magnon_long_ff_time_distance.png` into the results folder.
 `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_long` only reduces the runs again,
-without McStas.
+without McStas; with `--simulate`, it runs `main`, McStas first.
