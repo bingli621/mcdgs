@@ -6,9 +6,7 @@ This is the McStas instrument file the model generates, at the default
 parameters. [`mcdgs.diagnostics.let.overview`](../../reference/diagnostics.md) writes it to
 `mcdgs_workspace/LET/builds/LET/` and copies it here; `pixi run docs-diagnostics` runs it. The tests
 check that this copy matches the current code.
-Download it, or expand it below:
-
-[Download LET.instr](figures/overview/LET.instr){ .md-button download="LET.instr" }
+[Download it](figures/overview/LET.instr), or expand it here:
 
 ??? abstract "LET.instr"
 

@@ -5,10 +5,7 @@ This is the McStas instrument file the model generates, at the default
 `delay_<name>` and `park_<name>`, are the defaults of its instrument parameters.
 [`mcdgs.diagnostics.trex.overview`](../../reference/diagnostics.md) writes it to
 `mcdgs_workspace/TRex/builds/TRex/` and copies it here; `pixi run docs-diagnostics` runs it. The tests
-check that this copy matches the current code.
-Download it, or expand it below:
-
-[Download TRex.instr](figures/overview/TRex.instr){ .md-button download="TRex.instr" }
+check that this copy matches the current code. [Download it](figures/overview/TRex.instr), or expand it here:
 
 ??? abstract "TRex.instr"
 
