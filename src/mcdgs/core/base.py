@@ -47,7 +47,8 @@ class Instrument:
     -----
     A subclass must:
 
-    - set the class attributes :attr:`params_class` and :attr:`name`;
+    - set the class attributes :attr:`params_class` and :attr:`name`, and may set
+      :attr:`summary`, what it is, such as ``"the cold chopper spectrometer at ESS"``;
     - create its components in ``__init__`` in beam order, after calling
       ``super().__init__(params)``. ``__init__`` must accept ``params`` as a keyword, since io/
       creates instruments with that argument only;
@@ -60,6 +61,8 @@ class Instrument:
 
     params_class: type  # the frozen dataclass of the control parameters: a subclass sets it
     name: str  # the McStas instrument name: a subclass sets it (an instance may change its own)
+    # what the instrument is, after its name in the header of the .instr file: a subclass sets it
+    summary: str = ""
     # the McStas USERVARS, (C type, name) each: none, unless a subclass sets them
     user_vars: tuple[tuple[str, str], ...] = ()
 

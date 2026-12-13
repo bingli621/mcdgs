@@ -104,6 +104,7 @@ class CSPEC(Instrument):
 
     params_class = Params
     name = "CSPEC"  # the McStas instrument name
+    summary = "the cold chopper spectrometer at ESS"
 
     if TYPE_CHECKING:  # the arms and the guides are set by name: see add_components
 

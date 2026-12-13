@@ -22,6 +22,8 @@ where McStasScript reads them and mcrun compiles them: see :func:`_copy_local_co
 A field McStas does not know is left out, since the component only computes from it. A computed
 parameter McStas does not know raises.
 
+The ``.instr`` file opens with the header of mcdgs, :mod:`.instr_file`.
+
 :func:`model_name` gives the folder of the workspace an instrument works in by default.
 
 Coordinate system: McStas, z along the beam, y up, x to the left of the beam.
@@ -37,6 +39,7 @@ from mcstasscript.interface import instr
 from mcdgs.core import InstrParam, Instrument
 from mcdgs.core.components import Component
 from mcdgs.core.components.masked_source import MaskedSource
+from mcdgs.mcstas.instr_file import McdgsInstr
 from mcdgs.mcstas.workspace import Workspace
 
 LOCAL_COMPONENTS = Path(__file__).parent / "comps"  # the .comp files of mcdgs
@@ -248,9 +251,7 @@ def model_name(instrument: Instrument) -> str:
     return model.name
 
 
-def build_mcstas(
-    instrument: Instrument, input_path: str | Path | None = None
-) -> instr.McStas_instr:
+def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -> McdgsInstr:
     """Build the McStasScript instrument of an instrument.
 
     Parameters
@@ -265,14 +266,19 @@ def build_mcstas(
     -------
     :
         The McStasScript instrument, with the instrument parameters, the user variables and all
-        components.
+        components. Its ``.instr`` file has the header of mcdgs: see :mod:`.instr_file`.
     """
     workspace = Workspace.find(instrument=model_name(instrument))
     input_path = Path(input_path or workspace.build_folder(instrument.name))
     input_path.mkdir(parents=True, exist_ok=True)
     _copy_local_components(instrument, input_path)  # before McStasScript reads the components
 
-    mcstas_instr = instr.McStas_instr(instrument.name, input_path=str(input_path))
+    mcstas_instr = McdgsInstr(
+        instrument.name,
+        summary=instrument.summary,
+        units={p.name: p.unit for p in instrument.instr_params},
+        input_path=str(input_path),
+    )
     # a run sets its own values with `set_parameters`
     for param in instrument.instr_params:
         mcstas_instr.add_parameter(**_instr_parameter(param))

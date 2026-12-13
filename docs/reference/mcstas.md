@@ -11,6 +11,8 @@ what it writes.
 
 ::: mcdgs.mcstas.builder
 
+::: mcdgs.mcstas.instr_file
+
 ::: mcdgs.mcstas.workspace
 
 ::: mcdgs.mcstas.runs

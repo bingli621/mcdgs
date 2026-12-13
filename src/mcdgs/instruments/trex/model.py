@@ -115,6 +115,7 @@ class TRex(Instrument):
 
     params_class = Params
     name = "TRex"  # the McStas instrument name
+    summary = "the bispectral chopper spectrometer at ESS"
 
     if TYPE_CHECKING:  # the arms and the guides are set by name: see add_components
 
