@@ -8,7 +8,7 @@ Only `lambda0` changes. The choppers are phased to it, and the masked source sim
 
 The beam on the sample is again a train of 14 sub-pulses, now from 7.22 to 8.67 Å, with Ei from
 1.57 to 1.09 meV, about a seventh of the Ei at 3 Å. Their elastic lines are 0.014 to 0.022 meV
-wide, 1.3 to 1.5 % of Ei, against 2.0 to 3.9 % at 3 Å. Three settings of the reduction differ
+wide, 1.3 to 1.5 % of Ei, against 2.0 to 4.0 % at 3 Å. Three settings of the reduction differ
 from 3 Å to follow such narrow lines. They are listed under [The reduction](#the-reduction).
 
 ## The setup
@@ -29,9 +29,10 @@ the other control parameters at their defaults: `nu_mc` = 224 Hz, `n` = 1 and
 As at 3 Å, `simulate` runs McStas in two parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
-1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 3.6 minutes.
-2. **From that beam through the vanadium to the panels**, in 8 seconds. 801,269 neutrons reach
-   them, on 98,172 pixels: 99.9 % of the 98,304 pixels of the panels, against all but 3 at 3 Å.
+1. **From the source to `sample_pos`**, the beam the diagnostics at 8 Å share, `cspec_beam_8A`,
+   with 1e9 rays from the masked source, in 3.3 minutes.
+2. **From that beam through the vanadium to the panels**, in 8 seconds. 808,453 neutrons reach
+   them, on 98,175 pixels: 99.9 % of the 98,304 pixels of the panels, against all of them at 3 Å.
    With some 8 neutrons per pixel, a few pixels receive none.
 
 The 14 sub-pulses bring 9.6 × 10⁶ n/s to `mc_monitor`, an eighth of the 7.9 × 10⁷ n/s at 3 Å.
@@ -113,7 +114,7 @@ As at 3 Å, the figure is linear and draws each sub-pulse over its whole arrival
 
 `fit_elastic_lines` fits a Gaussian to the line of each sub-pulse against Ef, as at
 [3 Å](elastic-resolution-incoherent-short.md#the-gaussian-fits), over the bins of at least 20 % of
-the highest, now only within ±0.5 meV of E = 0. $\chi^2$ per degree of freedom is 0.6 to 2.0.
+the highest, now only within ±0.5 meV of E = 0. $\chi^2$ per degree of freedom is 0.6 to 1.3.
 `analyze` prints the table:
 
 --8<-- "docs/instruments/cspec/figures/elastic-resolution-incoherent-long/cspec_elastic_resolution_incoherent_long_lines.txt"
@@ -136,7 +137,7 @@ its Ei. Where the rest comes from has not been studied yet.
 
 - **The width grows with Ei**, from 0.014 meV at 1.09 meV to 0.022 meV at 1.52 meV, a little
   faster than Ei: as a fraction of Ei it goes from 1.3 % to 1.5 %. The first sub-pulse, at
-  1.57 meV, is narrower, 0.020 meV, 1.3 %. At 3 Å it goes from 2.7 % to 3.9 % over the band, so
+  1.57 meV, is narrower, 0.021 meV, 1.3 %. At 3 Å it goes from 2.7 % to 4.0 % over the band, so
   at 8 Å the resolution is two to three times finer as a fraction of Ei.
 - **The flux peaks in the upper half of the band.** It is highest at 1.43 meV, 9.3 × 10⁵ n/s,
   and falls slowly to 3.9 × 10⁵ n/s at 1.09 meV, and quickly at the high-Ei end: 6.6 × 10⁵ n/s
@@ -151,8 +152,8 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long import main; main()"
 ```
 
-At its defaults, `main` runs both parts, 1e9 rays from the masked source with seed 1, as for the
-figures here. It prints the table and saves the three figures and the table to
+At its defaults, `main` runs the beam at `sample_pos`, 1e9 rays from the masked source with seed 1,
+if it is not there yet, then the part from it with seed 2, as for the figures here. It prints the table and saves the three figures and the table to
 `mcdgs_workspace/CSPEC/results/cspec_elastic_resolution_incoherent_long/`, or to the folder given as
 `out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again,
 without McStas; with `--simulate`, it runs `main`, McStas first:

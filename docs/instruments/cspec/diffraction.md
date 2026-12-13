@@ -38,10 +38,12 @@ As on [T-Rex](../trex/diffraction.md#two-runs-split-at-the-sample), `simulate` r
 parts, with `run_to_arm` and `run_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md):
 
-1. **From the source to `sample_pos`**, with 1e9 rays from the masked source. Its folder holds
-   `mc_monitor` and the beam at `sample_pos`.
-2. **From that beam through the crystal to the panels.** 316,461 neutrons reach them, on 110,572
-   pixels. It can run again, with another crystal or orientation, from the same beam.
+1. **From the source to `sample_pos`**: `cspec_beam_3A`, the beam every CSPEC diagnostic at 3 Å
+   shares, 5e9 rays from the masked source, as on
+   [Elastic resolution](elastic-resolution-incoherent-short.md#two-runs-split-at-the-sample). Its
+   folder holds `mc_monitor` and the beam at `sample_pos`.
+2. **From that beam through the crystal to the panels.** 1,593,012 neutrons reach them, on all
+   98,304 pixels. It can run again, with another crystal or orientation, from the same beam.
 
 The second part runs in the frame of `sample_pos`: the sample is the origin, z is along the
 beam, y is up and x to the left of the beam. `reduce_runs` and `analyze` read the two runs again
@@ -162,8 +164,8 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.cspec.diffraction import main; main()"
 ```
 
-At its defaults, `main` runs both parts, 1e9 rays from the masked source with seed 1, as for the
-figures here. It prints the sub-pulses and saves the figures to
+At its defaults, `main` runs the beam at `sample_pos` with seed 1 if it is not there yet, then the
+part from it with seed 2, as for the figures here. It prints the sub-pulses and saves the figures to
 `mcdgs_workspace/CSPEC/results/cspec_diffraction/`, or to the folder given as `out`. Running the
 module, as `pixi run docs-diagnostics` does, only reduces the runs again, without McStas; with `--simulate`, it runs `main`, McStas first:
 

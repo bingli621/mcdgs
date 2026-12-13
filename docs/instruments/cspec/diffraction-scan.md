@@ -35,11 +35,12 @@ horizontal. Each angle brings other reflections of it onto the Ewald spheres of 
 ## The scan
 
 `simulate` runs only the part from `sample_pos` to the panels, with `scan_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle
-starts from the beam file of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), the
-7,490,527 neutrons at `sample_pos` from 1e9 rays of the masked source: the beam before the
-sample does not depend on the crystal. The 31 angles take about a minute, and about 500 MB, in
-one file with one entry per angle.
+[`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle starts
+from the beam of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample),
+`cspec_beam_3A`, the 36,880,348 neutrons at `sample_pos` from 5e9 rays of the masked source: the
+beam before the sample does not depend on the crystal, and `simulate` runs it first only if it is
+not there yet. The 31 angles take about three and a half minutes, and about 2.2 GB, in one file with
+one entry per angle.
 
 ## The reduction
 
@@ -104,7 +105,8 @@ of T-Rex:
 
 The GIF and the figure need McStas, so they are not made with the site: `pixi run
 docs-diagnostics` makes them again, with the other files of the CSPEC pages. The scan starts
-from the beam file of [Diffraction (single-crystal)](diffraction.md), so run that first. Then:
+from the beam of [Diffraction (single-crystal)](diffraction.md), and runs it first if it is not
+there yet:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.cspec.diffraction_scan

@@ -90,7 +90,7 @@ when the instrument starts, in both parts of the run, so the path is absolute.
 masked source, in the two parts of
 [Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md#two-runs-split-at-the-sample):
 
-1. **From the source to `sample_pos`**, with 5e9 rays, in 19 minutes.
+1. **From the source to `sample_pos`**, with 5e9 rays, in 17 minutes.
 2. **From that beam through the powder to the panels**, in 17 seconds. Each neutron of the beam
    goes through the powder 4 times. The beam at `sample_pos` does not depend on the sample, so it
    is the one the diagnostics of CSPEC at 3 Å share, `cspec_beam_3A`: `simulate` makes it only if

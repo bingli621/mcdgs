@@ -1,6 +1,6 @@
 | tof run | Value |
 | ------- | ----- |
-| Source | ESS pulse of beam port W3 at 14 Hz |
+| Source | ESS pulse of beam port W3, at 14 Hz |
 | Band of the source | 2.074 to 3.926 Å |
 | `neutrons`, per pulse | 1,000,000 |
 | `n_pulses` | 2 |

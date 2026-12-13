@@ -34,9 +34,9 @@ of the [crystal](diffraction.md), and `mc_monitor` counts the whole beam.
 ## One run, from the beam of the crystal
 
 The beam before the sample does not depend on the sample, so `simulate` runs only the part from
-`sample_pos` to the panels, from the beam file of [Diffraction (single-crystal)](diffraction.md):
-its 7,490,527 neutrons, in 9 seconds on 18 cores. The sub-pulses are those of the run of the
-crystal to the sample.
+`sample_pos` to the panels, from the beam of [Diffraction (single-crystal)](diffraction.md),
+`cspec_beam_3A`: its 36,880,348 neutrons, in 18 seconds on 18 cores. The sub-pulses are those of the
+run of the crystal to the sample.
 
 ## The reduction
 
@@ -212,15 +212,16 @@ the powder scatters.
 
 ## Making the figures
 
-The figures need McStas, so they are not made with the site. The run starts from the beam file
-of [Diffraction (single-crystal)](diffraction.md#making-the-figures), which must be there. To run
-McStas and make them, run:
+The figures need McStas, so they are not made with the site. The run starts from the beam of
+[Diffraction (single-crystal)](diffraction.md#making-the-figures), and runs it first if it is not
+there yet. To run McStas and make them, run:
 
 ```bash
 pixi run python -c "from mcdgs.diagnostics.cspec.powder_diffraction import main; main()"
 ```
 
-At its defaults, `main` runs from the beam of the crystal with seed 2, as for the figures here.
+At its defaults, `main` runs from the beam of the crystal with seed 2, as for the figures here,
+after the beam itself with seed 1 if it is not there yet.
 It prints the sub-pulses and saves the figures to
 `mcdgs_workspace/CSPEC/results/cspec_powder_diffraction/`, or to the folder given as `out`. Running
 the module, as `pixi run docs-diagnostics` does, only reduces the run again, without McStas; with `--simulate`, it runs `main`, McStas first:
