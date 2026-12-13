@@ -5,7 +5,8 @@ write into. It offers:
 
 - ``run``: one run, source -> detector;
 - ``scan``: one run per value of an instrument parameter, source -> detector, in parallel;
-- ``run_to_arm``: source -> an :class:`.Arm` once, the beam dumped into an MCPL beam file;
+- ``run_to_arm``: source -> an :class:`.Arm` once, the beam dumped into an MCPL beam file, or
+  with ``reuse`` the beam of an earlier run that simulated the same beam;
 - ``run_from_arm``: one run from that beam file, the arm -> detector;
 - ``scan_from_arm``: one run per value from that beam file, in parallel.
 
@@ -24,6 +25,7 @@ settings with ``_set_mcstasscript_settings``.
 
 import shlex
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -35,15 +37,49 @@ from numpy.typing import ArrayLike
 from mcdgs.core import Instrument
 from mcdgs.core.components import Arm
 from mcdgs.mcstas.builder import build_mcstas, model_name
+from mcdgs.mcstas.instr_file import instr_digest
 from mcdgs.mcstas.mcrun import (
     check_scan,
     instrument_parameters,
     mcrun_command,
+    mcstas_version,
     random_seed,
     run_mcrun,
 )
 from mcdgs.mcstas.runs import BEAM_FILE, Run, RunType, recorded_instr_params
 from mcdgs.mcstas.workspace import Workspace
+
+
+def write_instr(inst: McStas_instr) -> str:
+    """Write the ``.instr`` file of a McStasScript instrument, and return its digest.
+
+    Parameters
+    ----------
+    inst:
+        The instrument, as :func:`.build_mcstas` builds it, cut for a split run or not.
+
+    Returns
+    -------
+    :
+        The :func:`.instr_digest` of the file written, ``<input_path>/<name>.instr``, with the
+        McStas version mcrun runs.
+    """
+    inst.write_full_instrument()  # the .instr, in the build folder
+    text = (Path(inst.input_path) / f"{inst.name}.instr").read_text()
+    return instr_digest(text, mcstas_version())
+
+
+def _cut_to(inst: McStas_instr, arm: str, ncount: float) -> None:
+    """Cut a McStasScript instrument at ``arm``, to dump the beam there into ``beam.mcpl``."""
+    inst.run_to(
+        arm,
+        run_name="beam",
+        comment=f"{ncount:g} neutrons",
+        filename='"beam.mcpl"',
+        # the ray count is stored in the file and the weights scaled by it; McStas 3.9 would
+        # default to the raw weights of mode 2, which are deprecated
+        weight_mode=1,
+    )
 
 
 class Simulation:
@@ -298,7 +334,7 @@ class Simulation:
         RuntimeError
             If mcrun fails, or a scan misses a value.
         """
-        inst.write_full_instrument()  # the .instr, in the build folder
+        run = replace(run, instr_digest=write_instr(inst))
         parameters = instrument_parameters(inst)
         scan_split: int | str | None = None
         if run.variable is not None and run.values is not None:
@@ -523,6 +559,7 @@ class Simulation:
         ncount: float = 1e8,
         seed: int | None = None,
         mpi: int | str | None = "auto",
+        reuse: bool = False,
         **instr_params: float,
     ) -> Run:
         """Simulate source -> ``arm`` and dump the beam to an MCPL file.
@@ -531,7 +568,8 @@ class Simulation:
         holds a ``mccode.h5`` with the incident monitor.
 
         The beam file only fits instruments with the same components up to ``arm``, and the same
-        instrument parameters they use. Make a new one after changing any of them.
+        instrument parameters they use. With ``reuse``, a run already in ``folder_name`` is kept
+        if it simulated the same beam (:meth:`same_beam`), and McStas does not run.
 
         Parameters
         ----------
@@ -546,6 +584,9 @@ class Simulation:
             Random seed. If ``None``, McStas picks one.
         mpi:
             Number of MPI processes, or ``"auto"``.
+        reuse:
+            True keeps the run in ``folder_name`` if it simulated the same beam, which needs a
+            ``folder_name`` and a ``seed``. False always runs, and replaces that run.
         **instr_params:
             Instrument parameters by McStas name.
 
@@ -560,24 +601,84 @@ class Simulation:
         TypeError
             If ``arm`` is not an :class:`.Arm`, before anything runs.
         ValueError
-            If ``arm`` is not an arm of the instrument, before anything runs.
+            If ``arm`` is not an arm of the instrument, or ``reuse`` lacks a ``folder_name`` or
+            a ``seed``, before anything runs.
         """
         name = self._check_arm(arm)  # before anything
+        if reuse:
+            if folder_name is None or seed is None:
+                raise ValueError("reuse needs a folder_name and a seed, to find the same beam")
+            earlier = self.same_beam(arm, folder_name, ncount, seed, **instr_params)
+            if earlier is not None:
+                self.beam_run = earlier.name
+                return earlier
         run, inst = self._prepare(
             folder_name, RunType.RUN_TO_ARM, instr_params, ncount=ncount, seed=seed, arm=name
         )
-        inst.run_to(
-            name,
-            run_name="beam",
-            comment=f"{ncount:g} neutrons",
-            filename='"beam.mcpl"',
-            # the ray count is stored in the file and the weights scaled by it; McStas 3.9 would
-            # default to the raw weights of mode 2, which are deprecated
-            weight_mode=1,
-        )
+        _cut_to(inst, name, ncount)
         run = self._run_mcrun(run, inst, mpi)
         self.beam_run = run.name
         return run
+
+    def same_beam(
+        self, arm: Arm, folder_name: str, ncount: float, seed: int, **instr_params: float
+    ) -> Run | None:
+        """Return the run to ``arm`` in ``folder_name`` if it simulated this beam, else ``None``.
+
+        It did if its record is that of a finished :meth:`run_to_arm` at ``arm``, with
+        ``ncount``, ``seed`` and these instrument parameters, its beam file is there, and its
+        ``instr_digest`` is that of the instrument cut at ``arm`` now: the same components up
+        to ``arm``, with the same McStas. Nothing runs, and the run folder is left as it is; the
+        ``.instr`` is written into the build folder, to compare it.
+
+        Parameters
+        ----------
+        arm:
+            The arm of the instrument the beam is cut at.
+        folder_name:
+            The run folder to look in.
+        ncount, seed:
+            The number of neutrons and the random seed of the beam.
+        **instr_params:
+            Instrument parameters by McStas name, as :meth:`run_to_arm` takes them.
+
+        Returns
+        -------
+        :
+            The run, or ``None`` if there is none or it simulated another beam.
+
+        Raises
+        ------
+        TypeError
+            If ``arm`` is not an :class:`.Arm`.
+        ValueError
+            If ``arm`` is not an arm of the instrument.
+        """
+        name = self._check_arm(arm)
+        try:
+            run = Run.load(self.workspace.run_folder(folder_name))
+        except FileNotFoundError:
+            return None
+        same_record = (
+            run.run_type is RunType.RUN_TO_ARM
+            and run.finished is not None
+            and run.arm == name
+            and run.ncount == ncount
+            and run.seed == seed
+            and run.instr_params
+            == recorded_instr_params(self.instrument.instr_params, instr_params)
+            and run.instr_digest is not None
+            and run.beam_file is not None
+            and run.beam_file.is_file()
+        )
+        if not same_record:
+            return None
+        inst = build_mcstas(
+            self.instrument, input_path=self.workspace.build_folder(self.instrument.name)
+        )
+        inst.set_parameters(**instr_params)
+        _cut_to(inst, name, ncount)
+        return run if write_instr(inst) == run.instr_digest else None
 
     def run_from_arm(
         self,

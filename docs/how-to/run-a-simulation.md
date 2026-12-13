@@ -176,10 +176,33 @@ monitor_file(scan)  # the mccode.h5 of "to_sample"
 ```
 
 - Make a new beam file after changing a component up to the arm, or an instrument parameter they
-  use.
+  use: `reuse=True`, below, does it by itself.
 - Removing a run to the arm leaves the runs from it without their monitor.
 - Part 2 runs in the frame of the arm, so anything after it must be placed `relative` to it, not in
   the lab frame.
 
 T-Rex places its `beamstop` and `banana_detector` `relative` to `sample_pos`. Its
 `beamstop_monitor` comes before `sample_pos`, so it is counted in part 1, not part 2.
+
+### Reuse a beam
+
+With `reuse=True`, `run_to_arm` keeps the run already in its folder if it simulated the same beam,
+and McStas does not run. `same_beam` decides, from the record of the run and the instrument now:
+
+- the record is that of a finished run to the same arm, with the same `ncount`, `seed` and
+  instrument parameters, and its beam file is there;
+- its `instr_digest` is that of the instrument cut at the arm now: the `.instr` file past its
+  header, which holds the time it was written, with the McStas version. Any change to a component
+  up to the arm, or another McStas, gives another digest.
+
+Otherwise it runs, and replaces the folder. It needs a `folder_name` and a `seed`, to find the beam
+again:
+
+```python
+to_sample = simulation.run_to_arm(trex.sample_pos, "to_sample", ncount=1e8, seed=1, reuse=True)
+```
+
+The diagnostics with a sample share their beams this way: each instrument's `sample_runs` names
+one beam per set of control parameters, such as `trex_beam_2A_ff_bender_out`, and every
+diagnostic at those parameters starts from it, so McStas makes it once (see
+[the reference](../reference/diagnostics.md)).

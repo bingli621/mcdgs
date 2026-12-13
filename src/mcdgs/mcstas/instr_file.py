@@ -14,9 +14,13 @@ mcdgs in ``%Link``.
 
 Every ``.instr`` file is written this way, by :func:`.build_mcstas`: McStasScript calls
 ``write_full_instrument`` itself before a run it starts.
+
+:func:`instr_digest` sums up what a file makes McStas simulate: the file past its header, which
+holds the time it was written, with the McStas version that runs it.
 """
 
 import datetime
+import hashlib
 from collections.abc import Iterable, Mapping
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -154,6 +158,44 @@ def replace_header(text: str, header: str) -> str:
             f"{start.strip()} ... {end.strip()}: has McStasScript changed how it writes it?"
         )
     return header + text[stop + len(end) :]
+
+
+def instr_digest(text: str, mcstas_version: str) -> str:
+    r"""Return a digest of what an ``.instr`` file makes McStas simulate.
+
+    The header comment, which holds the time the file was written, is left out, so the same
+    instrument written twice has the same digest.
+
+    Parameters
+    ----------
+    text:
+        The ``.instr`` file, with a header comment as McStasScript or :func:`instr_header`
+        writes it.
+    mcstas_version:
+        The version of McStas that runs it, such as ``"3.11.2"``: its components are part of
+        what it simulates.
+
+    Returns
+    -------
+    :
+        The SHA-256 of the version and the file past its header, in hexadecimal.
+
+    Raises
+    ------
+    ValueError
+        If the file does not open with a header comment, as :func:`replace_header`.
+
+    Examples
+    --------
+    >>> text = f"/{BORDER}\n* Date: today\n{BORDER}/\nDEFINE INSTRUMENT a()\n"
+    >>> later = text.replace("today", "tomorrow")
+    >>> instr_digest(text, "3.11.2") == instr_digest(later, "3.11.2")
+    True
+    >>> instr_digest(text, "3.11.2") == instr_digest(text, "3.12.0")
+    False
+    """
+    body = replace_header(text, "")
+    return hashlib.sha256(f"McStas {mcstas_version}\n{body}".encode()).hexdigest()
 
 
 class McdgsInstr(instr.McStas_instr):

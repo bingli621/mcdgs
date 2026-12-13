@@ -7,6 +7,7 @@
 - :func:`run_mcrun` runs it, and keeps mcrun's output in ``mcrun.log`` in the run folder.
 - :func:`check_scan` checks that a scan file has an entry for every value.
 - :func:`random_seed` picks a seed, to record it.
+- :func:`mcstas_version` gives the version of McStas that mcrun runs.
 
 A scan writes one McStas NeXus file with an entry per value, ``entry1``, ``entry2``, ...: mcrun
 runs each value in a folder of its own, then merges them and removes the folders. Value ``n``
@@ -15,6 +16,7 @@ takes the seed ``seed + n * 1024``.
 Nothing here knows an :class:`.Instrument`, a :class:`.Simulation` or a :class:`.Run`.
 """
 
+import functools
 import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
@@ -56,6 +58,29 @@ def instrument_parameters(inst: McStas_instr) -> dict[str, object]:
             raise ValueError(f"{inst.name}: the instrument parameter {parameter.name} has no value")
         values[parameter.name] = parameter.value
     return values
+
+
+@functools.cache
+def mcstas_version() -> str:
+    """Return the version of McStas that mcrun runs, as ``mcrun --version`` prints it.
+
+    Returns
+    -------
+    :
+        The version, such as ``"3.11.2"``.
+
+    Raises
+    ------
+    RuntimeError
+        If mcrun is not found, or fails.
+    """
+    mcrun = shutil.which("mcrun")
+    if mcrun is None:
+        raise RuntimeError("mcrun not found: run in the pixi environment with McStas")
+    result = subprocess.run([mcrun, "--version"], capture_output=True, text=True, check=False)
+    if result.returncode != 0 or not result.stdout.strip():
+        raise RuntimeError(f"mcrun --version failed: {result.stderr.strip()}")
+    return result.stdout.strip().splitlines()[-1].strip()
 
 
 def random_seed() -> int:

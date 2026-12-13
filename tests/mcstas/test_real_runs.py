@@ -158,6 +158,40 @@ def test_a_split_run_gives_the_intensity_and_geometry_of_a_direct_run(sim):
     assert scan.beam_run == to_sample.name
 
 
+def test_a_beam_is_reused_only_when_it_is_the_same_beam(sim, tmp_path):
+    arm = sim.instrument.sample_pos
+    beam = sim.run_to_arm(arm, "beam", ncount=1e4, seed=1, mpi=None, reuse=True)
+    assert beam.instr_digest is not None and Run.load(beam.folder) == beam
+    written = beam.beam_file.stat().st_mtime_ns
+
+    again = sim.run_to_arm(arm, "beam", ncount=1e4, seed=1, mpi=None, reuse=True)
+    assert again == beam and sim.beam_run == "beam"  # McStas did not run
+    assert beam.beam_file.stat().st_mtime_ns == written
+
+    other_seed = sim.run_to_arm(arm, "beam", ncount=1e4, seed=2, mpi=None, reuse=True)
+    assert other_seed.seed == 2 and other_seed.started > beam.started  # it ran, in its place
+    assert other_seed.instr_digest == beam.instr_digest  # the same instrument
+
+    # another source: another instrument up to the arm, so another beam, even of the same name
+    changed = _Small()
+    changed.source = replace(changed.source, Lmin=3)
+    changed_sim = Simulation(changed, Workspace(tmp_path))
+    assert changed_sim.same_beam(changed.sample_pos, "beam", 1e4, 2) is None
+    rerun = changed_sim.run_to_arm(
+        changed.sample_pos, "beam", ncount=1e4, seed=2, mpi=None, reuse=True
+    )
+    assert rerun.instr_digest != beam.instr_digest
+    assert changed_sim.same_beam(changed.sample_pos, "beam", 1e4, 2) == rerun
+
+    # nor is it the same beam with another number of neutrons or other parameters
+    assert changed_sim.same_beam(changed.sample_pos, "beam", 2e4, 2) is None
+    assert changed_sim.same_beam(changed.sample_pos, "beam", 1e4, 2, width=0.05) is None
+    rerun.beam_file.unlink()
+    assert (
+        changed_sim.same_beam(changed.sample_pos, "beam", 1e4, 2) is None
+    )  # without its beam file
+
+
 def _detected(instrument, tmp_path, seed=1, ncount=1e5):
     """The intensity on the detector of a run of ``instrument``."""
     run = Simulation(instrument, Workspace(tmp_path)).scan("width", [0.1], ncount=ncount, seed=seed)

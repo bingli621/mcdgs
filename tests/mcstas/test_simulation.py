@@ -65,6 +65,15 @@ def test_a_run_from_an_arm_without_a_run_to_the_arm_raises_before_anything(tmp_p
     assert not any(tmp_path.iterdir())  # no run folder
 
 
+@pytest.mark.parametrize("given", [{"seed": 1}, {"folder_name": "beam"}])
+def test_reusing_a_beam_needs_its_folder_and_seed_before_anything(tmp_path, given):
+    trex = TRex()
+    sim = Simulation(trex, Workspace(tmp_path))
+    with pytest.raises(ValueError, match="reuse needs a folder_name and a seed"):
+        sim.run_to_arm(trex.sample_pos, reuse=True, **given)
+    assert not any(tmp_path.iterdir())  # no run folder
+
+
 def test_a_run_from_an_arm_starts_at_the_arm_its_beam_was_cut_at(tmp_path, finished_run):
     finished_run(tmp_path / "TRex" / "runs" / "beam", 1, RunType.RUN_TO_ARM, arm="arm_mc")
     trex = TRex()
