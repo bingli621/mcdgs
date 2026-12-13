@@ -1,6 +1,6 @@
 | tof run | Value |
 | ------- | ----- |
-| Source | ESS pulse of beam port W7 at 14 Hz |
+| Source | ESS pulse of beam port W7, at 14 Hz |
 | Band of the source | 1.095 to 2.905 Å |
 | `neutrons`, per pulse | 1,000,000 |
 | `n_pulses` | 2 |

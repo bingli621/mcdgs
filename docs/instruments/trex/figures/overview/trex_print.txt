@@ -2,11 +2,11 @@ TRex 'TRex'
 
 Params:
 param      value      unit    comment
----------  ---------  ------  -----------------------------------------------------------
+---------  ---------  ------  ---------------------------------------------------------------------
 t0_offset  0.0017     s       time added to choppers shifting to middle of the long pulse
 lambda0    2          Å       central wavelength
 rrm        18                 repetition rate multiplication factor
-mode       FF                 FF = high flux, RR = high resolution
+mode       FF                 slits of PS then MC: F = wide, high flux, R = narrow, high resolution
 omega      0          deg     goniometer rotation about +Y
 bender_in  False              True = bender in, False = bender out
 b_rot      -0.397881  deg     rotation of the cold neutron bender
