@@ -6,7 +6,9 @@ This is the McStas instrument file the model generates, at the default
 [`mcdgs.diagnostics.cspec.overview`](../../reference/diagnostics.md) writes it to
 `mcdgs_workspace/CSPEC/builds/CSPEC/` and copies it here; `pixi run docs-diagnostics` runs it. The
 tests check that this copy matches the current code.
-[Download it](figures/overview/CSPEC.instr), or expand it here:
+Download it, or expand it below:
+
+[Download CSPEC.instr](figures/overview/CSPEC.instr){ .md-button download="CSPEC.instr" }
 
 ??? abstract "CSPEC.instr"
 
