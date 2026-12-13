@@ -250,7 +250,7 @@ The gain is largest where the choppers pass least. At their defaults, at 1e8 ray
 | ---------- | ---------- | ------------------------ | ---------------------------------- |
 | [T-Rex](../instruments/trex/masked-source.md) | 0.0069 | 12 | about 140 |
 | [CSPEC](../instruments/cspec/masked-source.md) | 0.019 | 7 | about 44 |
-| [LET](../instruments/let/masked-source.md) | 0.0106 | 6 | about 3 to 6.5 |
+| [LET](../instruments/let/masked-source.md) | 0.0106 | 6 | about 3 to 7 |
 
 On LET the gain is smaller still: two thirds of the rays are lost in the guides before the first
 disk, with either source, and each masked ray draws several energies.

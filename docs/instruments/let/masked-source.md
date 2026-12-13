@@ -76,10 +76,10 @@ bins.
   more, and every sub-pulse agrees within 1.2 %, 1.9 times the error or less.
 - **A sixth of the error.** From the same 1e8 rays, the plain source has an error of 1.07 % and
   the masked source 0.17 %. The plain source would need about 4e9 rays to do as well.
-- **Dearer per ray.** The masked run takes 41 s and the plain one 7 s, compiling included,
-  about 5 s each. Each masked ray draws six energies and goes all the way to the sample, where
+- **Dearer per ray.** The masked run takes 45 s and the plain one 9 s, compiling included,
+  about 6 s each. Each masked ray draws six energies and goes all the way to the sample, where
   most plain rays stop at the first disk. The figure of merit, one over the relative error
-  squared times the time, is 6.5 times higher with the masked source. With the time of compiling
+  squared times the time, is 7.4 times higher with the masked source. With the time of compiling
   left out, it is about 3 times. The gain is smaller than for T-Rex and CSPEC: two thirds of the
   rays are lost in the guides before the first disk, with either source.
 

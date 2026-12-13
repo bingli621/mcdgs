@@ -37,13 +37,13 @@ other reflections of it onto the Ewald spheres of the sub-pulses.
 ## The scan
 
 `simulate` runs only the part from `sample_pos` to the banana, with `scan_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle
-starts from the beam file of
-[Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), the 8,108,060
-neutrons at `sample_pos` from 1e9 rays of the masked source: the beam before the sample does not
-depend on the crystal. The 31 angles take about 20 seconds, and about 450 MB, in one file with
-one entry per angle. Each angle passes through `sample_monitor`, a histogram monitor after
-`sample_pos`, without which mcrun would not count it.
+[`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle starts
+from the beam of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample),
+`let_beam_3.7meV`, the 8,108,060 neutrons at `sample_pos` from 1e9 rays of the masked source: the
+beam before the sample does not depend on the crystal, and `simulate` runs it first only if it is
+not there yet. The 31 angles take about 20 seconds, and about 450 MB, in one file with one entry per
+angle. Each angle passes through `sample_monitor`, a histogram monitor after `sample_pos`, without
+which mcrun would not count it.
 
 ## The reduction
 
@@ -118,8 +118,8 @@ slice of Qy. LET reaches all seven rows of T-Rex, and one more:
 
 ## Making the figures
 
-The GIF and the figure need McStas, so they are not made with the site. The scan starts from the
-beam file and the run from the sample of [Diffraction (single-crystal)](diffraction.md), so run
+The GIF and the figure need McStas, so they are not made with the site. The scan takes its
+sub-pulses from the run from the sample of [Diffraction (single-crystal)](diffraction.md), so run
 that first. Then:
 
 ```bash
