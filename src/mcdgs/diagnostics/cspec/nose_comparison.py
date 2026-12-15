@@ -95,6 +95,7 @@ from mcdgs.diagnostics.elastic_resolution import (
     gaussian,
     lines_table,
     two_theta,
+    with_error,
 )
 from mcdgs.diagnostics.neutrons_on_sample import (
     full_width_at_half_maximum,
@@ -1253,7 +1254,7 @@ def plot_elastic_lines(
                 elinewidth=0.4,
                 capsize=0,
                 color=color,
-                label=f"{NOSES[nose][1]}: FWHM {fwhm:.3f} ± {error:.3f} meV",
+                label=f"{NOSES[nose][1]}: FWHM {with_error(fwhm, error)}",
             )
             if np.isfinite(fwhm):
                 e = np.linspace(-half, half, 400)

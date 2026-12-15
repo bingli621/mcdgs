@@ -290,6 +290,32 @@ def fit_elastic_lines(spectra: sc.DataArray, fit_fraction: float = FIT_FRACTION)
     return lines
 
 
+def with_error(value: float, error: float, unit: str = "meV", decimals: int = 3) -> str:
+    """Return a value and its error, with as many decimals as the first digit of the error needs.
+
+    At least ``decimals``; more when the error is smaller, so that a narrow line at a long
+    wavelength does not read as "± 0.000".
+
+    Parameters
+    ----------
+    value, error:
+        The value and its error, in ``unit``.
+    unit:
+        The unit written after them.
+    decimals:
+        The fewest decimals.
+
+    Examples
+    --------
+    >>> with_error(0.279, 0.004), with_error(0.00842, 0.00017), with_error(0.1013, 0.00097)
+    ('0.279 ± 0.004 meV', '0.0084 ± 0.0002 meV', '0.101 ± 0.001 meV')
+    """
+    if np.isfinite(error) and error > 0:
+        first = float(f"{error:.0e}")  # the error to its first digit: 0.00097 is 0.001
+        decimals = max(decimals, -int(np.floor(np.log10(first))))
+    return f"{value:.{decimals}f} ± {error:.{decimals}f} {unit}"
+
+
 def lines_table(lines: sc.Dataset) -> str:
     """Return the Gaussian of the elastic line of each sub-pulse as a Markdown table.
 
@@ -302,12 +328,12 @@ def lines_table(lines: sc.Dataset) -> str:
     -------
     :
         One row per sub-pulse: its λi and Ei, the center Ef, σ and FWHM of its Gaussian with
-        their errors, the FWHM as a fraction of Ei, the χ² of the fit per degree of freedom, and
+        their errors, as :func:`with_error`, the FWHM as a fraction of Ei, the χ² of the fit per degree of freedom, and
         the intensity of its spectrum. A line not fitted reads "not fitted" in place of its fit.
     """
 
-    def with_error(line: sc.DataArray, i: int, digits: int) -> str:
-        return f"{line.values[i]:.{digits}f} ± {np.sqrt(line.variances[i]):.{digits}f} meV"
+    def fitted(line: sc.DataArray, i: int) -> str:
+        return with_error(line.values[i], np.sqrt(line.variances[i]))
 
     rows = []
     energies = lines.coords["incident_energy"].to(unit="meV").values
@@ -318,9 +344,9 @@ def lines_table(lines: sc.Dataset) -> str:
             fit = ["not fitted"] * 5
         else:
             fit = [
-                with_error(lines["center"], i, 3),
-                with_error(lines["sigma"], i, 3),
-                with_error(lines["fwhm"], i, 3),
+                fitted(lines["center"], i),
+                fitted(lines["sigma"], i),
+                fitted(lines["fwhm"], i),
                 f"{100 * fwhm / ei:.2f} %",
                 f"{lines['reduced_chi2'].values[i]:.1f}",
             ]
