@@ -20,6 +20,12 @@ guide. With the slit and the 10 mm powder, the Bragg lines are about 2 times str
 same position and width. On vanadium, the elastic line is 1.6 to 2.0 times stronger, and 4 to 11 %
 wider: the nose trades a little energy resolution for intensity.
 
+At [longer wavelengths](#longer-wavelengths), 5, 8 and 10 Å, the nose gains less, but no longer
+widens the elastic line. Through the slit, the central 1 × 1 cm gains about 1.5 times. The
+elastic line of vanadium is 1.5 times stronger at 5 Å, 1.3 times at 8 Å and 1.25 times at 10 Å.
+It is 1 to 8 % wider at 5 Å, and as wide as with the unfocused guide at 8 and 10 Å, within the
+errors.
+
 ## The focusing nose
 
 Both ends start at `arm_guide_exchanger`, 31 mm after the exit of W03-09-02, at 158.86 m along the
@@ -110,7 +116,10 @@ compares the unfocused guide and the focusing nose:
   powder of the same size: its intensity in |Q| for each sub-pulse;
 - a vanadium cylinder of the same size in its place, with the slit: the elastic line of each
   sub-pulse, at E = 0, whose width is the
-  [energy resolution](elastic-resolution-incoherent-short.md).
+  [energy resolution](elastic-resolution-incoherent-short.md);
+- at `lambda0` = 5, 8 and 10 Å as well, the beam at the sample position, without and with the
+  slit, and the elastic line, to see whether the nose still gains at long wavelengths without
+  widening the line.
 
 ## The setup of the comparison
 
@@ -348,12 +357,159 @@ The fits of each sub-pulse, as `lines_table` lists them:
 
     --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_lines_focused.txt"
 
+## Longer wavelengths
+
+Everything above is at `lambda0` = 3 Å, the default. `simulate(lambda0=...)` runs the same cut
+and the same six runs at 5, 8 and 10 Å, `LONG_LAMBDA0S`: the choppers are phased to each, at
+their default frequencies, and the source simulates its band. Each takes about 4.8 minutes, the
+cut at `arm_guide_exchanger` from 1e9 rays included. Their folders and figures carry the
+wavelength in their names, such as `cspec_nose_comparison_8A`. `analyze_wavelengths` draws, at
+each, the beam at the sample position without and with the slit, and the elastic lines of the
+vanadium, then compares the gains at all four wavelengths.
+
+The elastic line narrows as Ei falls, from about 0.06 meV at 5 Å to 0.008 meV at 10 Å, so
+`ELASTIC_BINNING` bins each wavelength more finely in E, and fits its Gaussian only near E = 0,
+as on [Elastic resolution (long wavelength)](elastic-resolution-incoherent-long.md):
+
+| `lambda0` | Bins in E | Fitted within | Sub-pulses |
+| --------- | --------- | ------------- | ---------- |
+| 3 Å | 0.05 meV | every bin | 14 |
+| 5 Å | 0.01 meV | ±1.2 meV | 14 |
+| 8 Å | 0.001 meV | ±0.5 meV | 14 |
+| 10 Å | 0.0005 meV | ±0.3 meV | 15 |
+
+### The gain at every wavelength
+
+![The gain of the nose on 1 × 1 cm with the slit, in the intensity of the elastic line, and the ratio of the widths of the elastic lines, of each sub-pulse at 3, 5, 8 and 10 Å](figures/nose-comparison/cspec_nose_comparison_wavelengths.png)
+
+`plot_wavelength_scan` draws, for each sub-pulse at its λi, a color for each `lambda0`: the gain
+on the central 1 × 1 cm with the slit, the gain in the intensity of the elastic line, and the
+FWHM of the line with the nose over that with the unfocused guide. Sub-pulse 0 of each, at the
+edge of the openings of the choppers, has few neutrons and the largest errors, and is left out
+of the ranges below, as is sub-pulse 14 at 10 Å from the widths.
+
+| `lambda0` | Gain on 1 × 1 cm, slit | Gain in the elastic line | FWHM, nose / unfocused |
+| --------- | ---------------------- | ------------------------ | ---------------------- |
+| 3 Å | 1.70 to 2.01 | 1.63 to 2.00 | 1.04 to 1.11 |
+| 5 Å | 1.52 to 1.62 | 1.46 to 1.56 | 1.01 to 1.08 |
+| 8 Å | 1.48 to 1.56 | 1.30 to 1.34 | 0.99 to 1.04 |
+| 10 Å | 1.46 to 1.62 | 1.19 to 1.27, then down to 0.88 | 0.96 to 1.03 |
+
+- **The flux gain falls from 3 to 5 Å, then holds**: about 1.5 on the central 1 × 1 cm, at 5, 8
+  and 10 Å alike.
+- **The elastic line gains less than the 1 × 1 cm** at long wavelengths: 1.3 at 8 Å, 1.25 at
+  10 Å. The vanadium, 10 mm across, takes the whole beam through the slit, not only its center,
+  and the whole beam gains little or nothing at long wavelengths (below).
+- **The line is no wider with the nose** at 8 and 10 Å, within the errors of the fits, about
+  2 %, and 1 to 8 % wider at 5 Å, against 4 to 11 % at 3 Å. The widening is largest where Ei is
+  highest.
+- At 10 Å, the gain in the elastic line falls in the last four sub-pulses, from 1.12 at
+  10.45 Å to 0.88 ± 0.07 at 10.78 Å, while the gain on 1 × 1 cm does not: the line of the
+  unfocused guide grows stronger there, that of the nose less. Why is not yet understood (FIXME).
+
+### The beam at the sample position
+
+![The beam at the sample position in x and y, of both ends, at 5 Å](figures/nose-comparison/cspec_nose_comparison_5A_xy.png)
+
+![The same at 8 Å](figures/nose-comparison/cspec_nose_comparison_8A_xy.png)
+
+![The same at 10 Å](figures/nose-comparison/cspec_nose_comparison_10A_xy.png)
+
+Without the slit, as at 3 Å, the nose puts the beam in a spot about 8 mm wide and 16 mm high.
+The beam of the unfocused guide is wider in x than at 3 Å, 26 to 30 mm against 19 mm, likely
+as its walls reflect neutrons of longer wavelength at larger angles:
+
+| Without the slit | Total | On 1 × 1 cm | FWHM in x | FWHM in y |
+| ---------------- | ----- | ----------- | --------- | --------- |
+| 5 Å, unfocused guide | 3.32e7 n/s | 2.75e6 n/s | 26.1 mm | 48.1 mm |
+| 5 Å, focusing nose | 3.46e7 n/s | 6.95e6 n/s | 7.7 mm | 16.1 mm |
+| 8 Å, unfocused guide | 8.22e6 n/s | 5.95e5 n/s | 28.9 mm | 48.1 mm |
+| 8 Å, focusing nose | 7.51e6 n/s | 1.34e6 n/s | 7.8 mm | 16.3 mm |
+| 10 Å, unfocused guide | 3.69e6 n/s | 2.51e5 n/s | 29.6 mm | 48.2 mm |
+| 10 Å, focusing nose | 3.19e6 n/s | 5.57e5 n/s | 7.8 mm | 16.4 mm |
+
+On the central 1 × 1 cm the nose gains 2.5 times at 5 Å and 2.2 times at 8 and 10 Å. It takes
+4 % more neutrons to the sample position than the unfocused guide at 5 Å, and 9 and 14 % fewer
+at 8 and 10 Å.
+
+![The beam at the sample position in x and y, of both ends, with the 10 × 10 mm slit, at 5 Å](figures/nose-comparison/cspec_nose_comparison_5A_xy_slit.png)
+
+![The same at 8 Å](figures/nose-comparison/cspec_nose_comparison_8A_xy_slit.png)
+
+![The same at 10 Å](figures/nose-comparison/cspec_nose_comparison_10A_xy_slit.png)
+
+| With the slit | Total | On 1 × 1 cm | FWHM in x | FWHM in y |
+| ------------- | ----- | ----------- | --------- | --------- |
+| 5 Å, unfocused guide | 3.24e6 n/s | 1.24e6 n/s | 15.4 mm | 10.3 mm |
+| 5 Å, focusing nose | 3.83e6 n/s | 1.94e6 n/s | 6.4 mm | 12.8 mm |
+| 8 Å, unfocused guide | 8.10e5 n/s | 2.39e5 n/s | 25.0 mm | 10.6 mm |
+| 8 Å, focusing nose | 8.10e5 n/s | 3.58e5 n/s | 6.5 mm | 13.4 mm |
+| 10 Å, unfocused guide | 3.62e5 n/s | 9.87e4 n/s | 26.4 mm | 10.6 mm |
+| 10 Å, focusing nose | 3.41e5 n/s | 1.47e5 n/s | 6.5 mm | 13.4 mm |
+
+Through the slit, the nose still narrows the beam in x to about 6.5 mm, but makes it a little
+higher in y than the unfocused guide. At 8 and 10 Å it takes as many neutrons, or fewer, to the
+sample position: it only gathers them toward the center, so the 1 × 1 cm gains 1.5 times.
+
+### The elastic line
+
+![The elastic line of each of the 14 sub-pulses at 5 Å from vanadium, of both ends, with their Gaussian fits](figures/nose-comparison/cspec_nose_comparison_5A_vanadium.png)
+
+![The FWHM of the elastic line of both ends against Ei at 5 Å, as a fraction of Ei, and the gain of the nose in its intensity](figures/nose-comparison/cspec_nose_comparison_5A_resolution.png)
+
+![The elastic line of each of the 14 sub-pulses at 8 Å](figures/nose-comparison/cspec_nose_comparison_8A_vanadium.png)
+
+![The FWHM and the gain at 8 Å](figures/nose-comparison/cspec_nose_comparison_8A_resolution.png)
+
+![The elastic line of each of the 15 sub-pulses at 10 Å](figures/nose-comparison/cspec_nose_comparison_10A_vanadium.png)
+
+![The FWHM and the gain at 10 Å](figures/nose-comparison/cspec_nose_comparison_10A_resolution.png)
+
+As at 3 Å, `plot_elastic_lines` draws both ends on a panel for each sub-pulse, and
+`plot_resolution` the FWHM, the FWHM as a fraction of Ei, and the gain, against Ei. The line is
+centered at E = 0 with both ends. At the middle sub-pulse of each:
+
+| `lambda0` | Ei | FWHM, unfocused | FWHM, nose | Wider by | Gain |
+| --------- | -- | --------------- | ---------- | -------- | ---- |
+| 5 Å | 3.27 meV | 0.0620 ± 0.0008 meV | 0.0647 ± 0.0006 meV | 4 % | 1.51 |
+| 8 Å | 1.28 meV | 0.0153 ± 0.0002 meV | 0.0158 ± 0.0002 meV | 3 % | 1.33 |
+| 10 Å | 0.818 meV | 0.0084 ± 0.0002 meV | 0.0084 ± 0.0001 meV | 0 % | 1.25 |
+
+The FWHM is about 2 % of Ei at 5 Å, 1.2 % at 8 Å and 1.0 % at 10 Å, with either end.
+
+The fits of each sub-pulse, as `lines_table` lists them:
+
+??? note "5 Å, unfocused guide W03-10-01"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_5A_lines_unfocused.txt"
+
+??? note "5 Å, focusing nose"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_5A_lines_focused.txt"
+
+??? note "8 Å, unfocused guide W03-10-01"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_8A_lines_unfocused.txt"
+
+??? note "8 Å, focusing nose"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_8A_lines_focused.txt"
+
+??? note "10 Å, unfocused guide W03-10-01"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_10A_lines_unfocused.txt"
+
+??? note "10 Å, focusing nose"
+
+    --8<-- "docs/instruments/cspec/figures/nose-comparison/cspec_nose_comparison_10A_lines_focused.txt"
+
 ## Running it
 
-`main` runs `simulate`, the cut and all six runs, then `analyze`, which reduces them and draws
-the figures. `simulate_from_exchanger` runs the two ends again, without or with the slit, with
-the powder or the vanadium, from the beam at the guide exchanger, for a change after it. Run the module to reduce the runs
-again, without McStas:
+`main` runs `simulate` at 3 Å, the cut and all six runs, then at 5, 8 and 10 Å, then `analyze`,
+which reduces the runs at 3 Å and draws their figures, and `analyze_wavelengths`, which does the
+same for the longer wavelengths and compares them all. `simulate_from_exchanger` runs the two
+ends again, without or with the slit, with the powder or the vanadium, from the beam at the guide
+exchanger, for a change after it. Run the module to reduce the runs again, without McStas:
 
 ```
 pixi run python -m mcdgs.diagnostics.cspec.nose_comparison
