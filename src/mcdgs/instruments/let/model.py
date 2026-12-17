@@ -197,8 +197,7 @@ class LET(Instrument):
         with its axes; a new ``ei``, ``de`` or ``pha_offset`` creates ``monitor1`` to
         ``monitor6`` again with their limits; a new ``res`` gives the resolution choppers their
         slits, and a masked source its chopper train with them; a new ``snout`` gives the snout
-        its length. Each keeps its other values, so a masked source stays masked, also in an
-        instrument a parameters file made.
+        its length. Each keeps its other values, so a masked source stays masked.
 
         Parameters
         ----------

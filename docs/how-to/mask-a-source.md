@@ -41,13 +41,12 @@ run = Simulation(trex).run(ncount=1e7, seed=1)
 | `CSPEC` | `ESS_butterfly` | `Polygon_ESS_butterfly` | `lambda0`, `nu_mc`, `n` | `nu_mc` 0 |
 | `LET` | `Commodus_I3` | `Polygon_Commodus_I3` | `ei`, `de`, `res` | |
 
-Nothing else changes: the source keeps every value of the plain one, its band and its focusing,
-and gains the description of the disks. It stays masked when `update_params` changes the
-parameters the train follows, and when the instrument is saved to a parameters file and loaded
-again. Parked choppers have no windows to mask with: T-Rex and CSPEC, whose choppers can be
-parked, refuse the masked source with them, with a `ValueError`, when the instrument is made,
-when `update_params` parks them and when a masked instrument loaded with them is built. Parked
-choppers take the plain source.
+Nothing else changes: the source keeps every value of the plain one, its band and its focusing, and
+gains the description of the disks. It stays masked when `update_params` changes the parameters the
+train follows. Parked choppers have no windows to mask with: T-Rex and CSPEC, whose choppers can be
+parked, refuse the masked source with them, with a `ValueError`, when the instrument is made, when
+`update_params` parks them, and when an instrument whose source was replaced by a masked one is
+built with them. Parked choppers take the plain source.
 
 ## Mask the source of another instrument
 

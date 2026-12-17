@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from mcdgs.core import INSTRUMENTS, Instrument
+from mcdgs.core import Instrument
 from mcdgs.core.components import Arm
 from mcdgs.diagnostics.masked_source import run_source
 
@@ -24,8 +24,5 @@ def test_run_source_needs_a_time_and_wavelength_monitor():
             self.source = Arm()
             self.sample_monitor = Arm()
 
-    try:
-        with pytest.raises(TypeError, match="sample_monitor is a Arm, not a Monitor_nD"):
-            run_source(NoMonitor(), "never_run", ncount=1, seed=1)
-    finally:
-        del INSTRUMENTS["NoMonitor"]
+    with pytest.raises(TypeError, match="sample_monitor is a Arm, not a Monitor_nD"):
+        run_source(NoMonitor(), "never_run", ncount=1, seed=1)

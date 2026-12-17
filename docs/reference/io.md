@@ -1,7 +1,7 @@
 # Parameters files
 
-Saving an instrument to a YAML file and loading it back. A file names its instrument class, and
-need only hold what differs from the instrument the code makes.
+Saving an instrument to a YAML file: a record of its parameters and components, for reading only.
+An instrument is made in Python, from its class and its parameters, never from a file.
 
 ::: mcdgs.io.yaml_io
 

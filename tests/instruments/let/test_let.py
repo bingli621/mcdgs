@@ -31,7 +31,6 @@ from mcdgs.instruments.let.choppers import (
 )
 from mcdgs.instruments.let.samples import vanadium_tube
 from mcdgs.instruments.let.sources import PATH_SPREAD_FRACTION, masked_source
-from mcdgs.io import from_dict, to_dict
 from mcdgs.tof import build_tof, get_choppers
 
 # the components of LET_vanad.instr, in its order, by their names here, with where each is
@@ -478,13 +477,6 @@ def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked)
     let.update_params(**values)
     assert isinstance(let.source, Polygon_Commodus_I3) == masked
     assert let.source == LET(params=let.params, source_masked=masked).source
-
-
-def test_a_masked_source_stays_masked_in_an_instrument_a_parameters_file_made():
-    let = from_dict(to_dict(LET(source_masked=True)))
-    assert let.source == LET(source_masked=True).source
-    let.update_params(res="HR")
-    assert let.source == LET(params=let.params, source_masked=True).source
 
 
 @pytest.mark.parametrize(

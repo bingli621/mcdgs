@@ -35,7 +35,7 @@ print(trex)  # every parameter and component, with its position in the lab frame
 | [Simulation with tof](how-to/simulate-the-choppers-with-tof.md) | The source, the choppers and every monitor, with the choppers timed as in McStas: tof's own pulse of the ESS moderator, and that of an ISIS moderator from its McStas table. |
 | [Chopper acceptance](instruments/trex/choppers.md#acceptance-diagram) | The acceptance diagram of the choppers, exact and without neutrons, with scippneutron. |
 | Reading the output | Monitors and detector pixels from McStas NeXus files; the neutrons at each tof detector; the time and wavelength map of a monitor from both, on the same bins, to compare them. |
-| [Parameters files](reference/io.md) | Save an instrument to a YAML file and load it back. A file need only hold what differs from the instrument the code makes. |
+| [Parameters files](reference/io.md) | Save an instrument to a YAML file: a record of its parameters and components, for reading only. |
 | [Reduction](reference/reduction.md) | The incident energy of each sub-pulse from two monitors, and the energy and momentum transfer of each neutron, per incident neutron and per steradian: the [diffraction](instruments/trex/diffraction.md) of a crystal, and S(Q, E) normalized by the coverage of each bin of (\|Q\|, E), for [vanadium](instruments/trex/elastic-resolution-incoherent-short.md#sq-e). |
 
 ## Where to go next

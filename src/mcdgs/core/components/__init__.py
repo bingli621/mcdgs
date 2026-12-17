@@ -5,9 +5,6 @@ parameters through ``mcstas_parameters`` (its fields plus anything it computes).
 
 A value that follows from a component's own values is a property computed when used. A value that
 depends on other components, such as the positions, is left to the instrument.
-
-``COMPONENTS`` maps every component class's name, which is also its McStas component, to the
-class. A parameters file names a component's class by it.
 """
 
 from .base import Component
@@ -32,7 +29,6 @@ from .source import Commodus_I3, ESS_butterfly
 from .sqw import Isotropic_Sqw
 
 __all__ = [
-    "COMPONENTS",
     "Arm",
     "Beamstop",
     "Commodus_I3",
@@ -55,7 +51,3 @@ __all__ = [
     "Slit",
     "SpinWave_BCO",
 ]
-
-COMPONENTS: dict[str, type[Component]] = {  # every class exported here but the base
-    name: globals()[name] for name in __all__ if name not in ("COMPONENTS", "Component")
-}

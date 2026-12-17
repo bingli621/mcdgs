@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from mcdgs.core import INSTRUMENTS, InstrParam, Instrument, param
+from mcdgs.core import InstrParam, Instrument, param
 from mcdgs.core.components import Arm, Guide_gravity, NXdisk_chopper, Progress_bar
 
 
@@ -26,10 +26,6 @@ class Toy(Instrument):
     @property
     def instr_params(self) -> list[InstrParam]:
         return [InstrParam("omega", self.params.omega, "deg", "sample rotation")]
-
-
-def test_a_subclass_is_registered_by_its_class_name():
-    assert INSTRUMENTS["Toy"] is Toy
 
 
 def test_the_params_default_to_those_of_the_params_class():
@@ -99,7 +95,6 @@ def test_an_instrument_has_no_instr_params_unless_it_implements_them():
 
     assert Bare().instr_params == []
     assert Bare().numeric_instr_params() == {}
-    del INSTRUMENTS["Bare"]
 
 
 def test_equality_compares_name_params_and_components():
@@ -153,4 +148,3 @@ def test_numeric_instr_params_leave_out_strings():
 
     params = ToyParams(omega=5)
     assert Named(params=params).numeric_instr_params() == {"omega": 5}
-    del INSTRUMENTS["Named"]

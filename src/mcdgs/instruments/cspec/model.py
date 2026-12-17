@@ -196,8 +196,7 @@ class CSPEC(Instrument):
 
         A new ``lambda0`` also gives the source the band of :func:`.sources.wavelength_band`, and
         creates the time and wavelength monitors again with it, all but the source monitor. The
-        source keeps everything else, so a masked source stays masked, also in an instrument a
-        parameters file made.
+        source keeps everything else, so a masked source stays masked.
 
         Parameters
         ----------
@@ -279,8 +278,8 @@ class CSPEC(Instrument):
         ------
         ValueError
             If ``lambda0`` is ``None`` while ``nu_mc`` is not 0: turning choppers have no
-            wavelength to be phased to; or if ``nu_mc`` is 0 with the masked source, as an
-            instrument read from a file can have.
+            wavelength to be phased to; or if ``nu_mc`` is 0 with the masked source, as when
+            the source of a parked instrument is replaced by a masked one.
         """
         if self.params.nu_mc == 0 and isinstance(self.source, Polygon_ESS_butterfly):
             raise ValueError(MASKED_PARKED)

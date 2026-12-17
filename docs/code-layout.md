@@ -13,7 +13,7 @@ Dependencies point inwards, so an instrument never depends on how it is simulate
 | `instruments`, `samples` | The instruments, T-Rex, CSPEC and LET, and ready-made samples, built on `core`. |
 | `mcstas` | An adapter that works with any instrument: builds it with McStasScript, runs it with `mcrun`, reads the output. |
 | `tof` | An adapter that works with any instrument: builds its chopper cascade as a tof model, gives its disks as scippneutron disk choppers, draws its chopper acceptance and time-distance diagrams, and counts the neutrons of a run on the bins of a McStas monitor. |
-| `io` | An adapter that saves any instrument to a YAML parameters file and loads it back. It imports `instruments` only to know every instrument class a file may name. |
+| `io` | An adapter that saves any instrument to a YAML parameters file, a record for reading only. |
 | `reduction` | Data reduction with the kernels of scippneutron: the incident energy of a straight flight, the patches of a time and wavelength map, the energy and momentum transfer of each neutron, the sub-pulse it belongs to, the coverage of each bin of (|Q|, E) that normalizes S(Q, E), the solid angle of the pixels and bin edges. It imports nothing else from `mcdgs`. |
 | `diagnostics` | Setups that study one part of an instrument, such as T-Rex up to guide 4, and what reads their McStas and tof results. One module per setup, in a package per instrument, such as `trex.source`, built on all the other packages; nothing else imports it. The modules share `compare`, which puts two time and wavelength maps of a monitor side by side and draws them, `drawing`, which describes and draws any instrument, `phase_space`, which reads the rays of a point in a window of position and divergence, and `cli`, their command line and the files they write. The diagnostics with a sample also share the `sample_runs` of their instrument, such as `trex.sample_runs`, which reduces the two parts of a run split at the sample, and `elastic_resolution`, `diffraction`, `diffraction_scan`, `powder_diffraction` and `powder_magnon`, which reduce and draw what the instruments measure with vanadium, with a crystal, with a crystal turned through a scan, with a powder and with a powder magnon. |
 
@@ -56,7 +56,6 @@ classDiagram
     class io {
         <<package>>
         save()
-        load()
     }
     class reduction {
         <<package>>
@@ -73,7 +72,6 @@ classDiagram
     mcstas ..> core
     tof ..> core
     io ..> core
-    io ..> instruments
     diagnostics ..> core
     diagnostics ..> instruments
     diagnostics ..> samples

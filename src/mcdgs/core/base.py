@@ -7,9 +7,6 @@ An instrument is two things:
 - its control parameters, ``params``. This is a frozen dataclass, the class's ``params_class``,
   whose fields carry a unit and a comment in their metadata (see :func:`.params.param`).
 
-``INSTRUMENTS`` maps every subclass's class name to the class. A parameters file's
-``instrument:`` entry names one of them.
-
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``params``,
 ``update_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
 (``repr``). ``add_components`` sets several components at once, in order.
@@ -26,8 +23,6 @@ from .components import Component, Guide_gravity, NXdisk_chopper
 from .geometry import place_absolute
 from .params import InstrParam
 from .utils import evaluate, format_value
-
-INSTRUMENTS: dict[str, type["Instrument"]] = {}  # every subclass of Instrument by class name
 
 
 class Instrument:
@@ -51,8 +46,7 @@ class Instrument:
       :attr:`summary`, what it is, such as ``"the cold chopper spectrometer at ESS"``, and
       :attr:`site`, where it is, such as ``"ESS"``;
     - create its components in ``__init__`` in beam order, after calling
-      ``super().__init__(params)``. ``__init__`` must accept ``params`` as a keyword, since io/
-      creates instruments with that argument only;
+      ``super().__init__(params)``;
     - implement :attr:`instr_params`, if it has McStas instrument parameters.
 
     A subclass may also set :attr:`user_vars`, the McStas user variables of every neutron, such
@@ -68,11 +62,6 @@ class Instrument:
     site: str = ""
     # the McStas USERVARS, (C type, name) each: none, unless a subclass sets them
     user_vars: tuple[tuple[str, str], ...] = ()
-
-    def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Register the subclass in ``INSTRUMENTS`` under its class name."""
-        super().__init_subclass__(**kwargs)
-        INSTRUMENTS[cls.__name__] = cls
 
     def __setattr__(self, attr: str, value: Any) -> None:
         """Set an attribute, naming a component after the attribute it is set on.

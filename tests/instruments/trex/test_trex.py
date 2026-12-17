@@ -28,7 +28,6 @@ from mcdgs.instruments.trex.sources import (
     source,
     wavelength_band,
 )
-from mcdgs.io import from_dict, to_dict
 from mcdgs.samples import aluminum
 
 
@@ -159,10 +158,10 @@ def test_parking_the_choppers_of_a_masked_source_raises_and_keeps_the_parameters
     assert trex.params.rrm == 18
 
 
-def test_a_masked_source_read_with_the_choppers_parked_raises_as_it_builds():
-    data = to_dict(TRex(source_masked=True))
-    data["params"]["rrm"] = 0
-    trex = from_dict(data)
+def test_a_masked_source_set_with_the_choppers_parked_raises_as_it_builds():
+    params = Params(rrm=0)
+    trex = TRex(params=params)
+    trex.source = TRex(source_masked=True).source
     with pytest.raises(ValueError, match="masked source needs them turning"):
         _ = trex.instr_params
 

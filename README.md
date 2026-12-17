@@ -34,7 +34,7 @@ src/mcdgs/
   instruments/   the instruments, one package each, T-Rex, CSPEC and LET: their sources, guides,
                  choppers, monitors and detectors
   samples/       ready-made samples
-  io/            instruments to and from dicts and YAML files
+  io/            save an instrument to a YAML file, a record for reading only
   mcstas/        write the instrument with McStasScript, run it with mcrun, read the NeXus
                  output
   tof/           the chopper cascade of an instrument: a tof model, scippneutron's disk

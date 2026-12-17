@@ -7,7 +7,7 @@ The names below are imported from here, ``from mcdgs.core import Instrument``; t
 from :mod:`.components`.
 """
 
-from .base import INSTRUMENTS, Instrument
+from .base import Instrument
 from .geometry import place_absolute, rotation
 from .params import InstrParam, param
 from .utils import (
@@ -20,7 +20,6 @@ from .utils import (
 )
 
 __all__ = [
-    "INSTRUMENTS",
     "SE2V",
     "InstrParam",
     "Instrument",

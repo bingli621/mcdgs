@@ -4,8 +4,8 @@ from dataclasses import dataclass
 import numpy as np
 import pytest
 
+from mcdgs.core import components
 from mcdgs.core.components import (
-    COMPONENTS,
     Arm,
     Commodus_I3,
     Component,
@@ -41,13 +41,13 @@ def test_the_component_name_is_the_class_name():
 def test_every_component_class_is_one_mcstas_component():
     import mcdgs.instruments.trex.model  # noqa: F401  (defines its components: none subclassed)
 
+    exported = [getattr(components, name) for name in components.__all__]
+    classes = [c for c in exported if c is not Component]
     # only the class of a McStas component that extends another subclasses that one
     extends = {Polygon_ESS_butterfly: ESS_butterfly, Polygon_Commodus_I3: Commodus_I3}
-    assert all(c.__bases__ == (extends.get(c, Component),) for c in COMPONENTS.values())
+    assert all(c.__bases__ == (extends.get(c, Component),) for c in classes)
     assert {
-        c.__name__: [s.__name__ for s in c.__subclasses__()]
-        for c in COMPONENTS.values()
-        if c.__subclasses__()
+        c.__name__: [s.__name__ for s in c.__subclasses__()] for c in classes if c.__subclasses__()
     } == {"ESS_butterfly": ["Polygon_ESS_butterfly"], "Commodus_I3": ["Polygon_Commodus_I3"]}
 
 

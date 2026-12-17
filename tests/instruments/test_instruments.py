@@ -5,11 +5,11 @@ import math
 from pathlib import Path
 
 import pytest
+import yaml
 
-from mcdgs.core import INSTRUMENTS
 from mcdgs.core.components import ESS_butterfly, Polygon_ESS_butterfly
 from mcdgs.instruments import CSPEC, LET, TRex, cspec, let, trex
-from mcdgs.io import load, read_yaml, to_dict
+from mcdgs.io.dict_io import to_dict
 from mcdgs.mcstas import build_mcstas
 from mcdgs.samples import aluminum, la2ni7, lead
 
@@ -49,16 +49,10 @@ def _without_date(text: str) -> list[str]:
     return [line for line in text.splitlines() if not line.startswith("* Date:")]
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
-def test_a_file_can_name_the_instrument(cls):
-    assert INSTRUMENTS[cls.name] is cls
-
-
 @pytest.mark.parametrize(("cls", "params_file", "_"), CASES)
 def test_params_yaml_is_the_default_instrument_saved(cls, params_file, _):
     # if this fails after a change to the model: save(cls(), params_file) and review the diff
-    assert _close(read_yaml(params_file), to_dict(cls()))
-    assert _close(to_dict(load(params_file)), to_dict(cls()))
+    assert _close(yaml.safe_load(params_file.read_text(encoding="utf-8")), to_dict(cls()))
 
 
 @pytest.mark.parametrize(("cls", "_", "folder"), CASES)
