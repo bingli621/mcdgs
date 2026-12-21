@@ -21,6 +21,18 @@ The first view from above and the view along the beam have the same scale on the
 Run the module for them::
 
     pixi run python -m mcdgs.diagnostics.trex.overview
+
+:func:`write_repository_instr` writes the instrument file for the ESS repository of the T-Rex
+model, ``REPOSITORY``, laid out as ``mcstas-ess-instr-citool`` checks it: ``TREX_main.instr``,
+for its ``instr/`` folder, with an ``%Example`` test that CI runs with ``mctest``. The test is the
+total of ``TEST_MONITOR`` at the default parameters, from a run of ``TEST_NCOUNT`` neutrons, the
+``ncount`` of the ``citool.toml`` of the repository. Write it into a clone with::
+
+    from pathlib import Path
+
+    from mcdgs.diagnostics.trex.overview import write_repository_instr
+
+    write_repository_instr(Path("<clone>/instr"))
 """
 
 from pathlib import Path
@@ -34,7 +46,14 @@ from mcdgs.diagnostics.drawing import (
     write_printout,
 )
 from mcdgs.instruments.trex.model import Params, TRex
-from mcdgs.mcstas import build_mcstas
+from mcdgs.mcstas import build_mcstas, write_tested_instr
+
+REPOSITORY = "https://git.esss.dk/dmsc-instrumentmodels/t-rex"
+MAIN_NAME = "TREX_main"  # the main instrument of the repository, <PROJECT>_main
+TEST_MONITOR = "sample_monitor"
+# at 1e6 neutrons, the default of mctest, the sample monitor sees about 45 neutrons, an error of
+# about 23 %, more than the 20 % mctest allows; at 1e8, about 4700, 1.5 %
+TEST_NCOUNT = 1e8
 
 
 # --8<-- [start:instrument]
@@ -113,6 +132,28 @@ def main(out: Path | None = None) -> list[Path]:
             height=600,
         ),
     ]
+
+
+def write_repository_instr(folder: Path) -> Path:
+    """Write ``TREX_main.instr`` for the ESS repository of T-Rex, with its test.
+
+    The instrument is :class:`.TRex` at its default parameters, named ``MAIN_NAME``, and the
+    test is the total of ``TEST_MONITOR`` from a run of ``TEST_NCOUNT`` neutrons, as
+    :func:`.write_tested_instr` writes it.
+
+    Parameters
+    ----------
+    folder:
+        The folder of the file: ``instr/`` of a clone of ``REPOSITORY``.
+
+    Returns
+    -------
+    :
+        The file, ``folder/TREX_main.instr``.
+    """
+    trex = define_instrument()
+    trex.name = MAIN_NAME  # the file of the repository, not that of mcdgs
+    return write_tested_instr(trex, folder, TEST_MONITOR, TEST_NCOUNT)
 
 
 if __name__ == "__main__":

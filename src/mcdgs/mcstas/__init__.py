@@ -11,10 +11,12 @@ from .reader import (
     read_detector_pixels,
     read_events,
     read_mcstas_maps,
+    read_monitor_total,
     read_pixels,
 )
 from .runs import Run, RunType, monitor_file, recorded_instr_params
 from .simulation import Simulation
+from .tested_instr import write_tested_instr
 from .workspace import Workspace
 
 __all__ = [
@@ -31,6 +33,8 @@ __all__ = [
     "read_detector_pixels",
     "read_events",
     "read_mcstas_maps",
+    "read_monitor_total",
     "read_pixels",
     "recorded_instr_params",
+    "write_tested_instr",
 ]

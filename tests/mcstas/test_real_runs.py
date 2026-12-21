@@ -29,7 +29,9 @@ from mcdgs.mcstas import (
     Simulation,
     Workspace,
     read_mcstas_maps,
+    read_monitor_total,
     read_pixels,
+    write_tested_instr,
 )
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
@@ -121,6 +123,32 @@ def test_the_maps_of_a_scan_are_read_per_entry_as_mcstasscript_reads_the_first(s
         read_mcstas_maps(run, {"monitor": {"toa": sc.linspace("toa", 0.0, 0.1, 6, unit="s")}})[
             "monitor"
         ]
+
+
+def test_the_total_of_a_monitor_is_the_sum_of_its_map(sim):
+    run = sim.run(ncount=1e4, seed=1, mpi=None)
+    bins = {"toa": sc.linspace("toa", 0.0, 0.1, 11, unit="s")}  # of the histogram, "t ..."
+    total = read_monitor_total(run, "monitor")
+    assert total > 0
+    assert total == pytest.approx(read_mcstas_maps(run, {"monitor": bins})["monitor"].sum().value)
+    scan = sim.scan("width", [0.1], ncount=1e4, seed=1, n_jobs=1)
+    with pytest.raises(ValueError, match="a scan of width, not a single run"):
+        read_monitor_total(scan, "monitor")
+
+
+def test_a_tested_instr_carries_the_total_of_its_monitor_at_the_defaults(tmp_path, monkeypatch):
+    monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path / "workspace"))
+    small = _Small()
+    small.name = "small_main"  # the file of a repository
+    path = write_tested_instr(small, tmp_path / "instr", "monitor", ncount=1e4, mpi=None)
+    assert path == tmp_path / "instr" / "small_main.instr"
+    text = path.read_text()
+    assert "DEFINE INSTRUMENT small_main (" in text
+    # the run of the test, at the defaults and seed 1, in the workspace of the model
+    run = Run.load(tmp_path / "workspace" / "small" / "runs" / "small_main_test")
+    assert (run.ncount, run.seed, run.instr_params) == (1e4, 1, {"width": 0.1})
+    total = float(f"{read_monitor_total(run, 'monitor'):.4g}")
+    assert f"* %Example: Detector: monitor_I={total}\n" in text
 
 
 def test_a_split_run_gives_the_intensity_and_geometry_of_a_direct_run(sim):

@@ -5,6 +5,8 @@
   scan entry by entry with mcstastox, along the scan variable, since McStasScript loads only the
   first entry.
 - :func:`map_on_bins` puts a map on its bins, for both.
+- :func:`read_monitor_total` reads the total intensity of a monitor of a single run, as McStas
+  sums it, with McStasScript.
 - :func:`read_events` reads the neutrons of a detector, by pixel, with mcstastox.
 - :func:`read_pixels` reads the detector pixels of every scan point, with mcstastox.
 - :func:`read_detector_pixels` reads where every pixel of a detector is, reached or not, with
@@ -112,6 +114,38 @@ def read_mcstas_maps(
         return _read_scan_maps(run.folder, run.variable, run.values, run.variable_unit, bins)
     data = ms.load_data(str(run.folder))  # once, for every monitor
     return {name: _read_run_map(name, data, edges) for name, edges in bins.items()}
+
+
+def read_monitor_total(run: Run, monitor: str) -> float:
+    """Return the total intensity of a monitor of a single run, as McStas sums it.
+
+    It is the ``I`` McStas writes for the monitor, which ``mctest`` compares with the value of a
+    ``%Example`` test, read with McStasScript, ``mcstasscript.load_data``.
+
+    Parameters
+    ----------
+    run:
+        The run, as :class:`.Simulation` returns it or :meth:`.Run.load` reads it: a single run,
+        not a scan.
+    monitor:
+        The name of the monitor component.
+
+    Returns
+    -------
+    :
+        The total intensity, in n/s.
+
+    Raises
+    ------
+    ValueError
+        If the run is a scan, or it has no data set or several of that name.
+    """
+    if run.variable is not None:
+        raise ValueError(f"{run.folder}: a scan of {run.variable}, not a single run")
+    component = ms.name_search(monitor, ms.load_data(str(run.folder)))
+    if isinstance(component, list):  # McStasScript returns all of them, as a list
+        raise ValueError(f"{monitor}: {len(component)} data sets of that name, not one")  # noqa: TRY004
+    return float(component.metadata.total_I)
 
 
 def _read_run_map(name: str, data: list[Any], bins: Mapping[str, sc.Variable]) -> sc.DataArray:

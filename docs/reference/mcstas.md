@@ -13,6 +13,8 @@ what it writes.
 
 ::: mcdgs.mcstas.instr_file
 
+::: mcdgs.mcstas.tested_instr
+
 ::: mcdgs.mcstas.workspace
 
 ::: mcdgs.mcstas.runs
