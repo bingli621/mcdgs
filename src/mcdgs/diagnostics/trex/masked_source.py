@@ -41,8 +41,6 @@ class TRexToSampleMonitor(TRex):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.TRex`: False for the plain source, True for the masked one.
     lambda_resolution:
         The wavelength bin of the sample monitor, in Å.
     time_resolution:
@@ -54,11 +52,10 @@ class TRexToSampleMonitor(TRex):
     def __init__(
         self,
         params: Params = DEFAULT_PARAMS,
-        source_masked: bool = False,
         lambda_resolution: float = LAMBDA_RESOLUTION,
         time_resolution: float = TIME_RESOLUTION,
     ) -> None:
-        super().__init__(params=params, source_masked=source_masked)
+        super().__init__(params=params)
         # after the sample monitor
         del self.beamstop
         del self.banana_detector
@@ -90,10 +87,9 @@ def define_instrument(
     :
         The instrument.
     """
-    params = Params()  # the default control parameters
+    params = Params(source_masked=source_masked)  # the defaults otherwise
     instrument = TRexToSampleMonitor(
         params=params,
-        source_masked=source_masked,
         lambda_resolution=lambda_resolution,
         time_resolution=time_resolution,
     )

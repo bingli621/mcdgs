@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: mcdgs 0.1.0
-* Date: 16:45:19 on December 13, 2026
+* Date: 12:14:06 on December 21, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: ESS
 * 
@@ -27,6 +27,7 @@
 * hand: change the instrument in mcdgs and write it again.
 * 
 * %Parameters
+* source_masked: [] source masked = 1, not = 0
 * focused: [] focusing nose = 1, unfocused guide = 0
 * omega: [deg] rotation of the goniometer about +Y
 * nu_bw1: [Hz] rotation frequency of chopper bw1
@@ -61,6 +62,7 @@
 ********************************************************************************/
 
 DEFINE INSTRUMENT CSPEC (
+source_masked = 0, // source masked = 1, not = 0
 focused = 0, // focusing nose = 1, unfocused guide = 0
 omega = 0.0, // rotation of the goniometer about +Y
 nu_bw1 = 14, // rotation frequency of chopper bw1
@@ -91,6 +93,18 @@ park_mc2 = 0.0 // park angle of chopper mc2
 
 DECLARE 
 %{
+#ifdef CHOPPER_LIB_VERSION
+chopper_parameters source_choppers[8];
+double source_choppers_edges_0[2] = {-20.35, 20.35};
+double source_choppers_edges_1[2] = {-20.85, 20.85};
+double source_choppers_edges_2[2] = {-96.5, 96.5};
+double source_choppers_edges_3[6] = {-12.115, 12.115, 107.885, 132.115, 227.885, 252.115};
+double source_choppers_edges_4[6] = {-12.115, 12.115, 107.885, 132.115, 227.885, 252.115};
+double source_choppers_edges_5[2] = {-2.225, 2.225};
+double source_choppers_edges_6[2] = {-2.225, 2.225};
+double source_choppers_edges_7[2] = {-2.225, 2.225};
+double * source_choppers_pointer;
+#endif
 double bw1_slit_edges[2] = {-20.35,20.35};
 double bw2_slit_edges[2] = {-20.85,20.85};
 double bw3_slit_edges[2] = {-96.5,96.5};
@@ -104,6 +118,17 @@ double mc2_slit_edges[2] = {-2.225,2.225};
 INITIALIZE 
 %{
 // Start of initialize for generated CSPEC
+#ifdef CHOPPER_LIB_VERSION
+source_choppers[0] = (chopper_parameters){.speed = nu_bw1, .delay = delay_bw1, .beam = 180, .edge_count = 2, .edges = source_choppers_edges_0, .path = 14.933415010646675, .aperture = 16.050403693945714};
+source_choppers[1] = (chopper_parameters){.speed = nu_bw2, .delay = delay_bw2, .beam = 180, .edge_count = 2, .edges = source_choppers_edges_1, .path = 20.455446374181605, .aperture = 16.050403693945714};
+source_choppers[2] = (chopper_parameters){.speed = nu_bw3, .delay = delay_bw3, .beam = 180, .edge_count = 2, .edges = source_choppers_edges_2, .path = 104.61213344998615, .aperture = 26.31221188408669};
+source_choppers[3] = (chopper_parameters){.speed = nu_ps1, .delay = delay_ps1, .beam = 180, .edge_count = 6, .edges = source_choppers_edges_3, .path = 105.66872344998615, .aperture = 26.31221188408669};
+source_choppers[4] = (chopper_parameters){.speed = nu_ps2, .delay = delay_ps2, .beam = 0, .edge_count = 6, .edges = source_choppers_edges_4, .path = 105.67872344998615, .aperture = 26.31221188408669};
+source_choppers[5] = (chopper_parameters){.speed = nu_rrm, .delay = delay_rrm, .beam = 0, .edge_count = 2, .edges = source_choppers_edges_5, .path = 158.47993344998625, .aperture = 5.140244530467047};
+source_choppers[6] = (chopper_parameters){.speed = nu_mc1, .delay = delay_mc1, .beam = 180, .edge_count = 2, .edges = source_choppers_edges_6, .path = 158.50404344998623, .aperture = 5.140244530467047};
+source_choppers[7] = (chopper_parameters){.speed = nu_mc2, .delay = delay_mc2, .beam = 0, .edge_count = 2, .edges = source_choppers_edges_7, .path = 158.51404344998625, .aperture = 5.140244530467047};
+source_choppers_pointer = (double *) source_choppers;
+#endif
 %}
 
 TRACE 
@@ -112,7 +137,7 @@ COMPONENT origin = Progress_bar(
 AT (0, 0, 0) ABSOLUTE
 ROTATED (0, 0, 0) ABSOLUTE
 
-COMPONENT source = ESS_butterfly(
+COMPONENT source = Polygon_ESS_butterfly(
  sector = "W", beamline = 3,
  yheight = 0.03, cold_frac = 0.9,
  target_index = 0, dist = 1.90424,
@@ -121,7 +146,12 @@ COMPONENT source = ESS_butterfly(
  Lmin = 2.0737109801003992, Lmax = 3.9262890198996008,
  tmax_multiplier = 3, n_pulses = 1,
  acc_power = 2, tfocus_dist = 0,
- tfocus_time = 0, tfocus_width = 0)
+ tfocus_time = 0, tfocus_width = 0,
+ choppers = source_choppers_pointer, chopper_count = 8,
+ filename = "source", path_spread_fraction = 0.0001,
+ noise_fraction = 0, emission_depth = 1,
+ use_region = source_masked, resample = source_masked,
+ save_polygons = 1, verify_acceptance = 1)
 AT (0, 0, 0) ABSOLUTE
 ROTATED (0, 0, 0) ABSOLUTE
 

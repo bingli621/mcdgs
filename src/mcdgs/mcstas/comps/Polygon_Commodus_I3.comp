@@ -75,6 +75,14 @@
 * disk's own path. A ray is passed if some path in `[path, path * (1 +
 * path_spread_fraction)]` would have got it through.
 *
+* <b>Switching the mask off: `use_region`</b>
+*
+* `use_region=0` leaves every ray as Commodus_I3 drew it, its weight too: the source is then
+* Commodus_I3. An instrument can give it from an instrument parameter, and so switch the mask
+* on or off from one run to the next without another compilation. INITIALIZE computes the
+* region all the same, and `save_polygons` writes it, but not the sampling, of which there is
+* none.
+*
 * <b>What it refuses</b>
 *
 * `modPosition` 1 starts the neutrons at the shutter insert, from which the disks' paths
@@ -98,6 +106,7 @@
 * path_spread_fraction: [1]           extra flight path available to a ray, as a fraction of each disc's own path
 * acceptance_draws: [1]               the rays drawn in INITIALIZE to estimate region_acceptance
 * save_polygons: [1]                  output the transmitted region as {filename}.json, and the sampling as {filename}_sampling.json
+* use_region: [1]                     use (1) or do not use (0) the region: 0 emits every ray as Commodus_I3
 *
 * %L
 * chopper-lib: https://github.com/mcdotstar/mcstas-chopper-lib
@@ -113,7 +122,8 @@ SETTING PARAMETERS (
   string filename=0,
   path_spread_fraction=0.0,
   acceptance_draws=1e6,
-  int save_polygons=1
+  int save_polygons=1,
+  int use_region=1
 )
 OUTPUT PARAMETERS ()
 SHARE INHERIT Commodus_I3 EXTEND %{
@@ -521,42 +531,44 @@ INITIALIZE INHERIT Commodus_I3 EXTEND %{
 TRACE INHERIT Commodus_I3 EXTEND %{
   /* Commodus_I3 has drawn the ray. Keep its point and direction; draw its energy again
    * until the region has windows at its 1/vz where its bin has intensity, then its emission
-   * time inside them. */
-  int k, window_count;
-  double windows_total = 0.0;
-  do {
-    double draw = rand01() * bin_cumulative[bin_count - 1];
-    int bi = 0;
-    while (bi < bin_count - 1 && draw >= bin_cumulative[bi]) bi++;
-    k = bins[bi];
-    Eval = polygon_commodus_energy(&TS, k, rand01());
-    rays_drawn += 1;
-    if (Eval <= 0) continue;
-    v = SE2V * sqrt(Eval);
-    vz = v * fabs(dist) / r;
-    windows_total = polygon_commodus_windows(&region, &TS, k, 1.0 / vz, table_offset / vz,
-                                             &window_count);
-  } while (windows_total <= 0);
-  vy = v * dy / r;
-  vx = v * dx / r;
+   * time inside them. Without the region, the ray stays as Commodus_I3 drew it. */
+  if (use_region) {
+    int k, window_count;
+    double windows_total = 0.0;
+    do {
+      double draw = rand01() * bin_cumulative[bin_count - 1];
+      int bi = 0;
+      while (bi < bin_count - 1 && draw >= bin_cumulative[bi]) bi++;
+      k = bins[bi];
+      Eval = polygon_commodus_energy(&TS, k, rand01());
+      rays_drawn += 1;
+      if (Eval <= 0) continue;
+      v = SE2V * sqrt(Eval);
+      vz = v * fabs(dist) / r;
+      windows_total = polygon_commodus_windows(&region, &TS, k, 1.0 / vz, table_offset / vz,
+                                               &window_count);
+    } while (windows_total <= 0);
+    vy = v * dy / r;
+    vx = v * dx / r;
 
-  /* a window by its intensity, then a point of the cumulative intensity in it */
-  double draw = rand01() * windows_total;
-  int wi = 0;
-  while (wi < window_count - 1 && draw >= region.window_high[wi] - region.window_low[wi]) {
-    draw -= region.window_high[wi] - region.window_low[wi];
-    wi++;
+    /* a window by its intensity, then a point of the cumulative intensity in it */
+    double draw = rand01() * windows_total;
+    int wi = 0;
+    while (wi < window_count - 1 && draw >= region.window_high[wi] - region.window_low[wi]) {
+      draw -= region.window_high[wi] - region.window_low[wi];
+      wi++;
+    }
+    double R = region.window_low[wi] + draw;
+    if (R > region.window_high[wi]) R = region.window_high[wi];
+    Tval = polygon_commodus_time(&TS, k, R);
+    t = Tval - table_offset / vz;
+
+    double weight_factor = bin_fraction * region_acceptance * windows_total
+                           / (TS.EInt[k + 1] - TS.EInt[k]);
+    rays_emitted += 1;
+    weight_factors += weight_factor;
+    p *= weight_factor;
   }
-  double R = region.window_low[wi] + draw;
-  if (R > region.window_high[wi]) R = region.window_high[wi];
-  Tval = polygon_commodus_time(&TS, k, R);
-  t = Tval - table_offset / vz;
-
-  double weight_factor = bin_fraction * region_acceptance * windows_total
-                         / (TS.EInt[k + 1] - TS.EInt[k]);
-  rays_emitted += 1;
-  weight_factors += weight_factor;
-  p *= weight_factor;
 %}
 SAVE %{
   /* SAVE runs on every MPI node, so the sum is reached everywhere; only master writes. The
@@ -579,6 +591,8 @@ SAVE %{
     if (save_polygons) {
       chopper_write_polygons_to_file(dirname, filename, ".json", MC_PATHSEP_S,
                                      &region.set, &sampled_rectangle);
+    }
+    if (save_polygons && use_region) {
       char sampling_path[2048];
       snprintf(sampling_path, sizeof(sampling_path), "%s%s%s_sampling.json",
                dirname ? dirname : ".", MC_PATHSEP_S, filename);

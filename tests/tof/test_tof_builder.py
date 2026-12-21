@@ -17,7 +17,7 @@ from mcdgs.core.components import (
 )
 from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.instruments.trex.choppers import DISKS
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.samples import aluminum
 from mcdgs.tof import beamline, build_tof
 from mcdgs.tof.builder import DETECTOR
@@ -91,7 +91,8 @@ def test_polygon_ess_butterfly_gives_the_same_tof_source():
 
 @pytest.mark.parametrize("masked", [False, True])
 def test_trex_gets_its_own_pulse(masked):
-    trex = TRex(source_masked=masked)
+    params = Params(source_masked=masked)
+    trex = TRex(params=params)
     assert build_tof(trex, neutrons=1000, seed=1).source.facility == "ess-trex"
 
 

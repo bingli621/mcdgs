@@ -6,6 +6,7 @@ import yaml
 from mcdgs.core import InstrParam, Instrument, param
 from mcdgs.core.components import Progress_bar, Slit
 from mcdgs.instruments import TRex
+from mcdgs.instruments.trex.model import Params
 from mcdgs.io import save
 from mcdgs.io.dict_io import to_dict
 from mcdgs.samples import la2ni7
@@ -25,7 +26,8 @@ def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
 
 
 def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
-    trex = TRex(source_masked=True)
+    params = Params(source_masked=True)
+    trex = TRex(params=params)
     save(trex, tmp_path / "trex.yaml")
     section = _read(tmp_path / "trex.yaml")["source"]
     assert section["component"] == "Polygon_ESS_butterfly"

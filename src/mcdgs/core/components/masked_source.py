@@ -77,11 +77,15 @@ class Polygon_ESS_butterfly(ESS_butterfly):
         1 allows for the depth of the moderator surfaces along the beam, 0 emits as though from
         the component's origin.
     use_region:
-        1 limits the emission to the region, 0 does not.
+        1 limits the emission to the region, 0 does not: every ray is then that of
+        ``ESS_butterfly``. Or the instrument parameter that gives it, such as
+        ``"source_masked"``, so that a run switches the mask on or off.
     resample:
         1 draws a ray outside the region again, inside it; 0 absorbs it. With time focusing,
         ``use_region`` 0 or a ``noise_fraction``, McStas refuses 1, so the source runs with 0
-        and says so.
+        and says so. Or an instrument parameter, as ``use_region``, which must then be 0 where
+        ``use_region`` is: McStas refuses 1 without the region, and the check here sees only
+        the name.
     save_polygons:
         1 writes the region to ``{filename}.json``.
     verify_acceptance:
@@ -118,8 +122,8 @@ class Polygon_ESS_butterfly(ESS_butterfly):
     path_spread_fraction: float = 0
     noise_fraction: float = 0
     emission_depth: int = 1
-    use_region: int = 1
-    resample: int = 1
+    use_region: int | str = 1
+    resample: int | str = 1
     save_polygons: int = 1
     verify_acceptance: int = 1
 
@@ -205,6 +209,10 @@ class Polygon_Commodus_I3(Commodus_I3):
         times in the region.
     save_polygons:
         1 writes the region to ``{filename}.json``.
+    use_region:
+        1 limits the emission to the region, 0 does not: every ray is then that of
+        ``Commodus_I3``. Or the instrument parameter that gives it, such as
+        ``"source_masked"``, so that a run switches the mask on or off.
 
     Notes
     -----
@@ -239,6 +247,7 @@ class Polygon_Commodus_I3(Commodus_I3):
     path_spread_fraction: float = 0
     acceptance_draws: float = 1e6
     save_polygons: int = 1
+    use_region: int | str = 1
 
     def mcstas_parameters(self) -> dict[str, Any]:
         """Return the McStas parameters, with ``chopper_count`` and ``filename`` set.

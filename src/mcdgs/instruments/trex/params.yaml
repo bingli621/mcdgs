@@ -8,7 +8,9 @@ params:
   omega: {value: 0.0, unit: deg, comment: goniometer rotation about +Y}
   bender_in: {value: false, unit: '', comment: 'True = bender in, False = bender out'}
   b_rot: {value: -0.3978809618345933, unit: deg, comment: rotation of the cold neutron bender}
+  source_masked: {value: false, unit: '', comment: 'True = source masked by the choppers, False = not'}
 instr_params:
+  source_masked: {value: 0, unit: '', comment: 'source masked = 1, not = 0'}
   bender_in: {value: 0, unit: '', comment: 'bender in = 1, out = 0'}
   b_rot: {value: -0.3978809618345933, unit: deg, comment: rotation of the cold neutron bender}
   omega: {value: 0.0, unit: deg, comment: rotation of the goniometer about +Y}
@@ -38,7 +40,7 @@ origin:
   relative: null
   position: [0.0, 0.0, 0.0]
 source:
-  component: ESS_butterfly
+  component: Polygon_ESS_butterfly
   Lmin: 1.09517711660141
   Lmax: 2.90482288339859
   sector: W
@@ -57,6 +59,50 @@ source:
   tfocus_dist: 0
   tfocus_time: 0
   tfocus_width: 0
+  choppers:
+  - speed: nu_bw1
+    delay: delay_bw1
+    beam: 0
+    edges: [-30.7, 30.7]
+    path: 31.96404
+    aperture: 12.980191095025145
+  - speed: nu_bw2
+    delay: delay_bw2
+    beam: 0
+    edges: [-31.65, 31.65]
+    path: 39.955040000000004
+    aperture: 12.980191095025145
+  - speed: nu_ps1
+    delay: delay_ps1
+    beam: 180
+    edges: [-10.0, 10.0, 107.5, 142.5, 170.0, 190.0, 287.5, 322.5]
+    path: 107.95
+    aperture: 13.487178822045538
+  - speed: nu_ps2
+    delay: delay_ps2
+    beam: 180
+    edges: [-10.0, 10.0, 107.5, 142.5, 170.0, 190.0, 287.5, 322.5]
+    path: 108.05000000000001
+    aperture: 13.487178822045538
+  - speed: nu_mc1
+    delay: delay_mc1
+    beam: 180
+    edges: [178.75, 181.25, 362.8, 367.2]
+    path: 162.0275
+    aperture: 4.214779532354908
+  - speed: nu_mc2
+    delay: delay_mc2
+    beam: 0
+    edges: [-1.25, 1.25, 172.8, 177.2]
+    path: 162.03750000000002
+    aperture: 4.214779532354908
+  path_spread_fraction: 0.0001
+  noise_fraction: 0
+  emission_depth: 1
+  use_region: source_masked
+  resample: source_masked
+  save_polygons: 1
+  verify_acceptance: 1
   at: [0, 0, 0]
   rotated: [0, 0, 0]
   relative: null
@@ -1265,7 +1311,7 @@ arm_psc:
   position: [0.410444175, 0.0, 107.898818961]
 ps1:
   component: NXdisk_chopper
-  slit_edges: [-10, 10, 107.5, 142.5, 170, 190, 287.5, 322.5]
+  slit_edges: [-10.0, 10.0, 107.5, 142.5, 170.0, 190.0, 287.5, 322.5]
   radius: 0.35
   yheight: 0.095
   xwidth: 0.06
@@ -1283,7 +1329,7 @@ ps1:
   position: [0.410819519, 0.0, 107.948817553]
 ps2:
   component: NXdisk_chopper
-  slit_edges: [-10, 10, 107.5, 142.5, 170, 190, 287.5, 322.5]
+  slit_edges: [-10.0, 10.0, 107.5, 142.5, 170.0, 190.0, 287.5, 322.5]
   radius: 0.35
   yheight: 0.095
   xwidth: 0.06

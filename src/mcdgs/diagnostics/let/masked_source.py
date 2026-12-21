@@ -37,14 +37,12 @@ class LETToSampleMonitor(LET):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.LET`: False for the plain source, True for the masked one.
     """
 
     name = "let_to_sample_monitor"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = False) -> None:
-        super().__init__(params=params, source_masked=source_masked)
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+        super().__init__(params=params)
         # after the sample monitor
         del self.detector_arm
         del self.banana_detector
@@ -65,8 +63,8 @@ def define_instrument(source_masked: bool = False) -> LETToSampleMonitor:
     :
         The instrument, at the default control parameters.
     """
-    params = Params()  # the default control parameters
-    instrument = LETToSampleMonitor(params=params, source_masked=source_masked)
+    params = Params(source_masked=source_masked)  # the defaults otherwise
+    instrument = LETToSampleMonitor(params=params)
     if source_masked:
         instrument.name = "let_to_sample_monitor_masked"
     return instrument

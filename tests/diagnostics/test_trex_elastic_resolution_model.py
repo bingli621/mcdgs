@@ -103,7 +103,7 @@ def test_the_pairs_of_the_mode_take_its_slits():
 def test_parked_choppers_have_no_resolution():
     params = Params(rrm=0)
     with pytest.raises(ValueError, match="parked"):
-        read_pair(TRex(params=params, source_masked=False), ("ps1", "ps2"))
+        read_pair(TRex(params=params), ("ps1", "ps2"))
 
 
 @pytest.mark.parametrize(

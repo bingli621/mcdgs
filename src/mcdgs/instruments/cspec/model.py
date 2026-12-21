@@ -12,7 +12,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.masked_source import Polygon_ESS_butterfly, chopper_train
+from mcdgs.core.components.masked_source import chopper_train
 
 from .choppers import chopper, chopper_timings
 from .detectors import detector_panels
@@ -28,7 +28,7 @@ from .monitors import (
     sample_monitor,
     source_monitor,
 )
-from .sources import masked_source, source, wavelength_band
+from .sources import source, wavelength_band
 
 
 @dataclass(frozen=True)
@@ -58,6 +58,10 @@ class Params:
         Goniometer rotation about +y, in deg.
     focused:
         True uses the focusing nose in the guide exchanger, False the unfocused guide W03-10-01.
+    source_masked:
+        True masks the source, :func:`.sources.source`, by the eight choppers, for many
+        more neutrons through them per ray; False emits every ray of ``ESS_butterfly``. Not with
+        ``nu_mc`` 0: the mask needs the choppers turning.
     """
 
     t0_offset: float = param(
@@ -72,11 +76,19 @@ class Params:
     omega: float = param(0.0, "deg", "goniometer rotation about +Y")
     focused: bool = param(False, "", "True = focusing nose, False = unfocused guide")
 
+    source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
+
 
 DEFAULT_PARAMS = Params()  # frozen, so one shared default is safe
 
 # the masked source emits where the choppers open as they turn: parked, they do not
 MASKED_PARKED = "nu_mc 0 parks the choppers, and the masked source needs them turning"
+
+
+def _check_masked(params: Params) -> None:
+    """Raise a ValueError if ``params`` mask the source with the choppers parked."""
+    if params.source_masked and params.nu_mc == 0:
+        raise ValueError(MASKED_PARKED)
 
 
 class CSPEC(Instrument):
@@ -90,10 +102,14 @@ class CSPEC(Instrument):
         relative to ``sample_pos``; ``sample`` itself is not changed.
     params:
         Control parameters.
-    source_masked:
-        True uses :func:`.sources.masked_source`, the source masked by the eight choppers, for
-        many more neutrons through them per ray; False uses :func:`.sources.source`. Not with
-        ``nu_mc`` 0: the masked source needs the choppers turning.
+
+    Notes
+    -----
+    The source is :func:`.sources.source`, ``Polygon_ESS_butterfly``, masked by the eight
+    choppers. The instrument parameter ``source_masked`` switches its mask on or off, so a run
+    can switch it without building the instrument again; off, every ray is that of
+    ``ESS_butterfly``. McStas cannot hold both components in one instrument: they define the
+    same functions.
 
     Raises
     ------
@@ -117,12 +133,10 @@ class CSPEC(Instrument):
         self,
         sample: Component | None = None,
         params: Params = DEFAULT_PARAMS,
-        source_masked: bool = False,
     ) -> None:
         if sample is not None and sample.relative not in (None, "sample_pos"):
             raise ValueError(f"the sample is relative to {sample.relative!r}, not to 'sample_pos'")
-        if source_masked and params.nu_mc == 0:
-            raise ValueError(MASKED_PARKED)
+        _check_masked(params)
         super().__init__(params)
 
         to_gap_bbg, to_bwc1, to_bwc2, to_gap_bwfa, to_end_of_bender = guides_bender()
@@ -133,7 +147,9 @@ class CSPEC(Instrument):
         # the choppers and the masked source need the guides in place: they are set at the end,
         # in the places kept for them here, the choppers by a disk without slits
         self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = source(*band)
+        # the masked source, its mask switched by source_masked; without its chopper train yet,
+        # which it gets at the end
+        self.source = source(*band, choppers=[], mask="source_masked")
         # the frame of the sheet, which every guide and gap hangs off
         self.arm_iscs = arm_iscs()
         self.source_monitor = source_monitor()  # the entrance of W03-01-011, the widest band
@@ -177,8 +193,7 @@ class CSPEC(Instrument):
         choppers = self._create_choppers()
         for name, (nx_chopper, _) in choppers.items():
             setattr(self, name, nx_chopper)
-        if source_masked:
-            self.source = masked_source(chopper_train(list(choppers.values())), *band)
+        self.source = replace(self.source, choppers=chopper_train(list(choppers.values())))
 
     def _create_choppers(self) -> dict[str, tuple[NXdisk_chopper, float]]:
         """Create the choppers, each with a beam window as wide as the guide in front.
@@ -196,7 +211,7 @@ class CSPEC(Instrument):
 
         A new ``lambda0`` also gives the source the band of :func:`.sources.wavelength_band`, and
         creates the time and wavelength monitors again with it, all but the source monitor. The
-        source keeps everything else, so a masked source stays masked.
+        source keeps everything else, its chopper train too.
 
         Parameters
         ----------
@@ -208,11 +223,10 @@ class CSPEC(Instrument):
         TypeError
             If a name is not a field of :class:`Params`.
         ValueError
-            If ``nu_mc`` becomes 0 with the masked source; the parameters are then left as they
-            were.
+            If ``nu_mc`` 0 and ``source_masked`` True would come together; the parameters are
+            then left as they were.
         """
-        if values.get("nu_mc") == 0 and isinstance(self.source, Polygon_ESS_butterfly):
-            raise ValueError(MASKED_PARKED)
+        _check_masked(replace(self.params, **values))
         super().update_params(**values)
         if "lambda0" in values:
             band = wavelength_band(self.params.lambda0)
@@ -250,9 +264,15 @@ class CSPEC(Instrument):
     def instr_params(self) -> list[InstrParam]:
         """McStas instrument parameters.
 
-        The choice of guide exchanger, the rotation of the goniometer, and the frequency and
-        delay of each chopper, from :meth:`_chopper_instr_params`.
+        Whether the source is masked, the choice of guide exchanger, the rotation of the
+        goniometer, and the frequency and delay of each chopper, from
+        :meth:`_chopper_instr_params`.
         """
+        source_params = [
+            InstrParam(
+                "source_masked", int(self.params.source_masked), "", "source masked = 1, not = 0"
+            ),
+        ]
         nose_params = [
             InstrParam(
                 "focused", int(self.params.focused), "", "focusing nose = 1, unfocused guide = 0"
@@ -261,7 +281,7 @@ class CSPEC(Instrument):
         gonio_params = [
             InstrParam("omega", self.params.omega, "deg", "rotation of the goniometer about +Y"),
         ]
-        return nose_params + gonio_params + self._chopper_instr_params()
+        return source_params + nose_params + gonio_params + self._chopper_instr_params()
 
     def _chopper_instr_params(self) -> list[InstrParam]:
         """Return the McStas instrument parameters of the choppers.
@@ -278,11 +298,8 @@ class CSPEC(Instrument):
         ------
         ValueError
             If ``lambda0`` is ``None`` while ``nu_mc`` is not 0: turning choppers have no
-            wavelength to be phased to; or if ``nu_mc`` is 0 with the masked source, as when
-            the source of a parked instrument is replaced by a masked one.
+            wavelength to be phased to.
         """
-        if self.params.nu_mc == 0 and isinstance(self.source, Polygon_ESS_butterfly):
-            raise ValueError(MASKED_PARKED)
         timings = chopper_timings(
             self.params.lambda0,
             self.params.nu_mc,

@@ -1,6 +1,8 @@
 """The source of LET: the hydrogen moderator of ISIS target station 2, from its McStas table.
 
-:func:`source` is the moderator; :func:`masked_source` the same, masked by the choppers.
+:func:`source` is the moderator, plain or, given the chopper train, masked by the choppers. LET
+emits from the masked source, whose mask the instrument parameter ``source_masked`` switches on
+or off: off, every ray is that of the plain source.
 
 ``Commodus_I3`` draws the neutrons from the MCNP table of the LET beamline, in an energy band
 (:func:`energy_band`), toward the opening of the shutter, 1.68 m on. The band is ``ei / de`` to
@@ -12,7 +14,7 @@ drawn from the table again, its emission time only within the times every disk i
 and its weight carries the share of the table it is drawn from.
 """
 
-from typing import Any
+from typing import Any, overload
 
 from mcdgs.core import SE2V, speed_from_energy, speed_from_wavelength
 from mcdgs.core.components import Commodus_I3, Polygon_Commodus_I3
@@ -131,7 +133,7 @@ def wavelength_band(ei: float, de: float | None) -> tuple[float, float]:
 
 
 def _source(e_min: float, e_max: float) -> dict[str, Any]:
-    """Return the values of :func:`source` and :func:`masked_source`, by McStas parameter."""
+    """Return the values of :func:`source`, plain or masked, by McStas parameter."""
     return {
         "Face": TABLE,
         "E0": e_min,
@@ -149,46 +151,56 @@ def _source(e_min: float, e_max: float) -> dict[str, Any]:
     }
 
 
-def source(e_min: float, e_max: float) -> Commodus_I3:
-    """Create the source of LET.
+@overload
+def source(e_min: float, e_max: float, choppers: None = None) -> Commodus_I3: ...
+
+
+@overload
+def source(
+    e_min: float,
+    e_max: float,
+    *,
+    choppers: list[ChopperTrainParameters],
+    mask: int | str = ...,
+) -> Polygon_Commodus_I3: ...
+
+
+def source(
+    e_min: float,
+    e_max: float,
+    choppers: list[ChopperTrainParameters] | None = None,
+    mask: int | str = 1,
+) -> Commodus_I3:
+    """Create the source of LET: plain, or masked by its choppers.
+
+    Without ``choppers``, it is the plain ``Commodus_I3``. With them, it is
+    ``Polygon_Commodus_I3``, the same source emitting only where the disks of ``choppers`` let
+    neutrons through, with :data:`PATH_SPREAD_FRACTION`: every ray then reaches the choppers in a
+    window they are open in, with its weight multiplied by the share of the table it is drawn
+    from.
 
     Parameters
     ----------
     e_min, e_max:
         Energy band, in meV, from :func:`energy_band`.
-
-    Returns
-    -------
-    :
-        A new source, at the origin.
-    """
-    return Commodus_I3(**_source(e_min, e_max))
-
-
-def masked_source(
-    choppers: list[ChopperTrainParameters], e_min: float, e_max: float
-) -> Polygon_Commodus_I3:
-    """Create the source of LET masked by its choppers.
-
-    It is :func:`source` emitting only where the disks of ``choppers`` let neutrons through, with
-    :data:`PATH_SPREAD_FRACTION`. Every ray then reaches the choppers in a window they are open
-    in, with its weight multiplied by the share of the table it is drawn from.
-
-    Parameters
-    ----------
     choppers:
         The chopper train, as :func:`.masked_chopper_train` describes the disks of the
-        instrument.
-    e_min, e_max:
-        Energy band, in meV, from :func:`energy_band`.
+        instrument; ``None`` for the plain source.
+    mask:
+        Only with ``choppers``: 1 masks the source, 0 does not, every ray then that of the plain
+        source. Or the instrument parameter that gives it, such as ``"source_masked"``: its
+        ``use_region``.
 
     Returns
     -------
     :
         A new source, at the origin.
     """
+    if choppers is None:
+        return Commodus_I3(**_source(e_min, e_max))
     return Polygon_Commodus_I3(
         **_source(e_min, e_max),
         choppers=choppers,
         path_spread_fraction=PATH_SPREAD_FRACTION,
+        use_region=mask,
     )

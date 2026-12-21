@@ -86,20 +86,17 @@ class LETElasticResolution(LET):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.LET`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "let_elastic_resolution"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
-        super().__init__(sample=sample(), params=params, source_masked=source_masked)
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+        super().__init__(sample=sample(), params=params)
 
 
 def define_instrument() -> LETElasticResolution:
     """Return the instrument of this diagnostic: :class:`LETElasticResolution` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return LETElasticResolution(params=params)
 
 

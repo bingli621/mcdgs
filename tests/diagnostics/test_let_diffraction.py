@@ -13,5 +13,6 @@ def test_the_instrument_has_the_crystal_after_the_sample_monitor_and_before_the_
     assert type(let.source).__name__ == "Polygon_Commodus_I3"
 
 
-def test_the_plain_source_is_an_option():
-    assert type(LETWithLa2Ni7(source_masked=False).source).__name__ == "Commodus_I3"
+def test_the_source_is_masked_unless_switched_off():
+    assert define_instrument().params.source_masked
+    assert not LETWithLa2Ni7().params.source_masked

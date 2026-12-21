@@ -2,12 +2,13 @@
 instrument file, its sample and its source."""
 
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 import yaml
 
-from mcdgs.core.components import ESS_butterfly, Polygon_ESS_butterfly
+from mcdgs.core.components import Polygon_ESS_butterfly
 from mcdgs.instruments import CSPEC, LET, TRex, cspec, let, trex
 from mcdgs.io.dict_io import to_dict
 from mcdgs.mcstas import build_mcstas
@@ -108,17 +109,24 @@ def test_the_given_sample_is_not_changed(cls):
 
 
 @pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
-def test_by_default_the_source_is_not_masked(cls):
-    assert type(cls().source) is ESS_butterfly
+def test_the_source_is_masked_by_the_instrument_parameter_off_by_default(cls):
+    instrument = cls()
+    assert type(instrument.source) is Polygon_ESS_butterfly
+    assert instrument.source.use_region == instrument.source.resample == "source_masked"
+    assert not instrument.params.source_masked
+    assert instrument.numeric_instr_params()["source_masked"] == 0
+    params = replace(instrument.params, source_masked=True)
+    assert cls(params=params).numeric_instr_params()["source_masked"] == 1
 
 
 @pytest.mark.parametrize("masked", [False, True])
 @pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
 def test_a_new_lambda0_keeps_the_source_masked_or_not(cls, masked):
-    instrument = cls(source_masked=masked)
+    params = replace(cls.params_class(), source_masked=masked)
+    instrument = cls(params=params)
     instrument.update_params(lambda0=4.0)
-    assert isinstance(instrument.source, Polygon_ESS_butterfly) == masked
-    assert instrument.source == cls(params=instrument.params, source_masked=masked).source
+    assert instrument.params.source_masked == masked
+    assert instrument.source == cls(params=instrument.params).source
 
 
 @pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)

@@ -77,21 +77,18 @@ class TRexWithLa2Ni7(TRex):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.TRex`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "trex_la2ni7"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT)
-        super().__init__(sample=sample, params=params, source_masked=source_masked)
+        super().__init__(sample=sample, params=params)
 
 
 def define_instrument() -> TRexWithLa2Ni7:
     """Return the instrument of this diagnostic: :class:`TRexWithLa2Ni7` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return TRexWithLa2Ni7(params=params)
 
 

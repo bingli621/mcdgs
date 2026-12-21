@@ -22,6 +22,7 @@ from mcdgs.core.components import (
 )
 from mcdgs.instruments import LET
 from mcdgs.instruments.let import layout as let_layout
+from mcdgs.instruments.trex.model import Params as TRexParams
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import (
     Run,
@@ -271,7 +272,8 @@ def test_polygon_ess_butterfly_gives_the_intensity_of_the_choppers_alone(tmp_pat
 def test_trex_with_the_masked_source_gives_the_intensity_on_the_sample(tmp_path):
     # the masked source gives the sample all the intensity of the plain one, from fewer rays:
     # at the defaults, 2.64e7 +- 5 % from 2e5 rays, and 2.72e7 +- 17 % from 2e6
-    masked = TRex(source_masked=True)
+    params = TRexParams(source_masked=True)
+    masked = TRex(params=params)
     run = Simulation(masked, Workspace(tmp_path)).run(ncount=2e5, seed=1, mpi=None)
     region = json.loads((run.folder / "source.json").read_text())
     assert 0 < region["acceptance"] < 0.02  # 42 polygons, about 1 %

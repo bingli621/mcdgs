@@ -24,7 +24,6 @@ from mcdgs.instruments.trex.guides.sections import split_after
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.instruments.trex.sources import (
     PATH_SPREAD_FRACTION,
-    masked_source,
     source,
     wavelength_band,
 )
@@ -114,8 +113,8 @@ def test_the_source_focuses_on_the_whole_entrance_of_guide_1():
 
 
 def test_the_masked_source_is_the_source_masked_by_the_six_choppers():
-    train = TRex(source_masked=True).source.choppers
-    plain, masked = source(1.0, 3.0), masked_source(train, 1.0, 3.0)
+    train = TRex().source.choppers
+    plain, masked = source(1.0, 3.0), source(1.0, 3.0, choppers=train)
     masked_parameters = masked.mcstas_parameters()
     assert {k: masked_parameters[k] for k in plain.mcstas_parameters()} == plain.mcstas_parameters()
     assert masked.path_spread_fraction == PATH_SPREAD_FRACTION
@@ -123,7 +122,7 @@ def test_the_masked_source_is_the_source_masked_by_the_six_choppers():
 
 
 def test_the_chopper_train_is_the_choppers_of_trex():
-    trex = TRex(source_masked=True)
+    trex = TRex()
     train = trex.source.choppers
     assert [disk["path"] for disk in train] == [disk.distance for disk in DISKS.values()]
     for disk, name in zip(train, DISKS, strict=True):
@@ -134,36 +133,39 @@ def test_the_chopper_train_is_the_choppers_of_trex():
         assert disk["aperture"] == aperture(chopper)
 
 
-def test_a_masked_source_is_masked_by_the_choppers_and_the_rest_is_the_same():
-    plain, masked = TRex(), TRex(source_masked=True)
+def test_masking_the_source_changes_only_the_instrument_parameter():
+    params = Params(source_masked=True)
+    plain, masked = TRex(), TRex(params=params)
     train = chopper_train([(getattr(plain, name), disk.distance) for name, disk in DISKS.items()])
-    assert masked.source == masked_source(train, *wavelength_band(2.0))
-    assert list(masked.components) == list(plain.components)
-    assert {n: c for n, c in masked.components.items() if n != "source"} == {
-        n: c for n, c in plain.components.items() if n != "source"
-    }
-    assert masked.instr_params == plain.instr_params
+    mask = source(*wavelength_band(2.0), choppers=train, mask="source_masked")
+    assert masked.source == plain.source == mask
+    assert masked.components == plain.components
+    plain_values, masked_values = plain.numeric_instr_params(), masked.numeric_instr_params()
+    assert (plain_values.pop("source_masked"), masked_values.pop("source_masked")) == (0, 1)
+    assert masked_values == plain_values
 
 
 def test_a_masked_source_with_the_choppers_parked_raises():
     params = Params(rrm=0)
+    params = replace(params, source_masked=True)
     with pytest.raises(ValueError, match="masked source needs them turning"):
-        TRex(params=params, source_masked=True)
+        TRex(params=params)
 
 
 def test_parking_the_choppers_of_a_masked_source_raises_and_keeps_the_parameters():
-    trex = TRex(source_masked=True)
+    params = Params(source_masked=True)
+    trex = TRex(params=params)
     with pytest.raises(ValueError, match="masked source needs them turning"):
         trex.update_params(rrm=0)
     assert trex.params.rrm == 18
 
 
-def test_a_masked_source_set_with_the_choppers_parked_raises_as_it_builds():
+def test_masking_the_source_with_the_choppers_parked_raises_and_keeps_the_parameters():
     params = Params(rrm=0)
     trex = TRex(params=params)
-    trex.source = TRex(source_masked=True).source
     with pytest.raises(ValueError, match="masked source needs them turning"):
-        _ = trex.instr_params
+        trex.update_params(source_masked=True)
+    assert not trex.params.source_masked
 
 
 def test_the_band_of_the_source_is_centered_on_lambda0():

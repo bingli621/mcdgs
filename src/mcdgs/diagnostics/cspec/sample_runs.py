@@ -39,7 +39,7 @@ import scipp as sc
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics.cspec.incident_energy import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.elastic_resolution import BEAM_DIRECTION
-from mcdgs.diagnostics.sample_beams import name_suffix, run_beam, sample_free
+from mcdgs.diagnostics.sample_beams import beam_params, name_suffix, run_beam, sample_free
 from mcdgs.instruments.cspec.detectors import (
     PANEL_HEIGHT,
     PANEL_PIXELS,
@@ -115,10 +115,11 @@ def beam_instrument(params: Params) -> CSPEC:
     Parameters
     ----------
     params:
-        The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults.
+        The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults, and
+        ``source_masked`` is True, as :func:`.beam_params`.
     """
-    params = sample_free(params, SAMPLE_PARAMS)
-    instrument = CSPEC(params=params, source_masked=True)
+    params = beam_params(params, SAMPLE_PARAMS)
+    instrument = CSPEC(params=params)
     instrument.mc_monitor = timing_monitor(params)  # in its place, with finer time bins
     return instrument
 

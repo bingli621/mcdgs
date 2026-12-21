@@ -8,7 +8,9 @@ params:
   bw3_delay: {value: 0.0, unit: s, comment: delay added to that of chopper bw3}
   omega: {value: 0.0, unit: deg, comment: goniometer rotation about +Y}
   focused: {value: false, unit: '', comment: 'True = focusing nose, False = unfocused guide'}
+  source_masked: {value: false, unit: '', comment: 'True = source masked by the choppers, False = not'}
 instr_params:
+  source_masked: {value: 0, unit: '', comment: 'source masked = 1, not = 0'}
   focused: {value: 0, unit: '', comment: 'focusing nose = 1, unfocused guide = 0'}
   omega: {value: 0.0, unit: deg, comment: rotation of the goniometer about +Y}
   nu_bw1: {value: 14, unit: Hz, comment: rotation frequency of chopper bw1}
@@ -43,7 +45,7 @@ origin:
   relative: null
   position: [0.0, 0.0, 0.0]
 source:
-  component: ESS_butterfly
+  component: Polygon_ESS_butterfly
   Lmin: 2.0737109801003992
   Lmax: 3.9262890198996008
   sector: W
@@ -62,6 +64,62 @@ source:
   tfocus_dist: 0
   tfocus_time: 0
   tfocus_width: 0
+  choppers:
+  - speed: nu_bw1
+    delay: delay_bw1
+    beam: 180
+    edges: [-20.35, 20.35]
+    path: 14.933415010646675
+    aperture: 16.050403693945714
+  - speed: nu_bw2
+    delay: delay_bw2
+    beam: 180
+    edges: [-20.85, 20.85]
+    path: 20.455446374181605
+    aperture: 16.050403693945714
+  - speed: nu_bw3
+    delay: delay_bw3
+    beam: 180
+    edges: [-96.5, 96.5]
+    path: 104.61213344998615
+    aperture: 26.31221188408669
+  - speed: nu_ps1
+    delay: delay_ps1
+    beam: 180
+    edges: [-12.115, 12.115, 107.885, 132.115, 227.885, 252.115]
+    path: 105.66872344998615
+    aperture: 26.31221188408669
+  - speed: nu_ps2
+    delay: delay_ps2
+    beam: 0
+    edges: [-12.115, 12.115, 107.885, 132.115, 227.885, 252.115]
+    path: 105.67872344998615
+    aperture: 26.31221188408669
+  - speed: nu_rrm
+    delay: delay_rrm
+    beam: 0
+    edges: [-2.225, 2.225]
+    path: 158.47993344998625
+    aperture: 5.140244530467047
+  - speed: nu_mc1
+    delay: delay_mc1
+    beam: 180
+    edges: [-2.225, 2.225]
+    path: 158.50404344998623
+    aperture: 5.140244530467047
+  - speed: nu_mc2
+    delay: delay_mc2
+    beam: 0
+    edges: [-2.225, 2.225]
+    path: 158.51404344998625
+    aperture: 5.140244530467047
+  path_spread_fraction: 0.0001
+  noise_fraction: 0
+  emission_depth: 1
+  use_region: source_masked
+  resample: source_masked
+  save_polygons: 1
+  verify_acceptance: 1
   at: [0, 0, 0]
   rotated: [0, 0, 0]
   relative: null

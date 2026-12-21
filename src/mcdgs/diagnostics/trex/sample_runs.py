@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 import scipp as sc
 
-from mcdgs.diagnostics.sample_beams import name_suffix, run_beam, sample_free
+from mcdgs.diagnostics.sample_beams import beam_params, name_suffix, run_beam, sample_free
 from mcdgs.instruments.trex.detectors import (
     BANANA_HEIGHT,
     BANANA_RADIUS,
@@ -96,9 +96,10 @@ def beam_instrument(params: Params) -> TRex:
     Parameters
     ----------
     params:
-        The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults.
+        The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults, and
+        ``source_masked`` is True, as :func:`.beam_params`.
     """
-    return TRex(params=sample_free(params, SAMPLE_PARAMS), source_masked=True)
+    return TRex(params=beam_params(params, SAMPLE_PARAMS))
 
 
 def beam_name(params: Params) -> str:

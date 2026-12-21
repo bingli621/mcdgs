@@ -139,7 +139,7 @@ def define_instrument(mode: Mode = "RR") -> TRexPowderMagnon:
     False
     """
     # the defaults otherwise, in the mode
-    params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN)
+    params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
     return TRexPowderMagnon(params=params, sqw_file=sqw_path())
 
 

@@ -166,9 +166,6 @@ class CSPECPowderMagnon(CSPEC):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.CSPEC`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     sqw_file:
         As :func:`sample`.
     """
@@ -178,16 +175,15 @@ class CSPECPowderMagnon(CSPEC):
     def __init__(
         self,
         params: Params = DEFAULT_PARAMS,
-        source_masked: bool = True,
         sqw_file: str | Path | None = None,
     ) -> None:
-        super().__init__(sample=sample(sqw_file), params=params, source_masked=source_masked)
+        super().__init__(sample=sample(sqw_file), params=params)
         self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECPowderMagnon:
     """Return the instrument of this diagnostic: :class:`CSPECPowderMagnon` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return CSPECPowderMagnon(params=params)
 
 

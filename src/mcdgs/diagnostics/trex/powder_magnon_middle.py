@@ -136,9 +136,6 @@ class TRexPowderMagnon(TRex):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.TRex`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     sqw_file:
         As :func:`sample`.
     """
@@ -148,10 +145,9 @@ class TRexPowderMagnon(TRex):
     def __init__(
         self,
         params: Params = DEFAULT_PARAMS,
-        source_masked: bool = True,
         sqw_file: str | Path | None = None,
     ) -> None:
-        super().__init__(sample=sample(sqw_file), params=params, source_masked=source_masked)
+        super().__init__(sample=sample(sqw_file), params=params)
 
 
 def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
@@ -163,7 +159,7 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
         The slits of the pulse-shaping and monochromatic choppers: ``"FF"``, the default, for
         high flux, ``"RR"`` for high resolution, or ``"RF"`` or ``"FR"`` between.
     """
-    params = Params(mode=mode)  # the default control parameters, in the mode
+    params = Params(mode=mode, source_masked=True)  # the defaults, in the mode, masked
     return TRexPowderMagnon(params=params)
 
 

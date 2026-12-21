@@ -35,12 +35,13 @@ the [double funnel](details.md#the-double-funnel). The source also allows each d
 up to `PATH_SPREAD_FRACTION` = 1e-4 longer than the guide axis, which also covers the jitter of
 the disks.
 
-`LET` takes the masked source with `source_masked=True`:
+`LET` masks its source with `source_masked=True`:
 
 ```python
-from mcdgs.instruments.let.model import LET
+from mcdgs.instruments.let.model import LET, Params
 
-let = LET(source_masked=True)
+params = Params(source_masked=True)
+let = LET(params=params)
 ```
 
 The source stays masked when `update_params` changes `ei`, `de` or `res`, with the new slits of

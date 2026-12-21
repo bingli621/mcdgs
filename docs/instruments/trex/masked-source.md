@@ -23,8 +23,8 @@ For T-Rex at its defaults (`lambda0` = 2 Å, `rrm` = 18, mode `"FF"`), the regio
 0.0069: 0.7 % of the sampled plane, 1.095 to 2.905 Å and 0 to 8.571 ms of emission, can reach
 the sample.
 
-`masked_source` in `mcdgs.instruments.trex.sources` describes the six disks to the component, from
-the same values as the disks themselves:
+`source` in `mcdgs.instruments.trex.sources`, given the chopper train, describes the six disks
+to the component, from the same values as the disks themselves:
 
 | Field | Value |
 | ----- | ----- |
@@ -39,19 +39,19 @@ slow neutrons. [Validating the mask](../../how-to/mask-a-source.md#validating-th
 shows that it is enough at `lambda0` = 2 Å: no neutron passing mc2 flies more than 4.6e-5 of
 the path beyond the guide axis, and none is lost. Other `lambda0` are not tested yet.
 
-`TRex` takes the masked source with `source_masked=True`:
+`TRex` masks its source with `source_masked=True`:
 
 ```python
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 
-trex = TRex(source_masked=True)
+params = Params(source_masked=True)
+trex = TRex(params=params)
 ```
 
-It does not take `rrm` 0, which parks the choppers: `TRex(params=Params(rrm=0),
-source_masked=True)` and `update_params(rrm=0)` raise a `ValueError`, and so does a masked
-instrument loaded with `rrm` 0, as it is built for a run. With the masked source, the source
-monitor and the beam monitor, before the choppers, see only the neutrons the choppers will let
-through.
+It does not take `rrm` 0, which parks the choppers: `TRex(params=Params(rrm=0,
+source_masked=True))` and `update_params(rrm=0)` raise a `ValueError`. With the masked source,
+the source monitor and the beam monitor, before the choppers, see only the neutrons the choppers
+will let through.
 
 ## The setup
 

@@ -39,7 +39,7 @@ from numpy.typing import NDArray
 from scipy.spatial import ConvexHull
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components.masked_source import ChopperTrainParameters, Polygon_ESS_butterfly
+from mcdgs.core.components.masked_source import ChopperTrainParameters
 from mcdgs.core.components.monitors import time_lambda_options
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import MONITOR, SourceRun, run_source
@@ -78,16 +78,16 @@ class TRexMaskASource(TRexToSampleMonitor):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults with ``lambda0`` = ``LAMBDA0``.
-    source_masked:
-        As in :class:`.TRex`: False for the plain source, True for the masked one.
+        Control parameters. If ``None``, the defaults with ``lambda0`` = ``LAMBDA0``: the plain
+        source. A masked one has a name of its own, so that each is compiled in a build folder
+        of its own.
     """
 
     name = "trex_mask_a_source"  # the McStas instrument name
 
-    def __init__(self, params: Params | None = None, source_masked: bool = False) -> None:
+    def __init__(self, params: Params | None = None) -> None:
         params = Params(lambda0=LAMBDA0) if params is None else params
-        super().__init__(params=params, source_masked=source_masked)
+        super().__init__(params=params)
         band = wavelength_band(params.lambda0)
         slowest = band[1] / H_OVER_M_N  # s/m
         fastest = band[0] / H_OVER_M_N
@@ -105,7 +105,7 @@ class TRexMaskASource(TRexToSampleMonitor):
             SOURCE_TIME_RESOLUTION,
         )
         self.source_monitor = replace(self.source_monitor, options=options)
-        if source_masked:
+        if params.source_masked:
             self.name = "trex_mask_a_source_masked"  # a build folder of its own
 
 
@@ -122,8 +122,8 @@ def define_instrument(source_masked: bool = False) -> TRexMaskASource:
     :
         The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
     """
-    params = Params(lambda0=LAMBDA0)
-    return TRexMaskASource(params, source_masked=source_masked)
+    params = Params(lambda0=LAMBDA0, source_masked=source_masked)
+    return TRexMaskASource(params)
 
 
 # --8<-- [end:instrument]
@@ -135,7 +135,7 @@ def numeric_train(instrument: TRexToSampleMonitor) -> list[ChopperTrainParameter
     Parameters
     ----------
     instrument:
-        T-Rex with the masked source.
+        T-Rex, whose masked source is to be read: with ``source_masked`` or without.
 
     Returns
     -------
@@ -148,9 +148,9 @@ def numeric_train(instrument: TRexToSampleMonitor) -> list[ChopperTrainParameter
     TypeError
         If the source has no chopper train.
     """
-    train = getattr(instrument.source, "choppers", None)
+    train = instrument.source.choppers
     if not train:
-        raise TypeError(f"{instrument.name}: the source is not masked")
+        raise TypeError(f"{instrument.name}: the source has no chopper train")
     values = instrument.numeric_instr_params()
     return [
         {  # type: ignore[typeddict-item]  # every key of the disk, two of them replaced
@@ -817,10 +817,7 @@ def main(out: Path | None = None, ncounts: Sequence[float] = NCOUNTS, seed: int 
     train = numeric_train(masked_instrument)
     names = list(masked_instrument.upstream_guides)
     emission_z = read_emission_depth(masked_folder)
-    source = masked_instrument.source
-    if not isinstance(source, Polygon_ESS_butterfly):
-        raise TypeError(f"{masked_instrument.name}: the source is not masked")
-    spread = source.path_spread_fraction
+    spread = masked_instrument.source.path_spread_fraction
     written = read_region(masked_folder)
     lo, hi = written["sampled"]["inverse_velocity"], written["sampled"]["time"]
     rectangle = sampled_rectangle((lo[0], lo[1]), hi[1])

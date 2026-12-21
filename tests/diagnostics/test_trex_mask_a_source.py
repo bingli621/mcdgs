@@ -38,8 +38,7 @@ def test_the_train_has_numbers_where_the_source_has_parameter_names():
     assert len(train) == 6
     assert all(isinstance(disk["speed"], float | int) for disk in train)
     assert all(isinstance(disk["delay"], float) for disk in train)
-    with pytest.raises(TypeError):
-        numeric_train(define_instrument())
+    assert numeric_train(define_instrument()) == train  # the same, the mask on or off
 
 
 def test_a_window_is_widened_by_half_the_aperture_on_each_side():

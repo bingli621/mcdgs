@@ -165,9 +165,6 @@ class LETPowderMagnon(LET):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.LET`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     sqw_file:
         As :func:`sample`.
     """
@@ -177,15 +174,14 @@ class LETPowderMagnon(LET):
     def __init__(
         self,
         params: Params = DEFAULT_PARAMS,
-        source_masked: bool = True,
         sqw_file: str | Path | None = None,
     ) -> None:
-        super().__init__(sample=sample(sqw_file), params=params, source_masked=source_masked)
+        super().__init__(sample=sample(sqw_file), params=params)
 
 
 def define_instrument() -> LETPowderMagnon:
     """Return the instrument of this diagnostic: :class:`LETPowderMagnon` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return LETPowderMagnon(params=params)
 
 

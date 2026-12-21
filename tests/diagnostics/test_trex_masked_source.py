@@ -27,5 +27,6 @@ def test_each_source_has_a_build_of_its_own():
     plain, masked = define_instrument(), define_instrument(source_masked=True)
     assert isinstance(masked, TRexToSampleMonitor)
     assert (plain.name, masked.name) == ("trex_to_sample_monitor", "trex_to_sample_monitor_masked")
-    assert type(plain.source).__name__ == "ESS_butterfly"
-    assert type(masked.source).__name__ == "Polygon_ESS_butterfly"
+    # one source, its mask switched by the instrument parameter source_masked
+    assert type(plain.source).__name__ == type(masked.source).__name__ == "Polygon_ESS_butterfly"
+    assert (plain.params.source_masked, masked.params.source_masked) == (False, True)

@@ -64,15 +64,12 @@ class TRexWithRotatingLa2Ni7(TRex):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.TRex`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "trex_la2ni7_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
-        super().__init__(sample=crystal(), params=params, source_masked=source_masked)
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+        super().__init__(sample=crystal(), params=params)
 
 
 def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
@@ -93,7 +90,7 @@ def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
 
 def define_instrument() -> TRexWithRotatingLa2Ni7:
     """Return the instrument of this diagnostic: :class:`TRexWithRotatingLa2Ni7` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return TRexWithRotatingLa2Ni7(params=params)
 
 

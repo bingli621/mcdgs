@@ -87,7 +87,7 @@ def define_instrument(mode: Mode = "FF") -> TRexElasticResolution:
     True
     """
     # the defaults otherwise, in the mode
-    params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN)
+    params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
     return TRexElasticResolution(params=params)
 
 

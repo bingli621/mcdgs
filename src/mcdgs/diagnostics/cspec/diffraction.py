@@ -81,22 +81,19 @@ class CSPECWithLa2Ni7(CSPEC):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.CSPEC`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "cspec_la2ni7"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT)
-        super().__init__(sample=sample, params=params, source_masked=source_masked)
+        super().__init__(sample=sample, params=params)
         self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECWithLa2Ni7:
     """Return the instrument of this diagnostic: :class:`CSPECWithLa2Ni7` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return CSPECWithLa2Ni7(params=params)
 
 

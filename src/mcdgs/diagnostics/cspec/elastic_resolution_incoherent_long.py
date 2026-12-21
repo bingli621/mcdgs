@@ -64,7 +64,7 @@ def define_instrument() -> CSPECElasticResolution:
     >>> define_instrument().params.lambda0
     8.0
     """
-    params = Params(lambda0=LAMBDA0)  # the defaults otherwise
+    params = Params(lambda0=LAMBDA0, source_masked=True)  # the defaults otherwise
     return CSPECElasticResolution(params=params)
 
 

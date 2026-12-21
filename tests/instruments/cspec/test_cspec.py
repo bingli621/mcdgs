@@ -294,15 +294,16 @@ def test_the_white_beam_with_the_choppers_parked_runs():
 
 def test_the_masked_source_needs_the_choppers_turning():
     with pytest.raises(ValueError, match="masked source"):
-        CSPEC(params=Params(nu_mc=0.0), source_masked=True)
-    cspec = CSPEC(source_masked=True)
+        CSPEC(params=Params(nu_mc=0.0, source_masked=True))
+    params = Params(source_masked=True)
+    cspec = CSPEC(params=params)
     with pytest.raises(ValueError, match="masked source"):
         cspec.update_params(nu_mc=0.0)
     assert cspec.params.nu_mc == 224.0  # left as it was
 
 
-def test_a_masked_source_is_masked_by_the_eight_choppers():
-    source = CSPEC(source_masked=True).source
+def test_the_source_is_masked_by_the_eight_choppers():
+    source = CSPEC().source
     assert isinstance(source, Polygon_ESS_butterfly)
     assert len(source.choppers) == 8
 

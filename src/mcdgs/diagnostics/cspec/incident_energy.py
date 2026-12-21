@@ -62,15 +62,12 @@ class CSPECToMcMonitor(CSPEC):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.CSPEC`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "cspec_to_mc_monitor"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
-        super().__init__(params=params, source_masked=source_masked)
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+        super().__init__(params=params)
         self.mc_monitor = mc_monitor(  # in its place, with finer time bins
             lambda_limits=wavelength_band(params.lambda0),
             time_resolution=MC_MONITOR_TIME_RESOLUTION,
@@ -89,7 +86,7 @@ class CSPECToMcMonitor(CSPEC):
 
 def define_instrument() -> CSPECToMcMonitor:
     """Return the instrument of this diagnostic: :class:`CSPECToMcMonitor` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return CSPECToMcMonitor(params=params)
 
 

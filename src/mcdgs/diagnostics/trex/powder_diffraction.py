@@ -105,23 +105,20 @@ class TRexWithAl2O3(TRex):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.TRex`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "trex_al2o3"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
         sample = al2o3(name="sample", d_phi=detector_window()["focus_ah"], split=SAMPLE_SPLIT)
-        super().__init__(sample=sample, params=params, source_masked=source_masked)
+        super().__init__(sample=sample, params=params)
         self.slit_mc.xwidth = 2 * sample.radius  # the slit, closed to the size of the powder
         self.slit_mc.yheight = sample.yheight
 
 
 def define_instrument() -> TRexWithAl2O3:
     """Return the instrument of this diagnostic: :class:`TRexWithAl2O3` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return TRexWithAl2O3(params=params)
 
 

@@ -72,14 +72,12 @@ class TRexToSample(TRex):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.TRex`.
     """
 
     name = "trex_to_sample"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = False) -> None:
-        super().__init__(params=params, source_masked=source_masked)
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+        super().__init__(params=params)
         # after the sample monitor
         del self.beamstop
         del self.banana_detector

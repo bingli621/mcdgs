@@ -139,15 +139,12 @@ class TRexElasticResolution(TRex):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.TRex`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "trex_elastic_resolution"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
-        super().__init__(sample=sample(), params=params, source_masked=source_masked)
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+        super().__init__(sample=sample(), params=params)
 
 
 def define_instrument(mode: Mode = "FF") -> TRexElasticResolution:
@@ -164,7 +161,8 @@ def define_instrument(mode: Mode = "FF") -> TRexElasticResolution:
     >>> define_instrument().params.lambda0
     1.0
     """
-    params = Params(mode=mode, lambda0=LAMBDA0)  # the defaults otherwise, in the mode
+    # the defaults otherwise, in the mode
+    params = Params(mode=mode, lambda0=LAMBDA0, source_masked=True)
     return TRexElasticResolution(params=params)
 
 

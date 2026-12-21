@@ -79,21 +79,18 @@ class LETWithLa2Ni7(LET):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.LET`. True by default: the masked source of
-        :func:`.sources.masked_source` spends the rays where the choppers let neutrons through.
     """
 
     name = "let_la2ni7"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS, source_masked: bool = True) -> None:
+    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT, extend=runs.ABSORB_UNSCATTERED)
-        super().__init__(sample=sample, params=params, source_masked=source_masked)
+        super().__init__(sample=sample, params=params)
 
 
 def define_instrument() -> LETWithLa2Ni7:
     """Return the instrument of this diagnostic: :class:`LETWithLa2Ni7` at its defaults."""
-    params = Params()  # the default control parameters
+    params = Params(source_masked=True)  # the defaults, with the masked source
     return LETWithLa2Ni7(params=params)
 
 

@@ -7,8 +7,10 @@ not depend on the sample, so the diagnostics with the same control parameters sh
 McStas makes it once:
 
 - :func:`sample_free` gives the control parameters of the beam: those that act on the sample
-  alone, such as the angle of the goniometer, at their defaults.
+  alone, such as the angle of the goniometer, at their defaults; :func:`beam_params` those, with
+  the masked source, ``source_masked``, which every beam is made with.
 - :func:`name_suffix` names the parameters of a beam that its name does not already give.
+  ``source_masked``, ``MASKED``, is the same for every beam, so a name leaves it out.
 - :func:`run_beam` gives the beam, and runs McStas only if its folder does not hold that beam
   already, as :meth:`.Simulation.same_beam` decides.
 
@@ -23,6 +25,8 @@ from typing import Any
 from mcdgs.core import Instrument
 from mcdgs.core.components import Arm
 from mcdgs.mcstas import Run, Simulation
+
+MASKED = "source_masked"  # the control parameter of the masked source, True for every beam
 
 
 def sample_free[P](params: P, sample_params: Iterable[str]) -> P:
@@ -45,6 +49,29 @@ def sample_free[P](params: P, sample_params: Iterable[str]) -> P:
     return replace(params, **{name: getattr(defaults, name) for name in sample_params})  # type: ignore[type-var]
 
 
+def beam_params[P](params: P, sample_params: Iterable[str]) -> P:
+    """Return the control parameters a beam is made with: those of :func:`sample_free`, masked.
+
+    Every beam comes from the masked source, which spends the rays where the choppers let
+    neutrons through: ``MASKED``, ``source_masked``, is True.
+
+    Parameters
+    ----------
+    params:
+        The control parameters, a frozen dataclass whose fields all have defaults, with
+        ``source_masked``.
+    sample_params:
+        The names of the parameters that act on the sample alone.
+
+    Examples
+    --------
+    >>> from mcdgs.instruments.trex.model import Params
+    >>> beam_params(Params(omega=30.0), ["omega"]) == Params(source_masked=True)
+    True
+    """
+    return replace(sample_free(params, sample_params), **{MASKED: True})  # type: ignore[type-var]
+
+
 def name_suffix(params: object, named: Iterable[str]) -> str:
     """Name the parameters away from their defaults that a beam name does not give already.
 
@@ -53,7 +80,8 @@ def name_suffix(params: object, named: Iterable[str]) -> str:
     params:
         The control parameters, a frozen dataclass whose fields all have defaults.
     named:
-        The names of the parameters the beam name gives.
+        The names of the parameters the beam name gives. ``MASKED`` is always left out: every
+        beam is masked.
 
     Returns
     -------
@@ -70,7 +98,7 @@ def name_suffix(params: object, named: Iterable[str]) -> str:
     ''
     """
     defaults: Any = type(params)()
-    named = set(named)
+    named = {*named, MASKED}
     suffix = ""
     for field in fields(params):  # type: ignore[arg-type]
         value = getattr(params, field.name)

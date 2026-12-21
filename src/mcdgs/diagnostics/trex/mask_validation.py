@@ -42,7 +42,7 @@ from matplotlib.figure import Figure
 from matplotlib.path import Path as MplPath
 from numpy.typing import NDArray
 
-from mcdgs.core.components import Monitor_nD, Polygon_ESS_butterfly
+from mcdgs.core.components import Monitor_nD
 from mcdgs.core.components.masked_source import ChopperTrainParameters
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import SourceRun, run_source
@@ -98,9 +98,7 @@ class TRexMaskValidation(TRexToSampleMonitor):
         self, params: Params | None = None, path_spread_fraction: float = WIDE_SPREAD
     ) -> None:
         params = Params(lambda0=LAMBDA0) if params is None else params
-        super().__init__(params=params, source_masked=True)
-        if not isinstance(self.source, Polygon_ESS_butterfly):
-            raise TypeError(f"{self.name}: the source is not masked")
+        super().__init__(params=replace(params, source_masked=True))
         self.source = replace(
             self.source, path_spread_fraction=path_spread_fraction, extend=SOURCE_EXTEND
         )

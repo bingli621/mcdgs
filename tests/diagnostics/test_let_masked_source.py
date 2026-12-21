@@ -18,8 +18,9 @@ def test_each_source_has_a_build_of_its_own():
     plain, masked = define_instrument(), define_instrument(source_masked=True)
     assert isinstance(masked, LETToSampleMonitor)
     assert (plain.name, masked.name) == ("let_to_sample_monitor", "let_to_sample_monitor_masked")
-    assert type(plain.source).__name__ == "Commodus_I3"
-    assert type(masked.source).__name__ == "Polygon_Commodus_I3"
+    # one source, its mask switched by the instrument parameter source_masked
+    assert type(plain.source).__name__ == type(masked.source).__name__ == "Polygon_Commodus_I3"
+    assert (plain.params.source_masked, masked.params.source_masked) == (False, True)
 
 
 def test_the_acceptance_of_the_isis_source_is_the_mean_factor_of_its_weights(tmp_path):
@@ -29,4 +30,3 @@ def test_the_acceptance_of_the_isis_source_is_the_mean_factor_of_its_weights(tmp
     assert read_acceptance(tmp_path, source) is None
     (tmp_path / "source_sampling.json").write_text(json.dumps({"acceptance": 0.0106}))
     assert read_acceptance(tmp_path, source) == 0.0106
-    assert read_acceptance(tmp_path, define_instrument().source) is None

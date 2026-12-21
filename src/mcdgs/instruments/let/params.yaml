@@ -12,7 +12,9 @@ params:
   monitors_on: {value: 1, unit: '', comment: 1 records monitor1 to monitor6}
   movable_monitors: {value: 0, unit: '', comment: 1 records the monitors at the movable guide}
   omega: {value: 0.0, unit: deg, comment: goniometer rotation about +Y}
+  source_masked: {value: false, unit: '', comment: 'True = source masked by the choppers, False = not'}
 instr_params:
+  source_masked: {value: 0, unit: '', comment: 'source masked = 1, not = 0'}
   omega: {value: 0.0, unit: deg, comment: rotation of the goniometer about +Y}
   nu_ps1: {value: 50.0, unit: Hz, comment: rotation frequency of ps1}
   delay_ps1: {value: 0.009384172470713393, unit: s, comment: delay of ps1}
@@ -38,7 +40,7 @@ origin:
   relative: null
   position: [0.0, 0.0, 0.0]
 source:
-  component: Commodus_I3
+  component: Polygon_Commodus_I3
   Face: Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas
   E0: 0.8180420472733168
   E1: 8180.420472733168
@@ -50,6 +52,53 @@ source:
   modZsize: 0.12
   xw: 0.04
   yh: 0.09
+  choppers:
+  - speed: nu_ps1
+    delay: delay_ps1
+    beam: 0
+    edges: [-5.3110133677323015, 5.3110133677323015, 54.6889866322677, 65.3110133677323, 114.6889866322677, 125.3110133677323, 174.6889866322677, 185.3110133677323, 234.6889866322677, 245.3110133677323, 294.6889866322677, 305.3110133677323]
+    path: 7.828
+    aperture: 8.989290226236829
+  - speed: nu_ps2
+    delay: delay_ps2
+    beam: 180
+    edges: [-5.3110133677323015, 5.3110133677323015, 54.6889866322677, 65.3110133677323, 114.6889866322677, 125.3110133677323, 174.6889866322677, 185.3110133677323, 234.6889866322677, 245.3110133677323, 294.6889866322677, 305.3110133677323]
+    path: 7.838
+    aperture: 8.989290226236829
+  - speed: nu_fo
+    delay: delay_fo
+    beam: 0
+    edges: [-46.28459269061398, 46.28459269061398]
+    path: 8.2
+    aperture: 4.649338062137873
+  - speed: nu_pr
+    delay: delay_pr
+    beam: 0
+    edges: [-4.374265157070616, 4.374265157070616, 175.62573484292938, 184.37426515707062]
+    path: 11.749
+    aperture: 9.169344411460054
+  - speed: nu_cr
+    delay: delay_cr
+    beam: 0
+    edges: [-4.404182367816226, 4.404182367816226, 55.595817632183774, 64.40418236781622, 115.59581763218378, 124.40418236781622, 175.59581763218378, 184.40418236781622, 235.59581763218378, 244.40418236781622, 295.59581763218375, 304.40418236781625]
+    path: 15.664
+    aperture: 9.243276703917203
+  - speed: nu_res1
+    delay: delay_res1
+    beam: 0
+    edges: [-3.043355764166712, -0.5364654523254271, 0.5364654523254271, 3.043355764166712]
+    path: 23.494
+    aperture: 5.928434508727916
+  - speed: nu_res2
+    delay: delay_res2
+    beam: 180
+    edges: [-3.043355764166712, -0.5364654523254271, 0.5364654523254271, 3.043355764166712]
+    path: 23.504
+    aperture: 5.928434508727916
+  path_spread_fraction: 0.0001
+  acceptance_draws: 1000000.0
+  save_polygons: 1
+  use_region: source_masked
   at: [0, 0, 0]
   rotated: [0, 0, 0]
   relative: origin

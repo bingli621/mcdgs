@@ -360,8 +360,6 @@ class CSPECNoseComparison(CSPECWithAl2O3):
     ----------
     params:
         Control parameters.
-    source_masked:
-        As in :class:`.CSPEC`. True by default, as :class:`.CSPECWithAl2O3`.
     slit:
         True puts the slit at the end of the guide, and makes the powder its size.
     vanadium:
@@ -373,11 +371,10 @@ class CSPECNoseComparison(CSPECWithAl2O3):
     def __init__(
         self,
         params: Params = DEFAULT_PARAMS,
-        source_masked: bool = True,
         slit: bool = False,
         vanadium: bool = False,
     ) -> None:
-        super().__init__(params=params, source_masked=source_masked)
+        super().__init__(params=params)
         # in the same place, but hanging off the guide exchanger, where the beam is cut
         self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
         # the monitors go before the powder: the powder and the panels are set again after them
@@ -430,7 +427,7 @@ def define_instrument(
         The central wavelength, in Å: the choppers are phased to it, and the source simulates
         its band.
     """
-    params = Params(lambda0=lambda0)  # the defaults otherwise; each run sets focused
+    params = Params(lambda0=lambda0, source_masked=True)  # each run sets focused
     return CSPECNoseComparison(params=params, slit=slit, vanadium=vanadium)
 
 

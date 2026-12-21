@@ -1,6 +1,7 @@
 """The plain and the masked source of an instrument, compared at its sample monitor.
 
-Both runs of an instrument are the same but for the source: ``ESS_butterfly``, and
+Both runs of an instrument are the same but for the mask of its source, switched by the
+instrument parameter ``source_masked``: off, the source is ``ESS_butterfly``; on,
 ``Polygon_ESS_butterfly``, which emits only where the choppers let neutrons through and
 multiplies each ray's weight by the acceptance, the share of the sampled (inverse velocity,
 emission time) plane the choppers leave open; or, at ISIS, ``Commodus_I3`` and
@@ -138,7 +139,9 @@ def run_source(instrument: Instrument, folder_name: str, ncount: float, seed: in
     ----------
     instrument:
         An instrument up to its sample monitor, with a component named ``source``, the source to
-        run, and one named ``MONITOR``, a time and wavelength ``Monitor_nD``.
+        run, and one named ``MONITOR``, a time and wavelength ``Monitor_nD``. A masked source
+        whose mask the instrument parameter ``source_masked`` switches off runs as the source it
+        masks, ``ESS_butterfly`` or ``Commodus_I3``, and is named so, without an acceptance.
     folder_name:
         The run folder name.
     ncount:
@@ -166,8 +169,11 @@ def run_source(instrument: Instrument, folder_name: str, ncount: float, seed: in
     seconds = time.perf_counter() - start
     bins = {MONITOR: monitor_bins(monitor.bin_limits)}
     sample_map = read_mcstas_maps(run, bins)[MONITOR]
-    acceptance = read_acceptance(run.folder, source)
-    return SourceRun(source.component_name, run.folder, seconds, sample_map, acceptance)
+    if instrument.numeric_instr_params().get("source_masked", 1):
+        name, acceptance = source.component_name, read_acceptance(run.folder, source)
+    else:  # the mask off: every ray that of the source it masks
+        name, acceptance = source.component_name.removeprefix("Polygon_"), None
+    return SourceRun(name, run.folder, seconds, sample_map, acceptance)
 
 
 def summary_table(plain: SourceRun, masked: SourceRun, ncount: float) -> str:

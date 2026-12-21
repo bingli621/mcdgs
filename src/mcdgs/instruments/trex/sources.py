@@ -1,10 +1,12 @@
-"""The source of T-Rex: :func:`source`, or :func:`masked_source`, masked by the choppers.
+"""The source of T-Rex: :func:`source`, plain or masked by the choppers.
 
 Both have the same values, from :func:`_source`: they focus on the entrance of guide 1, with the
-same band.
+same band. T-Rex emits from the masked source, whose mask the instrument parameter
+``source_masked`` switches on or off: off, every ray is that of the plain ``ESS_butterfly``,
+which the setups without choppers use.
 """
 
-from typing import Any
+from typing import Any, overload
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import ESS_butterfly, Polygon_ESS_butterfly
@@ -91,46 +93,56 @@ def _source(l_min: float, l_max: float) -> dict[str, Any]:
     }
 
 
-def source(l_min: float = L_MIN, l_max: float = L_MAX) -> ESS_butterfly:
-    """Create the source component for T-Rex.
+@overload
+def source(l_min: float = ..., l_max: float = ..., choppers: None = None) -> ESS_butterfly: ...
+
+
+@overload
+def source(
+    l_min: float = ...,
+    l_max: float = ...,
+    *,
+    choppers: list[ChopperTrainParameters],
+    mask: int | str = ...,
+) -> Polygon_ESS_butterfly: ...
+
+
+def source(
+    l_min: float = L_MIN,
+    l_max: float = L_MAX,
+    choppers: list[ChopperTrainParameters] | None = None,
+    mask: int | str = 1,
+) -> ESS_butterfly:
+    """Create the source of T-Rex: plain, or masked by its six choppers.
+
+    Without ``choppers``, it is the plain ``ESS_butterfly``. With them, it is
+    ``Polygon_ESS_butterfly``, the same source emitting only where the disks of ``choppers`` let
+    neutrons through, with :data:`PATH_SPREAD_FRACTION`: every ray then reaches the choppers in a
+    window they are open in, with its weight multiplied by the acceptance.
 
     Parameters
     ----------
     l_min, l_max:
         Wavelength band, in Å.
-
-    Returns
-    -------
-    :
-        A new source.
-    """
-    return ESS_butterfly(**_source(l_min, l_max))
-
-
-def masked_source(
-    choppers: list[ChopperTrainParameters], l_min: float = L_MIN, l_max: float = L_MAX
-) -> Polygon_ESS_butterfly:
-    """Create the source of T-Rex masked by its six choppers.
-
-    It is :func:`source` emitting only where the disks of ``choppers`` let neutrons through, with
-    :data:`PATH_SPREAD_FRACTION`. Every ray then reaches the choppers in a window they are open
-    in, with its weight multiplied by the acceptance.
-
-    Parameters
-    ----------
     choppers:
         The chopper train, as :func:`.chopper_train` describes the choppers of the instrument
-        with their flight paths.
-    l_min, l_max:
-        Wavelength band, in Å.
+        with their flight paths; ``None`` for the plain source.
+    mask:
+        Only with ``choppers``: 1 masks the source, 0 does not, every ray then that of the plain
+        source. Or the instrument parameter that gives it, such as ``"source_masked"``. It is
+        both ``use_region`` and ``resample``, which McStas refuses without the region.
 
     Returns
     -------
     :
         A new source.
     """
+    if choppers is None:
+        return ESS_butterfly(**_source(l_min, l_max))
     return Polygon_ESS_butterfly(
         **_source(l_min, l_max),
         choppers=choppers,
         path_spread_fraction=PATH_SPREAD_FRACTION,
+        use_region=mask,
+        resample=mask,
     )

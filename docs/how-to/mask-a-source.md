@@ -24,16 +24,23 @@ and [LET](../instruments/let/masked-source.md).
 
 ## Mask the source of an instrument
 
-Each instrument takes the masked source with `source_masked=True`:
+Each instrument always has the masked source, and the instrument parameter `source_masked`
+switches its mask on (1) or off (0, the default). Off, every ray is that of the plain source.
+The control parameter `source_masked` sets it:
 
 ```python
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 
-params = Params(lambda0=2.0)
-trex = TRex(params=params, source_masked=True)
+params = Params(lambda0=2.0, source_masked=True)
+trex = TRex(params=params)
 run = Simulation(trex).run(ncount=1e7, seed=1)
 ```
+
+Being an instrument parameter, it can also be switched for one run without building the
+instrument again, as `source_masked=1` on the `mcrun` command line. McStas cannot hold the plain
+and the masked source in one instrument, since both define the same functions, so the masked one
+stands in for both.
 
 | Instrument | Plain source | Masked source | The train follows | Refuses |
 | ---------- | ------------ | ------------- | ----------------- | ------- |
@@ -42,11 +49,10 @@ run = Simulation(trex).run(ncount=1e7, seed=1)
 | `LET` | `Commodus_I3` | `Polygon_Commodus_I3` | `ei`, `de`, `res` | |
 
 Nothing else changes: the source keeps every value of the plain one, its band and its focusing, and
-gains the description of the disks. It stays masked when `update_params` changes the parameters the
-train follows. Parked choppers have no windows to mask with: T-Rex and CSPEC, whose choppers can be
-parked, refuse the masked source with them, with a `ValueError`, when the instrument is made, when
-`update_params` parks them, and when an instrument whose source was replaced by a masked one is
-built with them. Parked choppers take the plain source.
+gains the description of the disks. It stays masked or not when `update_params` changes the
+parameters the train follows. Parked choppers have no windows to mask with: T-Rex and CSPEC, whose
+choppers can be parked, refuse `source_masked` with them, with a `ValueError`, when the instrument
+is made and when `update_params` parks them or masks the source. Parked choppers take the mask off.
 
 ## Mask the source of another instrument
 

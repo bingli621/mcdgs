@@ -23,19 +23,20 @@ For CSPEC at its defaults (`lambda0` = 3 Å, `nu_mc` = 224 Hz, `n` = 1), the reg
 polygons in 15 bands of 1/v, over the band of `lambda0` and 8.571 ms of emission. Its acceptance
 is 0.019: 1.9 % of the sampled plane can reach the sample.
 
-`masked_source` in `mcdgs.instruments.cspec.sources` describes the eight disks to the component,
-from the same values as the disks themselves: their frequencies and delays from the instrument
+`source` in `mcdgs.instruments.cspec.sources`, given the chopper train, describes the eight
+disks to the component, from the same values as the disks themselves: their frequencies and delays from the instrument
 parameters `nu_<name>` and `delay_<name>`, their beam angles and slit edges, their flight paths,
 as on [Choppers](choppers.md), and the angle their beam window subtends on the disk, which widens
 each opening a little in time. Each disk is also allowed a flight path up to
 `PATH_SPREAD_FRACTION` = 1e-4 longer than the guide axis.
 
-`CSPEC` takes the masked source with `source_masked=True`:
+`CSPEC` masks its source with `source_masked=True`:
 
 ```python
-from mcdgs.instruments.cspec.model import CSPEC
+from mcdgs.instruments.cspec.model import CSPEC, Params
 
-cspec = CSPEC(source_masked=True)
+params = Params(source_masked=True)
+cspec = CSPEC(params=params)
 ```
 
 It does not take `nu_mc` 0, which parks the choppers: see
