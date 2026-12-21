@@ -152,6 +152,21 @@ def test_a_tested_instr_carries_the_total_of_its_monitor_at_the_defaults(tmp_pat
     assert f"* %Example: Detector: monitor_I={total}\n" in text
 
 
+def test_a_tested_instr_runs_its_test_with_the_parameters_of_the_test(tmp_path, monkeypatch):
+    monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path / "workspace"))
+    small = _Small()
+    small.name = "small_main"
+    path = write_tested_instr(
+        small, tmp_path / "instr", "monitor", ncount=1e4, mpi=None, parameters={"width": 0.05}
+    )
+    text = path.read_text()
+    assert "width = 0.1" in text  # the default of the file stays that of the instrument
+    run = Run.load(tmp_path / "workspace" / "small" / "runs" / "small_main_test")
+    assert run.instr_params == {"width": 0.05}
+    total = float(f"{read_monitor_total(run, 'monitor'):.4g}")
+    assert f"* %Example: width=0.05 Detector: monitor_I={total}\n" in text
+
+
 def test_a_split_run_gives_the_intensity_and_geometry_of_a_direct_run(sim):
     direct_run = sim.scan("width", [0.1], ncount=1e5, seed=1, n_jobs=1)
     direct = read_pixels(direct_run.folder, "detector", "source", "sample_pos")[0][1]

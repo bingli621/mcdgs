@@ -2,14 +2,16 @@
 
 The ESS instrument repositories at DMSC, laid out as ``mcstas-ess-instr-citool`` checks them,
 hold ``.instr`` files whose header carries at least one ``%Example`` test: a monitor and the
-total intensity it should see at the default parameters, within the 20 % that ``mctest`` allows.
+total intensity it should see, at the default parameters or at those the test sets, within the
+20 % that ``mctest`` allows.
 
-:func:`write_tested_instr` simulates an instrument at its default parameters, reads the total of
-a monitor with :func:`.read_monitor_total`, adds it as the test with McStasScript's ``add_test``,
-and writes the file, whose header :mod:`.instr_file` writes with the test in it.
+:func:`write_tested_instr` simulates an instrument at the parameters of the test, reads the
+total of a monitor with :func:`.read_monitor_total`, adds it as the test with McStasScript's
+``add_test``, and writes the file, whose header :mod:`.instr_file` writes with the test in it.
 """
 
 import shutil
+from collections.abc import Mapping
 from pathlib import Path
 
 from mcdgs.core import Instrument
@@ -27,12 +29,15 @@ def write_tested_instr(
     ncount: float,
     seed: int = 1,
     mpi: int | str | None = "auto",
+    parameters: Mapping[str, float] | None = None,
 ) -> Path:
-    """Write the ``.instr`` file of an instrument, with a test of a monitor at its defaults.
+    """Write the ``.instr`` file of an instrument, with a test of a monitor.
 
-    The instrument is simulated once at its default parameters, and the total intensity of
-    ``monitor``, rounded to ``SIGNIFICANT_DIGITS``, is the ``%Example`` test of the file, with
-    no parameters: ``%Example: Detector: <monitor>_I=<total>``.
+    The instrument is simulated once at its default parameters, but for ``parameters``, and the
+    total intensity of ``monitor``, rounded to ``SIGNIFICANT_DIGITS``, is the ``%Example`` test
+    of the file, with those parameters:
+    ``%Example: <name>=<value> ... Detector: <monitor>_I=<total>``. The defaults of the file stay
+    those of the instrument.
 
     Parameters
     ----------
@@ -51,18 +56,27 @@ def write_tested_instr(
         Random seed of the run, so that writing the file again gives the same total.
     mpi:
         Number of MPI processes of the run, as :meth:`.Simulation.run` takes it.
+    parameters:
+        Instrument parameters of the test, by McStas name, such as ``{"source_masked": 1}``;
+        ``None`` for none, the test then at the defaults.
 
     Returns
     -------
     :
         The file, ``folder/<instrument name>.instr``.
     """
+    parameters = dict(parameters or {})
     run = Simulation(instrument).run(
-        folder_name=f"{instrument.name}_test", ncount=ncount, seed=seed, mpi=mpi
+        folder_name=f"{instrument.name}_test",
+        ncount=ncount,
+        seed=seed,
+        mpi=mpi,
+        custom_flags=None,  # every keyword given, so that the parameters are only parameters
+        **parameters,
     )
     total = float(f"{read_monitor_total(run, monitor):.{SIGNIFICANT_DIGITS}g}")
     mcstas_instr = build_mcstas(instrument)  # in its build folder
-    mcstas_instr.add_test(monitor, intensity=total, included_pars=[])
+    mcstas_instr.add_test(monitor, intensity=total, parameters=parameters)
     mcstas_instr.write_full_instrument()
     folder.mkdir(parents=True, exist_ok=True)
     written = Path(mcstas_instr.input_path) / f"{instrument.name}.instr"
