@@ -96,6 +96,39 @@ def test_a_parameter_without_a_unit_has_empty_brackets():
     assert "* focused: [] a switch\n" in instr_header("X", "", "", [("focused", "", "a switch")])
 
 
+def test_without_tests_the_description_ends_before_the_parameters():
+    assert "* \n* %Parameters\n" in instr_header("X", "", "", [])
+    assert "%Example" not in instr_header("X", "", "", [])
+
+
+def test_the_tests_end_the_description(tmp_path):
+    inst = build_mcstas(TRex(), input_path=tmp_path)
+    inst.add_test("sample_monitor", intensity=1.5e5, included_pars=[])
+    inst.add_test("source_monitor", intensity=2e12, parameters={"bender_in": 1})
+    inst.write_full_instrument()
+    header = _header((tmp_path / "TRex.instr").read_text())
+    tests = (
+        "* %Example: Detector: sample_monitor_I=150000.0\n"
+        "* %Example: bender_in=1 Detector: source_monitor_I=2000000000000.0\n"
+        "* \n"
+        "* %Parameters\n"
+    )
+    assert tests in header
+    assert header.index("* %Description\n") < header.index(tests)
+
+
+def test_the_tests_are_as_mcstasscript_writes_them(tmp_path):
+    inst = build_mcstas(TRex(), input_path=tmp_path)
+    inst.add_test("sample_monitor", intensity=1.5e5, parameters={"omega": 30})
+    super(type(inst), inst).write_full_instrument()  # McStasScript's own
+    original = [line for line in _header((tmp_path / "TRex.instr").read_text()).splitlines()]
+    inst.write_full_instrument()
+    written = _header((tmp_path / "TRex.instr").read_text()).splitlines()
+    assert [line for line in original if "%Example" in line] == [
+        line for line in written if "%Example" in line
+    ]
+
+
 def test_a_file_without_mcstasscripts_header_raises():
     with pytest.raises(ValueError, match="McStasScript's header comment"):
         replace_header("DEFINE INSTRUMENT X ()\n", "header")

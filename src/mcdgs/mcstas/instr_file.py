@@ -8,6 +8,9 @@ replaces that header with :func:`instr_header`, which keeps McStasScript's own:
 - ``Written by``, which here is mcdgs and its version, ``Date`` and ``Origin``;
 - ``%INSTRUMENT_SITE``, which here is where the instrument is, such as ESS or ISIS.
 
+- the ``%Example`` tests added with McStasScript's ``add_test``, which ``mctest`` runs, at the end
+  of ``%Description``, word for word.
+
 It fills in the rest: the one-line description of the instrument, a ``%Description`` saying that
 mcdgs generated the file, the unit of each parameter in ``%Parameters``, and the repository of
 mcdgs in ``%Link``.
@@ -75,6 +78,8 @@ def instr_header(
     site: str,
     parameters: Iterable[tuple[str, str, str]],
     date: datetime.datetime | None = None,
+    *,
+    tests: Iterable[str] = (),
 ) -> str:
     """Return the header comment of an ``.instr`` file.
 
@@ -93,6 +98,10 @@ def instr_header(
         ``DEFINE INSTRUMENT``. A parameter without a unit, such as a switch, has ``""``.
     date:
         The time of writing. If ``None``, now.
+    tests:
+        The ``%Example`` lines of the tests, without the leading ``"* "``, as McStasScript
+        formats them: ``"%Example: Detector: sample_monitor_I=1.2e+05"``. They end
+        ``%Description``, as McStasScript writes them. If empty, the header has none.
 
     Returns
     -------
@@ -100,6 +109,7 @@ def instr_header(
         The comment, from ``/****`` to ``****/`` and its newline.
     """
     date = date or datetime.datetime.now()
+    tests = list(tests)  # read twice
     what = f"{name}, {summary}" if summary else name
     lines = [
         f"/{BORDER}",
@@ -117,6 +127,8 @@ def instr_header(
         "* %Description",
         *(f"* {line}" for line in DESCRIPTION),
         "* ",
+        *(f"* {test}" for test in tests),
+        *(["* "] if tests else []),
         "* %Parameters",
         *(f"* {p}: [{unit}] {comment}".rstrip() for p, unit, comment in parameters),
         "* ",
@@ -225,11 +237,16 @@ class McdgsInstr(instr.McStas_instr):
         self.units = dict(units)
 
     def write_full_instrument(self) -> None:
-        """Write the ``.instr`` file, as McStasScript does, with the header of mcdgs."""
+        """Write the ``.instr`` file, as McStasScript does, with the header of mcdgs.
+
+        The tests added with ``add_test`` stay in the header, formatted by McStasScript itself.
+        """
         super().write_full_instrument()
         path = Path(self.input_path) / f"{self.name}.instr"
         parameters = [
             (p.name, self.units.get(p.name, ""), p.comment or "") for p in self.parameters
         ]
-        header = instr_header(self.name, self.summary, self.site, parameters)
+        # McStasScript keeps the tests and formats their lines only in private members
+        tests = [self._format_test(test) for test in getattr(self, "_test_list", [])]
+        header = instr_header(self.name, self.summary, self.site, parameters, tests=tests)
         path.write_text(replace_header(path.read_text(), header))
