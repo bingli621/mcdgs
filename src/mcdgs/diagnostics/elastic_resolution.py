@@ -540,14 +540,18 @@ def combined_q_e_map(
     flux = pulses.data.values[events.coords["subpulse"].values]  # of each neutron's sub-pulse
     fractions.data = fractions.data * sc.array(dims=events.dims, values=flux, unit=pulses.data.unit)
     scattered = fractions.hist(energy_transfer=energy, Q=q).transpose(["energy_transfer", "Q"])
-    normalization = sum(
-        float(intensity)
-        * q_e_coverage(two_theta, solid_angle, sc.scalar(ei, unit="meV"), energy, q, window)
-        .to(unit="sr*meV")
-        .values
-        for intensity, ei in zip(
-            pulses.data.values, pulses.coords["incident_energy"].to(unit="meV").values
-        )
+    # the coverage of each sub-pulse, weighted by its flux, summed over the sub-pulses
+    normalization: np.ndarray = np.sum(
+        [
+            float(intensity)
+            * q_e_coverage(two_theta, solid_angle, sc.scalar(ei, unit="meV"), energy, q, window)
+            .to(unit="sr*meV")
+            .values
+            for intensity, ei in zip(
+                pulses.data.values, pulses.coords["incident_energy"].to(unit="meV").values
+            )
+        ],
+        axis=0,
     )
     covered = normalization > 0
     values = np.full(covered.shape, np.nan)
