@@ -11,7 +11,11 @@ chopper from.
 
 ::: mcdgs.core.components.sources.isis
 
-::: mcdgs.core.components.sources.masked
+::: mcdgs.core.components.sources.ess_masked
+
+::: mcdgs.core.components.sources.isis_masked
+
+::: mcdgs.core.components.sources.chopper_train
 
 ::: mcdgs.core.components.optics
 

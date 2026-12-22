@@ -12,7 +12,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.sources.masked import chopper_train
+from mcdgs.core.components.sources.chopper_train import chopper_train
 
 from .choppers import chopper, chopper_timings
 from .detectors import detector_panels

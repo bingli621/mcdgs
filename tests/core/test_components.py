@@ -25,7 +25,7 @@ from mcdgs.core.components import (
     Progress_bar,
     SpinWave_BCO,
 )
-from mcdgs.core.components.sources.masked import aperture, chopper_train
+from mcdgs.core.components.sources.chopper_train import aperture, chopper_train
 
 
 @dataclass(kw_only=True, repr=False)

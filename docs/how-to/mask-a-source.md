@@ -62,7 +62,7 @@ their flight paths from the moderator:
 
 ```python
 from mcdgs.core.components import Polygon_ESS_butterfly
-from mcdgs.core.components.sources.masked import chopper_train
+from mcdgs.core.components.sources.chopper_train import chopper_train
 
 train = chopper_train([(ps1, 107.95), (ps2, 108.05), (mc1, 162.03), (mc2, 162.04)])
 source = Polygon_ESS_butterfly(

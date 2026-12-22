@@ -46,7 +46,7 @@ from typing import NamedTuple
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import Disk
-from mcdgs.core.components.sources.masked import ChopperTrainParameters, chopper_train
+from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
 
 from .layout import CHANNEL_X, L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 

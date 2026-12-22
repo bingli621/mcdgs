@@ -10,8 +10,8 @@ from typing import Any, overload
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import ESS_butterfly, Polygon_ESS_butterfly
+from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ESS_SOURCE_LENGTH
-from mcdgs.core.components.sources.masked import ChopperTrainParameters
 
 from .guides.bender import (
     GUIDE_01_011_IN_HEIGHT,

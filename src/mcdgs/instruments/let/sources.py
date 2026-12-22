@@ -18,8 +18,8 @@ from typing import Any, overload
 
 from mcdgs.core import SE2V, speed_from_energy, speed_from_wavelength
 from mcdgs.core.components import Commodus_I3, Polygon_Commodus_I3
+from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
 from mcdgs.core.components.sources.ess import L_MAX, L_MIN
-from mcdgs.core.components.sources.masked import ChopperTrainParameters
 
 TABLE = "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"  # one of McStas's ISIS tables
 MODERATOR_WIDTH = 0.12  # m
