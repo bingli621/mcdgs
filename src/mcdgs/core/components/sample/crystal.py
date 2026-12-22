@@ -10,11 +10,11 @@ from typing import Any
 
 import numpy as np
 
-from .base import Component
+from ..base import Component
 
 # the CIF files of the ready-made samples (mcdgs/samples/; only the folder, not imported):
 # a crystal's `reflections` names one relative to it
-CIF_DIR = Path(__file__).resolve().parents[2] / "samples"
+CIF_DIR = Path(__file__).resolve().parents[3] / "samples"
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's

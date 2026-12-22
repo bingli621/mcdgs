@@ -39,7 +39,7 @@ import scipp as sc
 from matplotlib.figure import Figure
 
 from mcdgs.core.components import PowderN
-from mcdgs.core.components.crystal import CIF_DIR
+from mcdgs.core.components.sample.crystal import CIF_DIR
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
 from mcdgs.diagnostics.powder_diffraction import HEADROOM
 from mcdgs.reduction.binning import bin_edges, bins_title

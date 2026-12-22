@@ -6,7 +6,7 @@ Ready-made powders are in samples/.
 from dataclasses import dataclass
 from typing import Any
 
-from .base import Component
+from ..base import Component
 from .crystal import CIF_DIR
 
 

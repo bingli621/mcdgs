@@ -17,16 +17,16 @@ chopper from.
 
 ::: mcdgs.core.components.monitors
 
-::: mcdgs.core.components.crystal
+::: mcdgs.core.components.sample.crystal
 
-::: mcdgs.core.components.powder
+::: mcdgs.core.components.sample.powder
 
-::: mcdgs.core.components.phonon
+::: mcdgs.core.components.sample.phonon
 
-::: mcdgs.core.components.magnon
+::: mcdgs.core.components.sample.magnon
 
-::: mcdgs.core.components.incoherent
+::: mcdgs.core.components.sample.incoherent
 
-::: mcdgs.core.components.sqw
+::: mcdgs.core.components.sample.iso_sqw
 
 ::: mcdgs.core.components.misc

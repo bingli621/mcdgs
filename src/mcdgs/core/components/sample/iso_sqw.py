@@ -5,7 +5,7 @@ Ready-made samples are in samples/.
 
 from dataclasses import dataclass
 
-from .base import Component
+from ..base import Component
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's

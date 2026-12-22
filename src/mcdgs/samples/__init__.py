@@ -13,7 +13,7 @@ up to the caller: ``at``, and ``relative`` to a component of the instrument, e.g
 ``la2ni7(name="sample", mosaic=60, relative="gonio_phi")``.
 
 ``reflections`` names a CIF file relative to this folder (``CIF_DIR`` in
-core/components/crystal.py), so a saved parameters file is portable.
+core/components/sample/crystal.py), so a saved parameters file is portable.
 
 The samples are sorted by how they scatter and what they are: ``elastic/single_crystal.py``,
 ``elastic/powder.py``, ``inelastic/single_crystal.py`` and ``inelastic/powder.py``.

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from .base import Component
+from ..base import Component
 
 ZEEMAN = 0.11590188615547234  # meV/T, g mu_B of the electron, as SpinWave_BCO's B2E
 BOLTZMANN = 1 / 11.605  # meV/K, as SpinWave_BCO's T2E
