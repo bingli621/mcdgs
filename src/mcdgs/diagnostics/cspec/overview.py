@@ -27,7 +27,8 @@ Run the module for them::
 model, https://git.esss.dk/dmsc-instrumentmodels/cspec, laid out as ``mcstas-ess-instr-citool``
 checks it: ``CSPEC_main.instr``, with an ``%Example`` test that CI runs with ``mctest``: the
 total of ``sample_monitor``, with the choppers turning at the defaults and the source masked,
-``source_masked`` = 1. The repository holds McStasScript code, in ``instrpy/``:
+``source_masked`` = 1. ``mctest`` checks it at its own default, 1e6 neutrons, so the repository
+needs no ``ncount`` in a ``citool.toml``. The repository holds McStasScript code, in ``instrpy/``:
 ``mcstas-pygen`` translates the file to it. Write the file with::
 
     from pathlib import Path
@@ -160,9 +161,10 @@ def write_repository_instr(folder: Path) -> Path:
     """
     cspec = define_instrument()
     cspec.name = "CSPEC_main"  # the file of the repository, not that of mcdgs
-    # the source masked by the choppers, so that the runs of mctest, at 1e6 neutrons, put
-    # enough neutrons on the sample monitor; the expected total from 1e7, three times more
-    # precise than the runs of mctest
+    # the source masked by the choppers: at 1e6 neutrons, the default of mctest, the sample
+    # monitor sees about 7400 neutrons, 1.9 % from seed to seed, against 140 and 13 % with the
+    # plain source, which puts 5 runs in 30 outside the 20 % mctest allows; the expected total
+    # from 1e7, three times more precise than the runs of mctest
     parameters = {"source_masked": 1}
     return write_tested_instr(cspec, folder, "sample_monitor", 1e7, parameters=parameters)
 
