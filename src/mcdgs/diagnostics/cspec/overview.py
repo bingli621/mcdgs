@@ -22,6 +22,19 @@ The first view from above and the view along the beam have the same scale on the
 Run the module for them::
 
     pixi run python -m mcdgs.diagnostics.cspec.overview
+
+:func:`write_repository_instr` writes the instrument file for the ESS repository of the CSPEC
+model, https://git.esss.dk/dmsc-instrumentmodels/cspec, laid out as ``mcstas-ess-instr-citool``
+checks it: ``CSPEC_main.instr``, with an ``%Example`` test that CI runs with ``mctest``: the
+total of ``sample_monitor``, with the choppers turning at the defaults and the source masked,
+``source_masked`` = 1. The repository holds McStasScript code, in ``instrpy/``:
+``mcstas-pygen`` translates the file to it. Write the file with::
+
+    from pathlib import Path
+
+    from mcdgs.diagnostics.cspec.overview import write_repository_instr
+
+    write_repository_instr(Path("<folder>"))
 """
 
 from pathlib import Path
@@ -35,7 +48,7 @@ from mcdgs.diagnostics.drawing import (
     write_printout,
 )
 from mcdgs.instruments.cspec.model import CSPEC, Params
-from mcdgs.mcstas import build_mcstas
+from mcdgs.mcstas import build_mcstas, write_tested_instr
 
 
 # --8<-- [start:instrument]
@@ -125,6 +138,33 @@ def main(out: Path | None = None) -> list[Path]:
             height=600,
         ),
     ]
+
+
+def write_repository_instr(folder: Path) -> Path:
+    """Write ``CSPEC_main.instr`` for the ESS repository of CSPEC, with its test.
+
+    The instrument is :class:`.CSPEC` at its default parameters, named ``CSPEC_main``, the main
+    instrument of the repository, ``<PROJECT>_main``. The test is the total of
+    ``sample_monitor`` with the source masked, from a run of 1e7 neutrons, as
+    :func:`.write_tested_instr` writes it.
+
+    Parameters
+    ----------
+    folder:
+        The folder of the file.
+
+    Returns
+    -------
+    :
+        The file, ``folder/CSPEC_main.instr``.
+    """
+    cspec = define_instrument()
+    cspec.name = "CSPEC_main"  # the file of the repository, not that of mcdgs
+    # the source masked by the choppers, so that the runs of mctest, at 1e6 neutrons, put
+    # enough neutrons on the sample monitor; the expected total from 1e7, three times more
+    # precise than the runs of mctest
+    parameters = {"source_masked": 1}
+    return write_tested_instr(cspec, folder, "sample_monitor", 1e7, parameters=parameters)
 
 
 if __name__ == "__main__":
