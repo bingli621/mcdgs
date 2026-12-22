@@ -56,7 +56,7 @@ def test_the_moderator_view_is_the_source_of_trex_aimed_at_its_plane():
         focus_yh=bt.REFERENCE_HEIGHT,
     )
     assert view.plane.at == [0, 0, bt.REFERENCE_DISTANCE]
-    assert view.plane.relative == "source"
+    assert view.plane.at_relative == "source"
     # both faces, seen through the reference divergence, lie on the rectangle the source aims at
     reach = bt.REFERENCE_DISTANCE * np.tan(np.radians(bt.REFERENCE_HALF_DIVERGENCE))
     assert -bt.REFERENCE_WIDTH / 2 <= bt.THERMAL_FACE[0] < bt.THERMAL_FACE[1] < -reach

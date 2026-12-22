@@ -1,5 +1,5 @@
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pytest
@@ -53,7 +53,8 @@ def test_every_component_class_is_one_mcstas_component():
 
 def test_by_default_a_component_is_at_the_absolute_origin_with_no_instance_keyword():
     slit = Slit(xwidth=0.1, yheight=0.2)
-    assert (slit.at, slit.rotated, slit.relative) == ([0, 0, 0], [0, 0, 0], None)
+    assert (slit.at, slit.rotated, slit.at_relative) == ([0, 0, 0], [0, 0, 0], None)
+    assert (slit.at_relative, slit.rotated_relative) == (None, None)
     assert [slit.when, slit.group, slit.jump, slit.split, slit.extend] == [None] * 5
 
 
@@ -63,6 +64,8 @@ def test_the_mcstas_parameters_leave_out_the_instance_keywords():
         at=[0, 0, 1],
         rotated=[0, "omega", 0],
         relative="origin",
+        _at_reference="arm",
+        _rotated_reference="arm",
         when="flag == 1",
         group="slits",
         jump="myself ITERATE 5",
@@ -72,6 +75,24 @@ def test_the_mcstas_parameters_leave_out_the_instance_keywords():
         yheight=0.2,
     )
     assert slit.mcstas_parameters() == {"xwidth": 0.1, "yheight": 0.2}
+
+
+def test_at_relative_and_rotated_relative_override_relative_each_for_its_own():
+    slit = Slit(relative="arm", xwidth=0.1, yheight=0.2)
+    assert (slit.at_relative, slit.rotated_relative) == ("arm", "arm")
+    slit.at_relative = "origin"
+    assert (slit.at_relative, slit.rotated_relative) == ("origin", "arm")
+    slit = Slit(xwidth=0.1, yheight=0.2)
+    slit.rotated_relative = "origin"
+    assert (slit.at_relative, slit.rotated_relative) == (None, "origin")
+
+
+def test_at_relative_set_to_none_follows_relative_again_and_replace_keeps_it():
+    slit = Slit(relative="arm", xwidth=0.1, yheight=0.2)
+    slit.at_relative = "origin"
+    assert replace(slit, relative="other").at_relative == "origin"
+    slit.at_relative = None
+    assert replace(slit, relative="other").at_relative == "other"
 
 
 def test_the_name_is_not_compared():
@@ -89,7 +110,26 @@ def test_repr_is_a_table_of_the_fields_under_the_name():
 def test_repr_shows_the_other_instance_keywords_only_when_set():
     assert "split" not in repr(Slit(xwidth=0.1, yheight=0.2))
     assert "split" in repr(Slit(split=10, xwidth=0.1, yheight=0.2))
-    assert "relative" in repr(Slit(xwidth=0.1, yheight=0.2))
+
+
+def test_repr_shows_the_placement_as_read_and_not_relative_or_the_protected_fields():
+    slit = Slit(relative="arm", xwidth=0.1, yheight=0.2)
+    slit.rotated_relative = "origin"
+    rows = [line.split()[0] for line in repr(slit).splitlines()[3:]]
+    assert rows[:4] == ["at", "at_relative", "rotated", "rotated_relative"]
+    assert "relative" not in rows and not any(row.startswith("_") for row in rows)
+    assert "origin" in repr(slit)
+
+
+def test_placement_gives_at_and_rotated_with_their_references():
+    slit = Slit(at=[0, 0, 1], relative="arm", xwidth=0.1, yheight=0.2)
+    slit.rotated_relative = "origin"
+    assert slit.placement() == {
+        "at": [0, 0, 1],
+        "at_relative": "arm",
+        "rotated": [0, 0, 0],
+        "rotated_relative": "origin",
+    }
 
 
 def test_progress_bar():

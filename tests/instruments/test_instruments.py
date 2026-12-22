@@ -77,7 +77,7 @@ def test_without_a_sample_there_is_none(cls):
 @pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
 def test_a_sample_is_at_the_sample_position(cls):
     instrument = cls(sample=aluminum())
-    assert instrument.sample.relative == "sample_pos"
+    assert instrument.sample.at_relative == "sample_pos"
     assert instrument.positions()["sample"] == instrument.positions()["sample_pos"]
 
 
@@ -91,13 +91,25 @@ def test_every_ready_made_sample_goes_on_the_instrument(cls, make):
 
 @pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
 def test_a_sample_relative_to_the_sample_position_stays_there(cls):
-    assert cls(sample=aluminum(relative="sample_pos")).sample.relative == "sample_pos"
+    assert cls(sample=aluminum(relative="sample_pos")).sample.at_relative == "sample_pos"
 
 
 @pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
 def test_a_sample_relative_to_another_component_is_refused(cls):
     with pytest.raises(ValueError, match="'source', not to 'sample_pos'"):
         cls(sample=aluminum(relative="source"))
+    with pytest.raises(ValueError, match="'source', not to 'sample_pos'"):
+        cls(sample=aluminum(_rotated_reference="source"))
+
+
+@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
+def test_a_sample_placed_or_turned_from_the_sample_position_is_relative_to_it(cls):
+    sample = cls(sample=aluminum(_at_reference="sample_pos")).sample
+    assert (sample.at_relative, sample._at_reference, sample._rotated_reference) == (
+        "sample_pos",
+        None,
+        None,
+    )
 
 
 @pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
@@ -105,7 +117,7 @@ def test_the_given_sample_is_not_changed(cls):
     crystal = aluminum()
     instrument = cls(sample=crystal)
     assert instrument.sample is not crystal
-    assert (crystal.name, crystal.relative) == (None, None)
+    assert (crystal.name, crystal.at_relative) == (None, None)
 
 
 @pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)

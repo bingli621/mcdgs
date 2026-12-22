@@ -51,9 +51,22 @@ belong to one run, or one tof model, and are never stored with the instrument.
 ## Coordinates
 
 Positions and rotations are those of McStas: z along the beam, y up, x to the left of the beam.
-`at` is in m and `rotated` in deg, about x, then y, then z, both relative to the component named by
-`relative`, or to the lab frame if there is none. `instrument.positions()` follows these chains
-back to the lab frame.
+`at` is in m and `rotated` in deg, about x, then y, then z. `at` is relative to the component
+named by `at_relative`, `rotated` to the one named by `rotated_relative`, as McStas
+`AT (...) RELATIVE a ROTATED (...) RELATIVE b`; `None` is the lab frame. `instrument.positions()`
+follows these chains back to the lab frame.
+
+`relative` is a shorthand, for input only: it gives both at once. To place one apart, set it
+after the component is made:
+
+```python
+arm = Arm(at=[0, 0, 1], relative="a")  # at and rotated relative to a
+arm.rotated_relative = "b"  # rotated relative to b instead
+arm.rotated_relative = None  # rotated follows relative again
+```
+
+Read where a component sits from `at_relative` and `rotated_relative` (or `placement()`, all
+four at once), never from `relative`. The parameters file and the printed tables show those.
 
 ## From instrument to result
 

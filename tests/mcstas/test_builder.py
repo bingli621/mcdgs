@@ -96,6 +96,17 @@ def test_the_placement_is_as_given(tmp_path):
     assert beamline.axis.rotated == [0, "2.0*omega", 0]  # the component itself is not changed
 
 
+def test_at_relative_and_rotated_relative_override_relative(tmp_path):
+    beamline = _Beamline()
+    beamline.monitor.rotated_relative = "origin"  # at stays relative to the axis
+    monitor = build_mcstas(beamline, input_path=tmp_path).get_component("monitor")
+    assert monitor.AT_reference == "axis" and monitor.ROTATED_reference == "origin"
+    beamline.monitor.at_relative = "origin"
+    beamline.monitor.rotated_relative = None  # rotated is back to relative, the axis
+    monitor = build_mcstas(beamline, input_path=tmp_path).get_component("monitor")
+    assert monitor.AT_reference == "origin" and monitor.ROTATED_reference == "axis"
+
+
 def test_the_instance_keywords_are_passed_on(tmp_path):
     beamline = _Beamline()
     beamline.axis.when = "omega>0"

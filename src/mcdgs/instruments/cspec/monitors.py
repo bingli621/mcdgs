@@ -128,7 +128,7 @@ def source_monitor(
     """
     to_gap_bbg, *_ = guides_bender()
     entrance = to_gap_bbg["guide_01_011"]
-    return Monitor_nD(
+    monitor = Monitor_nD(
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
         restore_neutron=1,
@@ -136,8 +136,9 @@ def source_monitor(
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),
         rotated=list(entrance.rotated),
-        relative=entrance.relative,
     )
+    monitor.at_relative, monitor.rotated_relative = entrance.at_relative, entrance.rotated_relative
+    return monitor
 
 
 def _gap_monitor(

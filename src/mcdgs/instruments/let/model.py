@@ -153,8 +153,9 @@ class LET(Instrument):
         sample: Component | None = None,
         params: Params = DEFAULT_PARAMS,
     ) -> None:
-        if sample is not None and sample.relative not in (None, "sample_pos"):
-            raise ValueError(f"the sample is relative to {sample.relative!r}, not to 'sample_pos'")
+        for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
+            if frame not in (None, "sample_pos"):
+                raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
         super().__init__(params)
         p = self.params
         e_min, e_max = energy_band(p.ei, p.de)
@@ -192,7 +193,11 @@ class LET(Instrument):
         # the sample position, the beam reaching it, the sample and the detector
         self.sample_pos: Arm = sample_pos()
         self.add_components(sample_monitors(p.ei, p.de))
-        self.sample = None if sample is None else replace(sample, relative="sample_pos")
+        self.sample = (
+            None
+            if sample is None
+            else replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
+        )
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
         assert list(designs) == list(self.choppers)  # every disk, in beam order

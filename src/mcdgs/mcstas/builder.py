@@ -292,7 +292,8 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
             component.component_name,
             AT=list(component.at),
             ROTATED=list(component.rotated),
-            RELATIVE=component.relative or "ABSOLUTE",  # of both AT and ROTATED
+            AT_RELATIVE=component.at_relative or "ABSOLUTE",
+            ROTATED_RELATIVE=component.rotated_relative or "ABSOLUTE",
             WHEN=component.when,
             GROUP=component.group,
             JUMP=component.jump,

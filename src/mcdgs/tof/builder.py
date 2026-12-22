@@ -252,12 +252,12 @@ def build_tof(
                 disk = disk_chopper(component, distance, params, edges)
                 model.add(tof.Chopper.from_diskchopper(disk, name=name))
             case Monitor_nD() if component.lists_pixels:  # part of the detector
-                if component.relative not in distances:
+                if component.at_relative not in distances:
                     raise ValueError(
                         f"{name}: the detector must be relative to the sample, after the source, "
-                        f"not to {component.relative!r}"
+                        f"not to {component.at_relative!r}"
                     )
-                reached = distances[component.relative] + sample_to_detector(component, params)
+                reached = distances[component.at_relative] + sample_to_detector(component, params)
                 if detector is None:
                     detector = reached
                     model.add(tof.Detector(distance=sc.scalar(reached, unit="m"), name=DETECTOR))  # type: ignore

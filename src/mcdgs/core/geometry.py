@@ -1,8 +1,9 @@
 """Positions and orientations of components in the lab frame, as McStas computes them.
 
-A component sits at ``at`` (m) in the frame of the component named ``relative`` (``None`` means
-the lab frame). It is rotated by ``rotated`` (deg, about x, then y, then z) relative to that
-frame, as McStas AT and ROTATED with RELATIVE.
+A component sits at ``at`` (m) in the frame of the component named by its ``at_relative``
+(``None`` means the lab frame). It is rotated by ``rotated`` (deg, about x, then y, then z)
+relative to the frame of its ``rotated_relative``, as McStas AT and ROTATED with RELATIVE. Both
+are ``relative`` unless set apart.
 
 A value may be a McStas expression of instrument parameters such as ``"-chi"`` (see
 :func:`.utils.evaluate`). A rotation is the matrix from the lab frame to the component's own
@@ -49,7 +50,9 @@ def place_absolute(
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """Place every component in the lab frame, as McStas ABSOLUTE.
 
-    Each component's ``at``/``rotated``/``relative`` chain is followed back to the lab frame.
+    Each component's ``at``/``rotated`` chain is followed back to the lab frame: ``at`` in the
+    frame of :attr:`~Component.at_relative`, ``rotated`` from that of
+    :attr:`~Component.rotated_relative`.
 
     Parameters
     ----------
@@ -68,11 +71,11 @@ def place_absolute(
     """
     at_rotated_absolute_dict: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     for name, c in components.items():
-        parent_pos, parent_rot = (
-            at_rotated_absolute_dict[c.relative] if c.relative else (np.zeros(3), np.eye(3))
-        )
+        lab = (np.zeros(3), np.eye(3))
+        at_pos, at_rot = at_rotated_absolute_dict[c.at_relative] if c.at_relative else lab
+        _, rotated_rot = at_rotated_absolute_dict[c.rotated_relative] if c.rotated_relative else lab
         at = np.array([evaluate(v, instr_param_dict) for v in c.at], float)
         rx, ry, rz = (evaluate(v, instr_param_dict) for v in c.rotated)
-        rot = rotation(rx, ry, rz) @ parent_rot
-        at_rotated_absolute_dict[name] = (parent_pos + parent_rot.T @ at, rot)
+        rot = rotation(rx, ry, rz) @ rotated_rot
+        at_rotated_absolute_dict[name] = (at_pos + at_rot.T @ at, rot)
     return at_rotated_absolute_dict

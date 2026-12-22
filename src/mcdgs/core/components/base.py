@@ -22,12 +22,21 @@ class Component:
     name:
         McStas instance name, and the name a ``relative`` refers to. If ``None``, it is unset.
     at:
-        Position (x, y, z) in m, relative to ``relative``, as McStas AT.
+        Position (x, y, z) in m, relative to :attr:`at_relative`, as McStas AT.
     rotated:
-        Rotation (about x, y, z) in deg, relative to ``relative``, as McStas ROTATED.
+        Rotation (about x, y, z) in deg, relative to :attr:`rotated_relative`, as McStas ROTATED.
     relative:
-        Name of the component that ``at`` and ``rotated`` are relative to.
-        If ``None``, they are absolute (lab frame).
+        Shorthand, for input only: name of the component that ``at`` and ``rotated`` are both
+        relative to, unless :attr:`at_relative` or :attr:`rotated_relative` is set apart. If
+        ``None``, they are absolute (lab frame). Read :attr:`at_relative` and
+        :attr:`rotated_relative`, never ``relative``.
+    _at_reference:
+        Protected: set it through :attr:`at_relative`. Name of the component that ``at`` alone
+        is relative to (McStas AT ... RELATIVE). If ``None``, ``relative`` is used.
+    _rotated_reference:
+        Protected: set it through :attr:`rotated_relative`. Name of the component that
+        ``rotated`` alone is relative to (McStas ROTATED ... RELATIVE). If ``None``,
+        ``relative`` is used.
     when:
         Condition under which the component acts, a C expression (McStas WHEN, without the
         keyword or brackets). If ``None``, it always acts.
@@ -78,6 +87,8 @@ class Component:
         "at",
         "rotated",
         "relative",
+        "_at_reference",
+        "_rotated_reference",
         "when",
         "group",
         "jump",
@@ -90,6 +101,10 @@ class Component:
     at: list[float | str] = field(default_factory=lambda: [0, 0, 0])
     rotated: list[float | str] = field(default_factory=lambda: [0, 0, 0])
     relative: str | None = None
+    # protected, behind at_relative and rotated_relative: still fields, so that replace,
+    # equality and saving carry them
+    _at_reference: str | None = None
+    _rotated_reference: str | None = None
     # mcstas keywords
     when: str | None = None
     group: str | None = None
@@ -101,6 +116,49 @@ class Component:
     def component_name(self) -> str:
         """McStas component, the name of the class."""
         return type(self).__name__
+
+    @property
+    def at_relative(self) -> str | None:
+        """Name of the component that ``at`` is relative to.
+
+        The one set for ``at`` alone, else ``relative``; ``None`` is the lab frame. Setting it
+        sets it for ``at`` alone; setting ``None`` makes ``at`` follow ``relative`` again.
+        """
+        return self._at_reference if self._at_reference is not None else self.relative
+
+    @at_relative.setter
+    def at_relative(self, reference: str | None) -> None:
+        self._at_reference = reference
+
+    @property
+    def rotated_relative(self) -> str | None:
+        """Name of the component that ``rotated`` is relative to.
+
+        The one set for ``rotated`` alone, else ``relative``; ``None`` is the lab frame. Setting
+        it sets it for ``rotated`` alone; setting ``None`` makes ``rotated`` follow ``relative``
+        again.
+        """
+        return self._rotated_reference if self._rotated_reference is not None else self.relative
+
+    @rotated_relative.setter
+    def rotated_relative(self, reference: str | None) -> None:
+        self._rotated_reference = reference
+
+    def placement(self) -> dict[str, Any]:
+        """Return where the component sits, as McStas places it.
+
+        Returns
+        -------
+        :
+            ``at``, ``at_relative``, ``rotated`` and ``rotated_relative``, in that order: the
+            references as read, never ``relative``, the shorthand that gives both.
+        """
+        return {
+            "at": self.at,
+            "at_relative": self.at_relative,
+            "rotated": self.rotated,
+            "rotated_relative": self.rotated_relative,
+        }
 
     def mcstas_parameters(self) -> dict[str, Any]:
         """Return the McStas parameters of the component.
@@ -116,15 +174,20 @@ class Component:
     def __repr__(self) -> str:
         """Show the name, the McStas component and its values as a table, one row per field.
 
-        The placement is always shown; the other instance keywords only when they are set.
+        The placement (:meth:`placement`) comes first and is always shown; the other instance
+        keywords only when they are set. ``relative``, the shorthand for both references, and
+        the protected fields behind them are not shown.
         """
         from tabulate import tabulate  # only when printed: importing does not need it
 
-        optional = set(self.KEYWORDS) - {"at", "rotated", "relative"}
+        placement = self.placement()
+        hidden = {"name", "relative", *placement}
         title = self.component_name if self.name is None else f"{self.name} ({self.component_name})"
-        rows = [
+        rows = [(key, format_value(value)) for key, value in placement.items()] + [
             (f.name, format_value(getattr(self, f.name)))
             for f in fields(self)
-            if not (f.name in optional and getattr(self, f.name) is None) and f.name != "name"
+            if f.name not in hidden
+            and not f.name.startswith("_")
+            and not (f.name in self.KEYWORDS and getattr(self, f.name) is None)
         ]
         return f"{title}:\n{tabulate(rows, ('parameter', 'value'), disable_numparse=True)}"

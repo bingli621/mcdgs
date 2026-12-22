@@ -270,13 +270,10 @@ class Instrument:
         positions = self.positions()
         components = []
         for name, c in self.components.items():
-            where = (
-                format_value(c.at),
-                format_value(c.rotated),
-                c.relative or "-",
-                format_value(positions[name]),
+            where = [value or "-" for value in c.placement().values()]  # "-": the lab frame
+            components.append(
+                (name, c.component_name, *map(format_value, where), format_value(positions[name]))
             )
-            components.append((name, c.component_name, *where))
         return "\n".join(
             [
                 f"{type(self).__name__} {self.name!r}",
@@ -289,7 +286,9 @@ class Instrument:
                 "",
                 "Components, in the order of the beam (m, deg):",
                 tabulate(
-                    components, ("name", "component", "at", "rotated", "relative", "position")
+                    components,
+                    ("name", "component", "at", "at_relative", "rotated", "rotated_relative")
+                    + ("position",),
                 ),
             ]
         )

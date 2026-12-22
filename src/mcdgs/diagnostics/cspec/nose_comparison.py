@@ -330,7 +330,10 @@ def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
     ValueError
         If the two arms are not relative to the same component, or not turned the same way.
     """
-    if exchanger.relative != sample.relative or list(exchanger.rotated) != list(sample.rotated):
+    if (exchanger.at_relative, exchanger.rotated_relative) != (
+        sample.at_relative,
+        sample.rotated_relative,
+    ) or list(exchanger.rotated) != list(sample.rotated):
         raise ValueError("sample_pos is not turned as arm_guide_exchanger, in the same frame")
     x_angle, y_angle, z_angle = exchanger.rotated
     if x_angle or z_angle:

@@ -36,8 +36,9 @@ origin:
   component: Progress_bar
   percent: 10
   at: [0, 0, 0]
+  at_relative: null
   rotated: [0, 0, 0]
-  relative: null
+  rotated_relative: null
   position: [0.0, 0.0, 0.0]
 source:
   component: Polygon_Commodus_I3
@@ -100,8 +101,9 @@ source:
   save_polygons: 1
   use_region: source_masked
   at: [0, 0, 0]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 0.0]
 shutter:
   component: Guide_channeled
@@ -126,8 +128,9 @@ shutter:
   nu: 0
   phase: 0
   at: [0, 0, 1.68]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 1.68]
 insert:
   component: Guide_channeled
@@ -152,8 +155,9 @@ insert:
   nu: 0
   phase: 0
   at: [0, 0, 3.74]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 3.74]
 after_insert:
   component: Guide_channeled
@@ -178,8 +182,9 @@ after_insert:
   nu: 0
   phase: 0
   at: [0, 0, 6.3]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 6.3]
 monitor1:
   component: Monitor_nD
@@ -203,8 +208,9 @@ monitor1:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 7.827]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 7.827]
 ps1:
   component: NXdisk_chopper
@@ -221,8 +227,9 @@ ps1:
   abs_out: 1
   verbose: 0
   at: [0, 0, 7.828]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 7.828]
 ps2:
   component: NXdisk_chopper
@@ -239,8 +246,9 @@ ps2:
   abs_out: 1
   verbose: 0
   at: [0, 0, 7.838]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 7.838]
 monitor2:
   component: Monitor_nD
@@ -264,8 +272,9 @@ monitor2:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 7.839]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 7.839]
 between_ps_and_fo:
   component: Guide_channeled
@@ -290,8 +299,9 @@ between_ps_and_fo:
   nu: 0
   phase: 0
   at: [0, 0, 7.852]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 7.852]
 fo:
   component: NXdisk_chopper
@@ -308,8 +318,9 @@ fo:
   abs_out: 1
   verbose: 0
   at: [0, 0, 8.2]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 8.2]
 monitor3:
   component: Monitor_nD
@@ -333,8 +344,9 @@ monitor3:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 8.201]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 8.201]
 between_fo_and_pr:
   component: Guide_channeled
@@ -359,8 +371,9 @@ between_fo_and_pr:
   nu: 0
   phase: 0
   at: [0, 0, 8.236]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 8.236]
 pr:
   component: NXdisk_chopper
@@ -377,8 +390,9 @@ pr:
   abs_out: 1
   verbose: 0
   at: [0, 0, 11.749]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 11.749]
 monitor4:
   component: Monitor_nD
@@ -402,8 +416,9 @@ monitor4:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 11.75]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 11.75]
 between_pr_and_cr:
   component: Guide_channeled
@@ -428,8 +443,9 @@ between_pr_and_cr:
   nu: 0
   phase: 0
   at: [0, 0, 11.765]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 11.765]
 cr:
   component: NXdisk_chopper
@@ -446,8 +462,9 @@ cr:
   abs_out: 1
   verbose: 0
   at: [0, 0, 15.664]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 15.664]
 monitor5:
   component: Monitor_nD
@@ -471,8 +488,9 @@ monitor5:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 15.665]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 15.665]
 between_cr_and_movable:
   component: Guide_channeled
@@ -497,8 +515,9 @@ between_cr_and_movable:
   nu: 0
   phase: 0
   at: [0, 0, 15.681]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 15.681]
 movable_front_psd:
   component: Monitor_nD
@@ -522,8 +541,9 @@ movable_front_psd:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 21.485]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 21.485]
 movable_front_divergence:
   component: Monitor_nD
@@ -547,8 +567,9 @@ movable_front_divergence:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 21.485]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 21.485]
 movable_guide:
   component: Guide_channeled
@@ -573,8 +594,9 @@ movable_guide:
   nu: 0
   phase: 0
   at: [0, 0, 21.489]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 21.489]
 movable_back_psd:
   component: Monitor_nD
@@ -598,8 +620,9 @@ movable_back_psd:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 22.372]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 22.372]
 movable_back_divergence:
   component: Monitor_nD
@@ -623,8 +646,9 @@ movable_back_divergence:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 22.372]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 22.372]
 funnel_left:
   component: Guide_gravity
@@ -653,8 +677,9 @@ funnel_left:
   wavy_tb: 0
   wavy_lr: 0
   at: [0.01, 0, 22.373]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.01, 0.0, 22.373]
 funnel_right:
   component: Guide_gravity
@@ -683,8 +708,9 @@ funnel_right:
   wavy_tb: 0
   wavy_lr: 0
   at: [-0.01, 0, 22.373]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [-0.01, 0.0, 22.373]
 res1:
   component: NXdisk_chopper
@@ -701,8 +727,9 @@ res1:
   abs_out: 1
   verbose: 0
   at: [0, 0, 23.494]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 23.494]
 res2:
   component: NXdisk_chopper
@@ -719,8 +746,9 @@ res2:
   abs_out: 1
   verbose: 0
   at: [0, 0, 23.504]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 23.504]
 monitor6:
   component: Monitor_nD
@@ -744,8 +772,9 @@ monitor6:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 23.505]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 23.505]
 tank_section_left:
   component: Guide_gravity
@@ -774,8 +803,9 @@ tank_section_left:
   wavy_tb: 0
   wavy_lr: 0
   at: [0.01, 0, 23.52]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.01, 0.0, 23.52]
 tank_section_right:
   component: Guide_gravity
@@ -804,8 +834,9 @@ tank_section_right:
   wavy_tb: 0
   wavy_lr: 0
   at: [-0.01, 0, 23.52]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [-0.01, 0.0, 23.52]
 snout:
   component: Guide_channeled
@@ -830,14 +861,16 @@ snout:
   nu: 0
   phase: 0
   at: [0, 0, 24.622]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 24.622]
 sample_pos:
   component: Arm
   at: [0, 0, 25.0]
+  at_relative: origin
   rotated: [0, 0, 0]
-  relative: origin
+  rotated_relative: origin
   position: [0.0, 0.0, 25.0]
 sample_psd:
   component: Monitor_nD
@@ -860,8 +893,9 @@ sample_psd:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 0]
+  at_relative: sample_pos
   rotated: [0, 0, 0]
-  relative: sample_pos
+  rotated_relative: sample_pos
   position: [0.0, 0.0, 25.0]
 sample_monitor:
   component: Monitor_nD
@@ -884,14 +918,16 @@ sample_monitor:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 0]
+  at_relative: sample_pos
   rotated: [0, 0, 0]
-  relative: sample_pos
+  rotated_relative: sample_pos
   position: [0.0, 0.0, 25.0]
 detector_arm:
   component: Arm
   at: [0, 0, 0]
+  at_relative: sample_pos
   rotated: [0, 90, 0]
-  relative: sample_pos
+  rotated_relative: sample_pos
   position: [0.0, 0.0, 25.0]
 banana_detector:
   component: Monitor_nD
@@ -914,6 +950,7 @@ banana_detector:
   nowritefile: 0
   nexus_bins: 0
   at: [0, 0, 0]
+  at_relative: sample_pos
   rotated: [0, 0, 0]
-  relative: sample_pos
+  rotated_relative: sample_pos
   position: [0.0, 0.0, 25.0]

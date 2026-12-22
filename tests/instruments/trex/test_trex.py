@@ -192,7 +192,7 @@ def test_the_beam_monitor_is_in_the_middle_of_its_gap():
 
 def test_the_sample_position_is_on_the_axis_after_the_monochromatic_choppers():
     trex = TRex()
-    assert trex.sample_pos.relative == "arm_mc"
+    assert trex.sample_pos.at_relative == "arm_mc"
     assert trex.sample_pos.at == pytest.approx([0, 0, 163.8 - 161.985], abs=1e-12)
     assert trex.sample_pos.rotated == [0, 0, 0]
 
@@ -210,7 +210,7 @@ def test_the_sample_position_is_on_the_axis_after_the_monochromatic_choppers():
 )
 def test_each_chopper_is_in_the_gap_of_its_arm(name, arm, z):
     chopper = getattr(TRex(), name)
-    assert chopper.relative == arm
+    assert chopper.at_relative == arm
     assert chopper.at == pytest.approx([0, 0, z], abs=1e-12)
 
 
@@ -228,7 +228,7 @@ def test_each_chopper_is_in_the_gap_of_its_arm(name, arm, z):
 def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(name, width):
     trex = TRex()
     names = list(trex.components)
-    arm = names.index(getattr(trex, name).relative)
+    arm = names.index(getattr(trex, name).at_relative)
     in_front = [n for n in names[:arm] if isinstance(trex.components[n], Guide_gravity)][-1]
     assert getattr(trex, name).xwidth == trex.components[in_front].w2
     assert getattr(trex, name).xwidth == pytest.approx(width, abs=1e-15)
@@ -464,7 +464,7 @@ def test_a_sample_goes_after_the_sample_position():
         "beamstop",
         "banana_detector",
     ]
-    assert trex.sample.relative == "sample_pos"
+    assert trex.sample.at_relative == "sample_pos"
     assert trex.positions()["sample"] == trex.positions()["sample_pos"]
 
 
@@ -472,7 +472,7 @@ def test_the_components_are_those_of_the_table_of_optics():
     trex = TRex()
     assert trex.arm_nboa.at == pytest.approx([-0.002022816656807591, 0, 1.895927], abs=1e-12)
     assert trex.arm_nboa.rotated == pytest.approx([0, -0.21499811064881996, 0], abs=1e-12)
-    assert trex.arm_nboa.relative is None
+    assert trex.arm_nboa.at_relative is None
     assert trex.guide_1 == Guide_gravity(
         w1=0.089955,
         h1=0.029992,
@@ -501,7 +501,7 @@ def test_the_guides_start_at_the_lab_z_of_the_sheet():
 
 def test_the_guides_hang_off_the_arm():
     trex = TRex()
-    assert trex.guide_2.relative == trex.guide_3.relative == "arm_nboa"
+    assert trex.guide_2.at_relative == trex.guide_3.at_relative == "arm_nboa"
     assert trex.guide_2.at[:2] == trex.guide_3.at[:2] == [0, 0]
 
 
@@ -544,7 +544,12 @@ def test_guide_4_tilts_by_half_its_own_taper():
 
 def test_guides_4a_4b_and_the_bender_hang_off_one_arm():
     trex = TRex()
-    assert trex.guide_4a.relative == trex.bender.relative == trex.guide_4b.relative == "arm_guide_4"
+    assert (
+        trex.guide_4a.at_relative
+        == trex.bender.at_relative
+        == trex.guide_4b.at_relative
+        == "arm_guide_4"
+    )
     assert trex.guide_4a.at == trex.bender.at == [0, 0, 0]
     assert trex.guide_4b.at[:2] == [0, 0]
     assert trex.arm_guide_4.when is None  # guide 4a and the bender need it in either mode
@@ -618,7 +623,7 @@ def bearing(rot: np.ndarray) -> float:
 
 def test_the_curve_starts_at_the_lab_z_of_the_sheet_with_the_tilt_taken_out():
     trex = TRex()
-    assert trex.arm_start_of_curve.relative == "arm_guide_4"
+    assert trex.arm_start_of_curve.at_relative == "arm_guide_4"
     position, rot = lab_placement(trex)["arm_start_of_curve"]
     assert position[2] == pytest.approx(5.916, abs=1e-9)
     assert bearing(rot) == pytest.approx(0, abs=1e-12)
@@ -626,7 +631,7 @@ def test_the_curve_starts_at_the_lab_z_of_the_sheet_with_the_tilt_taken_out():
 
 def test_guide_5_turns_by_half_its_length_from_the_start_of_the_curve():
     trex = TRex()
-    assert trex.guide_5.relative == "arm_start_of_curve"
+    assert trex.guide_5.at_relative == "arm_start_of_curve"
     assert trex.guide_5.at == [0, 0, 0]
     assert bearing(lab_placement(trex)["guide_5"][1]) == pytest.approx(
         math.degrees(2.7625 / 2 / 12000), abs=1e-9
@@ -676,7 +681,7 @@ def test_each_guide_follows_the_one_before_on_the_axis():
     start = components.index("guide_6")
     stop = components.index("slit_mc")
     for previous, name in pairwise(components[start - 1 : stop]):
-        assert trex.components[name].relative == previous
+        assert trex.components[name].at_relative == previous
         assert trex.components[name].at[:2] == [0, 0]
         assert trex.components[name].at[2] >= 0
 
@@ -693,7 +698,7 @@ def test_each_guide_follows_the_one_before_on_the_axis():
 )
 def test_the_next_guide_is_on_the_arm_of_the_gap(name, following, distance):
     guide = TRex().components[following]
-    assert guide.relative == name
+    assert guide.at_relative == name
     assert guide.at[2] == pytest.approx(distance, abs=1e-9)
 
 
@@ -717,7 +722,7 @@ def test_the_axis_leaves_the_curve_on_its_tangent():
     assert bearing(placement["arm_end_of_curve"][1]) == pytest.approx(
         math.degrees(end_of_curve / 12000), abs=1e-9
     )
-    assert trex.guide_30.relative == "arm_end_of_curve"
+    assert trex.guide_30.at_relative == "arm_end_of_curve"
     assert trex.guide_30.at == pytest.approx([0, 0, 0.003], abs=1e-9)  # cell D107
     assert trex.guide_30.rotated == [0, 0, 0]
     assert bearing(placement["sample_pos"][1]) == pytest.approx(
@@ -744,14 +749,14 @@ def test_the_sample_position_agrees_with_the_design_model():
 
 def test_the_slit_is_after_guide_50a():
     trex = TRex()
-    assert trex.slit_mc.relative == "arm_mc"
+    assert trex.slit_mc.at_relative == "arm_mc"
     assert trex.slit_mc.at[2] == pytest.approx(163.105 - 161.985, abs=1e-12)
     assert trex.slit_mc.at[2] > trex.guide_50a.at[2] + trex.guide_50a.l
 
 
 def test_the_pre_sample_monitor_is_between_the_slit_and_the_sample():
     trex = TRex()
-    assert trex.pre_sample_monitor.relative == "arm_mc"
+    assert trex.pre_sample_monitor.at_relative == "arm_mc"
     assert trex.pre_sample_monitor.at[2] == pytest.approx(163.5 - 161.985, abs=1e-12)
     assert trex.slit_mc.at[2] < trex.pre_sample_monitor.at[2] < trex.sample_pos.at[2]
 
@@ -763,7 +768,7 @@ def test_the_beamstop_is_just_in_front_of_the_banana_with_its_monitor_on_its_fac
     assert positions["beamstop_monitor"] == positions["beamstop"]
     assert (stop.xwidth, stop.yheight) == (monitor.xwidth, monitor.yheight)
     assert (monitor.xwidth, monitor.yheight) == (0.076, 0.076)
-    assert stop.relative == banana.relative == "sample_pos"
+    assert stop.at_relative == banana.at_relative == "sample_pos"
     assert banana.curved_radius - stop.at[2] == pytest.approx(0.001, abs=1e-12)
 
 
@@ -772,7 +777,7 @@ def test_the_beamstop_monitor_sees_the_beam_before_the_sample_and_gives_it_back_
     names = list(trex.components)
     assert names.index("beamstop_monitor") < names.index("sample_pos") < names.index("sample")
     assert trex.beamstop_monitor.restore_neutron == 1
-    assert trex.beamstop_monitor.relative == "arm_mc"  # sample_pos comes after it
+    assert trex.beamstop_monitor.at_relative == "arm_mc"  # sample_pos comes after it
 
 
 def test_the_banana_detector_is_around_the_sample_and_lists_its_pixels():

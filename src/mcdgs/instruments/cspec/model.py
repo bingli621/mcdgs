@@ -134,8 +134,9 @@ class CSPEC(Instrument):
         sample: Component | None = None,
         params: Params = DEFAULT_PARAMS,
     ) -> None:
-        if sample is not None and sample.relative not in (None, "sample_pos"):
-            raise ValueError(f"the sample is relative to {sample.relative!r}, not to 'sample_pos'")
+        for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
+            if frame not in (None, "sample_pos"):
+                raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
         _check_masked(params)
         super().__init__(params)
 
@@ -184,7 +185,11 @@ class CSPEC(Instrument):
         # sample position, and the beam reaching it
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.sample = None if sample is None else replace(sample, relative="sample_pos")
+        self.sample = (
+            None
+            if sample is None
+            else replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
+        )
         # detectors: the direct beam passes between the two panels closest to it
         self.add_components(detector_panels())
 

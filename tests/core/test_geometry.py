@@ -22,3 +22,19 @@ def test_place_absolute_follows_at_rotated_and_relative():
     assert placed["c"][0] == pytest.approx([2, 0, 1])  # b's z is the lab's x
     assert placed["d"][0] == pytest.approx([3, 0, 1])
     assert placed["d"][1] == pytest.approx(np.eye(3))  # turned back
+
+
+def test_at_relative_and_rotated_relative_place_at_and_rotated_in_their_own_frames():
+    components = {
+        "a": Arm(at=[0, 0, 1]),
+        "b": Arm(at=[0, 0, 0], rotated=[0, 90, 0], relative="a"),
+        # 1 m along b's z, the lab's x, but turned from a, so not turned at all
+        "c": Arm(at=[0, 0, 1], relative="b", _rotated_reference="a"),
+        # 1 m along a's z, turned as b
+        "d": Arm(at=[0, 0, 1], relative="b", _at_reference="a"),
+    }
+    placed = place_absolute(components, {})
+    assert placed["c"][0] == pytest.approx([1, 0, 1])
+    assert placed["c"][1] == pytest.approx(np.eye(3))
+    assert placed["d"][0] == pytest.approx([0, 0, 2])
+    assert placed["d"][1] == pytest.approx(rotation(0, 90, 0))

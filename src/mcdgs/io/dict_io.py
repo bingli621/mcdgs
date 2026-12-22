@@ -17,9 +17,10 @@ Layout, for T-Rex::
       component: Guide_gravity    # the class, of the McStas component of the same name
       w1: 0.089955                # its own parameters, every one but those left unset (None)
       ...
-      at: [0, 0, 0]               # where it sits: McStas AT, ROTATED, RELATIVE
+      at: [0, 0, 0]               # where it sits: McStas AT, ROTATED and their RELATIVE
+      at_relative: arm_nboa
       rotated: [0, 0, 0]
-      relative: arm_nboa
+      rotated_relative: arm_nboa
       position: [-0.002022816656807591, 0.0, 1.895927]  # in the lab frame
     ...
 
@@ -33,7 +34,6 @@ from typing import Any
 from mcdgs.core import Instrument
 
 FILE_KEYS = ("instrument", "name", "params", "instr_params")  # the keys that are no component
-PLACEMENT = ("at", "rotated", "relative")  # written last in a section, before the position
 
 
 def to_dict(instrument: Instrument) -> dict[str, Any]:
@@ -91,9 +91,11 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
     """Convert the components to sections, keyed by name, in beam order.
 
     Each section holds ``component``, the component's parameters and instance keywords (those
-    left unset, ``None``, left out), ``at``, ``rotated``, ``relative``, and last its lab-frame
-    ``position`` in m at the instrument's params. The name is the section's key, so it is
-    not in the section.
+    left unset, ``None``, left out), its placement (``at``, ``at_relative``, ``rotated``,
+    ``rotated_relative``, from :meth:`.Component.placement`), and last its lab-frame
+    ``position`` in m at the instrument's params. The name is the section's key, so it is not in
+    the section. ``relative``, the shorthand for both references, and the protected fields
+    behind them (``_at_reference``, ...) are not written: the references are as read.
 
     The placement comes after the component's own parameters on purpose, although the dataclass
     fields start with it (from ``Component``). That way a section reads as what the component
@@ -102,12 +104,16 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
     positions = instrument.positions()
     sections = {}
     for name, component in instrument.components.items():
-        values = asdict(component)
-        del values["name"]  # the key of the section
-        placement = {key: values.pop(key) for key in PLACEMENT}  # moved last
+        placement = component.placement()  # moved last
+        left_out = {"name", "relative", *placement}  # name: the key of the section
+        values = {
+            key: value
+            for key, value in asdict(component).items()
+            if key not in left_out and not key.startswith("_") and value is not None
+        }
         sections[name] = {
             "component": component.component_name,
-            **{key: value for key, value in values.items() if value is not None},
+            **values,
             **placement,
             "position": positions[name],
         }

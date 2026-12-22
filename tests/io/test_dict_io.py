@@ -19,10 +19,19 @@ def test_a_section_is_the_component_then_where_it_sits():
     trex = TRex()
     section = to_dict(trex)["bender"]
     assert next(iter(section)) == "component" and section["component"] == "Pol_bender"
-    assert list(section)[-4:] == ["at", "rotated", "relative", "position"]
+    assert list(section)[-5:] == ["at", "at_relative", "rotated", "rotated_relative", "position"]
     assert section["when"] == "bender_in==1"
     assert "name" not in section and "group" not in section  # the key; unset
+    assert "relative" not in section and not any(key.startswith("_") for key in section)
     assert section["position"] == trex.positions()["bender"]
+
+
+def test_the_references_are_written_as_read():
+    trex = TRex()
+    trex.bender.rotated_relative = "origin"
+    section = to_dict(trex)["bender"]
+    assert (section["at_relative"], section["rotated_relative"]) == ("arm_guide_4", "origin")
+    assert to_dict(trex)["origin"]["at_relative"] is None  # the lab frame
 
 
 def test_a_component_named_like_a_key_of_the_file_is_refused():

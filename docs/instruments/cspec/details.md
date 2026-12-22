@@ -37,9 +37,9 @@ through the frequency, delay and park angle of each chopper.
 
 `print(cspec)` lists the control parameters, the McStas instrument parameters they give, and
 every component in the order of the beam. For each component, `at` and `rotated` are its
-placement in the `.instr` file, relative to the component named under `relative`, or to the
-origin where that is `-`. `position` is where it ends up in the lab frame. Lengths are in m and
-angles in deg.
+placement in the `.instr` file, `at` relative to the component named under `at_relative` and
+`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. `position` is
+where it ends up in the lab frame. Lengths are in m and angles in deg.
 
 ??? abstract "print(cspec)"
 
@@ -317,7 +317,7 @@ and a test checks that it stays the instrument the code makes.
 
 It holds the control parameters, then the McStas instrument parameters they give, then one
 section per component in beam order: its McStas component, its parameters, where it sits (`at`,
-`rotated`, `relative`) and its position in the lab frame. Nothing is loaded from it: to change
+`at_relative`, `rotated`, `rotated_relative`) and its position in the lab frame. Nothing is loaded from it: to change
 the instrument, change its parameters in Python. See [Parameters files](../../reference/io.md).
 [View it on GitHub](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/instruments/cspec/params.yaml),
 or expand it here:

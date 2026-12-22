@@ -413,7 +413,7 @@ def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[Chopper
     """
     train = []
     for name, disk in choppers.items():
-        if disk.relative != "origin" or name not in BEAM_WIDTHS:
+        if disk.at_relative != "origin" or name not in BEAM_WIDTHS:
             raise ValueError(f"{name}: not a disk of LET placed from 'origin'")
         path = disk.at[2]
         if isinstance(path, str):

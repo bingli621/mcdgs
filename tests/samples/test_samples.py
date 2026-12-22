@@ -63,8 +63,8 @@ def test_the_samples_are_crystals_placed_like_any_component():
         crystal = make(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
         assert type(crystal) is Single_crystal
         assert crystal.name == "sample"
-        assert (crystal.at, crystal.rotated, crystal.relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-        assert (make().at, make().relative) == ([0, 0, 0], None)
+        assert (crystal.at, crystal.rotated, crystal.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
+        assert (make().at, make().at_relative) == ([0, 0, 0], None)
     assert la2ni7(mosaic=60).mosaic == 60
 
 
@@ -122,15 +122,15 @@ def test_lead_is_a_phonon_sample_placed_like_any_component():
     sample = lead(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
     assert type(sample) is Phonon_simple
     assert sample.name == "sample"
-    assert (sample.at, sample.rotated, sample.relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-    assert (lead().at, lead().relative) == ([0, 0, 0], None)
+    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
+    assert (lead().at, lead().at_relative) == ([0, 0, 0], None)
 
 
 def test_the_magnon_crystal_is_a_spin_wave_sample_placed_like_any_component():
     sample = crystal_magnon(name="sample", at=[0, 0, 0.1], rotated=[0, "omega", 0], relative="arm")
     assert type(sample) is SpinWave_BCO
-    assert (sample.at, sample.rotated, sample.relative) == ([0, 0, 0.1], [0, "omega", 0], "arm")
-    assert (crystal_magnon().at, crystal_magnon().relative) == ([0, 0, 0], None)
+    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, "omega", 0], "arm")
+    assert (crystal_magnon().at, crystal_magnon().at_relative) == ([0, 0, 0], None)
     assert crystal_magnon(T=300).T == 300
 
 
@@ -164,8 +164,8 @@ def test_vanadium_is_an_incoherent_sample_placed_like_any_component():
     sample = vanadium(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
     assert type(sample) is Incoherent
     assert sample.name == "sample"
-    assert (sample.at, sample.rotated, sample.relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-    assert (vanadium().at, vanadium().relative) == ([0, 0, 0], None)
+    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
+    assert (vanadium().at, vanadium().at_relative) == ([0, 0, 0], None)
 
 
 def test_vanadium_is_a_solid_cylinder_with_the_cross_sections_of_vanadium():
@@ -189,8 +189,8 @@ def test_al2o3_is_a_powder_sample_placed_like_any_component():
     sample = al2o3(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
     assert type(sample) is PowderN
     assert sample.name == "sample"
-    assert (sample.at, sample.rotated, sample.relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-    assert (al2o3().at, al2o3().relative) == ([0, 0, 0], None)
+    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
+    assert (al2o3().at, al2o3().at_relative) == ([0, 0, 0], None)
 
 
 def test_al2o3_is_the_vanadium_cylinder_with_the_cif_of_corundum():
@@ -212,8 +212,11 @@ def test_the_powder_magnon_reads_its_file_and_is_placed_like_any_component():
     sample = powder_magnon("/data/m.sqw", name="sample", at=[0, 0, 0.1], relative="arm")
     assert type(sample) is Isotropic_Sqw
     assert (sample.name, sample.Sqw_coh, sample.Sqw_inc) == ("sample", "/data/m.sqw", None)
-    assert (sample.at, sample.relative) == ([0, 0, 0.1], "arm")
-    assert (powder_magnon(Path("m.sqw")).at, powder_magnon("m.sqw").relative) == ([0, 0, 0], None)
+    assert (sample.at, sample.at_relative) == ([0, 0, 0.1], "arm")
+    assert (powder_magnon(Path("m.sqw")).at, powder_magnon("m.sqw").at_relative) == (
+        [0, 0, 0],
+        None,
+    )
 
 
 def test_the_powder_magnon_is_the_vanadium_cylinder_taking_its_table_as_it_is():

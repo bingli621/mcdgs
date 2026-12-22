@@ -85,7 +85,7 @@ def test_the_choppers_are_in_beam_order_each_after_the_arm_of_its_gap():
     names = list(cspec.components)
     assert list(cspec.choppers) == ["bw1", "bw2", "bw3", "ps1", "ps2", "rrm", "mc1", "mc2"]
     for name, disk in DISKS.items():
-        assert cspec.components[name].relative == disk.gap_arm
+        assert cspec.components[name].at_relative == disk.gap_arm
         assert names.index(disk.gap_arm) < names.index(name)
 
 
@@ -101,7 +101,7 @@ def test_the_detector_panels_follow_the_sample_monitor_without_a_sample():
 def test_a_sample_goes_after_the_sample_monitor_and_before_the_detector_panels():
     cspec = CSPEC(sample=aluminum())
     assert list(cspec.components)[-15:] == ["sample_pos", "sample_monitor", "sample", *PANELS]
-    assert cspec.sample.relative == "sample_pos"
+    assert cspec.sample.at_relative == "sample_pos"
 
 
 @pytest.mark.parametrize("index", range(12))
@@ -110,7 +110,7 @@ def test_each_detector_panel_faces_the_sample_at_its_angle_in_the_horizontal_pla
     panel = cspec.components[f"detector_panel_{index}"]
     angle = detectors.PANEL_ARM_ANGLES[index] + 90  # the module is on +x of its arm
     phi = math.radians(angle)
-    assert panel.relative == "sample_pos"
+    assert panel.at_relative == "sample_pos"
     assert panel.rotated == pytest.approx([0, angle, 0])  # its +z from the sample, outward
     assert panel.at == pytest.approx([3.5 * math.sin(phi), 0, 3.5 * math.cos(phi)])
     x, y, z = (

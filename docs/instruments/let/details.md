@@ -54,9 +54,10 @@ its new value, and keeps any other change made to the components.
 ## Instrument layout
 
 `print(let)` lists the control parameters, the McStas instrument parameters they give, and every
-component in the order of the beam. For each component, `at` and `rotated` are its placement in
-the `.instr` file, relative to the component named under `relative`, or to the origin where that
-is `-`. `position` is where it ends up in the lab frame. Lengths are in m and angles in deg.
+component in the order of the beam. For each component, `at` and `rotated` are its
+placement in the `.instr` file, `at` relative to the component named under `at_relative` and
+`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. `position` is
+where it ends up in the lab frame. Lengths are in m and angles in deg.
 
 ??? abstract "print(let)"
 

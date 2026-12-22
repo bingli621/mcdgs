@@ -362,7 +362,7 @@ def test_the_monitors_at_the_movable_guide_record_only_when_asked():
 def test_at_the_sample_are_only_the_position_and_a_time_and_wavelength_map():
     let = LET()
     at_sample = [n for n, c in let.components.items() if isinstance(c, Monitor_nD)]
-    at_sample = [n for n in at_sample if let.components[n].relative == "sample_pos"]
+    at_sample = [n for n in at_sample if let.components[n].at_relative == "sample_pos"]
     assert at_sample == ["sample_psd", "sample_monitor", "banana_detector"]
     assert let.sample_psd.when is None and let.sample_monitor.when is None  # always record
 
@@ -399,14 +399,14 @@ def test_the_sample_of_the_file_is_a_thin_vanadium_tube_that_absorbs_what_it_doe
     shape = (sample.radius, sample.yheight, sample.thickness, sample.p_interact)
     assert shape == (0.012, 0.004, 0.00025, 0.2)
     assert sample.extend == "if (!SCATTERED) ABSORB;"
-    assert sample.relative == "sample_pos"
+    assert sample.at_relative == "sample_pos"
 
 
 def test_the_detector_is_the_banana_of_the_file_over_minus_40_to_140_degrees():
     let = LET()
     banana = let.banana_detector
     assert isinstance(banana, Monitor_nD)
-    assert (banana.radius, banana.yheight, banana.relative) == (3.5, 4.0, "sample_pos")
+    assert (banana.radius, banana.yheight, banana.at_relative) == (3.5, 4.0, "sample_pos")
     assert banana.options == (
         "mantid banana theta bins=295 limits=[-40, 140] y bins=136, neutron pixel min=0 t, "
         "list all neutrons"
