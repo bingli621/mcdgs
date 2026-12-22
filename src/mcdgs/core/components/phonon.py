@@ -64,9 +64,6 @@ class Phonon_simple(Component):
         sample, in deg.
     gap:
         Energy gap of the branch at ``q`` = 0, in meV. It is not physical for a phonon.
-    e_steps_low, e_steps_high:
-        Number of steps of the search for the final energies on the branch, below and above
-        the elastic line.
 
     Notes
     -----
@@ -115,8 +112,6 @@ class Phonon_simple(Component):
     focus_aw: float = 0
     focus_ah: float = 0
     gap: float = 0
-    e_steps_low: int = 50
-    e_steps_high: int = 50
 
     @property
     def branch_maximum(self) -> float:

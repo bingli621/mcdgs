@@ -393,8 +393,6 @@ def test_the_phonon_sample_defaults_are_those_of_mcstas():
         "focus_aw": 0,
         "focus_ah": 0,
         "gap": 0,
-        "e_steps_low": 50,
-        "e_steps_high": 50,
     }
 
 
