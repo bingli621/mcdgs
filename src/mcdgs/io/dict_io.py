@@ -17,10 +17,9 @@ Layout, for T-Rex::
       component: Guide_gravity    # the class, of the McStas component of the same name
       w1: 0.089955                # its own parameters, every one but those left unset (None)
       ...
-      at: [0, 0, 0]               # where it sits: McStas AT, ROTATED and their RELATIVE
-      at_relative: arm_nboa
-      rotated: [0, 0, 0]
-      rotated_relative: arm_nboa
+      at: [0, 0, 0]               # where it sits: McStas AT, ROTATED and their RELATIVE,
+      rotated: [0, 0, 0]          # at_relative and rotated_relative when they differ
+      relative: arm_nboa
       position: [-0.002022816656807591, 0.0, 1.895927]  # in the lab frame
     ...
 
@@ -91,11 +90,12 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
     """Convert the components to sections, keyed by name, in beam order.
 
     Each section holds ``component``, the component's parameters and instance keywords (those
-    left unset, ``None``, left out), its placement (``at``, ``at_relative``, ``rotated``,
-    ``rotated_relative``, from :meth:`.Component.placement`), and last its lab-frame
-    ``position`` in m at the instrument's params. The name is the section's key, so it is not in
-    the section. ``relative``, the shorthand for both references, and the protected fields
-    behind them (``_at_reference``, ...) are not written: the references are as read.
+    left unset, ``None``, left out), its placement (:meth:`.Component.placement`: ``at``,
+    ``rotated`` and ``relative`` when both share a reference, else ``at``, ``at_relative``,
+    ``rotated``, ``rotated_relative``), and last its lab-frame ``position`` in m at the
+    instrument's params. The name is the section's key, so it is not in the section. The
+    protected fields behind the references (``_at_reference``, ...) are not written: the
+    references are as read.
 
     The placement comes after the component's own parameters on purpose, although the dataclass
     fields start with it (from ``Component``). That way a section reads as what the component

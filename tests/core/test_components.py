@@ -121,6 +121,15 @@ def test_repr_shows_the_placement_as_read_and_not_relative_or_the_protected_fiel
     assert "origin" in repr(slit)
 
 
+def test_repr_shows_relative_alone_when_both_share_a_reference():
+    rows = [
+        line.split()[0]
+        for line in repr(Slit(relative="arm", xwidth=0.1, yheight=0.2)).splitlines()[3:]
+    ]
+    assert rows[:3] == ["at", "rotated", "relative"]
+    assert "at_relative" not in rows and "rotated_relative" not in rows
+
+
 def test_placement_gives_at_and_rotated_with_their_references():
     slit = Slit(at=[0, 0, 1], relative="arm", xwidth=0.1, yheight=0.2)
     slit.rotated_relative = "origin"
@@ -130,6 +139,24 @@ def test_placement_gives_at_and_rotated_with_their_references():
         "rotated": [0, 0, 0],
         "rotated_relative": "origin",
     }
+
+
+@pytest.mark.parametrize(
+    ("relative", "at_relative", "rotated_relative", "shared"),
+    [
+        ("arm", None, None, "arm"),  # the shorthand
+        (None, "arm", "arm", "arm"),  # each set apart, to the same
+        ("arm", "arm", None, "arm"),  # one set apart, to the shorthand's
+        (None, None, None, None),  # the lab frame
+    ],
+)
+def test_placement_gives_relative_alone_when_both_share_a_reference(
+    relative, at_relative, rotated_relative, shared
+):
+    slit = Slit(at=[0, 0, 1], relative=relative, xwidth=0.1, yheight=0.2)
+    slit.at_relative = at_relative
+    slit.rotated_relative = rotated_relative
+    assert slit.placement() == {"at": [0, 0, 1], "rotated": [0, 0, 0], "relative": shared}
 
 
 def test_progress_bar():

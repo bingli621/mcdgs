@@ -317,8 +317,9 @@ and a test checks that it stays the instrument the code makes.
 
 It holds the control parameters, then the McStas instrument parameters they give, then one
 section per component in beam order: its McStas component, its parameters, where it sits (`at`,
-`at_relative`, `rotated`, `rotated_relative`) and its position in the lab frame. Nothing is loaded from it: to change
-the instrument, change its parameters in Python. See [Parameters files](../../reference/io.md).
+`rotated` and `relative`, or `at`, `at_relative`, `rotated`, `rotated_relative` when the two
+references differ) and its position in the lab frame. Nothing is loaded from it: to change the
+instrument, change its parameters in Python. See [Parameters files](../../reference/io.md).
 [View it on GitHub](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/instruments/cspec/params.yaml),
 or expand it here:
 

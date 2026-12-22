@@ -65,8 +65,10 @@ arm.rotated_relative = "b"  # rotated relative to b instead
 arm.rotated_relative = None  # rotated follows relative again
 ```
 
-Read where a component sits from `at_relative` and `rotated_relative` (or `placement()`, all
-four at once), never from `relative`. The parameters file and the printed tables show those.
+Read where a component sits from `at_relative` and `rotated_relative`, never from `relative`.
+`placement()` gives `at`, `rotated` and `relative` when both share a reference, however it was
+set, else `at`, `at_relative`, `rotated` and `rotated_relative`. The parameters file and the
+printout of a component show that; the table of an instrument always has all four columns.
 
 ## From instrument to result
 

@@ -270,7 +270,8 @@ class Instrument:
         positions = self.positions()
         components = []
         for name, c in self.components.items():
-            where = [value or "-" for value in c.placement().values()]  # "-": the lab frame
+            # four fixed columns, whether or not the references differ; "-": the lab frame
+            where = [c.at, c.at_relative or "-", c.rotated, c.rotated_relative or "-"]
             components.append(
                 (name, c.component_name, *map(format_value, where), format_value(positions[name]))
             )

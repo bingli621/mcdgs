@@ -101,8 +101,6 @@ class Component:
     at: list[float | str] = field(default_factory=lambda: [0, 0, 0])
     rotated: list[float | str] = field(default_factory=lambda: [0, 0, 0])
     relative: str | None = None
-    # protected, behind at_relative and rotated_relative: still fields, so that replace,
-    # equality and saving carry them
     _at_reference: str | None = None
     _rotated_reference: str | None = None
     # mcstas keywords
@@ -150,9 +148,13 @@ class Component:
         Returns
         -------
         :
-            ``at``, ``at_relative``, ``rotated`` and ``rotated_relative``, in that order: the
-            references as read, never ``relative``, the shorthand that gives both.
+            ``at``, ``rotated`` and ``relative`` when ``at`` and ``rotated`` are relative to the
+            same component (or both to the lab frame, ``None``), else ``at``, ``at_relative``,
+            ``rotated`` and ``rotated_relative``, in that order. The references are as read:
+            ``relative`` here is the one both share, whichever way it was set.
         """
+        if self.at_relative == self.rotated_relative:
+            return {"at": self.at, "rotated": self.rotated, "relative": self.at_relative}
         return {
             "at": self.at,
             "at_relative": self.at_relative,
@@ -169,25 +171,26 @@ class Component:
             Values by McStas parameter name: every field except the instance keywords
             (:attr:`KEYWORDS`), which McStas takes as the instance name, AT, ROTATED, ... instead.
         """
-        return {f.name: getattr(self, f.name) for f in fields(self) if f.name not in self.KEYWORDS}
+        names = [f.name for f in fields(self) if f.name not in self.KEYWORDS]
+        return {name: getattr(self, name) for name in names}
 
     def __repr__(self) -> str:
         """Show the name, the McStas component and its values as a table, one row per field.
 
         The placement (:meth:`placement`) comes first and is always shown; the other instance
-        keywords only when they are set. ``relative``, the shorthand for both references, and
-        the protected fields behind them are not shown.
+        keywords only when they are set. The protected fields behind the references are not
+        shown.
         """
         from tabulate import tabulate  # only when printed: importing does not need it
 
-        placement = self.placement()
-        hidden = {"name", "relative", *placement}
         title = self.component_name if self.name is None else f"{self.name} ({self.component_name})"
-        rows = [(key, format_value(value)) for key, value in placement.items()] + [
-            (f.name, format_value(getattr(self, f.name)))
-            for f in fields(self)
-            if f.name not in hidden
-            and not f.name.startswith("_")
-            and not (f.name in self.KEYWORDS and getattr(self, f.name) is None)
-        ]
+        placement = self.placement()
+        exclude = {"name", "relative", *placement}  # relative: only as placement gives it
+        keywords = {  # the other instance keywords, when set
+            key: getattr(self, key)
+            for key in self.KEYWORDS
+            if key not in exclude and not key.startswith("_") and getattr(self, key) is not None
+        }
+        shown = placement | keywords | self.mcstas_parameters()
+        rows = [(key, format_value(value)) for key, value in shown.items()]
         return f"{title}:\n{tabulate(rows, ('parameter', 'value'), disable_numparse=True)}"
