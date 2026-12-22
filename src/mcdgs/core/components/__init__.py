@@ -9,7 +9,6 @@ depends on other components, such as the positions, is left to the instrument.
 
 from .base import Component
 from .choppers import NXdisk_chopper
-from .masked_source import Polygon_Commodus_I3, Polygon_ESS_butterfly
 from .misc import Arm, Progress_bar
 from .monitors import Monitor_nD
 from .optics import (
@@ -20,7 +19,7 @@ from .optics import (
     Pol_bender,
     Slit,
 )
-from .sample import (
+from .samples import (
     Incoherent,
     Isotropic_Sqw,
     Phonon_simple,
@@ -28,7 +27,7 @@ from .sample import (
     Single_crystal,
     SpinWave_BCO,
 )
-from .source import Commodus_I3, ESS_butterfly
+from .sources import Commodus_I3, ESS_butterfly, Polygon_Commodus_I3, Polygon_ESS_butterfly
 
 __all__ = [
     "Arm",

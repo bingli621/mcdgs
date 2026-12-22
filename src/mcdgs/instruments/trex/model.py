@@ -11,7 +11,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.masked_source import chopper_train
+from mcdgs.core.components.sources.masked import chopper_train
 
 from .choppers import Mode, chopper, chopper_timings
 from .detectors import banana_detector

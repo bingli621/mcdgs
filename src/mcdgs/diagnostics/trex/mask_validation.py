@@ -43,7 +43,7 @@ from matplotlib.path import Path as MplPath
 from numpy.typing import NDArray
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.masked_source import ChopperTrainParameters
+from mcdgs.core.components.sources.masked import ChopperTrainParameters
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import SourceRun, run_source
 from mcdgs.diagnostics.trex.mask_a_source import (

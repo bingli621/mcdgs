@@ -10,8 +10,8 @@ from typing import Any, overload
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import ESS_butterfly, Polygon_ESS_butterfly
-from mcdgs.core.components.masked_source import ChopperTrainParameters
-from mcdgs.core.components.source import ESS_SOURCE_FREQUENCY, ESS_SOURCE_LENGTH
+from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ESS_SOURCE_LENGTH
+from mcdgs.core.components.sources.masked import ChopperTrainParameters
 
 from .guides.bender import (
     GUIDE_01_011_IN_HEIGHT,
@@ -23,7 +23,7 @@ from .guides.frame import MM_PER_M
 from .guides.straight import SAMPLE_PATH
 
 # the widest band the source simulates: the band is clipped to it. Wider than the 0.1 to 10 Å
-# of T-Rex and of mcdgs.core.components.source
+# of T-Rex and of mcdgs.core.components.sources.ess
 L_MIN = 0.1  # Å
 L_MAX = 20.0  # Å
 

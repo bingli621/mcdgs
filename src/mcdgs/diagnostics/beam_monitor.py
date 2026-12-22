@@ -13,7 +13,7 @@ import numpy as np
 import scipp as sc
 from numpy.typing import NDArray
 
-from mcdgs.core.components.source import ESS_SOURCE_FREQUENCY
+from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 
 # 1/Å: C of the example efficiency ε = C λ, 1e-4 at 2 Å, within the 1e-5 to 1e-3 of beam
 # monitors

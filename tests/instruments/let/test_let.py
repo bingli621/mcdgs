@@ -20,7 +20,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Polygon_Commodus_I3,
 )
-from mcdgs.core.components.masked_source import aperture
+from mcdgs.core.components.sources.masked import aperture
 from mcdgs.instruments import LET
 from mcdgs.instruments.let.choppers import (
     BEAM_WIDTHS,

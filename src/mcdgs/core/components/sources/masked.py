@@ -11,8 +11,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, TypedDict
 
-from .choppers import NXdisk_chopper
-from .source import Commodus_I3, ESS_butterfly
+from ..choppers import NXdisk_chopper
+from .ess import ESS_butterfly
+from .isis import Commodus_I3
 
 
 class ChopperTrainParameters(TypedDict):

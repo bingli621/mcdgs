@@ -38,7 +38,7 @@ from mcstasscript.interface import instr
 
 from mcdgs.core import InstrParam, Instrument
 from mcdgs.core.components import Component
-from mcdgs.core.components.masked_source import MaskedSource
+from mcdgs.core.components.sources.masked import MaskedSource
 from mcdgs.mcstas.instr_file import McdgsInstr
 from mcdgs.mcstas.workspace import Workspace
 

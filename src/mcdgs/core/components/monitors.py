@@ -11,7 +11,7 @@ from typing import Any
 from mcdgs.core.utils import bins_from_limits, speed_from_wavelength
 
 from .base import Component
-from .source import ESS_SOURCE_LENGTH, L_MAX, L_MIN
+from .sources.ess import ESS_SOURCE_LENGTH, L_MAX, L_MIN
 
 # one axis of ``options`` as written here: ``<variable> limits=[<start> <stop>] bins=<bins>``
 _AXIS = re.compile(r"(\w+)\s+limits=\[\s*(\S+)\s+(\S+)\s*\]\s+bins=(\d+)")

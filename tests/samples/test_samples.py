@@ -12,7 +12,7 @@ from mcdgs.core.components import (
     Single_crystal,
     SpinWave_BCO,
 )
-from mcdgs.core.components.sample.crystal import CIF_DIR
+from mcdgs.core.components.samples.crystal import CIF_DIR
 from mcdgs.samples import (
     al2o3,
     aluminum,

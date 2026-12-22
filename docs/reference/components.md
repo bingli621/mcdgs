@@ -7,9 +7,11 @@ chopper from.
 
 ::: mcdgs.core.components.base
 
-::: mcdgs.core.components.source
+::: mcdgs.core.components.sources.ess
 
-::: mcdgs.core.components.masked_source
+::: mcdgs.core.components.sources.isis
+
+::: mcdgs.core.components.sources.masked
 
 ::: mcdgs.core.components.optics
 
@@ -17,16 +19,16 @@ chopper from.
 
 ::: mcdgs.core.components.monitors
 
-::: mcdgs.core.components.sample.crystal
+::: mcdgs.core.components.samples.crystal
 
-::: mcdgs.core.components.sample.powder
+::: mcdgs.core.components.samples.powder
 
-::: mcdgs.core.components.sample.phonon
+::: mcdgs.core.components.samples.phonon
 
-::: mcdgs.core.components.sample.magnon
+::: mcdgs.core.components.samples.magnon
 
-::: mcdgs.core.components.sample.incoherent
+::: mcdgs.core.components.samples.incoherent
 
-::: mcdgs.core.components.sample.iso_sqw
+::: mcdgs.core.components.samples.iso_sqw
 
 ::: mcdgs.core.components.misc

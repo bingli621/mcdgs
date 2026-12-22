@@ -12,7 +12,7 @@ from mcdgs.core.components import (
     Guide_gravity,
     NXdisk_chopper,
 )
-from mcdgs.core.components.masked_source import aperture, chopper_train
+from mcdgs.core.components.sources.masked import aperture, chopper_train
 from mcdgs.instruments.trex.choppers import (
     DISKS,
     Mode,

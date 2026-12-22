@@ -39,8 +39,8 @@ from numpy.typing import NDArray
 from scipy.spatial import ConvexHull
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components.masked_source import ChopperTrainParameters
 from mcdgs.core.components.monitors import time_lambda_options
+from mcdgs.core.components.sources.masked import ChopperTrainParameters
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import MONITOR, SourceRun, run_source
 from mcdgs.diagnostics.trex.masked_source import TRexToSampleMonitor
