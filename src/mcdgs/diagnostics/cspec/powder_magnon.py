@@ -33,6 +33,8 @@ from mcdgs.diagnostics.cspec.magnon import (
     write_sqw,
 )
 from mcdgs.diagnostics.powder_magnon import (
+    measure_magnon,
+    measures_table,
     plot_combined_magnon_map,
     plot_magnon_maps,
     plot_time_distance,
@@ -206,7 +208,8 @@ def analyze(
     It runs no McStas. The figures are ``cspec_powder_magnon_sqe.png``, from
     :func:`.plot_magnon_maps`, ``cspec_powder_magnon_combined_sqe.png``, the sub-pulses together,
     from :func:`.plot_combined_magnon_map`, and ``cspec_powder_magnon_time_distance.png``, from
-    :func:`.plot_time_distance`, which reads the S(|Q|, E) file at :func:`sqw_path`.
+    :func:`.plot_time_distance`, which reads the S(|Q|, E) file at :func:`sqw_path`. The table of
+    :func:`.measure_magnon` is ``cspec_powder_magnon_measures.txt``.
 
     Parameters
     ----------
@@ -247,6 +250,8 @@ def analyze(
     )
     files.append(cli.save_figure(fig, folder / f"{NAME}_time_distance.png"))
     plt.close(fig)
+    measures = measures_table(measure_magnon(maps, js=MAGNON_JS, gap=MAGNON_GAP))
+    files.append(cli.save_text(measures, folder / f"{NAME}_measures.txt"))
     return files
 
 

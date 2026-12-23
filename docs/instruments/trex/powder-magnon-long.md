@@ -71,8 +71,44 @@ them instead, where it finds no (|Q|, E) of the table that sends them towards th
 
 ### T-Rex and CSPEC
 
-The two instruments see the same powder at about the same Ei. Their comparison, measured on
-the powder of the magnon alone, is to be made again on this one.
+The two instruments see the same powder at about the same Ei, and `measure_magnon` measures the
+maps of both in the same way:
+
+- **Gain / loss**: the mean intensity of the band on the gain side over that on the loss side, in
+  the bins reached on both. The powder scatters the same on both, so it should be 1.
+- **Between the bands**: the mean intensity between the two bands, as a fraction of that in the
+  band. The powder has only its elastic line there, so the bins within 0.1 Ei of E = 0 are left
+  out, and those within 0.05 Ei of the band, more than the FWHM of the elastic line.
+- **Top stripe**: the brightest row in the top 0.5 meV of the window, over the mean of the 0.5 meV
+  below it. The other two measures leave this top 0.5 meV out.
+
+A dash is a window that runs past the 13 meV of the maps, or whose top rows are empty. T-Rex at
+3 Å, FF:
+
+--8<-- "docs/instruments/trex/figures/powder-magnon-long/trex_powder_magnon_long_ff_measures.txt"
+
+CSPEC at 3 Å:
+
+--8<-- "docs/instruments/cspec/figures/powder-magnon/cspec_powder_magnon_measures.txt"
+
+- **The magnon is the same on both sides of E, on both instruments**, to 3% or better, in every
+  sub-pulse but the last of each.
+- **Frame overlap between the bands sets in at the same Ei**, about 8.5 meV, and grows alike as Ei
+  falls: 2 to 3% of the band at 7 meV, 5 to 7% at 6.4 meV.
+- **The top stripe is stronger on CSPEC, and starts at a higher Ei**: at 8.5 meV, against 7.6 meV on
+  T-Rex. At its brightest it is 21 times the rows below it, against 13 times. On both it is only in
+  the top 0.5 meV of the window, so it can be cut away.
+- **The last sub-pulse of each is the poorest.** Between its bands, sub-pulse 14 of T-Rex, at
+  6.0 meV, has 18% of the intensity of the band, and sub-pulse 13 of CSPEC, at 5.7 meV, 54%. They
+  hold far fewer neutrons than the ones before them, so frame overlap weighs more.
+- **CSPEC has the sharper elastic line**: with vanadium, its FWHM is 10 to 14% below that of T-Rex
+  at the same Ei, from 14 to 6.4 meV
+  ([T-Rex](elastic-resolution-incoherent-long.md),
+  [CSPEC](../cspec/elastic-resolution-incoherent-short.md)).
+
+The color scales of the two pages cannot be compared: each instrument divides by the flux at its
+own monitor, `pre_sample_monitor` close to the sample on T-Rex, and `mc_monitor`, before the last
+of the guide, on CSPEC.
 
 ## S(Q, E) of all the sub-pulses together
 

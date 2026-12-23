@@ -21,6 +21,8 @@ from mcdgs.core.components import Isotropic_Sqw
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.powder_magnon import (
     MAP_COLUMNS,
+    measure_magnon,
+    measures_table,
     plot_combined_magnon_map,
     plot_magnon_maps,
     plot_time_distance,
@@ -220,7 +222,8 @@ class PowderMagnonPage:
         page, the files are ``NAME_m_sqe.png``, from :func:`.plot_magnon_maps`,
         ``NAME_m_combined_sqe.png``, the sub-pulses together, from
         :func:`.plot_combined_magnon_map`, and ``NAME_m_time_distance.png``, from
-        :func:`.plot_time_distance`.
+        :func:`.plot_time_distance`; and ``NAME_m_measures.txt``, the table of
+        :func:`.measure_magnon`.
 
         Parameters
         ----------
@@ -272,6 +275,10 @@ class PowderMagnonPage:
                     cli.save_figure(fig, folder / f"{self.name}_{mode.lower()}_{kind}.png")
                 )
                 plt.close(fig)
+            measures = measures_table(measure_magnon(maps, js=self.js, gap=self.gap))
+            files.append(
+                cli.save_text(measures, folder / f"{self.name}_{mode.lower()}_measures.txt")
+            )
         return files
 
     def main(self, out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:

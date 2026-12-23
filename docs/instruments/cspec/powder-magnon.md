@@ -162,12 +162,13 @@ lower sub-pulses, which follow each other every 4.5 ms.
   is slow enough to reach the detector in the arrival window of a later sub-pulse, so the
   reduction gives it the Ei of that one, and so a wrong energy transfer, anywhere across the
   window. These neutrons lie between the two bands, away from the elastic line, the more the
-  lower the Ei. They add to the loss side, and in the lower Ei the gain side falls behind it.
+  lower the Ei: 1% of the intensity of the band at 8.5 meV, 7% at 6.1 meV.
 - **Frame overlap from later sub-pulses, at the top of the window.** A neutron of the next
   sub-pulse that gains 3 to 8 meV is fast enough to reach the detector at
   the very end of the window of the one before. The reduction gives it an energy loss of about
   0.8 Ei, where a millisecond of arrival time spans the fewest meV, so these neutrons pile up in
-  the top bins. That is the saturated stripe along the top of the maps of 7 to 12.
+  the top bins. That is the saturated stripe along the top of the maps of 7 to 12. Without the
+  top 0.5 meV, the two sides of the band agree to 3% in every sub-pulse but the last.
 - **Sub-pulse 13, the last at 5.7 meV, is mostly frame overlap.** Its arrival window overlaps
   that of sub-pulse 12, and a neutron in both goes to 13, so it also takes the neutrons of 12
   that lose the most energy. Its map is noisy and bright all over, the band barely seen.
@@ -177,6 +178,9 @@ lower sub-pulses, which follow each other every 4.5 ms.
   width has not been measured yet. At small |Q| the gain side holds more, in a bright streak
   past the band along the low-angle edge of the coverage, where each bin sees little of the
   detector. It has not been explained yet.
+
+[T-Rex and CSPEC](../trex/powder-magnon-long.md#t-rex-and-cspec) measures both kinds of frame
+overlap in each sub-pulse, beside those of T-Rex.
 
 Few of the neutrons that should scatter are lost: McStas transmits a small part of them instead,
 where it finds no (|Q|, E) of the table that sends them towards the detector.

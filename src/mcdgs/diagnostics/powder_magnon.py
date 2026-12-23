@@ -19,6 +19,7 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
 from mcdgs.core import Instrument
+from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.elastic_resolution import (
     FONT_SIZE,
     MAP_COLUMNS,
@@ -58,6 +59,13 @@ TIME_DISTANCE_END_PERCENTILE = 99.0
 # Å above the longest incident wavelength at the top of its color scale, so that the rays the
 # powder slows down keep colors of their own after the sample
 TIME_DISTANCE_COLOR_HEADROOM = 3.0
+
+# what measure_magnon leaves out around the edges of the band, and twice that around E = 0, as a
+# fraction of Ei: more than the FWHM of the elastic line of every sub-pulse of T-Rex and CSPEC at 3 Å
+EDGE_MARGIN = 0.05
+Q_LOWEST = 0.2  # 1/Å, the lowest |Q| measured: the direct beam is below it
+STRIPE_ROWS = 5  # rows of E at the top of a window, and as many below them
+MIN_BINS = 20  # the fewest bins a mean is taken over
 
 
 def reduce_magnon(
@@ -102,6 +110,113 @@ def reduce_magnon(
         for reduce in (q_e_maps, combined_q_e_map)
     )
     return maps, combined
+
+
+def measure_magnon(maps: sc.DataArray, js: float, gap: float, a: float = MAGNON_A) -> sc.Dataset:
+    """Measure the magnon of each sub-pulse, and the intensity where the powder scatters none.
+
+    The band is that of :func:`.magnon_band`. The powder is as strong on both sides of E and has
+    nothing between its bands but the elastic line, so any other intensity there is frame overlap or
+    the tails of the resolution. Between the bands, the bins closer than ``EDGE_MARGIN`` of Ei to an
+    edge, or than twice that to E = 0, are left out. |Q| starts at ``Q_LOWEST``. Every
+    mean but ``stripe`` leaves out the ``STRIPE_ROWS`` rows of the highest E a sub-pulse reaches, which
+    frame overlap can fill.
+
+    Parameters
+    ----------
+    maps:
+        The maps of :func:`.q_e_maps`.
+    js, gap, a:
+        The magnon of the powder, as :func:`.magnon_energies`.
+
+    Returns
+    -------
+    :
+        Along ``subpulse``, NaN where a sub-pulse reaches fewer than ``MIN_BINS`` bins:
+
+        - ``band``, the mean of the map in the band, on both sides;
+        - ``gain_over_loss``, the mean in the band at negative E over that at positive E, in the bins
+          reached on both sides;
+        - ``between``, the mean between the two bands, over ``band``;
+        - ``stripe``, the brightest of the ``STRIPE_ROWS`` rows of the highest E reached, over the
+          mean of as many below them.
+    """
+    maps = maps.transpose(["subpulse", "energy_transfer", "Q"])
+    energy = sc.midpoints(maps.coords["energy_transfer"].to(unit="meV")).values[:, None]
+    q = sc.midpoints(maps.coords["Q"].to(unit="1/Å")).values
+    low, high = magnon_band(q, a=a, js=js, gap=gap)
+    size = np.abs(energy)
+    in_band = (size >= low) & (size <= high) & (q > Q_LOWEST)
+    names = ("band", "gain_over_loss", "between", "stripe")
+    measured: dict[str, list[float]] = {name: [] for name in names}
+    for values, ei in zip(maps.values, maps.coords["incident_energy"].to(unit="meV").values):
+        stripe = _stripe(values)
+        values = values.copy()
+        values[np.flatnonzero(np.isfinite(values).any(axis=1))[-STRIPE_ROWS:]] = np.nan
+        both = np.isfinite(values) & np.isfinite(values[::-1])
+        margin = EDGE_MARGIN * ei
+        band = _mean(values, in_band)
+        between = (size < low - margin) & (size > 2 * margin) & (q > Q_LOWEST)
+        gain = _mean(values, in_band & both & (energy < 0))
+        measured["band"].append(band)
+        measured["gain_over_loss"].append(gain / _mean(values, in_band & both & (energy > 0)))
+        measured["between"].append(_mean(values, between) / band)
+        measured["stripe"].append(stripe)
+    return sc.Dataset(
+        {
+            name: sc.array(
+                dims=["subpulse"], values=numbers, unit=maps.unit if name == "band" else ""
+            )
+            for name, numbers in measured.items()
+        },
+        coords={"incident_energy": maps.coords["incident_energy"]},
+    )
+
+
+def _mean(values: np.ndarray, bins: np.ndarray) -> float:
+    """Return the mean of the bins chosen that are reached, NaN if fewer than ``MIN_BINS``."""
+    chosen = values[bins & np.isfinite(values)]
+    return float(chosen.mean()) if chosen.size >= MIN_BINS else np.nan
+
+
+def _stripe(values: np.ndarray) -> float:
+    """Return the brightest of the top rows of a map over the mean of those below them.
+
+    NaN if the rows below them are empty.
+
+    Examples
+    --------
+    >>> _stripe(np.repeat([1.0] * 9 + [4.0, np.nan], 3).reshape(11, 3))
+    4.0
+    """
+    rows = np.array([row[np.isfinite(row)].mean() for row in values if np.isfinite(row).any()])
+    below = rows[-2 * STRIPE_ROWS : -STRIPE_ROWS]
+    return float(rows[-STRIPE_ROWS:].max() / below.mean()) if below.sum() > 0 else np.nan
+
+
+def measures_table(measures: sc.Dataset) -> str:
+    """Return the measures of :func:`measure_magnon` as a Markdown table, one row per sub-pulse.
+
+    A dash is a measure the sub-pulse does not reach.
+    """
+
+    def shown(value: float, form: str) -> str:
+        return "–" if np.isnan(value) else form.format(value)
+
+    energies = measures.coords["incident_energy"].to(unit="meV").values
+    columns = (measures[name].values for name in ("gain_over_loss", "between", "stripe"))
+    rows = [
+        [
+            f"{i}",
+            f"{ei:.2f} meV",
+            shown(ratio, "{:.2f}"),
+            "< 0.1 %" if between < 1e-3 else shown(between, "{:.1%}").replace("%", " %"),
+            shown(stripe, "{:.1f}"),
+        ]
+        for i, (ei, ratio, between, stripe) in enumerate(zip(energies, *columns))
+    ]
+    header = ["Sub-pulse", "Ei", "Gain / loss", "Between the bands", "Top stripe"]
+    return cli.markdown_table(header, rows)
 
 
 def plot_magnon_maps(
