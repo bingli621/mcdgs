@@ -38,7 +38,7 @@ neutron arrives later the longer its wavelength, so wavelength against time is a
 at every point. Before the first bandwidth chopper, the beam fills the guide, 70 by 55 mm, and
 has 4.1 times less intensity than after the source. From there on the thermal peak is gone, and
 the spectrum peaks at 2.6 Å. At the end of the straight guide, the exit of the guide exchanger,
-the beam fills it, 22.6 by 49 mm. It then flies free for 0.42 m, without loss, and spreads to a
+the beam fills it, 22.6 by 49 mm. It then flies free for 0.39 m, without loss, and spreads to a
 spot about 0.09 m wide and 0.07 m high at the sample position. 327273 of the 1e6 rays reach it.
 
 ## The intensity before each component

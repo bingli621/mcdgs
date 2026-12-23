@@ -111,7 +111,7 @@ McStas. tof has no x and y, so this figure is of McStas alone.
 
 The beam is centered on the axis, with a full width at half maximum of 19.5 mm in x and 47.0 mm
 in y, and nothing beyond about 23 mm from the axis in x and 33 mm in y. CSPEC has no slit before
-the sample: the last guide, W03-10-01, the guide exchanger, ends 0.415 m before it, 22.6 mm wide
+the sample: the last guide, W03-10-01, the guide exchanger, ends 0.394 m before it, 22.6 mm wide
 and 49 mm high, and the beam spreads from there, a little in x and less in y. The profile in x
 has a dip at the axis, to 0.8 of the peaks some 5 mm to each side, larger than the errors of
 McStas, about 4 % per bin; it has not been studied yet. With 1e8 McStas neutrons, a bin at the

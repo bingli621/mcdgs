@@ -37,7 +37,7 @@ window of the banana detector, but it reads a table of its own,
 The cell is the same, so are the zone centers in |Q|, and so are the Bragg rings at E = 0 and
 the incoherent line of
 [the middle-wavelength page](powder-magnon-middle.md#bragg-rings-and-the-incoherent-line). The line, $\sigma$ = 0.1 meV, is still far
-narrower than the narrowest elastic line at 1 Å in RR, 1.5 meV FWHM at 29 meV. The table runs to
+narrower than the narrowest elastic line at 1 Å in RR, 0.92 meV FWHM at 29 meV. The table runs to
 24 Å⁻¹, past the largest |Q| the detector reaches, about 23 Å⁻¹, at the largest 2θ for the
 highest Ei on the gain side.
 
@@ -136,11 +136,11 @@ sub-pulse.
 The elastic line runs across the map, with the Bragg rings on it below about 5 Å⁻¹. Past about
 12 Å⁻¹ only the highest Ei reach it, and there it is several meV wide: their resolution.
 
-The model has the same structure: the gap empty but for the elastic line, the band brightest at 35 to 70 meV, the arches at
-small |Q|, and the stripes in |Q|, which are ridges where the energies of the magnon over a sphere
-of |Q| pile up. Its brightest bins, at |Q| of 1 to 3 Å⁻¹ along the low-angle edge of the coverage,
-are where the McStas map is brightest too: they come from the sample. The resolution at 1 Å, 1.5
-to 50 meV, blurs the ridges and the edges of the band.
+The model has the same structure: the gap empty but for the elastic line, the band brightest at 35
+to 70 meV, the arches at small |Q|, and the stripes in |Q|, which are ridges where the energies of
+the magnon over a sphere of |Q| pile up. Its brightest bins, at |Q| of 1 to 3 Å⁻¹ along the
+low-angle edge of the coverage, are where the McStas map is brightest too: they come from the
+sample. The resolution at 1 Å in RR, 0.92 to 20 meV, blurs the ridges and the edges of the band.
 
 ## Time-distance diagram
 

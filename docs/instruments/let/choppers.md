@@ -19,7 +19,7 @@ diagrams are at the default parameters: `ei` = 3.7 meV, `de` `None`, the widest 
 | Frame-overlap, `fo` | 10 Hz, the source frequency | 10 Hz | 1 | 10 |
 | Pulse-removal, `pr` | `pr_speed` | 100 Hz | 2 | 200 |
 | Contaminant-removal, `cr` | `res_speed` / 2 | 100 Hz | 6 | 600 |
-| Resolution, `res1`, `res2` | `res_speed` | 200 Hz | 1 | 200 |
+| Resolution, `res1`, `res2` | `res_speed` | 200 Hz | 2, one per channel, open together | 200 |
 
 A chopper at a distance $L$ from the moderator that opens every $\tau$ passes, of the neutrons
 that leave the moderator together, wavelengths a step apart:

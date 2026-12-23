@@ -53,10 +53,8 @@ mcdgs_workspace/ generated McStas files per instrument (builds/), simulation res
 ```
 
 Dependencies point inwards: `core` imports nothing from the other layers; `instruments` and
-`samples` build on it; `io`, `mcstas`, `tof` and `reduction` are adapters that work with any
-instrument. `io` imports `instruments` only so that a file can name any of them, and `reduction`
-imports nothing else from `mcdgs`. `diagnostics` builds on all of them, and nothing in `mcdgs`
-imports it.
+`samples` build on it; `io`, `mcstas`, `tof` and `reduction` import only `core`, so they work with
+any instrument. `diagnostics` builds on all of them but `io`, and nothing in `mcdgs` imports it.
 
 ## License
 

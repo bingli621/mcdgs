@@ -29,9 +29,11 @@ component with its position. The code is in
 | `bw3_delay` | 0.0 s | Delay added to that of the bandwidth chopper `bw3`. |
 | `omega` | 0.0 deg | Goniometer rotation about +y. |
 | `focused` | False | True puts the focusing nose in the guide exchanger, False the unfocused guide W03-10-01 (see [Focusing nose comparison](nose-comparison.md#the-focusing-nose)). |
+| `source_masked` | `False` | `True` masks the source: it emits only the neutrons the choppers can let through (see [Masked source](masked-source.md)). Not with `nu_mc` 0. |
 
-`omega` reaches McStas as it is, and `focused` as 1 or 0. `lambda0`, `nu_mc`, `n`, `t0_offset` and `bw3_delay` reach it
-through the frequency, delay and park angle of each chopper.
+`omega` reaches McStas as it is, and `focused` and `source_masked` as 1 or 0. `lambda0`, `nu_mc`,
+`n`, `t0_offset` and `bw3_delay` reach it through the frequency, delay and park angle of each
+chopper.
 
 ## Instrument layout
 
@@ -52,8 +54,9 @@ where it ends up in the lab frame. Lengths are in m and angles in deg.
 
 ## Source
 
-`ESS_butterfly` on beamline W3, at 138°, with its focusing rectangle in the plane of the entrance
-of the guide system, 1.90424 m downstream.
+`Polygon_ESS_butterfly` on beamline W3, at 138°, with its focusing rectangle in the plane of the
+entrance of the guide system, 1.90424 m downstream. With `source_masked` `False`, the default, its
+mask is off, and it emits as the plain `ESS_butterfly`.
 
 | Parameter | Value |
 | --------- | ----- |

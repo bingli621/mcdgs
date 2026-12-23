@@ -195,8 +195,8 @@ fitted on its own, and does not compare with that of the cut.
 ## Making the figures
 
 The figures need the scan, which needs McStas, so they are not made with the site. The scan
-starts from the beam file of [Powder magnon (middle wavelength)](powder-magnon-middle.md), so run
-that first. Then:
+starts from the beam of [Powder magnon (middle wavelength)](powder-magnon-middle.md), and runs it
+first if it is not there yet:
 
 ```console
 pixi run python -c "from mcdgs.diagnostics.trex.single_crystal_magnon import main; main()"

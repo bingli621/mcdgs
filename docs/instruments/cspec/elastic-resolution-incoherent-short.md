@@ -53,10 +53,12 @@ As on T-Rex, `simulate` runs McStas in two parts, with `run_to_arm` and `run_fro
    `cspec_beam_3A` of `beam_run` in `sample_runs`, with the 5e9 rays from the masked source that the
    [powder magnon](powder-magnon.md) needs, in 17 minutes on 18 cores. Its folder holds `mc_monitor`
    and the beam at `sample_pos`, 36,880,348 neutrons, and a diagnostic that finds it there, from the
-   same instrument up to the sample, does not run it again. 2. **From that beam through the vanadium
-   to the panels**, in 18 seconds. 5,007,913 neutrons reach them, on all 98,304 pixels. The
-   sub-pulses bring 7.9 × 10⁷ n/s to `mc_monitor`. `reduce_runs` and `analyze` read the runs again
-   without McStas.
+   same instrument up to the sample, does not run it again.
+2. **From that beam through the vanadium to the panels**, in 18 seconds. 5,007,913 neutrons reach
+   them, on all 98,304 pixels.
+
+The sub-pulses bring 7.9 × 10⁷ n/s to `mc_monitor`. `reduce_runs` and `analyze` read the runs again
+without McStas.
 
 ## The reduction
 
@@ -104,11 +106,11 @@ is white.
 - **Only the elastic line.** Each map holds one band at E = 0, as wide as the resolution of its
   sub-pulse, from the smallest |Q| to the largest the panels reach: 5.2 Å⁻¹ at 15.0 meV, 3.4 Å⁻¹ at
   5.7 meV. The rest of the coverage is reached but empty: vanadium scatters nothing inelastically
-  here, and the sample scatters only once. - **The line rises a little toward high |Q|.** Summed
-  over E, the line of sub-pulse 6, at `lambda0`, is about 0.0013 per steradian at the smallest |Q|
-  and 0.0019 near the largest. On T-Rex the same rise is absorption: the cylinder absorbs less of
-  what it scatters backward than of what it scatters forward. With some 50 neutrons per pixel, the
-  line is still noisy from bin to bin.
+  here, and the sample scatters only once.
+- **The line rises a little toward high |Q|.** Summed over E, the line of sub-pulse 6, at `lambda0`,
+  is about 0.0013 per steradian at the smallest |Q| and 0.0019 near the largest. On T-Rex the same
+  rise is absorption: the cylinder absorbs less of what it scatters backward than of what it
+  scatters forward. With some 50 neutrons per pixel, the line is still noisy from bin to bin.
 
 ## The spectra
 

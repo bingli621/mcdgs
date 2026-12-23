@@ -356,4 +356,4 @@ pixi run python -m mcdgs.diagnostics.trex.mask_a_source
 
 It runs both sources at 1e6, 1e7 and 1e8 rays with seed 1, checks the region it computes
 against `source.json`, and saves the figures and the tables to
-`mcdgs_workspace/results/trex_mask_a_source/`, or to the folder given with `--out`.
+`mcdgs_workspace/TRex/results/trex_mask_a_source/`, or to the folder given with `--out`.

@@ -163,11 +163,13 @@ The figures need McStas, so they are not made with the site. To run McStas and m
 pixi run python -c "from mcdgs.diagnostics.let.elastic_resolution import main; main()"
 ```
 
-`main` runs both parts, 1e9 rays from the masked source with seed 1, then `analyze`, which
-prints the table and writes `let_elastic_resolution.png`, `let_elastic_resolution_sqe.png`,
+`main` runs the beam at `sample_pos`, 1e9 rays from the masked source with seed 1, if it is not
+there yet, then the part from it with seed 2, then `analyze`, which prints the table and writes
+`let_elastic_resolution.png`, `let_elastic_resolution_sqe.png`,
 `let_elastic_resolution_resolution.png` and `let_elastic_resolution_lines.txt` to
 `mcdgs_workspace/LET/results/let_elastic_resolution/`, or to the folder given as `out`. Running the
-module, as `pixi run docs-diagnostics` does, only reduces the runs again, without McStas; with `--simulate`, it runs `main`, McStas first:
+module, as `pixi run docs-diagnostics` does, only reduces the runs again, without McStas; with
+`--simulate`, it runs `main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.let.elastic_resolution

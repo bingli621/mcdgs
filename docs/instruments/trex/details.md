@@ -24,9 +24,11 @@ gives.
 | `mode` | `"FF"` | The slits of the pulse-shaping, then the monochromatic choppers, `F` wide and `R` narrow: `"FF"` puts the wide slits of both on the beam, for high flux; `"RR"` the narrow ones, for high resolution; `"RF"` the narrow slits of the pulse-shaping choppers and the wide ones of the monochromatic choppers, and `"FR"` the other way around. |
 | `t0_offset` | 1.7 ms | Time from the start of the pulse at which the neutrons the choppers are phased to leave the moderator. |
 | `omega` | 0.0 deg | Goniometer rotation about +y. |
+| `source_masked` | `False` | `True` masks the source: it emits only the neutrons the choppers can let through (see [Masked source](masked-source.md)). Not with `rrm` 0. |
 
-`bender_in`, `b_rot` and `omega` reach McStas as they are. `lambda0`, `rrm`, `mode` and
-`t0_offset` reach it through the frequency, delay and park angle of each chopper.
+`b_rot` and `omega` reach McStas as they are, and `bender_in` and `source_masked` as 1 or 0.
+`lambda0`, `rrm`, `mode` and `t0_offset` reach it through the frequency, delay and park angle of
+each chopper.
 
 ## Instrument layout
 
@@ -47,8 +49,9 @@ where it ends up in the lab frame. Lengths are in m and angles in deg.
 
 ## Source
 
-`ESS_butterfly` on beamline W7, with its focusing rectangle at the entrance of guide 1,
-1.895927 m downstream.
+`Polygon_ESS_butterfly` on beamline W7, with its focusing rectangle at the entrance of guide 1,
+1.895927 m downstream. With `source_masked` `False`, the default, its mask is off, and it emits as
+the plain `ESS_butterfly`.
 
 | Parameter | Value |
 | --------- | ----- |
@@ -71,7 +74,8 @@ $$
 
 centered on `lambda0` and cut to 0.1 to 10 Å, the widest band of `ESS_butterfly`. The 3.5 ms is
 longer than the 2.857 ms of the ESS pulse in McStas, to keep its tail. A new `lambda0`, through
-`update_params`, creates the source and the beam monitor again with its band.
+`update_params`, gives the source its band, and creates the monitors after it again with that band,
+but for `source_monitor`, which spans the widest.
 
 The source sends each ray from the moderator towards the focusing rectangle, and weights it by
 the solid angle of the rectangle. The flux into guide 1 is right only if the rectangle covers the
@@ -282,7 +286,7 @@ follows neutrons through it: the bandwidth choppers pass one band of wavelengths
 pulse-shaping and monochromatic choppers cut it into sub-pulses.
 
 The slit edges of each disk reach McStas as an array of their own, declared in the `.instr` file
-as `<name>_slit_edges`. McStas 3.10.2 sizes a list written in place by its first use, so the
+as `<name>_slit_edges`. McStas sizes a list written in place by its first use, so the
 2 edges of `bw1` would have been too few for the 8 of `ps1`. See the
 [McStas instrument file](instr-file.md).
 

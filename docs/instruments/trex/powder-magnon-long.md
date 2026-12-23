@@ -39,7 +39,7 @@ scatters into differs from CSPEC: that of the window of the banana detector of T
 
 `simulate` runs the two parts of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample): from the source to
-`sample_pos` with 5e9 rays, in 7.4 minutes, then from that beam through the powder to the
+`sample_pos` with 5e9 rays, in 7.5 minutes, then from that beam through the powder to the
 detector. The beam at `sample_pos` does not depend on the sample, so it is the one the
 diagnostics at 3 Å in FF with the bender in share, `trex_beam_3A_ff_bender_in`: `simulate` makes it
 only if it is not there yet, and otherwise runs only the second part. Each neutron of the beam
@@ -60,7 +60,7 @@ at the top of the later windows.
 
 The pattern is that of CSPEC: the Vs at the zone centers, 1.57, 2.22, 2.72, 3.14 Å⁻¹, ..., the
 arches between them, and the steep dispersion from the 1 meV gap at small |Q|, the brightest part
-of each map. Every sub-pulse draws it sharply: its elastic line, 0.62 meV wide at 15.2 meV down to
+of each map. Every sub-pulse draws it sharply: its elastic line, 0.63 meV wide at 15.2 meV down to
 0.16 meV at 6.0 meV, is small next to the 7 meV band. The highest Ei, 15.2 to 12.9 meV (0 to 2),
 see the whole band on both sides. The lower the Ei, the less of it.
 

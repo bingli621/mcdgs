@@ -4,7 +4,7 @@ The choppers of T-Rex let through about 1 % of what the source emits. A McStas r
 source, `ESS_butterfly`, spends the other 99 % of its rays on neutrons that a chopper stops long
 before the sample. The masked source, `Polygon_ESS_butterfly`, emits only the neutrons the
 choppers can let through, so none of its rays is spent on a neutron a chopper stops. The guides
-still lose rays in space and divergence: 0.66 % of its rays reach the sample, against 0.0045 % of
+still lose rays in space and divergence: 0.66 % of its rays reach the sample, against 0.0046 % of
 the plain source's, 1/acceptance more (see [Mask a source](../../how-to/mask-a-source.md#the-statistics)).
 
 [`mcdgs.diagnostics.trex.masked_source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/masked_source.py)
@@ -19,7 +19,7 @@ statistics at several numbers of rays. It also covers what holds for any masked 
 components see the masked beam, and what to watch out for.
 
 For T-Rex at its defaults (`lambda0` = 2 Å, `rrm` = 18, mode `"FF"`), the region is 29 polygons,
-42 after mc1 and 29 once mc2 has cut them (McStas 3.10, chopper-lib 4.4.2). Its acceptance is
+42 after mc1 and 29 once mc2 has cut them (McStas 3.11.2, chopper-lib 4.4.2). Its acceptance is
 0.0069: 0.7 % of the sampled plane, 1.095 to 2.905 Å and 0 to 8.571 ms of emission, can reach
 the sample.
 

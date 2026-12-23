@@ -45,11 +45,13 @@ The instrument parameters of LET_vanad.instr, with its defaults.
 | `monitors_on` | 1 | 1 records `monitor1` to `monitor6`. |
 | `movable_monitors` | 0 | 1 records the monitors at the movable guide. |
 | `omega` | 0.0 deg | Goniometer rotation about +y, as on CSPEC; LET_vanad.instr has none. |
+| `source_masked` | `False` | `True` masks the source: it emits only the neutrons the choppers can let through (see [Masked source](masked-source.md)). LET_vanad.instr has no such source. |
 
-`monitors_on`, `movable_monitors` and `omega` reach McStas as they are. The others reach it through the
-frequency and delay of each disk, the band of the source, the limits of the monitors, the slits of
-the resolution choppers and the length of the snout. A new value, through `update_params`, gives each of these
-its new value, and keeps any other change made to the components.
+`monitors_on`, `movable_monitors` and `omega` reach McStas as they are, and `source_masked` as 1 or
+0. The others reach it through the frequency and delay of each disk, the band of the source, the
+limits of the monitors, the slits of the resolution choppers and the length of the snout. A new
+value, through `update_params`, gives each of these its new value, and keeps any other change made
+to the components.
 
 ## Instrument layout
 
@@ -70,11 +72,12 @@ where it ends up in the lab frame. Lengths are in m and angles in deg.
 
 ## Source
 
-`Commodus_I3`, the hydrogen moderator of ISIS target station 2, from its McStas table for LET,
-`Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas`. The table is an MCNP tally of the neutrons
-leaving the moderator toward the beamline: their intensity per energy and emission time, per µA
-of proton current. McStas draws each neutron from it and sends it from the moderator face toward
-the focusing rectangle, the entrance of the shutter.
+`Polygon_Commodus_I3`, the hydrogen moderator of ISIS target station 2, from its McStas table for
+LET, `Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas`. With `source_masked` `False`, the default, its
+mask is off, and it emits as the plain `Commodus_I3` of LET_vanad.instr. The table is an MCNP tally
+of the neutrons leaving the moderator toward the beamline: their intensity per energy and emission
+time, per µA of proton current. McStas draws each neutron from it and sends it from the moderator
+face toward the focusing rectangle, the entrance of the shutter.
 
 | Parameter | Value |
 | --------- | ----- |

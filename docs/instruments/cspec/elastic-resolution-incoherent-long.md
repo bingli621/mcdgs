@@ -122,8 +122,8 @@ the highest, now only within ±0.5 meV of E = 0. $\chi^2$ per degree of freedom 
 At three decimals of a meV, the errors of the centers and widths round to 0.000 meV. Every
 center lies above its Ei, from 0.0069 meV, 0.44 %, at 1.57 meV down to 0.0033 meV, 0.31 %, at
 1.09 meV; in the middle of the band, at about 0.34 %. As a fraction of Ei the shift is about
-the same across the band, unlike at 3 Å, where it falls from 0.40 % at the highest Ei to 0.09 % at
-the lowest, and is about 0.16 % in the middle. The
+the same across the band, unlike at 3 Å, where it falls from 0.39 % at the highest Ei to 0.07 % at
+the lowest, and is about 0.17 % in the middle. The
 [bend toward high |Q|](#sq-e) adds to the shift, but it is not the whole of it: below 40° of
 $2\theta$, where most of the neutrons land, the line of sub-pulse 7 is already 0.0010 meV above
 its Ei. Where the rest comes from has not been studied yet.

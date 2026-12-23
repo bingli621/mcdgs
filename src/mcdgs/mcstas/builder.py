@@ -8,7 +8,7 @@ McStas positions are relative to earlier components. Each component is:
 - given its McStas parameters (``Component.mcstas_parameters``: its fields plus what it
   computes), written as McStas expects them: see :func:`_parameter_value`. A list, the value
   of a McStas ``vector``, is declared as an array named ``<component>_<parameter>`` in DECLARE
-  and passed by that name. McStas 3.10.2 sizes a vector written in place by its first instance,
+  and passed by that name. McStas sizes a vector written in place by its first instance,
   so the edges of a second chopper with more slits would overflow.
 
 The chopper train of a masked source (``Polygon_ESS_butterfly``, ``Polygon_Commodus_I3``) is an

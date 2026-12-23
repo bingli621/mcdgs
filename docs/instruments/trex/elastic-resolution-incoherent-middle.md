@@ -10,8 +10,8 @@ simulates its band. The bender stays out, as at 1 Å, so the beam goes through t
 at 3 Å, with the bender in.
 
 The beam on the sample is a train of 15 sub-pulses, from 1.32 to 2.68 Å, with Ei from 47.2 to
-11.4 meV. Their elastic lines are 0.40 to 3.40 meV wide in FF, 3.5 to 7.4 % of Ei, and 0.25 to
-2.01 meV in RR, 2.2 to 4.3 % of Ei. At 1 Å they are 5.3 to 17 % of Ei in FF and 3.3 to 9.8 % in
+11.4 meV. Their elastic lines are 0.40 to 3.38 meV wide in FF, 3.6 to 7.3 % of Ei, and 0.25 to
+2.01 meV in RR, 2.2 to 4.3 % of Ei. At 1 Å they are 5.3 to 17 % of Ei in FF and 3.2 to 9.3 % in
 RR; at 3 Å, 2.7 to 4.4 % in FF and 1.8 to 2.5 % in RR. One setting of the reduction differs from
 1 Å to follow these lines. It is listed under [The reduction](#the-reduction).
 
@@ -87,7 +87,7 @@ to 0.8 Ei, with each bin a point with its error and the Gaussian fitted to it.
 
 - **One line per sub-pulse, and nothing else.** Each line lies well inside its window.
 - **The width grows with Ei**, from 0.40 meV at 11.4 meV to 3.4 meV at 47.2 meV. As a fraction
-  of Ei it goes from 3.5 % at the longest wavelength to 7.4 % at the second shortest.
+  of Ei it goes from 3.6 % at the longest wavelength to 7.3 % at the second shortest.
 - **The intensity falls with the wavelength**, from 6.8 × 10⁻³ per steradian at 1.32 Å to
   3.2 × 10⁻³ at 2.68 Å, as the absorption of vanadium grows with the wavelength.
 

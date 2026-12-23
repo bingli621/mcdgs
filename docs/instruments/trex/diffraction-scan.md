@@ -89,8 +89,9 @@ makes them again, with the other files of the T-Rex pages. The scan starts from 
 pixi run python -m mcdgs.diagnostics.trex.diffraction_scan
 ```
 
-`main` runs the 31 angles, then saves the GIF and the figure in the scan folder, or in the
-folder given with `--out`. To reduce the scan again without McStas:
+`main` runs the 31 angles, then saves the GIF and the figure to
+`mcdgs_workspace/TRex/results/trex_diffraction_scan/`, or to the folder given with `--out`. To
+reduce the scan again without McStas:
 
 ```bash
 pixi run python -c "from mcdgs.diagnostics.trex.diffraction_scan import analyze; analyze()"
