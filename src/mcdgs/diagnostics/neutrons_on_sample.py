@@ -54,11 +54,6 @@ def sample_xy_monitor(
     resolution:
         Width of a bin of x and of y, in m. Each axis has the fewest bins that cover the
         opening, see :func:`.bins_from_limits`.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     x_start, x_stop, x_bins = bins_from_limits((-width / 2, width / 2), resolution)
     y_start, y_stop, y_bins = bins_from_limits((-height / 2, height / 2), resolution)
@@ -83,8 +78,6 @@ def read_xy_map(monitor: Monitor_nD, run: Run) -> sc.DataArray:
     monitor:
         The monitor, such as :func:`sample_xy_monitor`: its ``filename`` is its name in the run,
         and its ``options`` give one 2D map of x against y, in m.
-    run:
-        The McStas run.
 
     Returns
     -------
@@ -117,13 +110,6 @@ def plot_xy_map(xy_map: sc.DataArray, title: str) -> Figure:
     ----------
     xy_map:
         The intensity per bin, as :func:`read_xy_map`.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig = plt.figure(figsize=(12, 6), layout="constrained")
     fig.suptitle(title)
@@ -212,18 +198,9 @@ def plot_patches(
 
     Parameters
     ----------
-    comparison:
-        Both maps.
-    title:
-        The title of the figure.
     windows:
         The sub-pulses with their arrival windows, or ``None``: along ``subpulse``, with the
         coordinates of :func:`windows_table`.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     mcstas = find_patches(comparison.first.values, comparison.bins)
     tof = find_patches(comparison.second.values, comparison.bins)
@@ -340,11 +317,6 @@ def windows_table(windows: sc.DataArray) -> str:
         The sub-pulses along ``subpulse``, with ``incident_wavelength``, ``incident_energy``,
         ``time_at_sample``, and ``earliest_arrival``, ``elastic_arrival`` and ``latest_arrival``
         at the detector.
-
-    Returns
-    -------
-    :
-        The table.
     """
     wavelength = windows.coords["incident_wavelength"].to(unit="Å").values
     energy = windows.coords["incident_energy"].to(unit="meV").values
@@ -438,12 +410,6 @@ def run_models(
         wavelength.
     name:
         The name of the McStas run folder.
-    ncount:
-        Number of McStas neutrons.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     transmission:
         The factor on tof at the sample monitor, on top of the scale of the source monitor: the
         fraction of the beam the guides let through, which tof does not model. If ``None``,
@@ -504,8 +470,6 @@ def save_figures(
     xy_monitor:
         The monitor of the x and y map of McStas, for :func:`read_xy_map`. ``None`` leaves out its
         figure.
-    folder:
-        The folder of the files.
     name:
         The start of the file names.
     label:

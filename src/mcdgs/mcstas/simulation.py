@@ -137,8 +137,6 @@ class Simulation:
 
     Parameters
     ----------
-    instrument:
-        The instrument to simulate.
     workspace:
         The workspace whose folder ``workfolder`` to write into: the McStas files into its build
         folder of the instrument, each run into a folder of its runs folder. If ``None``,
@@ -526,11 +524,6 @@ class Simulation:
         **instr_params:
             Instrument parameters by McStas name, as given to the run.
 
-        Returns
-        -------
-        :
-            The run.
-
         Raises
         ------
         FileNotFoundError
@@ -560,10 +553,6 @@ class Simulation:
 
         Parameters
         ----------
-        variable:
-            Instrument parameter to scan.
-        values:
-            Values of ``variable``.
         instr_params:
             The other instrument parameters, the same for every point.
 
@@ -599,8 +588,6 @@ class Simulation:
         ----------
         folder_name:
             Run folder name. If ``None``, ``<time>_run``.
-        ncount:
-            Number of neutrons.
         seed:
             Random seed. If ``None``, McStas picks one.
         mpi:
@@ -711,8 +698,6 @@ class Simulation:
             beam is dumped in its frame.
         folder_name:
             Run folder name. If ``None``, ``<time>_run_to_arm``.
-        ncount:
-            Number of neutrons.
         seed:
             Random seed. If ``None``, McStas picks one.
         mpi:

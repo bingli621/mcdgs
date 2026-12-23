@@ -1,50 +1,19 @@
 """The elastic resolution of T-Rex from vanadium: its instrument, its runs and their reduction.
 
-What the pages of the elastic resolution share, :mod:`.elastic_resolution_incoherent_short` at a
-``lambda0`` of 1 Å, :mod:`.elastic_resolution_incoherent_middle` at 2 Å and
-:mod:`.elastic_resolution_incoherent_long` at 3 Å: each is an :class:`ElasticResolutionPage`, with
-its own ``define_instrument`` and bins.
+The pages at 1 Å (:mod:`.elastic_resolution_incoherent_short`), 2 Å
+(:mod:`.elastic_resolution_incoherent_middle`) and 3 Å (:mod:`.elastic_resolution_incoherent_long`)
+are each an :class:`ElasticResolutionPage`, with their own ``define_instrument`` and bins.
 
-:class:`TRexElasticResolution` is :class:`.TRex` with the vanadium cylinder of :func:`.vanadium`
-on ``sample_pos``, with the beamstop and the banana detector. The choppers turn and the beam on
-the sample is a train of sub-pulses, each with its own incident energy: unlike the white beam of
-:mod:`.diagnostics.trex.solid_angles`.
-Vanadium scatters incoherently and elastically, in every direction, so every neutron it scatters
-has an energy transfer of zero: the width of its elastic line is the energy resolution of the
-instrument, and whatever lies away from it comes from the reduction or the instrument, not the
-sample. The cylinder scatters only once, into the window of
-:func:`.solid_angles.detector_window`, which covers the banana detector.
+Vanadium scatters incoherently and elastically, so the width of its elastic line is the energy
+resolution of the instrument. Each page runs the modes of ``MODES``, with the same sub-pulses:
+``"FF"``, the wide slits of the pulse-shaping and monochromatic choppers, for high flux; ``"RR"``,
+the narrow ones, for high resolution; ``"RF"``, narrow pulse-shaping and wide monochromatic slits;
+and ``"FR"``, the other way around.
 
-It runs in each mode of ``MODES``: ``"FF"``, the wide slits of the pulse-shaping and
-monochromatic choppers, for high flux, ``"RR"``, the narrow ones, for high resolution, and
-between them ``"RF"``, the narrow slits of the pulse-shaping choppers with the wide ones of the
-monochromatic choppers, and ``"FR"``, the other way around, all with the same ``lambda0`` and
-``rrm``, so the same sub-pulses. :meth:`~ElasticResolutionPage.simulate` runs each mode in two
-parts, with :class:`.Simulation`, as :mod:`.diagnostics.trex.diffraction` does: from the source
-to ``sample_pos``, the beam the diagnostics share (:func:`.sample_runs.beam_run`), then from that
-beam through the vanadium to the detector.
-
-The reduction is that of :mod:`.diagnostics.trex.sample_runs`, as for diffraction:
-
-1. :func:`.sample_runs.subpulse_timing` finds the sub-pulses at the pre-sample and beamstop
-   monitors of the first part, with their incident energy and the time they reach the sample.
-2. :func:`.sample_runs.read_detector` reads the neutrons of the banana detector of the second
-   part, by pixel,
-   and :func:`.scattered_pixels` leaves out the pixels within ``MIN_TWO_THETA`` of the beam: the
-   direct beam that passes the beamstop.
-3. :func:`.normalized_events` keeps the neutrons inside the arrival window of a
-   sub-pulse, gives them their energy transfer, and divides each by the solid angle of its pixel
-   and by the flux of its sub-pulse.
-4. :func:`.energy_spectra` sums them into a histogram of the energy transfer of each sub-pulse,
-   averaged over the solid angle of the pixels: per incident neutron, per steradian and per meV,
-   in bins of ``energy_step``, that of the page.
-
-:func:`.fit_elastic_lines` fits a Gaussian to the elastic line of each sub-pulse, against the
-final energy Ef, and gives its FWHM, ``FWHM_PER_SIGMA`` times its standard deviation σ.
-:func:`.plot_spectra` draws the spectra with their errors and their Gaussians, against E.
-:func:`.q_e_maps` histograms the neutrons of each sub-pulse in |Q| and E as well, and
-:func:`.plot_q_e_maps` draws the maps of all of them in one figure. The functions of
-:mod:`.elastic_resolution_modes` compare the modes with each other and with the analytic model.
+The runs are split at ``sample_pos`` and reduced as :mod:`.diagnostics.trex.sample_runs` says,
+without the pixels within ``MIN_TWO_THETA`` of the beam, which see the direct beam that passes the
+beamstop. :mod:`.diagnostics.elastic_resolution` has the spectra, the fits and the maps, and
+:mod:`.elastic_resolution_modes` compares the modes with each other and with the analytic model.
 """
 
 from collections.abc import Callable
@@ -108,11 +77,6 @@ class TRexElasticResolution(TRex):
     """T-Rex with a vanadium cylinder, from the source to the banana detector.
 
     The cylinder is that of :func:`sample`.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "trex_elastic_resolution"  # the McStas instrument name
@@ -143,11 +107,6 @@ def model_geometry(instrument: TRexElasticResolution) -> model.ResolutionGeometr
     ----------
     instrument:
         The instrument, in a mode.
-
-    Returns
-    -------
-    :
-        The geometry.
     """
     start, stop = BANANA_THETA_LIMITS
     two_theta_ranges = ((start, -MIN_TWO_THETA), (MIN_TWO_THETA, stop))
@@ -186,17 +145,13 @@ class ElasticResolutionPage:
     ) -> dict[Mode, tuple[Path, Path]]:
         """Run the instrument in McStas in each mode, in two parts split at ``sample_pos``.
 
-        In each mode, the first part is the beam at ``sample_pos`` the diagnostics share, of
-        :func:`.sample_runs.beam_run`, with the monitors of the incident energy: made only if it
-        is not there yet. The second part runs from that beam through the vanadium to the
-        detector. Both are in the folders of :meth:`run_names`, in the runs folder of
-        :meth:`.Workspace.find`; the second replaces the folder of an earlier run.
+        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only if it is not
+        there yet; the second replaces that of an earlier run. Both are in the folders of :meth:`run_names`.
 
         Parameters
         ----------
         seed:
-            Seed of the random numbers of the second part, in every mode. The beam has its own,
-            :data:`.sample_runs.BEAM_SEED`.
+            Seed of the second part, in every mode. The beam has its own, :data:`.sample_runs.BEAM_SEED`.
         modes:
             The modes to run.
 
@@ -264,30 +219,17 @@ class ElasticResolutionPage:
     def analyze(self, out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Path]:
         """Reduce the runs of every mode, save their spectra and fits, and compare the modes.
 
-        It runs no McStas, so it can run again on the same runs; :meth:`main` runs them first. For
-        each mode, ``m`` its name in lower case and ``NAME`` that of the page, the files are
-        ``NAME_m.png``, from :func:`.plot_spectra`, ``NAME_m_lines.txt``, the table of
-        :func:`.lines_table`, and ``NAME_m_sqe.png``, from :func:`.plot_q_e_maps`. With more than
-        one mode, ``NAME_modes`` compares them, from :func:`.plot_resolutions` and
-        :func:`.resolution_table`; ``NAME_model.txt``, the table of :func:`.model_table`, sets
-        them against the analytic model, ``NAME_calculations``, from :func:`.plot_calculations`
-        and :func:`.calculations_table`, against the literature too, and ``NAME_lechner.txt`` is
-        the table of :func:`.lechner_table`. ``NAME_terms``, from :func:`.plot_model_terms` and
-        :func:`.terms_table`, holds the terms of the model, and ``NAME_literature_terms.txt``
-        those of the formula of the literature.
+        It runs no McStas. The files start with the name of the page: for each mode, such as ``_ff``, its
+        spectra, its S(Q, E) maps, ``_sqe``, and the table of its lines, ``_lines``; with more than one mode,
+        ``_modes``, their comparison, ``_model``, ``_terms`` and ``_literature_terms``, the analytic model and
+        its terms, ``_calculations``, the model and the literature against McStas, and ``_lechner``.
 
         Parameters
         ----------
         out:
-            Folder of the files. If ``None``, that of the name of the page in the results folder
-            of :meth:`.Workspace.find`.
+            Folder of the files; by default that of the name of the page in the results folder.
         modes:
             The modes to reduce, whose runs :meth:`simulate` made.
-
-        Returns
-        -------
-        :
-            The paths of the files.
         """
         folder = cli.output_folder(out, self.name, TRex.name)
         geometries = {mode: model_geometry(self.define_instrument(mode)) for mode in modes}
@@ -366,13 +308,6 @@ class ElasticResolutionPage:
         ----------
         out:
             Folder of the files, as :meth:`analyze`.
-        seed:
-            As :meth:`simulate`.
-
-        Returns
-        -------
-        :
-            The paths of the files.
         """
         self.simulate(seed=seed)
         return self.analyze(out)

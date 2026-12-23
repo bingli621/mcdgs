@@ -1,29 +1,14 @@
 """Two time and wavelength maps of one monitor, side by side: McStas and tof, or any two.
 
-Each model gives one time and wavelength map of the monitor, a scipp data array with its bin
-edges and its errors: :func:`.read_mcstas_maps` that of McStas, in n/s, and :func:`.read_tof_maps`
-that of tof, in neutrons, both on the bins of the monitor (:func:`.monitor_bins`).
+A map is a scipp data array with bin edges and errors: :func:`.read_mcstas_maps` gives that of
+McStas, in n/s, and :func:`.read_tof_maps` that of tof, in neutrons, both on the bins of
+:func:`.monitor_bins`. Two maps on the same bins are a :class:`MonitorComparison`.
 
-One map:
-
-- :func:`mean_coordinate` gives its mean time or wavelength;
-- :func:`plot_map` draws it, and :func:`plot_profile` what is left of it summed over an axis,
-  such as its wavelength spectrum, with error bars;
-- :func:`intensity_label` names its intensity, per bin.
-
-Two maps on the same bins, such as McStas and tof, or McStas at two settings, are a
-:class:`MonitorComparison`, with their names. :func:`print_means` prints the mean time and
-wavelength of each, and :func:`plot_comparison` draws their maps, spectra and time profiles.
-
-McStas and tof. tof has no flux: each neutron has weight 1. Its counts are scaled by ``scale``,
-the n/s each tof neutron stands for: the total of McStas over that of tof where both see the
-same beam, at the source. There both then have the same total, and only their shapes differ.
-Further down the beam, the same scale lets a difference in what the guides and choppers let
-through show. ``transmission`` then scales tof on top of it, for what the beam loses that tof
-does not model, such as the guides: tof has none. :func:`rescale_tof_to_mcstas` gives the scale
-where both see the same beam; further down, the same function over ``scale`` is the transmission
-that gives tof the total of McStas there. :func:`mcstas_vs_tof` puts both maps side by side in
-n/s.
+tof has no flux: each neutron has weight 1. ``scale``, the total of McStas over that of tof where
+both see the same beam, at the source, is the n/s each tof neutron stands for
+(:func:`rescale_tof_to_mcstas`). Kept further down the beam, it shows what the guides and choppers
+let through. ``transmission`` scales tof on top of it, for what tof does not model, such as the
+guides.
 """
 
 from dataclasses import dataclass
@@ -185,8 +170,6 @@ class MonitorComparison:
 
     Parameters
     ----------
-    name:
-        The name of the monitor.
     first, second:
         The maps, as :func:`.read_mcstas_maps`: (time bins, wavelength bins), with their bin
         edges, ``"toa"`` and ``"wavelength"``, evenly spaced, and their errors as variances.
@@ -246,33 +229,21 @@ def plot_comparison(
     connect: bool = False,
     log_y: bool = False,
 ) -> Figure:
-    """Draw both maps of one monitor, in n/s.
+    """Draw both maps of one monitor, in n/s: the maps on top, their spectra and time profiles below.
 
-    The top row has the time and wavelength map of each, on one color scale (:func:`plot_map`),
-    titled with its title; the bottom row the wavelength spectrum and the time profile of both,
-    summed over the other axis, with their error bars (:func:`plot_profile`) and their legend
-    entries.
+    The maps share one color scale (:func:`plot_map`), and the profiles have error bars
+    (:func:`plot_profile`).
 
     Parameters
     ----------
-    comparison:
-        Both maps, with their titles and legend entries. The color bar is labeled with the bin
-        widths of ``first``.
-    title:
-        The title of the figure.
     log_decades:
         If given, the color scale of the maps is logarithmic, this many decades deep below the
-        highest bin, as in :func:`plot_map`. If ``None``, linear from 0.
+        highest bin. If ``None``, linear from 0.
     connect:
         True joins the points of the spectrum and the profile with lines.
     log_y:
-        True puts the intensity of the spectrum and the profile on a log axis, where the empty
-        bins are left out, at most ``LOG_Y_DECADES`` deep. False, a linear one from 0.
-
-    Returns
-    -------
-    :
-        The figure.
+        True puts the spectrum and the profile on a log axis, where the empty bins are left out, at
+        most ``LOG_Y_DECADES`` deep.
     """
     fig, (map_axes, (spectrum_ax, profile_ax)) = plt.subplots(
         2, 2, figsize=(12, 9), layout="constrained"
@@ -340,29 +311,20 @@ def mcstas_vs_tof(
 
     Parameters
     ----------
-    name:
-        The name of the monitor, in both models.
-    mcstas_map:
-        The map of McStas, in n/s, as :func:`.read_mcstas_maps` reads it.
-    tof_counts:
-        The map of tof on the same bins, in neutrons.
-    ncount:
-        Number of McStas neutrons.
-    neutrons:
-        Number of tof neutrons.
+    mcstas_map, tof_counts:
+        The maps on the same bins, in n/s and in neutrons.
+    ncount, neutrons:
+        The numbers of McStas and tof neutrons, for the legend.
     scale:
         The n/s each tof neutron stands for, from :func:`rescale_tof_to_mcstas`.
     transmission:
-        A factor on tof on top of ``scale``, for what the beam loses that tof does not model,
-        such as the guides. ``rescale_tof_to_mcstas(tof_counts, mcstas_map) / scale`` gives
-        tof the total of McStas.
+        A factor on tof on top of ``scale``, for what tof does not model, such as the guides.
+        ``rescale_tof_to_mcstas(tof_counts, mcstas_map) / scale`` gives tof the total of McStas.
 
     Returns
     -------
     :
-        McStas as ``first`` and tof as ``second``, tof times ``scale × transmission``, its
-        Poisson errors scaled along. Their legend entries give the neutrons of each, and the
-        scale and the transmission of tof.
+        McStas as ``first`` and tof, with its Poisson errors, as ``second``.
     """
     tof_map = tof_counts * (scale * transmission)
     tof_map.unit = "1/s"

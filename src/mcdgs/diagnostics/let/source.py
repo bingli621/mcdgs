@@ -1,20 +1,13 @@
 """The beam at the entrance of the shutter of LET, from McStas and from tof.
 
-:class:`LETSource` is the source of LET and a time and wavelength monitor at the entrance of
-the shutter, the first optics, 1.68 m from the moderator, as large as the shutter: the focusing
-rectangle of the source. Nothing stands between the two, so McStas and tof should see the same
-pulse there. Both draw it from the same McStas table of the moderator (:mod:`mcdgs.tof.isis`).
+:class:`LETSource` is the source of LET and a time and wavelength monitor at the entrance of the
+shutter, 1.68 m from the moderator, as large as the focusing rectangle of the source. Nothing stands
+between the two, so McStas and tof should see the same pulse there: both draw it from the same
+McStas table of the moderator (:mod:`mcdgs.tof.isis`). tof is scaled to the total of McStas, as at
+the source of T-Rex.
 
-Counts and intensity, scale and error bars are as at the source of T-Rex: McStas sets the
-weights of its rays itself, in n/s, while each tof neutron has weight 1, so tof takes its weight
-from McStas, the total of McStas over that of tof (:func:`.rescale_tof_to_mcstas`).
-
-:func:`main` runs both models and reads the intensity of each on the bins of the monitor.
-:func:`.rescale_tof_to_mcstas` gives the scale of tof, :func:`.mcstas_vs_tof` puts both maps side by
-side in n/s, :func:`.print_means` prints their mean time and wavelength, and
-:func:`.plot_comparison` draws them. Run the module to do all of it, over the widest band, 0.1 to
-10 Å, the default of LET, and over the band of LET_vanad.instr, ``de`` = ``FILE_DE`` around the
-default ``ei``, 3.7 meV::
+It runs over the widest band, 0.1 to 10 Å, and over that of LET_vanad.instr, ``de`` = ``FILE_DE``
+around the default ``ei``, 3.7 meV::
 
     pixi run python -m mcdgs.diagnostics.let.source
 """
@@ -124,23 +117,12 @@ def main(
     out:
         Folder of the figure, ``<folder_name>.png``. If ``None``, ``let_source`` in the
         results folder of :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas neutrons.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     ei:
         Incident energy, in meV.
     de:
         The source simulates ``ei / de`` to ``ei * de``. If ``None``, the widest band.
     folder_name:
         Name of the McStas run folder, and file name of the figure, without ``.png``.
-
-    Returns
-    -------
-    :
-        The path of the figure.
     """
     instrument = define_instrument(ei, de)
     # --8<-- [start:run_mcstas]

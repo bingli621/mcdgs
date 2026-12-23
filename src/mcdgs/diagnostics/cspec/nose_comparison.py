@@ -1,75 +1,24 @@
 """The unfocused guide and the focusing nose of CSPEC compared: the beam on the sample, and a powder.
 
-The guide exchanger of CSPEC holds either the unfocused guide W03-10-01, with ``focused`` 0, or
-the focusing nose, with ``focused`` 1. Everything before it is the same, so McStas runs in three
-parts with :class:`.Simulation`: once from the source to ``arm_guide_exchanger``, at the start of
-the guide exchanger, which dumps the beam there into a beam file, then from that beam to the
-detector panels with each end: open, with the slit, and with the slit and a vanadium sample.
+The guide exchanger holds the unfocused guide W03-10-01, with ``focused`` 0, or the focusing nose,
+with ``focused`` 1. All before it is the same, so McStas runs once from the source to
+``arm_guide_exchanger``, then from that beam to the detector panels with each end:
 
-:class:`CSPECNoseComparison` is :class:`.CSPEC` with the Al2O3 powder of :func:`.al2o3` on
-``sample_pos``, with two monitors of ``WINDOW_WIDTH`` by ``WINDOW_HEIGHT``, 1 × 1 cm, at the
-sample position, before the powder:
+- open: the divergence, the wavelength and the x and y map of the beam at the sample position, on
+  the monitors of :class:`CSPECNoseComparison`;
+- with ``guide_exit_slit``, 10 × 10 mm at the end of the guide exchanger, and an Al2O3 powder as
+  large as the slit: the gain of the nose in the powder, per neutron of each sub-pulse at
+  ``mc_monitor``, before the guide exchanger, so the same for both ends;
+- with the slit and a vanadium sample as large as the powder: the elastic resolution of both ends.
 
-- ``sample_divergence_monitor``, the horizontal and the vertical divergence, ``hdiv`` and
-  ``vdiv``, within ± ``MAX_DIVERGENCE``, in bins of ``DIVERGENCE_RESOLUTION``;
-- ``sample_lambda_monitor``, the wavelength, over the band of ``lambda0``;
+All of this is at ``LAMBDA0``, 3 Å. The beam and the elastic lines are also compared at each of
+``LONG_LAMBDA0S``, to see whether the nose still gains at longer wavelengths without widening the
+line (:func:`analyze_wavelengths`). :func:`simulate_from_exchanger` runs only the two ends again,
+such as after a change after the guide exchanger.
 
-and ``sample_xy_monitor``, of :func:`.sample_xy_monitor`, ``XY_WIDTH`` by ``XY_HEIGHT``, wider than
-the beam of either end, which maps where the neutrons cross the sample position in x and y, in
-bins of ``XY_RESOLUTION``. The four monitors of :func:`subpulse_monitors` map x, y, ``hdiv``
-and ``vdiv`` against the wavelength, x and y on the same ``XY_WIDTH`` by ``XY_HEIGHT``, the
-divergence on the 1 × 1 cm, so each sub-pulse can be told apart. All leave the neutrons
-unchanged. Their control parameters are those of :class:`.CSPEC`; ``focused`` is set by each run
-from the beam file.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-With ``slit``, it has ``guide_exit_slit``, ``SLIT_WIDTH`` by ``SLIT_HEIGHT``, 10 × 10 mm, at the
-end of the guide exchanger, ``NOSE_LENGTH`` after ``arm_guide_exchanger``, past the end of
-either guide, and its powder is as wide as the slit and as high: 10 mm across and 10 mm high.
-Without it, the powder is that of :mod:`.diagnostics.cspec.powder_diffraction`, 20 mm across.
-
-The beam at the sample position is that of the runs without the slit:
-:func:`plot_divergence` draws the divergence of both ends, each way, summed over the other, and
-:func:`plot_wavelength` the wavelength spectrum of both on the 1 × 1 cm, with the gain of the
-nose, the ratio of the two, of each sub-pulse; :func:`plot_xy` draws the x and y map of both,
-on one color scale, and their profiles along x and along y. :func:`plot_subpulses` draws the
-profiles in x, y and the divergence each way of every sub-pulse, of :func:`subpulse_profiles`, a
-row for each, open and with the slit.
-
-The powder is that of the runs with the slit, reduced as in
-:mod:`.diagnostics.cspec.powder_diffraction`, per neutron of each sub-pulse at ``mc_monitor``, before the guide exchanger: the same for both ends, so the
-patterns of the two compare as they are. :func:`plot_patterns` draws the patterns of both, one
-panel for each sub-pulse, on a linear and on a log scale; :func:`plot_gains` the gain of the nose in the powder,
-the ratio of the intensity past the direct beam, of every sub-pulse, beside that on the 1 × 1 cm
-with the slit; and :func:`plot_xy` the beam at the sample position with the slit.
-
-With the slit, the vanadium of :func:`.vanadium`, as large as the powder, in its place, gives the
-elastic resolution of both ends, reduced as in
-:mod:`.diagnostics.cspec.elastic_resolution_incoherent_short` by :func:`reduce_vanadium`:
-:func:`plot_elastic_lines` draws the elastic line of both, one panel for each sub-pulse, and
-:func:`plot_resolution` their FWHM and the gain of the nose against Ei.
-
-All of this is at ``LAMBDA0``, 3 Å, the default of :class:`.Params`. To see whether the nose
-still gains at longer wavelengths without widening the elastic line, :func:`simulate` also runs
-at each of ``LONG_LAMBDA0S``, 5, 8 and 10 Å, into folders named with :func:`wavelength_suffix`,
-and :func:`analyze_wavelengths` draws at each the beam at the sample position without and with
-the slit, of :func:`plot_xy`, and the elastic lines, of :func:`plot_elastic_lines` and
-:func:`plot_resolution`, binned in E as ``ELASTIC_BINNING`` gives, then
-:func:`plot_wavelength_scan`, the gains and the widening of every sub-pulse of all four.
-
-:func:`main` is :func:`simulate` at every wavelength, which runs McStas, then :func:`analyze`
-and :func:`analyze_wavelengths`, which reduce and draw. Run it to do both::
-
-    pixi run python -c "from mcdgs.diagnostics.cspec.nose_comparison import main; main()"
-
-:func:`simulate_from_exchanger` runs only the two ends again, open or with the slit, from the
-beam file of an earlier :func:`simulate`, such as after a change after the guide exchanger.
-
-Running the module only reduces the runs again, without McStas, with :func:`analyze` and
-:func:`analyze_wavelengths`::
-
-    pixi run python -m mcdgs.diagnostics.cspec.nose_comparison
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
+    pixi run python -m mcdgs.diagnostics.cspec.nose_comparison [--simulate]
 """
 
 from dataclasses import replace
@@ -346,27 +295,19 @@ def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
 
 # --8<-- [start:instrument]
 class CSPECNoseComparison(CSPEC):
-    """CSPEC with an Al2O3 powder, and a divergence, a wavelength and x and y monitors before it.
+    """CSPEC with an Al2O3 powder, and the monitors of the beam before it.
 
-    ``sample_pos`` hangs off ``arm_guide_exchanger``, as :func:`sample_pos_after_exchanger`, so
-    the beam can be cut there. The monitors are :func:`sample_divergence_monitor` and
-    :func:`sample_lambda_monitor`, of 1 × 1 cm, :func:`.sample_xy_monitor`, of ``XY_WIDTH``
-    by ``XY_HEIGHT``, and those of :func:`subpulse_monitors`, at ``sample_pos``, between the
-    sample monitor and the powder.
-
-    With ``slit``, :func:`guide_exit_slit` is at the end of the guide, and the powder is as wide
-    and as high as the slit. With ``vanadium``, the sample is the vanadium cylinder of
-    :func:`.vanadium` in place of the powder, as wide and as high as the powder, scattering once
-    into the window of :func:`.sample_runs.detector_window`, as for the elastic resolution.
+    ``sample_pos`` hangs off ``arm_guide_exchanger`` (:func:`sample_pos_after_exchanger`), so the beam can
+    be cut there. The monitors at ``sample_pos`` are :func:`sample_divergence_monitor`,
+    :func:`sample_lambda_monitor`, :func:`.sample_xy_monitor` and :func:`subpulse_monitors`.
 
     Parameters
     ----------
-    params:
-        Control parameters.
     slit:
-        True puts the slit at the end of the guide, and makes the powder its size.
+        True puts :func:`guide_exit_slit` at the end of the guide, and makes the powder its size.
     vanadium:
-        True puts the vanadium cylinder in place of the powder.
+        True puts the cylinder of :func:`.vanadium`, as large as the powder, in its place, scattering
+        once into the window of :func:`.sample_runs.detector_window`.
     """
 
     name = "cspec_nose_comparison"  # the McStas instrument name
@@ -448,20 +389,16 @@ def simulate(
 ) -> tuple[Path, dict[str, Path], dict[str, Path], dict[str, Path]]:
     """Run :class:`CSPECNoseComparison` in McStas, split at ``arm_guide_exchanger``.
 
-    The first part runs from the source to ``arm_guide_exchanger`` into :func:`to_exchanger`, with
-    ``mc_monitor`` and the beam file, only if that folder does not hold the same beam already
-    (:meth:`.Simulation.same_beam`); then, from that beam, each of ``NOSES`` runs to the
-    detector panels, open and with the slit, and with the slit and the vanadium, as
-    :func:`simulate_from_exchanger`, all in the runs folder of :meth:`.Workspace.find`. Each of
-    those replaces the folder of an earlier run.
+    The first part runs from the source into :func:`to_exchanger`, only if that folder does not hold the
+    same beam already. From that beam, each of ``NOSES`` runs open, with the slit, and with the slit and
+    the vanadium (:func:`simulate_from_exchanger`).
 
     Parameters
     ----------
     ncount:
-        Number of McStas rays of the first part, from the masked source. The others run every
-        neutron of the beam file.
+        Number of McStas rays of the first part. The others run every neutron of the beam file.
     seed:
-        Seed of the random numbers of the first part; the others take ``seed + 1``.
+        Seed of the first part; the others take ``seed + 1``.
     lambda0:
         The central wavelength, as :func:`define_instrument`.
 
@@ -490,19 +427,15 @@ def simulate_from_exchanger(
 ) -> dict[str, Path]:
     """Run :class:`CSPECNoseComparison` from the beam file of :func:`to_exchanger`, with each end.
 
-    Each of ``NOSES`` runs from ``arm_guide_exchanger`` through the sample to the detector
-    panels, into :func:`from_exchanger`, in the runs folder of :meth:`.Workspace.find`, replacing
-    the folder of an earlier run. The run to the guide exchanger of :func:`simulate` must be
-    there: the slit is after the cut, so both instruments share its beam.
+    The run to the guide exchanger of :func:`simulate` must be there: the slit is after the cut, so both
+    instruments share its beam.
 
     Parameters
     ----------
     seed:
-        Seed of the random numbers of both runs: by default that :func:`simulate` gives them.
-    slit:
-        True runs the instrument with the slit at the end of the guide, and its powder.
-    vanadium:
-        True runs it with the vanadium in place of the powder.
+        Seed of both runs: by default that :func:`simulate` gives them.
+    slit, vanadium:
+        As :class:`CSPECNoseComparison`.
     lambda0:
         The central wavelength, as :func:`define_instrument`.
 
@@ -571,17 +504,10 @@ def run_folders(
 
     Parameters
     ----------
-    slit:
-        True gives those with the slit at the end of the guide.
-    vanadium:
-        True gives those with the vanadium.
+    slit, vanadium:
+        As :class:`CSPECNoseComparison`.
     lambda0:
         The central wavelength, as :func:`define_instrument`.
-
-    Returns
-    -------
-    :
-        The folder of the run of each of ``NOSES``, in the runs folder of :meth:`.Workspace.find`.
 
     Raises
     ------
@@ -682,11 +608,8 @@ def reduce_vanadium(
 ) -> tuple[dict[str, sc.DataArray], dict[str, sc.Dataset]]:
     """Reduce the neutrons of the vanadium runs of ``NOSES`` to their elastic lines, without McStas.
 
-    As :mod:`.diagnostics.cspec.elastic_resolution_incoherent_short`: :func:`.normalized_events`,
-    from every pixel, then :func:`.energy_spectra`, the intensity in the energy transfer of each
-    sub-pulse per neutron at ``mc_monitor``, per steradian and per meV, and
-    :func:`.fit_elastic_lines`, a Gaussian fit of the elastic line of each, against Ef. Both are
-    binned in E, and the fit kept near E = 0, as ``ELASTIC_BINNING`` gives for ``lambda0``.
+    As :mod:`.diagnostics.cspec.elastic_resolution`, binned and fitted as ``ELASTIC_BINNING`` gives for
+    ``lambda0``.
 
     Parameters
     ----------
@@ -743,13 +666,6 @@ def plot_divergence(monitors: dict[str, dict[str, sc.DataArray]], title: str) ->
     ----------
     monitors:
         The monitors of :func:`read_runs`, of each of ``NOSES``.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), layout="constrained", sharey=True)
     edges = next(iter(monitors.values()))[DIVERGENCE].coords
@@ -790,13 +706,6 @@ def plot_xy(monitors: dict[str, dict[str, sc.DataArray]], title: str) -> Figure:
     ----------
     monitors:
         The monitors of :func:`read_runs`, of each of ``NOSES``.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     maps = {nose: m[POSITION] for nose, m in monitors.items()}
     fig = plt.figure(figsize=(14, 12), layout="constrained")
@@ -862,13 +771,6 @@ def plot_subpulses(profiles: dict[str, dict[str, sc.DataArray]], title: str) -> 
     ----------
     profiles:
         The profiles of :func:`subpulse_profiles`, of each of ``NOSES``.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     first = profiles["unfocused"]
     n = first["x"].sizes["subpulse"]
@@ -1032,8 +934,6 @@ def plot_wavelength(
         The monitors of :func:`read_runs`, of each of ``NOSES``.
     gain:
         The gain of :func:`window_gain`.
-    title:
-        The title of the figure.
 
     Returns
     -------
@@ -1105,15 +1005,8 @@ def plot_patterns(patterns: dict[str, sc.DataArray], title: str, log: bool = Fal
     ----------
     patterns:
         The patterns of :func:`reduce_powder`, of each of ``NOSES``.
-    title:
-        The title of the figure.
     log:
         True draws the intensity on a log scale.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     first = patterns["unfocused"]
     n = first.sizes["subpulse"]
@@ -1189,13 +1082,6 @@ def plot_gains(gain: sc.DataArray, flux_gain: sc.DataArray, title: str) -> Figur
         The gain of :func:`powder_gain`.
     flux_gain:
         The gain of :func:`window_gain`.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, ax = plt.subplots(figsize=(12, 5), layout="constrained")
     fig.suptitle(title)
@@ -1223,13 +1109,6 @@ def plot_elastic_lines(
     ----------
     spectra, lines:
         The spectra and the fits of :func:`reduce_vanadium`, of each of ``NOSES``.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     first = spectra["unfocused"]
     n = first.sizes["subpulse"]
@@ -1297,13 +1176,6 @@ def plot_resolution(lines: dict[str, sc.Dataset], title: str) -> Figure:
     ----------
     lines:
         The fits of :func:`reduce_vanadium`, of each of ``NOSES``.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, (absolute, relative, gain_panel) = plt.subplots(
         1, 3, figsize=(20, 5.5), sharex=True, layout="constrained"
@@ -1369,39 +1241,21 @@ def analyze(
     slit_runs: dict[str, Path] | None = None,
     vanadium_runs: dict[str, Path] | None = None,
 ) -> list[Path]:
-    """Reduce the runs of :func:`simulate`, print the gains and save the figures.
+    """Reduce the runs of :func:`simulate` at ``LAMBDA0``, print the gains and save the figures.
 
-    It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. From
-    the runs without the slit: ``cspec_nose_comparison_divergence.png``, of
-    :func:`plot_divergence`, ``cspec_nose_comparison_wavelength.png``, of
-    :func:`plot_wavelength`, ``cspec_nose_comparison_xy.png``, of :func:`plot_xy`, and
-    ``cspec_nose_comparison_subpulses.png``, of :func:`plot_subpulses`. From the runs with the
-    slit: ``cspec_nose_comparison_q.png`` and ``cspec_nose_comparison_q_log.png``, of
-    :func:`plot_patterns` on a linear and on a log scale, ``cspec_nose_comparison_gain.png``, of
-    :func:`plot_gains`, ``cspec_nose_comparison_xy_slit.png``, of :func:`plot_xy`, and
-    ``cspec_nose_comparison_subpulses_slit.png``, of :func:`plot_subpulses`. From the runs with the slit and
-    the vanadium: ``cspec_nose_comparison_vanadium.png``, of :func:`plot_elastic_lines`,
-    ``cspec_nose_comparison_resolution.png``, of :func:`plot_resolution`, and the tables of
-    :func:`.lines_table` of both ends, ``cspec_nose_comparison_lines_unfocused.txt`` and
-    ``cspec_nose_comparison_lines_focused.txt``.
+    It runs no McStas. The files start with ``cspec_nose_comparison``: from the runs without the slit
+    ``_divergence``, ``_wavelength``, ``_xy`` and ``_subpulses``; from those with it ``_q``, ``_q_log``,
+    ``_gain``, ``_xy_slit`` and ``_subpulses_slit``; and from those with the vanadium ``_vanadium``,
+    ``_resolution`` and the tables ``_lines_unfocused`` and ``_lines_focused``.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``cspec_nose_comparison`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``cspec_nose_comparison`` in the results folder.
     beam:
         As :func:`subpulses`.
     open_runs, slit_runs, vanadium_runs:
-        The folder of the run of each of ``NOSES``, without and with the slit, and with the slit
-        and the vanadium. If ``None``, those of :func:`run_folders`.
-
-    Returns
-    -------
-    :
-        The paths of the divergence, the wavelength, the x and y, the sub-pulses, the powder on
-        a linear and on a log scale, the gain, the x and y and the sub-pulses with the slit
-        figure, then of the elastic lines, the resolution and the two tables of the lines.
+        The folder of the run of each of ``NOSES``. If ``None``, those of :func:`run_folders`.
     """
     pulses = subpulses(beam)
     open_monitors = read_runs(open_runs or run_folders())
@@ -1504,13 +1358,6 @@ def plot_wavelength_scan(
         By ``lambda0``, the gain of :func:`window_gain` of the runs with the slit.
     lines:
         By ``lambda0``, the fits of :func:`reduce_vanadium`, of each of ``NOSES``.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, (flux, intensity, width) = plt.subplots(
         1, 3, figsize=(20, 5.5), sharex=True, layout="constrained"
@@ -1548,23 +1395,14 @@ def plot_wavelength_scan(
 def analyze_wavelengths(out: Path | None = None) -> list[Path]:
     """Reduce the runs at each of ``LONG_LAMBDA0S``, and compare the gains at every wavelength.
 
-    It runs no McStas. For each of ``LONG_LAMBDA0S``, from the runs of :func:`simulate` at it,
-    named with :func:`wavelength_suffix`, such as ``cspec_nose_comparison_8A``: ``_xy.png`` and
-    ``_xy_slit.png``, of :func:`plot_xy`, without and with the slit, ``_vanadium.png``, of
-    :func:`plot_elastic_lines`, ``_resolution.png``, of :func:`plot_resolution`, and the tables of
-    :func:`.lines_table` of both ends. Then, with ``LAMBDA0`` too,
-    ``cspec_nose_comparison_wavelengths.png``, of :func:`plot_wavelength_scan`.
+    It runs no McStas. The files of each wavelength, such as ``cspec_nose_comparison_8A``, are ``_xy``,
+    ``_xy_slit``, ``_vanadium``, ``_resolution`` and the tables of the lines of both ends;
+    ``cspec_nose_comparison_wavelengths.png`` compares them, with ``LAMBDA0`` too.
 
     Parameters
     ----------
     out:
         Folder of the files, as :func:`analyze`.
-
-    Returns
-    -------
-    :
-        The paths of the files of each of ``LONG_LAMBDA0S``, in that order, then that of the
-        comparison of the wavelengths.
     """
     folder = cli.output_folder(out, NAME, CSPEC.name)
     slit = f"{SLIT_WIDTH * 1e3:g} × {SLIT_HEIGHT * 1e3:g} mm slit at the end of the guide"
@@ -1633,11 +1471,6 @@ def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Pa
         Folder of the figures, as :func:`analyze`.
     ncount, seed:
         As :func:`simulate`, at every wavelength.
-
-    Returns
-    -------
-    :
-        The paths of the files, of :func:`analyze` then of :func:`analyze_wavelengths`.
     """
     beam, open_runs, slit_runs, vanadium_runs = simulate(ncount=ncount, seed=seed)
     for lambda0 in LONG_LAMBDA0S:

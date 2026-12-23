@@ -38,11 +38,6 @@ FILE_KEYS = ("instrument", "name", "params", "instr_params")  # the keys that ar
 def to_dict(instrument: Instrument) -> dict[str, Any]:
     """Convert an instrument to its complete nested dict.
 
-    Parameters
-    ----------
-    instrument:
-        The instrument.
-
     Returns
     -------
     :

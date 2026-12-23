@@ -40,11 +40,6 @@ def lead(**params: Any) -> Phonon_simple:
     **params:
         Further ``Phonon_simple`` parameters, or changes to the defaults (e.g. ``name``,
         ``at``, ``relative``, ``T``, ``c``, the focusing window).
-
-    Returns
-    -------
-    :
-        The sample.
     """
     return Phonon_simple(
         **{
@@ -87,11 +82,6 @@ def crystal_magnon(**params: Any) -> SpinWave_BCO:
     **params:
         Further ``SpinWave_BCO`` parameters, or changes to the defaults (e.g. ``name``,
         ``at``, ``rotated``, ``relative``, ``T``, the focusing window).
-
-    Returns
-    -------
-    :
-        The sample.
 
     Examples
     --------

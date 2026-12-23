@@ -54,11 +54,6 @@ def read_blocks(path: str | Path) -> list[np.ndarray]:
     A block is a run of lines of numbers; any other line, a comment, a blank or text, ends it,
     as McStas's ``Table_Read_Array`` reads them.
 
-    Parameters
-    ----------
-    path:
-        The file.
-
     Returns
     -------
     :
@@ -166,11 +161,6 @@ def sqw_band(sample: Isotropic_Sqw) -> tuple[float, float]:
 def phonon_band(sample: Phonon_simple) -> tuple[float, float]:
     """Return the band of ``|w|`` of the branch of a ``Phonon_simple``.
 
-    Parameters
-    ----------
-    sample:
-        The sample.
-
     Returns
     -------
     :
@@ -194,11 +184,6 @@ def phonon_band(sample: Phonon_simple) -> tuple[float, float]:
 
 def incoherent_band(sample: Incoherent) -> tuple[float, float]:
     """Return the band of ``|w|`` over which an ``Incoherent`` scatters.
-
-    Parameters
-    ----------
-    sample:
-        The sample.
 
     Returns
     -------
@@ -306,8 +291,6 @@ def inelastic_sample(
     ----------
     name:
         The name of the sample.
-    component:
-        The McStas component.
     distance:
         Its distance from the source, in m.
     seed:

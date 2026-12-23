@@ -1,33 +1,16 @@
 """The beam at the entrance of guide 1 of T-Rex, from McStas and from tof.
 
-:class:`TRexSource` is the source and a time and wavelength monitor at the entrance of
-guide 1, the first optics of T-Rex, 1.895927 m from the source with the opening of that guide.
-Nothing stands between the two, so McStas and tof should see the same pulse there: only their
-models of the ESS moderator differ.
+:class:`TRexSource` is the source and a time and wavelength monitor at the entrance of guide 1,
+1.895927 m from the source, with the opening of that guide. Nothing stands between the two, so McStas
+and tof should see the same pulse there: only their models of the ESS moderator differ.
 
-Counts and intensity. Each simulated neutron stands for some of the real flux, its weight:
-intensity = counts × weight, in n/s. The counts are how many simulated neutrons land in a bin,
-and depend only on how many are simulated; the intensity is the physics, and should not.
+Each simulated neutron stands for some of the real flux, its weight: intensity = counts × weight, in
+n/s. McStas sets the weights so that the rays add up to the flux of the moderator. The pulse of tof
+has no flux, each neutron has weight 1, so tof takes its weight from McStas: ``scale``, the total of
+McStas over that of tof. A bin of N neutrons has the error √N × weight, so with more neutrons the
+error bars shrink, in both models, while the intensity stays.
 
-- McStas sets the weights itself, so that the rays add up to the flux of the moderator. With
-  ten times the ``ncount``, a bin has ten times the rays, each of a tenth of the weight: the
-  intensity stays, only its noise goes down.
-- tof's pulse is a distribution with no flux: each neutron has weight 1, so its intensity is
-  its count, and grows with the number of neutrons drawn. So tof takes its weight from McStas:
-  ``scale``, the total of McStas over that of tof, is the n/s each tof neutron stands for.
-  Scaled, the level is that of McStas, and the shape in time and wavelength that of each
-  model.
-
-Error bars. A bin of N neutrons has the Poisson error √N, a relative error of 1/√N. In n/s it
-is √N × weight. A hundred times the neutrons gives ten times the error in counts, but a tenth
-of the relative error, and a tenth of the error in n/s, as the weight is a hundredth. So the
-error bars shrink with more neutrons, in both models, while the intensity stays.
-
-:func:`main` runs both models and reads the intensity of each on the bins of the monitor.
-:func:`.rescale_tof_to_mcstas` gives the scale of tof, :func:`.mcstas_vs_tof` puts both maps side by
-side in n/s, :func:`.print_means` prints their mean time and wavelength, and
-:func:`.plot_comparison` draws them. Run the module to do all of it, at 1e6 and at 1e5 neutrons
-in both models, and with the band of ``lambda0`` = 2 Å::
+It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda0`` = 2 Å::
 
     pixi run python -m mcdgs.diagnostics.trex.source
 """
@@ -124,21 +107,10 @@ def main(
     out:
         Folder of the figure, ``<folder_name>.png``. If ``None``, ``trex_source`` in the results
         folder of :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas neutrons.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     lambda0:
         Central wavelength of the band of the source, in Å. If ``None``, the widest band.
     folder_name:
         Name of the McStas run folder, and file name of the figure, without ``.png``.
-
-    Returns
-    -------
-    :
-        The path of the figure.
     """
     instrument = define_instrument(lambda0)
     # --8<-- [start:run_mcstas]

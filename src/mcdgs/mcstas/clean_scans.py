@@ -46,11 +46,6 @@ def delete(workspace: Workspace, scans: Sequence[Run], leftovers: Sequence[Path]
     leftovers:
         The leftover folders to delete, if they still are.
 
-    Returns
-    -------
-    :
-        The deleted folders.
-
     Raises
     ------
     BlockingIOError

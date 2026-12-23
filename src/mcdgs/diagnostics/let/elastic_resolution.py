@@ -1,44 +1,17 @@
 """The elastic resolution of LET, from vanadium: the elastic line of each sub-pulse against E.
 
-:class:`LETElasticResolution` is :class:`.LET` with the vanadium tube of LET_vanad.instr,
-:func:`.vanadium_tube`, on ``sample_pos``, and the banana detector. Its control parameters are
-those of :class:`.LET`, so the choppers turn and the beam on the sample is a train of six
-sub-pulses, from 46 to 0.86 meV. Vanadium scatters incoherently and elastically, so every neutron
-it scatters has an energy transfer of zero: the shape of its elastic line is the energy
-resolution of the instrument. It follows
-:mod:`.diagnostics.cspec.elastic_resolution_incoherent_short`.
+:class:`LETElasticResolution` has the vanadium tube of LET_vanad.instr, :func:`.vanadium_tube`.
+Vanadium scatters incoherently and elastically, so the shape of its elastic line is the energy
+resolution of the instrument. The runs are split at ``sample_pos`` and reduced as
+:mod:`.diagnostics.let.sample_runs` says.
 
-:func:`main` runs it in two parts, with :class:`.Simulation`, as
-:mod:`.diagnostics.let.powder_magnon` does: from the source to ``sample_pos``, then from the beam
-there through ``sample_monitor`` and the tube to the banana, into the folders of
-:func:`run_names`.
+The Ei of the six sub-pulses span a factor of 50, from 46 to 0.86 meV, and each line is a few
+percent of its Ei wide, so one energy axis for all would leave the lines of the lowest Ei a single
+bin. Each sub-pulse has its own bins instead, in proportion to its Ei (:func:`energy_bins`).
 
-The reduction is that of :mod:`.diagnostics.let.sample_runs`: the sub-pulses at
-``sample_monitor``, every pixel of the banana, and the neutrons of each sub-pulse normalized by
-the solid angle of their pixel and by its flux, with :func:`.normalized_events`. The Ei of the
-sub-pulses span a factor of 50, and the elastic line of each is a few percent of its Ei wide, so
-one energy axis for all would leave the lines of the lowest Ei a single bin. Each sub-pulse has
-its own bins instead, in proportion to its Ei, those of :func:`energy_bins`: about
-``STEP_FRACTION`` of its Ei, and ``HIGHEST_STEP_FRACTION`` for the highest Ei, which has few
-neutrons. :func:`subpulse_spectra` sums its neutrons in them with :func:`.energy_spectra`, and
-:func:`subpulse_maps` histograms them with :func:`.q_e_maps`, every map over the range of the
-highest Ei, so that they can be compared.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-:func:`.fit_elastic_lines` fits a Gaussian to the core of each line, as on CSPEC.
-:func:`plot_lines` draws each line on its own panel, around its center, with the Gaussian over it,
-:func:`plot_maps` the S(Q, E) map of each sub-pulse, and
-:func:`.elastic_resolution.plot_resolution` the FWHM and the flux of each sub-pulse against Ei.
-
-:func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
-draws. Run it to do both::
-
-    pixi run python -c "from mcdgs.diagnostics.let.elastic_resolution import main; main()"
-
-Running the module only reduces the runs again, without McStas, with :func:`analyze`::
-
-    pixi run python -m mcdgs.diagnostics.let.elastic_resolution
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
+    pixi run python -m mcdgs.diagnostics.let.elastic_resolution [--simulate]
 """
 
 from pathlib import Path
@@ -81,13 +54,7 @@ def sample() -> Incoherent:
 
 
 class LETElasticResolution(LET):
-    """LET with the vanadium tube of :func:`sample`, from the source to the banana detector.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
-    """
+    """LET with the vanadium tube of :func:`sample`, from the source to the banana detector."""
 
     name = "let_elastic_resolution"  # the McStas instrument name
 
@@ -209,8 +176,6 @@ def subpulse_spectra(
     ----------
     events:
         The neutrons of :func:`.normalized_events`.
-    pulses:
-        The sub-pulses.
     solid_angle:
         The solid angle of all the pixels, in sr.
 
@@ -244,8 +209,6 @@ def subpulse_maps(
     ----------
     events:
         The neutrons of :func:`.normalized_events`.
-    pulses:
-        The sub-pulses.
     two_theta, solid_angle:
         The scattering angle and the solid angle of each pixel.
 
@@ -341,15 +304,8 @@ def plot_lines(
         The spectra of :func:`subpulse_spectra`.
     lines:
         The fits of :func:`.fit_elastic_lines`, one per sub-pulse.
-    title:
-        The title of the figure.
     half_width:
         How far each panel reaches on each side of the center, in FWHM.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     energies = lines.coords["incident_energy"].to(unit="meV").values
     order = np.argsort(-energies)
@@ -408,15 +364,8 @@ def plot_maps(maps: list[sc.DataArray], title: str, percentile: float = MAP_PERC
     ----------
     maps:
         The maps of :func:`subpulse_maps`.
-    title:
-        The title of the figure.
     percentile:
         The top of the color scale of each map, as a percentile of its bins with neutrons.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     energies = [float(m.coords["incident_energy"].to(unit="meV").values[0]) for m in maps]
     order = np.argsort(energies)[::-1]
@@ -443,8 +392,7 @@ def plot_maps(maps: list[sc.DataArray], title: str, percentile: float = MAP_PERC
 def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> list[Path]:
     """Reduce the run, and save the lines, their fits, the S(Q, E) maps and the resolution.
 
-    It runs no McStas, so it can run again on the same run; :func:`main` runs it first. The
-    files are ``let_elastic_resolution.png``, from :func:`plot_lines`,
+    It runs no McStas. The files are ``let_elastic_resolution.png``, from :func:`plot_lines`,
     ``let_elastic_resolution_lines.txt``, the table of :func:`.lines_table`,
     ``let_elastic_resolution_sqe.png``, from :func:`plot_maps`, and
     ``let_elastic_resolution_resolution.png``, from :func:`.elastic_resolution.plot_resolution`.
@@ -452,15 +400,9 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``let_elastic_resolution`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``let_elastic_resolution`` in the results folder.
     from_sample:
         The folder of the second part, as :func:`reduce_runs`.
-
-    Returns
-    -------
-    :
-        The paths of the files.
     """
     folder = cli.output_folder(out, NAME, LET.name)
     pulses, spectra, maps = reduce_runs(from_sample)
@@ -500,13 +442,6 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     ----------
     out:
         Folder of the files, as :func:`analyze`.
-    seed:
-        As :func:`simulate`.
-
-    Returns
-    -------
-    :
-        The paths of the files.
     """
     _, from_sample = simulate(seed=seed)
     return analyze(out, from_sample)

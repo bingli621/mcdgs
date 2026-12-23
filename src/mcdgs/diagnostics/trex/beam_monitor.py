@@ -1,25 +1,14 @@
 """The beam at the beam monitor of T-Rex, after guide 4a, from McStas and from tof.
 
-:class:`TRexBeamMonitor` is :class:`.TRex` up to its beam monitor, in the middle of the bunker
-gap after guide 4, with the bender out: the beam goes through the thermal guide 4a. The source
-and the beam monitor keep their default range, the widest band, ``L_MIN`` to ``L_MAX``, where
-those of :class:`.TRex` follow ``lambda0``. It also has the source monitor of
-:class:`.TRexSource`, at the entrance of guide 1.
+:class:`TRexBeamMonitor` is :class:`.TRex` up to its beam monitor, in the bunker gap after guide 4,
+with the bender out, over the widest band, ``L_MIN`` to ``L_MAX``.
 
-tof has no guides: every neutron of its pulse reaches the beam monitor. Its counts are always
-scaled at the source monitor, to the total of McStas there, where both see the same beam. At
-the beam monitor, a transmission on top of that scale stands for what the guides take out of
-the beam. It is tuned so that tof matches McStas: by default, so that both have the same total.
-The transmission is then that of the guides in McStas, and the shape in time and wavelength
-that of each model, so what the guides do to the shape shows as a difference between the two.
+tof has no guides. Its counts are scaled to McStas at the source monitor, where both see the same
+beam, and at the beam monitor by a transmission on top, by default tuned so that both have the same
+total there. That is the transmission of the guides in McStas; what they do to the shape shows as a
+difference between the two.
 
-:func:`.count_rate` reads from the map of McStas the rate a real monitor at that place would
-count, on average and at the peak of the pulse, for an efficiency ε(λ) or for the flux itself.
-
-:func:`main` runs both models, reads the intensity of each on the bins of the monitors, scales
-tof at the source monitor, tunes the transmission at the beam monitor, and
-:func:`.plot_comparison` draws them side by side. It also prints the count rates of the flux and
-of a monitor with ε = C λ. Run the module to do it::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.trex.beam_monitor
 """
@@ -110,19 +99,10 @@ def main(
     ncount:
         Number of McStas neutrons. More than at the source: the guides let through a fraction
         of the beam.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     transmission:
         The factor on tof at the beam monitor, on top of the scale of the source monitor: the
         fraction of the beam the guides let through, which tof does not model. If ``None``,
         tuned so that tof has the total of McStas at the beam monitor.
-
-    Returns
-    -------
-    :
-        The path of the figure.
     """
     instrument = define_instrument()
     name = "trex_beam_monitor"

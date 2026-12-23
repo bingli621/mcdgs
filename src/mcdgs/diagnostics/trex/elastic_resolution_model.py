@@ -1,115 +1,39 @@
 """The analytic elastic resolution of T-Rex: the width of the elastic line, without McStas.
 
-The width of the elastic line of vanadium comes from three places: how long the pulse-shaping
-choppers are open, how long the monochromatic choppers are open, and where in the sample a neutron
-scatters. This module computes each from the geometry of :class:`.TRex`, convolves them, and fits
-a Gaussian to the result as :func:`.fit_elastic_lines` fits the
-simulated lines. It needs no McStas and no random numbers.
+The Analytic elastic resolution page of T-Rex in the documentation derives the model step by step and
+compares it with McStas. In short, a neutron that passes the pulse-shaping and the monochromatic
+choppers ``δt_P`` and ``δt_M`` off the centers of their openings, and scatters off the center of the
+sample, which makes its path ``δpath`` longer, is measured with an energy transfer off by
 
-:func:`literature_resolution` gives, for comparison, the same width from eq. (3) of Lechner
-(2000), the main reference here, as written on the elastic line: the opening time of each pair
-from its slit alone, ``a / (2 u)`` as in eq. (1) of Gaspar (2007), and the three terms added in
-quadrature. The model keeps eq. (3), and differs from it in two places, step 2 and step 5 below.
-It goes in six steps.
+    δE = (2 Ei v0 / L2) (A δt_M - B δt_P) + 2 Ei δpath / L2,    A = 1 + B,    B = L_MD / L_PM,
 
-**1. The flight of an elastic neutron.** A neutron passes the pulse-shaping pair at ``t_P`` and
-the monochromatic pair at ``t_M``, ``L_PM`` apart, which fixes its speed,
-``v = L_PM / (t_M - t_P)``. It reaches the sample, ``L_MS`` after the monochromatic pair, at
-``t_S = t_M + L_MS / v``, and the detector, ``L2`` after the sample, at ``t_D = t_S + L2 / v``.
-The reduction does not know ``t_P`` and ``t_M`` of each neutron: it gives every neutron of a
-sub-pulse the same incident energy ``Ei`` and the same time at the sample ``t_S0``, and takes
-``Ef = m (L2 / (t_D - t_S0))² / 2`` and ``E = Ei - Ef``. To first order in the offsets
-``δt_P``, ``δt_M`` of the neutron from the centers of the two openings, the flight time it
-measures is off by
+with ``v0`` the speed of the sub-pulse, ``L_PM`` the path between the two pairs of choppers, ``L_MD``
+that from the monochromatic choppers to the detector and ``L2`` that from the sample to the detector.
+This is eq. (3) of Lechner (2000) on the elastic line, and eq. (19) of Gaspar (2007) at Ei = Ef.
+:func:`literature_resolution` gives the width by that equation as written. :func:`elastic_resolution`
+differs from it in two places:
 
-    δ(t_D - t_S0) = A δt_M - B δt_P,    A = 1 + L_MD / L_PM,    B = L_MD / L_PM,
+- The opening of each pair of counter-rotating disks is that of the beam inside both slits, computed
+  exactly (:func:`pair_transmission`), not the triangle of FWHM ``a / (2 u)`` of eq. (1) of Gaspar
+  (2007), which holds only for a beam at least as wide as the slit ``a``.
+- The three distributions of ``δE`` are convolved, not their widths added in quadrature, which for
+  triangles and trapezoids gives a line about 25 % too wide.
 
-with ``L_MD = L_MS + L2``, the path from the monochromatic choppers to the detector. Since
-``E = Ei - Ef`` and ``dEf / dt = -2 Ef / t``, with ``t = L2 / v0`` and ``Ef = Ei`` on the elastic
-line, the energy transfer it computes is off by
-
-    δE = (2 Ei v0 / L2) (A δt_M - B δt_P),
-
-with ``v0`` the speed of the sub-pulse. This is eq. (3) of Lechner (2000) at ``λ = λ0``, with his
-``L12`` for ``L_PM`` and his ``L2S + LSD`` for ``L_MD``, and eq. (19) of Gaspar (2007) at
-``Ei = Ef``: there
-``L0 = L_PM``, and the path from the monochromatic choppers to the detector is ``L2 + L1`` in its
-notation. The pulse-shaping choppers weigh in only by ``B``, 0.09 for T-Rex, but they are open
-about ten times as long as the monochromatic ones, so their term is as large. Both terms are in
-proportion to ``Ei v0``, so FWHM / Ei grows as the square root of Ei.
-
-**2. How long a counter-rotating pair is open.** Each pair is two disks with the same slit,
-moving across the beam in opposite directions, each at its rim speed ``u``; :func:`read_pair`
-checks this. A neutron at ``x`` across the beam passes if it is inside both slits. The two slits
-of arc ``a`` overlap on a window ``a - 2 u |t|`` wide, which shrinks to nothing in ``a / (2 u)``.
-If the beam is at least as wide as the slit, the whole window is on the beam, and the pair is open
-as a triangle in time with a FWHM of ``a / (2 u)``: eq. (1) of Gaspar (2007),
-``Δt = b / (2π f D)`` with ``u = π f D``. A beam narrower than the slit cuts the top off the
-triangle: the pair is open as a trapezoid, and longer, up to ``a / u``, a single disk, for a beam
-of no width. T-Rex has both: at the pulse-shaping choppers the beam, 60 mm, is narrower than the
-slits, 122 and 214 mm, so their openings are long trapezoids; at the monochromatic choppers it,
-22.4 mm, is wider than the narrow slit, 15.3 mm, a triangle that also cuts the beam, and narrower
-than the wide one, 26.9 mm. :func:`pair_transmission` computes the opening exactly, as the length
-of the beam inside both slits at each time, for a beam that fills its window evenly. It also takes
-in that the second disk is ``spacing`` further down the beam: its delay is set for the speed of
-``lambda0``, so for a sub-pulse of another speed the two slits are not centered at the same
-time, by ``spacing (1 / v - 1 / v_lambda0)``. Lechner (2000) gives the opening times without a
-formula, but notes that the window of the chopper and the aperture of the guide set them together
-(his Sec. 5.2, and Fig. 2); Gaspar (2007) takes eq. (1), the triangle, for every pair.
-
-**3. Where the neutron scatters.** A neutron that scatters at ``(x, y)`` in the sample, ``x``
-along the beam and ``y`` across it in the horizontal plane, from its center, into the scattering
-angle 2θ flies further by
-
-    δpath = x (1 - cos 2θ) - y sin 2θ,
-
-which the reduction, which puts every neutron at the center, reads as a time ``δpath / v0`` and an
-error ``δE = 2 Ei δpath / L2``. This is the ``ΔL`` term of eq. (3) of Lechner (2000), as eq. (20) of
-Gaspar (2007) gives it for a rectangle, at ``Ei = Ef``. For the cylinder of radius ``r`` of T-Rex,
-:func:`sample_path_density` uses that ``δpath`` is the projection of a uniform disk onto a vector of
-length ``2 sin θ``: a semicircle of radius ``2 r |sin θ|``. It averages it over the 2θ of the
-detector, evenly per degree: vanadium scatters the same into every direction, and the pixels of the
-banana are of equal angle. Out of the horizontal plane, the detector spans 25° below to 15° above
-the beam; that is left out.
-
-**4. The detector.** The banana of the simulation has no depth and lists the exact time of each
-neutron, so it adds nothing. A real detector adds its thickness to ``ΔL`` in eq. (3) of Lechner
-(2000), as his Table 1 does for 15 mm ³He tubes, or as eq. (9) of Gaspar (2007).
-
-**5. Together.** The three offsets are independent: the moderator pulse, 2.86 ms long, is flat
-across the openings, so ``δt_P`` and ``δt_M`` are not correlated, nor is either with where the
-neutron scatters. :func:`elastic_resolution` therefore convolves the three distributions of
-``δE``. It does not add their widths in quadrature, as eq. (3) of Lechner (2000) does, and
-Gaspar (2007) for Gaussians (his footnote 1): the openings are triangles and trapezoids, for which
-quadrature gives a line about 25 % too wide. Lechner notes that for pulses that are not Gaussian,
-standard deviations may serve better than the FWHM (his Sec. 3).
-
-**6. The width.** As the reduction, it fits a Gaussian to the bins of at least ``fit_fraction``
-of the highest, and gives ``FWHM_PER_SIGMA`` times its σ.
-
-What it leaves out: terms of second order in the offsets, the spread of path lengths in the guide
-between the choppers, gravity, and the bandwidth choppers. The last cut the first and the last
-sub-pulse of a frame, which makes them narrower than the model.
+The width is that of a Gaussian fitted to the core of the result, as :func:`.fit_elastic_lines` fits
+the simulated lines. The detector adds nothing: the simulated one has no depth. Left out are terms of
+second order in the offsets, the spread of path lengths in the guide, gravity, the scattering out of
+the horizontal plane, and the bandwidth choppers, which cut the outermost sub-pulses of a frame and
+make them narrower than the model.
 
 References
 ----------
 R. E. Lechner, "Quasielastic high-resolution time-of-flight spectrometers employing multi-disk
 chopper cascades for spallation sources", Proceedings of ICANS-XV (Tsukuba, 2000), JAERI-Conf
-2001-002, pp. 357-376, in the proceedings https://doi.org/10.11484/jaeri-conf-2001-002, and open at
-https://www.osti.gov/etdeweb/servlets/purl/20226979: the main reference, for eq. (1), the intensity,
-eq. (3), the energy resolution, and eq. (4), the optimal ratio of the opening times of the two
-choppers.
+2001-002, pp. 357-376, https://www.osti.gov/etdeweb/servlets/purl/20226979.
 
 A. M. Gaspar, "Methods for analytically estimating the resolution and intensity of neutron
-time-of-flight spectrometers. The case of the TOFTOF spectrometer", arXiv:0710.5319 (2007), a
-technical report of 2005, https://arxiv.org/abs/0710.5319: eqs. (1), (14), (19) and (20), cited by
-number in the steps above.
-
-N. Violini, J. Voigt, S. Pasini and T. Brückel, "A method to compute the covariance matrix of
-wavevector-energy transfer for neutron time-of-flight spectrometers", Nucl. Instrum. Methods Phys.
-Res. A 736 (2014) 31-39, https://doi.org/10.1016/j.nima.2013.10.042: the covariance of Q and E for
-direct-geometry spectrometers with pulse-shaping and monochromatic choppers, by the group that
-proposed T-Rex. Not used here; the next step beyond the energy width alone.
+time-of-flight spectrometers. The case of the TOFTOF spectrometer", arXiv:0710.5319 (2007),
+https://arxiv.org/abs/0710.5319.
 """
 
 import warnings
@@ -186,7 +110,7 @@ class ResolutionGeometry:
 
     @property
     def coefficients(self) -> tuple[float, float]:
-        """Return ``A`` and ``B`` of step 1, the weights of the two offsets in the flight time.
+        """Return ``A`` and ``B``, the weights of the two offsets in the flight time.
 
         ``A`` weighs the offset at the monochromatic pair, ``B`` that at the pulse-shaping pair.
 
@@ -272,11 +196,6 @@ def geometry_of(
         The radius of the cylinder of the sample, in m.
     two_theta_ranges:
         The scattering angles the detector sees, as (start, stop) in deg.
-
-    Returns
-    -------
-    :
-        The geometry.
     """
     pairs = {name: read_pair(instrument, disks) for name, disks in PAIRS.items()}
     positions = instrument.positions()
@@ -296,7 +215,7 @@ def geometry_of(
 
 
 def pair_transmission(pair: ChopperPair, offset: float, times: np.ndarray) -> np.ndarray:
-    """Compute how much of the beam passes a counter-rotating pair, at each time (step 2).
+    """Compute how much of the beam passes a counter-rotating pair, at each time.
 
     The center of the slit of the first disk crosses the beam at ``u t``, that of the second at
     ``-u (t - offset)``. At ``x`` across the beam, of width ``w``, a neutron passes if it is inside
@@ -304,8 +223,6 @@ def pair_transmission(pair: ChopperPair, offset: float, times: np.ndarray) -> np
 
     Parameters
     ----------
-    pair:
-        The pair.
     offset:
         The time from when the first slit is centered on the beam to when the second is, for the
         neutrons of the sub-pulse, in s.
@@ -338,7 +255,7 @@ def pair_transmission(pair: ChopperPair, offset: float, times: np.ndarray) -> np
 def sample_path_density(
     radius: float, two_theta_ranges: tuple[tuple[float, float], ...], paths: np.ndarray
 ) -> np.ndarray:
-    """Compute the distribution of the extra flight path from the sample (step 3).
+    """Compute the distribution of the extra flight path from the sample.
 
     For one 2θ, the extra path of a uniform disk of ``radius`` is a semicircle of radius
     ``2 radius |sin θ|``; it is averaged over ``two_theta_ranges``, evenly per degree.
@@ -385,7 +302,7 @@ def _gaussian(x: np.ndarray, height: float, center: float, sigma: float) -> np.n
 
 
 def fwhm_of(energies: np.ndarray, density: np.ndarray, fit_fraction: float = FIT_FRACTION) -> float:
-    """Fit a Gaussian to the core of a distribution, as the reduction, and return its FWHM (step 6).
+    """Fit a Gaussian to the core of a distribution, as the reduction, and return its FWHM.
 
     Parameters
     ----------
@@ -425,8 +342,6 @@ def opening_of(pair: ChopperPair, offset: float = 0.0) -> tuple[float, float]:
 
     Parameters
     ----------
-    pair:
-        The pair.
     offset:
         As :func:`pair_transmission`, in s.
 
@@ -457,11 +372,6 @@ def slit_opening(pair: ChopperPair) -> float:
 
     Eq. (1) of Gaspar (2007), ``Δt = b / (2π f D)``: the triangle of a beam at least as wide as
     the slit, whatever the beam.
-
-    Parameters
-    ----------
-    pair:
-        The pair.
 
     Returns
     -------
@@ -578,7 +488,7 @@ def literature_resolution(
 def optimal_ratio(geometry: ResolutionGeometry) -> float:
     """Return the optimal ratio of the opening times of the two pairs, eq. (4) of Lechner (2000).
 
-    On the elastic line, ``ρ_opt = τ1 / τ2 = (L_PM + L_MD) / L_MD``, ``A / B`` of step 1: the
+    On the elastic line, ``ρ_opt = τ1 / τ2 = (L_PM + L_MD) / L_MD``, ``A / B``: the
     ratio at which the two chopper terms are equal, which gives the most intensity for a resolution.
 
     Parameters
@@ -616,7 +526,7 @@ def line_shapes(
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """Compute the distribution of δE of each term, and of the three together, at one Ei.
 
-    Steps 1 to 5: each term on one grid of δE, and their convolution.
+    Each term is on one grid of δE, and the three are convolved.
 
     Parameters
     ----------
@@ -651,7 +561,7 @@ def line_shapes(
     True
     """
     v0 = _speed(ei)
-    k = 2 * ei * v0 / geometry.detector_distance  # meV per s of flight time, step 1
+    k = 2 * ei * v0 / geometry.detector_distance  # meV per s of flight time
     a_coefficient, b_coefficient = geometry.coefficients
     v_lambda0 = speed_from_wavelength(geometry.lambda0)
     # the energy of each term per its offset: δE = scale × offset

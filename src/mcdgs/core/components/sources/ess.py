@@ -163,11 +163,6 @@ class ESS_butterfly(Component):
     def mcstas_parameters(self) -> dict[str, Any]:
         """Return the McStas parameters, once ``sector`` is checked.
 
-        Returns
-        -------
-        :
-            The fields.
-
         Raises
         ------
         ValueError

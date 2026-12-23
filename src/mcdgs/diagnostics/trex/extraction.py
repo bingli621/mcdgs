@@ -1,19 +1,16 @@
 """T-Rex up to guide 4, the thermal and the cold path, to study the extraction guides.
 
-:class:`Extraction` is the section from the source to the beam monitor after guide 4, at 5.9 m,
-with the same components as :class:`.TRex`, but for the band: its source and its beam monitor
-keep the widest band, 0.1 to 10 Å, where those of :class:`.TRex` follow ``lambda0``. It also has
-the source monitor of :class:`.TRexSource`, at the entrance of guide 1.
+:class:`Extraction` is :class:`.TRex` from the source to the beam monitor after guide 4, at 5.9 m,
+over the widest band, 0.1 to 10 Å, with the source monitor of :class:`.TRexSource`.
 
-:func:`main` compares McStas and tof at the beam monitor, on each path through guide 4. tof has
-no guides: every neutron of its pulse reaches the monitor. tof is scaled to the total of McStas at the source monitor, where both see the same
-beam, and by ``transmission`` on top of it, so the beam monitor shows what the guides let
-through in McStas against that factor. McStas runs twice on each path: once with McStasScript's
-diagnostics, the beam after the source, after guide 3 and at the exit of guide 4b, which list
-every ray there, so with fewer neutrons; then for its diagram of the intensity before each
-component, which also gives the monitors. :func:`main` draws the extraction from above and runs both
-paths: without the bender, through guide 4a, and with it, through the bender and guide 4b. Run
-the module for it::
+:func:`main` compares McStas and tof at the beam monitor on each path: without the bender, through
+guide 4a, and with it, through the bender and guide 4b. tof has no guides: it is scaled to McStas at
+the source monitor, and by ``transmission`` on top, so the beam monitor shows what the guides let
+through against that factor. McStas runs twice on each path: with McStasScript's diagnostics, which
+list every ray, so with fewer neutrons, then for its diagram of the intensity before each component,
+which also gives the monitors.
+
+Run it::
 
     pixi run python -m mcdgs.diagnostics.trex.extraction
 """
@@ -87,13 +84,7 @@ DEFAULT_PARAMS = ExtractionParams()  # frozen, so one shared default is safe
 
 
 class Extraction(Instrument):
-    """T-Rex up to guide 4, the thermal and the cold path, and the beam monitor after it.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
-    """
+    """T-Rex up to guide 4, the thermal and the cold path, and the beam monitor after it."""
 
     params_class = ExtractionParams
     name = "trex_extraction"  # the McStas instrument name
@@ -161,40 +152,22 @@ def main(
 ) -> list[Path]:
     """Draw the extraction from above, and run and compare both paths through guide 4.
 
-    The view from above is ``trex_extraction_top.png``. Each path, first with the bender out,
-    through guide 4a, then with it in, through the bender and guide 4b, runs McStas twice,
-    with McStasScript's diagnostics and for its diagram of the intensity, and tof once, and
-    draws McStas and tof at the beam monitor. tof has no guides and
-    no bender: every neutron of its pulse reaches the beam monitor, and its run is the same on
-    both paths. It is scaled to the total of McStas at the source monitor, where both see the
-    same beam, and by ``transmission`` on top of it at the beam monitor. The figures of a path
-    are ``trex_extraction_bender_out_diagnose.png``, ``trex_extraction_bender_out_intensity.png``
-    and ``trex_extraction_bender_out.png``, the comparison, or ``..._in``; its McStas runs go to
-    the run folders ``trex_extraction_bender_out`` and ``trex_extraction_bender_out_intensity``.
+    The view from above is ``trex_extraction_top.png``. The figures of a path are
+    ``trex_extraction_bender_out.png``, the comparison of McStas and tof at the beam monitor, and with
+    ``_diagnose`` and ``_intensity``, McStasScript's diagnostics and its diagram; or ``..._in``. The tof run
+    is the same on both paths.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``trex_extraction`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_extraction`` in the results folder.
     ncount:
-        Number of McStas neutrons of the run of the diagram and the monitors, on each path. The
-        run with the diagnostics has ``DIAGNOSTICS_NCOUNT``.
-    seed:
-        Seed of the random numbers, of McStas and tof.
-    neutrons:
-        Number of tof neutrons.
+        Number of McStas neutrons of the run of the diagram and the monitors, on each path. The run with
+        the diagnostics has ``DIAGNOSTICS_NCOUNT``.
     transmission:
-        The factor on tof at the beam monitor, on top of the scale of the source monitor: the
-        fraction of the beam the guides would let through, which tof does not model. 0.2 is
-        an estimate, close to the 0.17 McStas has with the bender out at the defaults, and the
-        0.12 with it in.
-
-    Returns
-    -------
-    :
-        The paths of the view from above, then of the diagnostics, the diagram and the
-        comparison of the path with the bender out, then of those with it in.
+        The factor on tof at the beam monitor, on top of the scale of the source monitor: 0.2 is an
+        estimate, close to the 0.17 McStas has with the bender out at the defaults, and the 0.12 with it
+        in.
     """
     figure_folder = cli.output_folder(out, Extraction.name, TRex.name)
     # from above: z along the beam, x across it, 16 x 4 in, within TOP_VIEW_LIMITS; mcdisplay

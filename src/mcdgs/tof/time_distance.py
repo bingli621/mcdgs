@@ -83,11 +83,6 @@ def time_distance_diagram(
     time_percentile:
         With ``between``, where the time axis ends, as :func:`zoom_between`.
 
-    Returns
-    -------
-    :
-        The figure.
-
     Raises
     ------
     ValueError
@@ -129,8 +124,6 @@ def wavelength_range(result: tof.Result, name: str, reaching: str) -> tuple[floa
 
     Parameters
     ----------
-    result:
-        The tof run.
     name:
         The component whose wavelengths are taken.
     reaching:
@@ -173,8 +166,6 @@ def zoom_between(
 
     Parameters
     ----------
-    result:
-        The tof run.
     first, second:
         The names of its components, the nearer first.
     percentile:

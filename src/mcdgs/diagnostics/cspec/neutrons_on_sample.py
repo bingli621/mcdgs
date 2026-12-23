@@ -1,38 +1,15 @@
 """The neutrons that reach the sample of CSPEC, from McStas and from tof.
 
-:class:`CSPECToSample` is :class:`.CSPEC` up to its sample monitor, at ``sample_pos``: without a
-sample, and without the detector panels after it. Its control parameters are those of
-:class:`.CSPEC`. After the sample monitor it has :func:`.sample_xy_monitor`, in the same place,
-which records where the neutrons cross the sample position: one map of x against y.
-:func:`.read_xy_map` reads that map from the McStas run and :func:`.plot_xy_map` draws it, with
-its profile along each axis. tof has no x and y, so the map is that of McStas alone.
-
-tof has no guides: every neutron its choppers let through reaches the sample. As in
-:mod:`.diagnostics.cspec.beam_monitor`, its counts are scaled at the source monitor, to the total
-of McStas there, where both see the same beam. At the sample monitor, a transmission on top of
-that scale stands for what the guides take out of the beam. It is tuned so that tof matches
-McStas: by default, so that both have the same total. The transmission is then that of the guides
-in McStas, and the shape in time and wavelength that of each model.
+:class:`CSPECToSample` is :class:`.CSPEC` up to its sample monitor, with a map of x against y in the
+same place, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to McStas
+at the source monitor, and by a transmission on top at the sample monitor, by default tuned so that
+both have the same total there.
 
 The choppers cut the beam into sub-pulses, a bin or two wide and about 4.5 ms apart.
-:func:`.plot_comparison` draws both models twice, with the points of the wavelength spectrum and
-the time profile joined by lines: first all on linear scales, then all on log scales, the maps
-``LOG_DECADES`` deep, so that the weak bins show too. :func:`.find_patches` finds the patches of
-each model, the sub-pulses and any weak ones between them, and :func:`.plot_patches` draws the
-center of mass of each in time and wavelength, with its width as error bars.
+:func:`subpulse_windows` gives each its arrival window at the detector panels, with the incident
+energy found as in :mod:`.diagnostics.cspec.incident_energy`, but at the sample monitor.
 
-:func:`subpulse_windows` gives each sub-pulse of the tof run its arrival window at the detector
-panels. CSPEC has no pre-sample or beamstop monitor yet, so, as in
-:mod:`.diagnostics.cspec.incident_energy`, the incident energy of each sub-pulse follows from its
-flight from the source to the sample monitor alone, leaving the source at ``t0_offset``; the
-sample monitor is at the sample, so it also gives when each sub-pulse reaches it.
-:func:`.arrival_window` gives when the neutrons of each reach the panels, and
-:func:`.windows_table` lists them.
-
-:func:`main` runs both models, reads the intensity of each on the bins of the monitors, scales
-tof at the source monitor, tunes the transmission at the sample monitor and saves the figures,
-that of the x and y map among them.
-Run the module to do it::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.cspec.neutrons_on_sample
 """
@@ -67,11 +44,6 @@ class CSPECToSample(CSPEC):
 
     The detector panels, after the sample, are left out. In their place is
     :func:`.sample_xy_monitor`, at ``sample_pos`` as the sample monitor.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "cspec_to_sample"  # the McStas instrument name
@@ -101,19 +73,13 @@ def subpulse_windows(
 ) -> sc.DataArray:
     """Give each sub-pulse of a tof run its arrival window at the detector panels.
 
-    :func:`.find_patches` finds the sub-pulses at the sample monitor, the patches with at least
-    ``min_fraction`` of the intensity of the strongest. :func:`.incident_flight` gives their
-    incident energy from the flight from the source, every sub-pulse leaving it at
-    ``t0_offset``, and :func:`.arrival_window` when their neutrons reach the panels,
-    ``PANEL_DISTANCE`` from the sample. The sample monitor is at the sample: the time of a
-    sub-pulse there is when it reaches the sample.
+    The sub-pulses are found at the sample monitor. Their incident energy comes from the flight from the
+    source, leaving it at ``t0_offset``, and their time there is that at the sample.
 
     Parameters
     ----------
     instrument:
         The instrument of the run, with the sample monitor.
-    tof_run:
-        The tof run.
     energy_transfer_ratio:
         The smallest and the largest ``E / Ei`` of the windows, as :func:`.arrival_window`.
     min_fraction:
@@ -122,11 +88,9 @@ def subpulse_windows(
     Returns
     -------
     :
-        The sub-pulses along ``subpulse``, with the coordinates of :func:`.incident_flight`,
-        ``Ltotal``, ``tof``, ``incident_wavelength`` and ``incident_energy``;
-        ``time_at_sample``; and ``earliest_arrival``, ``elastic_arrival``, of a neutron that
-        keeps its speed, and ``latest_arrival`` at the panels, in ms. The data are tof neutrons
-        at the sample monitor, not n/s.
+        The sub-pulses along ``subpulse``, in tof neutrons, not n/s, with the coordinates of
+        :func:`.incident_flight`; ``time_at_sample``; and ``earliest_arrival``, ``elastic_arrival``
+        and ``latest_arrival`` at the panels, in ms.
     """
     positions = instrument.positions()
     bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
@@ -174,25 +138,14 @@ def main(
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``cspec_neutrons_on_sample`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``cspec_neutrons_on_sample`` in the results folder.
     ncount:
         Number of McStas neutrons. Many: the guides and the choppers let through a small
         fraction of the beam.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     transmission:
         The factor on tof at the sample monitor, on top of the scale of the source monitor: the
         fraction of the beam the guides let through, which tof does not model. If ``None``,
         tuned so that tof has the total of McStas at the sample monitor.
-
-    Returns
-    -------
-    :
-        The paths of the figures: linear, log, then the patches; of the table of the
-        arrival windows; and of the x and y map.
     """
     instrument = define_instrument()
     name = "cspec_neutrons_on_sample"

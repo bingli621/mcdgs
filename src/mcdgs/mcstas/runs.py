@@ -207,11 +207,6 @@ class Run:
     def load(cls, folder: str | Path) -> "Run":
         """Read the record of a run folder.
 
-        Parameters
-        ----------
-        folder:
-            The run folder.
-
         Returns
         -------
         :
@@ -281,11 +276,6 @@ def monitor_file(run: Run) -> Path:
 
     A run from an arm has no monitor in its own file, so it is normalized by the run to the arm
     whose beam it started from, its ``beam_run``.
-
-    Parameters
-    ----------
-    run:
-        The run.
 
     Returns
     -------

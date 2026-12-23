@@ -1,40 +1,12 @@
 """The whole of T-Rex as McStas sees it: its printout, its instrument file and its views.
 
-:func:`main` writes ``print(trex)``, the McStas instrument file of :class:`.TRex` at the default
-control parameters and McStasScript's diagram of how its components are placed, and draws it
-with McStasScript's ``show_instrument``, which runs mcdisplay. Each is a function of
-:mod:`.diagnostics.drawing`, for any instrument:
+:func:`main` writes them at the default control parameters, with the functions of
+:mod:`.diagnostics.drawing`. :func:`write_repository_instr` writes ``TREX_main.instr`` for the ESS
+repository of the T-Rex model, https://git.esss.dk/dmsc-instrumentmodels/t-rex.
 
-- ``trex_print.txt``: ``print(trex)``, the parameters and the position of every component;
-- ``TRex.instr``: the McStas instrument file;
-- ``trex_diagram_legend.png`` and ``trex_diagram.png``: McStasScript's ``show_diagram()``, its
-  legend and which component each one is placed and rotated relative to;
-- ``overview_top_equal.png``: the instrument seen from above, from the source to the banana detector, z
-  along the beam and x across it, with the same scale on both axes;
-- ``overview_top.png``: likewise, z along the beam and x across it,
-  with x stretched, so that the tilted guide segments look like parallelograms;
-- ``overview_along_beam.png``: seen from the detector to the source, x across the beam and y up,
-  with the components from after the source up to before the banana detector, which would
-  hide the rest.
-
-The first view from above and the view along the beam have the same scale on their two axes.
-Run the module for them::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.trex.overview
-
-:func:`write_repository_instr` writes the instrument file for the ESS repository of the T-Rex
-model, https://git.esss.dk/dmsc-instrumentmodels/t-rex, laid out as ``mcstas-ess-instr-citool``
-checks it: ``TREX_main.instr``, with an ``%Example`` test that CI runs with ``mctest``: the total
-of ``sample_monitor``, with the choppers turning at the defaults and the source masked,
-``source_masked`` = 1. ``mctest`` checks it at its own default, 1e6 neutrons, so the repository
-needs no ``ncount`` in a ``citool.toml``. The repository holds McStasScript code, in
-``instrpy/``: ``mcstas-pygen`` translates the file to it. Write the file with::
-
-    from pathlib import Path
-
-    from mcdgs.diagnostics.trex.overview import write_repository_instr
-
-    write_repository_instr(Path("<folder>"))
 """
 
 from pathlib import Path
@@ -68,14 +40,7 @@ def main(out: Path | None = None) -> list[Path]:
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_overview`` in the results folder of
-        :meth:`.Workspace.find`.
-
-    Returns
-    -------
-    :
-        The paths of the printout, of the instrument file, of the legend and the diagram, and of
-        the three views.
+        Folder of the files; by default ``trex_overview`` in the results folder.
     """
     trex = define_instrument()
     folder = cli.output_folder(out, "trex_overview", TRex.name)
@@ -137,11 +102,6 @@ def write_repository_instr(folder: Path) -> Path:
     instrument of the repository, ``<PROJECT>_main``. The test is the total of
     ``sample_monitor`` with the source masked, from a run of 1e7 neutrons, as
     :func:`.write_tested_instr` writes it.
-
-    Parameters
-    ----------
-    folder:
-        The folder of the file.
 
     Returns
     -------

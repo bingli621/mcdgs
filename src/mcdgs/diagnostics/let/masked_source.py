@@ -1,15 +1,11 @@
 """The neutrons that reach the sample of LET, from Commodus_I3 and from Polygon_Commodus_I3.
 
-Both runs are :class:`LETToSampleMonitor`, LET up to its sample monitor, with the same number of
-rays and the same seed. The first has the source of :func:`.sources.source`, ``Commodus_I3``.
-The second has that of :func:`.sources.masked_source`, ``Polygon_Commodus_I3``, masked by the
-seven disks. The sample monitor of both is that of LET: over the widest band, 0.1 to 10 Å, a
-map of wavelength bins of 0.025 Å and time bins of 10 µs, the time bins of the masked source
-diagnostics of T-Rex and CSPEC, ``TIME_RESOLUTION``. Their wavelength bins,
-``LAMBDA_RESOLUTION``, would make a map of 32 million bins over that band.
-:mod:`mcdgs.diagnostics.masked_source` runs and compares them.
+Both runs are :class:`LETToSampleMonitor`, with the same number of rays and the same seed, one with
+the plain source, one with that masked by the seven disks. The sample monitor is that of LET, with
+wavelength bins of 0.025 Å: the ``LAMBDA_RESOLUTION`` of T-Rex and CSPEC would make a map of
+32 million bins over 0.1 to 10 Å. :mod:`mcdgs.diagnostics.masked_source` runs and compares them.
 
-:func:`main` runs both and saves the figures and the table. Run the module to do it::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.let.masked_source
 """
@@ -32,11 +28,6 @@ class LETToSampleMonitor(LET):
     """LET from the source to its sample monitor, without a sample.
 
     The detector and its arm, after the sample monitor, are left out.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "let_to_sample_monitor"  # the McStas instrument name
@@ -83,17 +74,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``let_masked_source`` in the results folder of
-        :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas rays of each run.
-    seed:
-        Seed of the random numbers of both runs.
-
-    Returns
-    -------
-    :
-        The paths of the figures, linear, log then the peaks, and of the table.
+        Folder of the files; by default ``let_masked_source`` in the results folder.
     """
     name = "let_masked_source"
     plain_instrument, masked_instrument = (define_instrument(masked) for masked in (False, True))

@@ -1,26 +1,14 @@
 """The beam at the beam monitor of CSPEC, after the BBG, from McStas and from tof.
 
-:class:`CSPECBeamMonitor` is :class:`.CSPEC` up to its beam monitor, in the middle of the gap
-after the BBG, row 22, 5.9 m from the moderator: the source, the source monitor at the entrance
-of W03-01-011, and the guides from W03-01-011 to the BBG, W03-02-01. No chopper stands before
-it. The source and the beam monitor keep the widest band, ``L_MIN`` to ``L_MAX``, where those of
-:class:`.CSPEC` follow ``lambda0``.
+:class:`CSPECBeamMonitor` is :class:`.CSPEC` up to its beam monitor, 5.9 m from the moderator,
+before any chopper, over the widest band, ``L_MIN`` to ``L_MAX``.
 
-As at the beam monitor of T-Rex, tof has no guides: every neutron of its pulse reaches the beam
-monitor. Its counts are scaled at the source monitor, to the total of McStas there, where both
-see the same beam. At the beam monitor, a transmission on top of that scale stands for what the
-guides take out of the beam. It is tuned by default so that both have the same intensity at
-3 Å, the default ``lambda0`` of :class:`.CSPEC`: summed over time, in the wavelength bins
-within 0.05 Å of it (:func:`intensity_near`). Away from 3 Å, a difference between the two is
-what the guides do to the beam, relative to what they do at 3 Å.
+tof has no guides. Its counts are scaled to McStas at the source monitor, and at the beam monitor by
+a transmission on top, tuned so that both have the same intensity at 3 Å, the default ``lambda0``
+(:func:`intensity_near`). Away from 3 Å, a difference between the two is what the guides do to the
+beam, relative to what they do at 3 Å.
 
-:func:`.count_rate` reads from the map of McStas the rate a real monitor at that place would
-count, on average and at the peak of the pulse.
-
-:func:`main` runs both models, reads the intensity of each on the bins of the monitors, scales
-tof at the source monitor, tunes the transmission at the beam monitor, and
-:func:`.plot_comparison` draws them side by side. It also prints the count rates of the flux and
-of a monitor with ε = C λ. Run the module to do it::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.cspec.beam_monitor
 """
@@ -152,21 +140,12 @@ def main(
     ncount:
         Number of McStas neutrons. More than at the source: the guides let through a fraction
         of the beam.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     transmission:
         The factor on tof at the beam monitor, on top of the scale of the source monitor: the
         fraction of the beam the guides let through, which tof does not model. If ``None``,
         tuned so that tof has the intensity of McStas at ``match_wavelength``.
     match_wavelength:
         The wavelength, in Å, at which ``transmission`` is tuned: see :func:`intensity_near`.
-
-    Returns
-    -------
-    :
-        The path of the figure.
     """
     instrument = define_instrument()
     name = "cspec_beam_monitor"

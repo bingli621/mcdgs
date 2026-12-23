@@ -1,22 +1,10 @@
 """Diffraction from a powder, reduced to I(|Q|) and drawn, for any instrument.
 
-The powder-diffraction diagnostic of each instrument runs McStas, finds its sub-pulses, reads its
-detector and converts every neutron in the arrival window of its sub-pulse to its momentum
-transfer with :func:`.normalized_events`, as :mod:`.diagnostics.diffraction` does for a crystal.
-A powder scatters the same way about the beam, so its pattern depends on |Q| alone. This module
-does the rest:
-
-- :func:`reduce_powder` does the whole reduction, from the detector to the patterns and the views.
-- :func:`powder_patterns` reduces the neutrons of each sub-pulse to its intensity in the elastic
-  |Q| of their pixel, per incident neutron and per steradian, over the solid angle of the pixels
-  that see each bin.
-- :func:`plot_powder_patterns` draws the patterns of all the sub-pulses over each other, on a
-  linear scale, with their errors.
-- :func:`detector_views` reduces the neutrons of each sub-pulse to its intensity on the detector,
-  in the horizontal angle θ and the height of their pixel, per incident neutron and per
-  steradian, over the solid angle of the pixels in each bin.
-- :func:`plot_detector_views` draws the view of each sub-pulse on its own panel, on one log
-  color scale.
+A powder scatters the same way about the beam, so its pattern depends on |Q| alone.
+:func:`reduce_powder` reduces the detector to the pattern of each sub-pulse in |Q|
+(:func:`powder_patterns`), and to its view on the detector, in the horizontal angle θ and the height
+of the pixels (:func:`detector_views`), where each Bragg cone is a Debye-Scherrer ring. Both are per
+incident neutron and per steradian.
 """
 
 import matplotlib.pyplot as plt
@@ -83,22 +71,17 @@ def powder_patterns(
 ) -> sc.DataArray:
     """Return the intensity in the elastic |Q| of each sub-pulse, over the coverage of each bin.
 
-    Each neutron of :func:`.normalized_events` times the solid angle of its pixel is the
-    fraction of the incident neutrons of its sub-pulse it stands for, with the variance of its
-    square: a bin has the error √Σw². It is put at the elastic |Q| of its pixel, ``2 ki sin θ``
-    with the ki of its sub-pulse and the 2θ of the center of the pixel, not at the |Q| of its
-    time of flight: in each bin, the sum is divided by its coverage, the solid angle of the
-    pixels whose elastic |Q| falls in it, so a neutron and its pixel fall in the same bin. That
-    is the intensity per incident neutron and per steradian, whatever the part of the detector
-    that sees the bin. With the |Q| of the time of flight, a neutron could fall in a bin between
-    two columns of pixels, which none of them covers. The powder scatters elastically, so the two
-    differ only by the resolution.
+    Each neutron is put at the elastic |Q| of its pixel, ``2 ki sin θ``, not at that of its time of flight:
+    a neutron and its pixel then fall in the same bin, whose sum is divided by the solid angle of its
+    pixels. With the |Q| of the time of flight, a neutron could fall between two columns of pixels, in a
+    bin none of them covers. The powder scatters elastically, so the two differ only by the resolution. A
+    bin has the error √Σw².
 
     Parameters
     ----------
     events:
-        The neutrons of :func:`.normalized_events`, in 1/sr, with their ``subpulse``, and the
-        ``solid_angle`` and ``two_theta`` of their pixel.
+        The neutrons of :func:`.normalized_events`, in 1/sr, with the ``solid_angle`` and ``two_theta``
+        of their pixel.
     pulses:
         The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
     two_theta, solid_angle:
@@ -109,11 +92,8 @@ def powder_patterns(
     Returns
     -------
     :
-        The intensity per incident neutron, at the monitor of :func:`.normalized_events`, and
-        per steradian, with its variances, along
-        ``subpulse`` and ``Q``, with the bin edges ``Q`` in 1/Å, from 0 past the largest elastic
-        |Q| of the pixels, and the ``incident_wavelength`` and ``incident_energy`` of each
-        sub-pulse. A bin no pixel of its sub-pulse sees is NaN.
+        The intensity per incident neutron and per steradian, along ``subpulse`` and ``Q``. A bin no
+        pixel of its sub-pulse sees is NaN.
     """
     ki = 2 * np.pi / pulses.coords["incident_wavelength"].to(unit="Å").values
     index = events.coords["subpulse"]
@@ -164,32 +144,19 @@ def plot_powder_patterns(
 ) -> Figure:
     """Draw the intensity in |Q| of every sub-pulse over each other, with its errors.
 
-    The scale is linear in intensity, from 0 to just above the highest bin past the direct beam,
-    ``|Q| > direct_beam_radius``: the direct beam that passes the beamstop, far above the Bragg
-    peaks, runs off the top. Each sub-pulse has its own color, of turbo, from the shortest
-    wavelength, and is drawn where its pixels see the bin, each bin as a point with its error,
-    joined to the next. The bins are written under the title, as :func:`.bins_title`.
+    The intensity axis is linear, up to the highest bin past the direct beam, which runs off the top.
 
     Parameters
     ----------
     patterns:
         The patterns of :func:`powder_patterns`.
-    title:
-        The title of the figure.
     monitor:
-        The monitor whose intensity of each sub-pulse the patterns are normalized by, as
-        :func:`.normalized_events` does, such as ``"pre-sample monitor"``: it names the unit of
-        the intensity axis, per neutron of the sub-pulse there.
+        The monitor the patterns are normalized by, such as ``"pre-sample monitor"``, for the label of
+        the intensity axis.
     window:
-        The smallest and the largest ``E / Ei`` of the arrival windows, as
-        :func:`.arrival_window`, which the patterns sum over.
+        The smallest and the largest ``E / Ei`` of the arrival windows, which the patterns sum over.
     direct_beam_radius:
         The |Q| of the direct beam, in 1/Å, that the intensity axis leaves out.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     q = sc.midpoints(patterns.coords["Q"]).values
     wavelengths = patterns.coords["incident_wavelength"].to(unit="Å").values
@@ -281,40 +248,29 @@ def detector_views(
 ) -> sc.DataArray:
     """Return the intensity of each sub-pulse on the detector, in θ and height.
 
-    Each neutron is put at the horizontal angle θ of :func:`horizontal_angle` and the height of
-    the center of its pixel, as a detector shows it, unrolled about the vertical through the
-    sample. As in :func:`powder_patterns`, each neutron of :func:`.normalized_events` times the
-    solid angle of its pixel is the fraction of the incident neutrons of its sub-pulse it stands
-    for, with the variance of its square, and in each bin the sum is divided by its coverage, the
-    solid angle of the pixels whose center falls in it: the intensity per incident neutron and per
-    steradian, whatever the number of pixels in the bin. A bin wider than a pixel has at least
-    one, inside the detector. The radius of the detector is the median horizontal distance of the
-    pixels from the sample, to draw the views to the scale of the detector.
+    Each neutron is put at the horizontal angle θ (:func:`horizontal_angle`) and the height of the center of
+    its pixel, as a detector shows it, unrolled about the vertical through the sample. In each bin, the
+    sum is divided by the solid angle of the pixels whose center falls in it, as in
+    :func:`powder_patterns`. A bin wider than a pixel has at least one, inside the detector.
 
     Parameters
     ----------
     events:
-        The neutrons of :func:`.normalized_events`, in 1/sr, with their ``subpulse``, the
-        ``solid_angle`` and ``position`` of their pixel.
+        The neutrons of :func:`.normalized_events`, in 1/sr, with the ``solid_angle`` and ``position``
+        of their pixel.
     pulses:
         The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
     position, solid_angle:
         The position and the solid angle of every pixel of the detector.
-    sample_position:
-        The position of the sample.
-    theta_step:
-        The bin width in θ, in deg.
-    height_step:
-        The bin width in height, in m.
+    theta_step, height_step:
+        The bin widths, in deg and in m.
 
     Returns
     -------
     :
-        The intensity per incident neutron, at the monitor of :func:`.normalized_events`, and
-        per steradian, with its variances, along ``subpulse``, ``height`` and ``theta``, with the
-        bin edges ``theta`` in deg and ``height`` in m, covering the pixels, and the
-        ``incident_wavelength`` and ``incident_energy`` of each sub-pulse, and the ``radius`` of
-        the detector, in m. A bin without a pixel is NaN.
+        The intensity per incident neutron and per steradian, along ``subpulse``, ``height``, in m, and
+        ``theta``, in deg, with the ``radius`` of the detector, the median horizontal distance of the
+        pixels from the sample. A bin without a pixel is NaN.
     """
     pixel_theta = horizontal_angle(position, sample_position).values
     pixel_offset = position - sample_position
@@ -372,45 +328,29 @@ def plot_detector_views(
     headroom: float = 1.0,
     columns: int = DETECTOR_COLUMNS,
 ) -> Figure:
-    """Draw the detector view of each sub-pulse on its own panel, θ across and the height up.
+    """Draw the detector view of each sub-pulse on its own panel, θ across, from high to low, height up.
 
-    The panels are drawn to the scale of the detector: a degree of θ is as long across as its arc,
-    ``radius · π / 180``, is high, so that near the beam, where a Bragg cone crosses the
-    cylinder of the detector in a circle of radius ``radius · 2θ``, the ring is round.
-
-    θ runs from high to low, left to right. All the panels share the axes and one log color scale,
-    in turbo, with the bins without a neutron or a pixel in white. Its bottom is ``log_decades``
-    below the highest bin of any sub-pulse past the direct beam, ``|θ| > direct_beam_theta``, and
-    its top ``headroom`` times that bin: the direct beam past the beamstop takes the color of the
-    top. The bins are written under the title, as
-    :func:`.bins_title`.
+    A degree of θ is as long as its arc on the detector, so that near the beam a Debye-Scherrer ring is
+    round. The panels share one log color scale, in turbo, with the bins without a neutron or a pixel in
+    white; the direct beam past the beamstop takes the color of its top.
 
     Parameters
     ----------
     views:
         The views of :func:`detector_views`.
-    title:
-        The title of the figure.
     monitor:
-        The monitor whose intensity of each sub-pulse the views are normalized by, as
-        :func:`plot_powder_patterns`.
+        The monitor the views are normalized by, as :func:`plot_powder_patterns`.
     window:
-        The smallest and the largest ``E / Ei`` of the arrival windows, as
-        :func:`.arrival_window`, which the views sum over.
+        The smallest and the largest ``E / Ei`` of the arrival windows, which the views sum over.
     log_decades:
-        How many decades below its top the color scale starts.
+        How many decades below the highest bin past the direct beam the color scale starts.
     direct_beam_theta:
         The |θ| of the direct beam, in deg, that the color scale leaves out.
     headroom:
-        The top of the color scale, as a multiple of the highest bin past the direct beam. Above
-        1, the strongest lines are no longer at the red end.
+        The top of the color scale, as a multiple of that highest bin. Above 1, the strongest lines are
+        no longer at the red end.
     columns:
         How many panels to a row.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     theta = views.coords["theta"].values
     height = views.coords["height"].values

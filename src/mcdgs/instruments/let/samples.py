@@ -21,11 +21,6 @@ def vanadium_tube(**params: Any) -> Incoherent:
     **params:
         Further ``Incoherent`` parameters, or changes to its values (e.g. ``name``,
         ``relative``).
-
-    Returns
-    -------
-    :
-        The sample.
     """
     return Incoherent(
         **{

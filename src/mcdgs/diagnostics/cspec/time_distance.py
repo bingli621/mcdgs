@@ -1,17 +1,12 @@
 """The time-distance diagram of CSPEC, from its tof model.
 
-tof takes the sample monitor of CSPEC as a detector, so the rays reach the sample.
+:func:`main` draws two pulses at the default control parameters, with the sample monitor as a
+detector, so that the rays reach the sample, and writes the parameters of the run. It needs no
+McStas.
 
-:func:`main` writes, at the default control parameters:
+Run it::
 
-- ``cspec_time_distance.png``: the time-distance diagram of two pulses, from
-  :func:`.time_distance_diagram`;
-- ``cspec_time_distance_params.txt``: the parameters of that run, from
-  :func:`.time_distance.parameters_table`.
-
-It needs only mcdgs and tof. Run the module for them::
-
-    pixi run python -m mcdgs.diagnostics.cspec.time_distance --out FOLDER
+    pixi run python -m mcdgs.diagnostics.cspec.time_distance
 """
 
 from pathlib import Path
@@ -73,13 +68,6 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
         :meth:`.Workspace.find`.
     neutrons:
         Number of tof neutrons per pulse.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The paths of the diagram and of the table of its parameters.
     """
     folder = cli.output_folder(out, "cspec_time_distance", CSPEC.name)
 

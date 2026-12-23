@@ -131,11 +131,6 @@ def disk_chopper(
         The slit edges to take, in deg, as :meth:`.Instrument.tof_slit_edges` gives them. If
         ``None``, those of ``component``.
 
-    Returns
-    -------
-    :
-        The disk chopper.
-
     Raises
     ------
     ValueError
@@ -321,11 +316,6 @@ def beamline(
     instrument: Instrument,
 ) -> tuple[Source, list[tuple[str, Component, float]]]:
     """Return the source of an instrument and the components after it, with their distances.
-
-    Parameters
-    ----------
-    instrument:
-        The instrument.
 
     Returns
     -------

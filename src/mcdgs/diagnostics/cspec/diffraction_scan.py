@@ -1,31 +1,14 @@
 """A diffraction scan of the La2Ni7 crystal on CSPEC, mapping the horizontal plane of reciprocal space.
 
-:class:`CSPECWithRotatingLa2Ni7` is :class:`.CSPEC` with the La2Ni7 crystal of :func:`.la2ni7`,
-(2 1 0) in the horizontal plane, on a goniometer that turns it by the instrument parameter
-``omega`` about the vertical, as on T-Rex. Rotating about the vertical sweeps the plane of
-2a* + b* and c* through the horizontal plane of the instrument, so every angle sees more of it.
+:class:`CSPECWithRotatingLa2Ni7` turns the crystal by ``omega`` about the vertical, which sweeps the
+plane of 2a* + b* and c* through the horizontal plane. Only the part from ``sample_pos`` runs, once
+per angle of ``OMEGAS``, from the beam file of :mod:`.diagnostics.cspec.diffraction`. mcrun counts an
+angle only with a histogram monitor after ``sample_pos``: here ``sample_monitor``, before the
+crystal. :mod:`.diagnostics.diffraction_scan` reduces and draws the scan.
 
-:func:`simulate` runs only the part from ``sample_pos`` to the detector panels, once per angle of
-``OMEGAS``, from the beam file of :mod:`.diagnostics.cspec.diffraction`: the beam before the sample
-does not depend on the crystal. The crystal repeats each neutron that reaches it ``SCAN_SPLIT``
-times, as in :mod:`.diagnostics.cspec.diffraction`. mcrun counts an angle only with a histogram
-monitor after ``sample_pos``: here ``sample_monitor``, before the crystal.
-
-:func:`reduce_angles` reduces each angle with :func:`.diffraction_scan.reduce_scan`, as
-:mod:`.diagnostics.cspec.diffraction` does, per incident neutron and per steradian, with the
-sub-pulses of its run to the sample, turns the momentum transfer into the frame of the crystal,
-as it stands at ``omega`` = 0, and keeps the neutrons near the horizontal plane,
-``|Qy| < QY_HALF_WIDTH``, in one (Qx, Qz) map per angle. :func:`analyze` draws them with
-:func:`.diffraction_scan.animate`, as a GIF that adds one angle per frame, and the whole scan,
-its last frame, with :func:`.diffraction_scan.plot_scan`, both on the log color scale of
-:func:`.draw_plane`, as on T-Rex: four decades deep, two more than for one angle, since the
-Bragg peaks of the whole scan, not the meeting of the arcs, set the top of the scale.
-:func:`main` is :func:`simulate`, then :func:`analyze`. Run the module for both::
+Run McStas and reduce the scan, or only reduce it again::
 
     pixi run python -m mcdgs.diagnostics.cspec.diffraction_scan
-
-or reduce the scan again without McStas::
-
     pixi run python -c "from mcdgs.diagnostics.cspec.diffraction_scan import analyze; analyze()"
 """
 
@@ -61,11 +44,6 @@ class CSPECWithRotatingLa2Ni7(CSPEC):
     ``omega`` = 0, split ``SCAN_SPLIT`` times. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
     as in every diagnostic with a sample, so the components up to the sample are those of the
     beam it starts from.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "cspec_la2ni7_scan"  # the McStas instrument name
@@ -133,28 +111,19 @@ def reduce_angles(
     step: float = Q_STEP,
     qy_half_width: float = QY_HALF_WIDTH,
 ) -> sc.DataArray:
-    """Reduce every angle of a scan into its own (Qx, Qz) map, in the crystal's frame.
-
-    The sub-pulses come from the run to the sample of :mod:`.diagnostics.cspec.diffraction`, the
-    same for every angle, as :func:`.diffraction_scan.reduce_scan`.
+    """Reduce every angle of a scan with :func:`.diffraction_scan.reduce_scan`.
 
     Parameters
     ----------
     scan:
-        The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder of
-        :meth:`.Workspace.find`.
+        The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder.
     to_sample:
-        The run to the sample. If ``None``, that of :mod:`.diagnostics.cspec.diffraction`.
+        The run to the sample, which gives the sub-pulses of every angle. If ``None``, that of
+        :mod:`.diagnostics.cspec.diffraction`.
     step:
         The bin width in Qx and Qz, in 1/Å.
     qy_half_width:
         Half the width of the slice in Qy, in the crystal's frame, in 1/Å.
-
-    Returns
-    -------
-    :
-        The maps of :func:`.diffraction_scan.reduce_scan`, along ``omega``, ``Qz`` and ``Qx``,
-        from ``-Q_LIMIT`` to ``Q_LIMIT``.
 
     Raises
     ------
@@ -185,15 +154,9 @@ def analyze(
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``cspec_diffraction_scan`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``cspec_diffraction_scan`` in the results folder.
     scan, to_sample:
         As :func:`reduce_angles`.
-
-    Returns
-    -------
-    :
-        The paths of the GIF and of the figure.
     """
     return rotation_scan.save_scan(
         reduce_angles(scan, to_sample),
@@ -211,11 +174,6 @@ def main(out: Path | None = None) -> list[Path]:
     ----------
     out:
         Folder of the files, as :func:`analyze`.
-
-    Returns
-    -------
-    :
-        The paths of the GIF and of the figure.
     """
     return analyze(out, simulate())
 

@@ -130,11 +130,6 @@ def source(
         Only with ``choppers``: 1 masks the source, 0 does not, every ray then that of the plain
         source. Or the instrument parameter that gives it, such as ``"source_masked"``. It is
         both ``use_region`` and ``resample``, which McStas refuses without the region.
-
-    Returns
-    -------
-    :
-        A new source.
     """
     if choppers is None:
         return ESS_butterfly(**_source(l_min, l_max))

@@ -1,29 +1,14 @@
 """The elastic resolution from vanadium, reduced and drawn, for any instrument.
 
-Vanadium scatters incoherently and elastically, so every neutron it scatters has an energy
-transfer of zero: the width of its elastic line is the energy resolution of the instrument. The
-elastic resolution diagnostic of each instrument runs McStas, finds its sub-pulses, reads its
-detector and gives each neutron its energy transfer with :func:`.normalized_events`; this module
-does the rest:
-
-- :func:`two_theta` gives the scattering angle of each pixel, and :func:`scattered_pixels` leaves
-  out the pixels close to the beam.
-- :func:`energy_spectra` sums the neutrons into a histogram of the energy transfer of each
-  sub-pulse, averaged over the solid angle of the pixels: per incident neutron, per steradian and
-  per meV. Like :func:`q_e_maps`, it divides each neutron by its kf/ki, with
-  :func:`scattered_fractions`, so that a line has the shape of S(E), not of (kf/ki) S(E).
-- :func:`fit_elastic_lines` fits a Gaussian to the elastic line of each sub-pulse, against the
-  final energy Ef, and gives its FWHM, ``FWHM_PER_SIGMA`` times its standard deviation σ;
-  :func:`lines_table` lists them, and :func:`plot_spectra` draws the spectra with their errors and
-  their Gaussians, against E. :func:`plot_resolution` draws the FWHM and the flux of each
-  sub-pulse against Ei.
-- :func:`q_e_maps` histograms the neutrons of each sub-pulse in |Q| and E as well, divided by
-  their kf/ki, into S(Q, E), and :func:`plot_q_e_maps` draws the maps of all of them in one
-  figure.
+Vanadium scatters incoherently and elastically, so every neutron it scatters has an energy transfer
+of zero: the width of its elastic line is the energy resolution of the instrument.
+:func:`energy_spectra` and :func:`q_e_maps` reduce the neutrons of :func:`.normalized_events`, and
+:func:`fit_elastic_lines` fits the lines. Each neutron is divided by its kf/ki, so that a line has
+the shape of S(E), not of (kf/ki) S(E).
 
 The sub-pulses are a data array along ``subpulse``, with their flux and the coordinates
 ``incident_energy``, ``incident_wavelength`` and ``time_at_sample``, as
-:func:`.sample_runs.subpulse_timing` gives them for T-Rex.
+:func:`.sample_runs.subpulse_timing` gives them.
 """
 
 import warnings
@@ -143,17 +128,13 @@ def energy_spectra(
 ) -> sc.DataArray:
     """Sum the neutrons of each sub-pulse into a histogram of their energy transfer.
 
-    Each neutron of :func:`.normalized_events` times the solid angle of its pixel
-    is the fraction of the incident neutrons of its sub-pulse it stands for, divided by its kf/ki
-    with :func:`scattered_fractions`. Summed over the pixels and divided by their solid angle, it
-    is S(E) averaged over the detector. Each neutron of weight w counts with the variance w², so a
-    bin has the error √Σw².
+    The :func:`scattered_fractions`, summed over the pixels and divided by their solid angle, are S(E)
+    averaged over the detector. A bin has the error √Σw².
 
     Parameters
     ----------
     events:
-        The neutrons of :func:`.normalized_events`, in 1/sr, with their
-        ``subpulse``, ``energy_transfer`` and the ``solid_angle`` of their pixel.
+        The neutrons of :func:`.normalized_events`, in 1/sr.
     pulses:
         The sub-pulses, with their ``incident_energy`` and ``incident_wavelength``.
     solid_angle:
@@ -164,11 +145,9 @@ def energy_spectra(
     Returns
     -------
     :
-        The intensity per incident neutron, per steradian and per meV, with its variances,
-        along ``subpulse`` and
-        ``energy_transfer``, with the bin edges ``energy_transfer`` in meV, symmetric about 0 and
-        wide enough for the arrival window of the highest Ei, and the ``incident_energy`` and
-        ``incident_wavelength`` of each sub-pulse.
+        The intensity per incident neutron, per steradian and per meV, along ``subpulse`` and
+        ``energy_transfer``, whose bins are symmetric about 0 and wide enough for the arrival window of
+        the highest Ei.
     """
     highest = float(pulses.coords["incident_energy"].to(unit="meV").max().value)
     limit = np.ceil(max(map(abs, DEFAULT_ENERGY_TRANSFER_RATIO)) * highest)
@@ -387,13 +366,10 @@ def plot_spectra(
     window: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
     shift: float = SHIFT,
 ) -> Figure:
-    """Draw the spectrum of every sub-pulse against E, with its Gaussian.
+    """Draw the spectrum of every sub-pulse against E, with its Gaussian and its FWHM.
 
-    The scale is linear, and spans the whole energy coverage: every sub-pulse is drawn over its
-    arrival window, ``window`` times its Ei, each bin as a point with its error, the empty ones
-    too, and the Gaussian of :func:`fit_elastic_lines` as a line, with its FWHM. The sub-pulses
-    are stacked from the highest Ei at the top to the lowest at the bottom, each lifted above
-    the one below by ``shift`` of the highest bin, so that each stands on its own baseline.
+    Every sub-pulse is drawn over its arrival window, on a linear scale, the empty bins too. They are
+    stacked from the highest Ei at the top to the lowest at the bottom.
 
     Parameters
     ----------
@@ -401,19 +377,10 @@ def plot_spectra(
         The spectra of :func:`energy_spectra`, with their variances.
     lines:
         The fits of :func:`fit_elastic_lines`.
-    title:
-        The title of the figure.
     window:
-        The smallest and the largest ``E / Ei`` of the arrival windows, as
-        :func:`.arrival_window`.
+        The smallest and the largest ``E / Ei`` of the arrival windows.
     shift:
-        How far each sub-pulse is lifted above the one below, as a fraction of the highest bin
-        of all.
-
-    Returns
-    -------
-    :
-        The figure.
+        How far each sub-pulse is lifted above the one below, as a fraction of the highest bin of all.
     """
     spectra = spectra.transpose(["subpulse", "energy_transfer"])
     transfer = sc.midpoints(spectra.coords["energy_transfer"].to(unit="meV")).values
@@ -499,14 +466,10 @@ def _map_edges(
 def plot_resolution(
     lines: sc.Dataset, pulses: sc.DataArray, title: str, monitor: str, log: bool = False
 ) -> Figure:
-    """Draw the FWHM of the elastic line and the flux of each sub-pulse against Ei.
+    """Draw the FWHM of the elastic line, the FWHM / Ei and the flux of each sub-pulse against Ei.
 
-    Three panels on one Ei axis, each with one y axis, as the first three of
-    :func:`.trex.elastic_resolution_modes.plot_resolutions`: the FWHM, the FWHM as a
-    fraction of Ei, and the flux at the monitor. Each sub-pulse is a point, not joined. The
-    FWHM has the error of the fit of :func:`fit_elastic_lines`; the flux has none:
-    :func:`.find_patches` sums the intensity of the monitor without its errors, which are small
-    from 1e9 rays.
+    The FWHM has the error of its fit. The flux has none: :func:`.find_patches` sums the intensity of the
+    monitor without its errors, which are small from 1e9 rays.
 
     Parameters
     ----------
@@ -514,17 +477,10 @@ def plot_resolution(
         The fits of :func:`fit_elastic_lines`.
     pulses:
         The sub-pulses, with their flux.
-    title:
-        The title of the figure.
     monitor:
         The name of the monitor that gives the flux.
     log:
         True for logarithmic axes of Ei and of the FWHM, for Ei over orders of magnitude.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     ei = lines.coords["incident_energy"].to(unit="meV").values
     fwhm = lines["fwhm"]
@@ -573,19 +529,12 @@ def combined_q_e_map(
 ) -> sc.DataArray:
     """Return one S(Q, E) of all the sub-pulses: their neutrons pooled, then normalized once.
 
-    The neutrons of every sub-pulse are put back in the unit of the beam, each the fraction of
-    :func:`scattered_fractions`, divided by its kf/ki, times the flux of its sub-pulse: the
-    neutrons the detector counts. They are histogrammed together, in the bins of
-    :func:`q_e_maps`, and each bin is divided by the sum, over the sub-pulses, of the flux of
-    each times its coverage from :func:`.q_e_coverage`: the normalization of MDNorm for several
-    incident energies. A bin is then S(Q, E) per steradian and per meV, as in :func:`q_e_maps`,
-    but from all the neutrons that reach it, whatever their Ei.
-
-    This is not the sum of the maps of :func:`q_e_maps`, each normalized on its own: that would add
-    S(Q, E) once for every sub-pulse that reaches a bin, so the bins many sub-pulses reach would
-    stand above the rest. Nor is it their plain mean: a sub-pulse that reaches a bin only at its
-    edge, with little coverage and few neutrons, would weigh as much as one that covers it fully.
-    Pooled, each sub-pulse weighs by its flux times its coverage, as its neutrons do.
+    The :func:`scattered_fractions` of every sub-pulse, times its flux, are histogrammed together, and each
+    bin is divided by the sum of the flux of each sub-pulse times its coverage, :func:`.q_e_coverage`: the
+    normalization of MDNorm for several incident energies. So each sub-pulse weighs by its flux times its
+    coverage. The sum of the maps of :func:`q_e_maps` would instead add S(Q, E) once for every sub-pulse
+    that reaches a bin, and their mean would give one that only grazes a bin the weight of one that covers
+    it.
 
     Parameters
     ----------
@@ -596,8 +545,8 @@ def combined_q_e_map(
     Returns
     -------
     :
-        S(Q, E) per steradian and per meV, along ``energy_transfer`` and ``Q``, with their bin
-        edges, in meV and 1/Å. A bin no trajectory of any sub-pulse crosses is NaN.
+        S(Q, E) per steradian and per meV, along ``energy_transfer`` and ``Q``. A bin no trajectory of
+        any sub-pulse crosses is NaN.
     """
     energy, q = _map_edges(pulses, two_theta, window, energy_step, q_step, energy_limit, q_limit)
     fractions = scattered_fractions(events, pulses)
@@ -646,30 +595,20 @@ def q_e_maps(
 ) -> sc.DataArray:
     """Return S(Q, E) of each sub-pulse: its neutrons in |Q| and E, over the coverage of each bin.
 
-    Every sub-pulse has the same bins, so that all the maps span the same range: in E those of
-    :func:`energy_spectra`, wide enough for the arrival window of the highest Ei, and in |Q|
-    from 0 to the largest |Q| the detector reaches, at the largest 2θ and the highest Ei; or
-    narrower, to ``energy_limit`` and ``q_limit``, where the sub-pulses span many times the range of
-    interest, as on LET. Each neutron is divided by its kf/ki, :func:`.kf_over_ki`, which the cross
-    section holds on top of S(Q, E): it is 1 at E = 0, above 1 where the neutron gains energy and
-    below where it loses it. In each bin, the fraction of the incident neutrons of the sub-pulse
-    scattered into it is then divided by its coverage from :func:`.q_e_coverage`: the solid angle of
-    every pixel times the length in E of its trajectory inside the bin. That is S(Q, E) per
-    steradian and per meV, whatever the part of the detector that sees the bin: the normalization of
-    MDNorm, in |Q|.
+    In each bin, the :func:`scattered_fractions` are divided by the coverage of :func:`.q_e_coverage`: the
+    solid angle of every pixel times the length in E of its trajectory inside the bin, the normalization of
+    MDNorm. Every sub-pulse has the same bins, so that all the maps span the same range.
 
     Parameters
     ----------
     events:
-        The neutrons of :func:`.normalized_events`, in 1/sr, with their ``subpulse``,
-        ``energy_transfer``, ``Q`` and the ``solid_angle`` of their pixel.
+        The neutrons of :func:`.normalized_events`, in 1/sr.
     pulses:
         The sub-pulses, with their ``incident_energy`` and ``incident_wavelength``.
     two_theta, solid_angle:
         The scattering angle and the solid angle of each pixel the neutrons come from.
     window:
-        The smallest and the largest ``E / Ei`` of the arrival windows, as
-        :func:`.arrival_window`.
+        The smallest and the largest ``E / Ei`` of the arrival windows.
     energy_step, q_step:
         The bin widths, in meV and in 1/Å.
     energy_limit:
@@ -682,10 +621,8 @@ def q_e_maps(
     Returns
     -------
     :
-        S(Q, E) per steradian and per meV, along ``subpulse``, ``energy_transfer`` and ``Q``,
-        with the bin edges ``energy_transfer`` and ``Q``, in meV and 1/Å, and the
-        ``incident_energy`` of each sub-pulse. A bin no trajectory of its sub-pulse crosses,
-        which it cannot reach, is NaN.
+        S(Q, E) per steradian and per meV, along ``subpulse``, ``energy_transfer`` and ``Q``. A bin no
+        trajectory of its sub-pulse crosses is NaN.
     """
     energies = pulses.coords["incident_energy"].to(unit="meV")
     energy, q = _map_edges(pulses, two_theta, window, energy_step, q_step, energy_limit, q_limit)
@@ -784,38 +721,22 @@ def plot_q_e_maps(
 ) -> Figure:
     """Draw the S(Q,E) map of every sub-pulse, |Q| across and E up, from the highest Ei.
 
-    Every map spans the same range of |Q| and E, that of the bins of :func:`q_e_maps`, and they
-    share one linear color scale, turbo, from 0 to the ``percentile`` percentile of the bins with
-    neutrons, of all the maps. A bin the sub-pulse reaches has the color of its value, the bottom of
-    the scale if it is empty; a bin it cannot reach, NaN in :func:`q_e_maps`, is white. So the
-    colored area of each map is its coverage: its arrival window between the smallest and the
-    largest 2θ of the pixels.
-
-    With ``log``, the scale is log instead, viridis, as :func:`map_color_scale`: for maps whose
-    bins span decades, such as Bragg rings over a magnon. Its empty bins are white too.
+    The maps share one color scale, that of :func:`map_color_scale`. A bin a sub-pulse cannot reach is
+    white, so the colored area of each map is its coverage; on a log scale the empty bins are white too.
 
     Parameters
     ----------
     maps:
         The maps of :func:`q_e_maps`.
-    title:
-        The title of the figure.
     columns:
         The number of maps in a row.
     percentile:
-        The top of the color scale, as a percentile of the bins with neutrons. A lower one
-        saturates more bins, and shows the weaker ones in more of the scale.
+        The top of the color scale, as a percentile of the bins with neutrons.
     log:
-        True for a log color scale.
+        True for a log color scale, for maps whose bins span decades, such as Bragg rings over a magnon.
     scale_bins:
-        The bins that set the color scale, as :func:`map_color_scale`: along the bins of
-        ``energy_transfer`` then ``Q``, the same in every map, or also along ``subpulse`` first.
-        If ``None``, all.
-
-    Returns
-    -------
-    :
-        The figure.
+        The bins that set the color scale, along ``energy_transfer`` then ``Q``, the same in every map,
+        or also along ``subpulse`` first. If ``None``, all.
     """
     maps = maps.transpose(["subpulse", "energy_transfer", "Q"])
     q = maps.coords["Q"].to(unit="1/Å").values

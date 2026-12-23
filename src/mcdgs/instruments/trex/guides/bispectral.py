@@ -57,11 +57,6 @@ def guide_4a(when: str | None = None) -> Guide_gravity:
     when:
         McStas condition for the guide to act, such as ``"bender_in==0"``. None, the default,
         always.
-
-    Returns
-    -------
-    :
-        A new guide.
     """
     return Guide_gravity(  # row 24
         w1=GUIDE_4A_IN_WIDTH,
@@ -86,11 +81,6 @@ def bender(when: str | None = None) -> Pol_bender:
     when:
         McStas condition for the bender to act, such as ``"bender_in==1"``. None, the default,
         always.
-
-    Returns
-    -------
-    :
-        A new bender.
     """
     # Si channels, NiTi coating. The mirror values are R0, Qc, alpha, m and W
     mirror = (0.99, 0.0219, 3.02, 4.0, 0.003)  # FIXME, not in Table of Optics v3.2
@@ -126,11 +116,6 @@ def guide_4b(when: str | None = None) -> Guide_gravity:
     when:
         McStas condition for the guide to act, such as ``"bender_in==1"``. None, the default,
         always.
-
-    Returns
-    -------
-    :
-        A new guide.
     """
     guide_4b_in_z = 5.45065  # m, cell B25
 

@@ -1,52 +1,13 @@
 """Diffraction from a La2Ni7 crystal on T-Rex: the horizontal scattering plane, in (Qx, Qz).
 
-Every neutron in the arrival window of its sub-pulse counts, whatever its energy transfer: the
-inelastic scattering is weak next to the Bragg peaks, so the plane is a diffraction pattern.
+:class:`TRexWithLa2Ni7` runs in two parts, split at ``sample_pos``, and is reduced as
+:mod:`.diagnostics.trex.sample_runs` says. Every neutron in the arrival window of its sub-pulse
+counts, whatever its energy transfer: the inelastic scattering is weak next to the Bragg peaks, so
+the plane is a diffraction pattern.
 
-:class:`TRexWithLa2Ni7` is :class:`.TRex` with the La2Ni7 crystal of :func:`.la2ni7` on
-``sample_pos``, with the beamstop and the banana detector, which lists every neutron reaching
-it. Its control parameters are those of :class:`.TRex`. Few neutrons reach a 5 mm crystal, so
-McStas repeats each one that does ``SAMPLE_SPLIT`` times, with its weight divided among them.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-:func:`main` runs it in two parts, with :class:`.Simulation`: from the source to ``sample_pos``,
-which dumps the beam there into a beam file, then from that beam through the crystal to the
-detector. The second part can run again from the same beam, without the long first part.
-
-The reduction is that of :mod:`.diagnostics.trex.sample_runs`, with :mod:`mcdgs.reduction`:
-
-1. :func:`.sample_runs.subpulse_timing` finds the sub-pulses at the pre-sample and beamstop
-   monitors of the first part, as :mod:`.diagnostics.trex.incident_energy` does, with their
-   incident energy and the time they reach the sample.
-2. :func:`.sample_runs.read_detector` reads the neutrons of the banana detector of the second
-   part, by pixel, in the frame of ``sample_pos``, which is the beam frame: the origin is the
-   sample, z the axis of ``arm_mc``, straight along the beam from the pre-sample monitor to the
-   sample, y up and x to the left of the beam.
-3. :func:`.events_to_q_and_energy`, within :func:`.normalized_events`, gives each pixel and
-   sub-pulse the arrival window of :func:`.arrival_window`, keeps the neutrons that
-   :func:`.assign_subpulse` finds inside the window of a sub-pulse, whatever their energy
-   transfer within it, and converts them with ``QE_GRAPH`` to the momentum transfer (Qx, Qy,
-   Qz).
-4. :func:`.normalized_events` divides each neutron by the solid angle of its pixel, from
-   :func:`.sample_runs.pixel_solid_angle`, and by the incoming flux of its sub-pulse, its
-   intensity at the pre-sample monitor: per incident neutron and per steradian.
-
-:func:`.plot_plane` draws the intensity in (Qx, Qz) of every sub-pulse, summed over a slice of
-Qy near the horizontal plane, ``|Qy| < QY_HALF_WIDTH``, on a log color scale. Each sub-pulse has
-its own incident wavevector ki, so its elastic neutrons lie near its own circle, of radius ki
-through the origin, where the detector covers it. :func:`.plot_vertical_planes` draws the
-intensity in (Qy, Qz) of each sub-pulse on its own panel, summed over ``|Qx| < QX_HALF_WIDTH``.
-
-:func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
-draws. Run it to do both::
-
-    pixi run python -c "from mcdgs.diagnostics.trex.diffraction import main; main()"
-
-Running the module only reduces the runs again, without McStas, with :func:`analyze`;
-:func:`reduce_runs` gives the sub-pulses and the neutrons alone::
-
-    pixi run python -m mcdgs.diagnostics.trex.diffraction
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
+    pixi run python -m mcdgs.diagnostics.trex.diffraction [--simulate]
 """
 
 from pathlib import Path
@@ -73,11 +34,6 @@ class TRexWithLa2Ni7(TRex):
     """T-Rex with a La2Ni7 crystal, from the source to the banana detector.
 
     The crystal is that of :func:`.la2ni7`, split ``SAMPLE_SPLIT`` times.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "trex_la2ni7"  # the McStas instrument name
@@ -159,23 +115,16 @@ def analyze(
 ) -> list[Path]:
     """Reduce the two parts of a McStas run, print the sub-pulses and save their Q maps.
 
-    It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. The
-    figures are ``trex_diffraction.png``, the (Qx, Qz) plane of :func:`.plot_plane`, and
-    ``trex_diffraction_qy_qz.png``, the (Qy, Qz) map of each sub-pulse of
+    It runs no McStas. The figures are ``trex_diffraction.png``, the (Qx, Qz) plane of
+    :func:`.plot_plane`, and ``trex_diffraction_qy_qz.png``, the (Qy, Qz) map of each sub-pulse of
     :func:`.plot_vertical_planes`.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``trex_diffraction`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_diffraction`` in the results folder.
     to_sample, from_sample:
         The folders of the two parts, as :func:`reduce_runs`.
-
-    Returns
-    -------
-    :
-        The paths of the (Qx, Qz) plane and of the (Qy, Qz) maps.
     """
     pulses, events = reduce_runs(to_sample, from_sample)
     return save_crystal_figures(
@@ -195,13 +144,6 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     ----------
     out:
         Folder of the figures, as :func:`analyze`.
-    seed:
-        As :func:`simulate`.
-
-    Returns
-    -------
-    :
-        The paths of the figures, as :func:`analyze`.
     """
     to_sample, from_sample = simulate(seed=seed)
     return analyze(out, to_sample, from_sample)

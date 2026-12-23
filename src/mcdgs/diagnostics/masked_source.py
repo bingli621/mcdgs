@@ -1,24 +1,15 @@
 """The plain and the masked source of an instrument, compared at its sample monitor.
 
-Both runs of an instrument are the same but for the mask of its source, switched by the
-instrument parameter ``source_masked``: off, the source is ``ESS_butterfly``; on,
-``Polygon_ESS_butterfly``, which emits only where the choppers let neutrons through and
-multiplies each ray's weight by the acceptance, the share of the sampled (inverse velocity,
-emission time) plane the choppers leave open; or, at ISIS, ``Commodus_I3`` and
-``Polygon_Commodus_I3``, whose acceptance is the share of the intensity of its table it emits,
-the mean factor of its weights. Both should give the sample the same intensity, the masked
-source from many more rays that reach it.
+Both runs are the same but for the mask of the source, switched by the instrument parameter
+``source_masked``. Masked, ``Polygon_ESS_butterfly`` emits only where the choppers let neutrons
+through and multiplies each weight by the acceptance, the share of the sampled (inverse velocity,
+emission time) plane they leave open; at ISIS, ``Polygon_Commodus_I3`` does, whose acceptance is the
+share of the intensity of its table it emits. Both should give the sample the same intensity, the
+masked source from many more rays that reach it.
 
-:func:`run_source` runs one source and reads its sample monitor, ``MONITOR``, as a
-:class:`SourceRun`. :func:`summary_table` lists, for each source, the total at the sample monitor
-and its relative error, the time of the run and the figure of merit, one over the relative error
-squared times the time: how much a second of each run is worth. :func:`find_peaks` finds the
-sub-pulses in the time profile, :func:`plot_sources` draws the wavelength spectrum and the time
-profile of both, on a linear and on a log intensity axis, ``LOG_DECADES`` deep, and
-:func:`plot_peaks` the profile around each sub-pulse, ``PEAK_HALF_WIDTH`` on each side, both with
-:func:`.plot_profile`. The masked source diagnostic of each instrument gives its own instrument,
-with a sample monitor of bins ``LAMBDA_RESOLUTION`` and ``TIME_RESOLUTION``, finer than its own,
-to show the shape of each sub-pulse.
+:func:`summary_table` compares them by their figure of merit, one over the relative error squared
+times the time: how much a second of each run is worth. The masked source diagnostic of each
+instrument gives its own instrument.
 """
 
 import json
@@ -58,8 +49,6 @@ class SourceRun:
     ----------
     component:
         The McStas component of the source.
-    folder:
-        The run folder.
     seconds:
         The wall time of the run, compiling included, in s.
     sample_map:
@@ -113,8 +102,6 @@ def read_acceptance(folder: Path, source: Component) -> float | None:
 
     Parameters
     ----------
-    folder:
-        The run folder.
     source:
         The source of the run.
 
@@ -144,15 +131,6 @@ def run_source(instrument: Instrument, folder_name: str, ncount: float, seed: in
         masks, ``ESS_butterfly`` or ``Commodus_I3``, and is named so, without an acceptance.
     folder_name:
         The run folder name.
-    ncount:
-        Number of McStas rays.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The run.
 
     Raises
     ------
@@ -257,8 +235,6 @@ def _set_scale(ax: Axes, log_y: bool, highest: float) -> None:
 
     Parameters
     ----------
-    ax:
-        The axis.
     log_y:
         True for the log scale, where the empty bins are left out.
     highest:
@@ -281,16 +257,9 @@ def plot_sources(runs: tuple[SourceRun, SourceRun], title: str, log_y: bool = Fa
     ----------
     runs:
         The runs of both sources, plain then masked, on the same bins.
-    title:
-        The title of the figure.
     log_y:
         True puts the intensity on a log axis, ``LOG_DECADES`` deep, where the empty bins are
         left out. False, a linear one from 0.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, (spectrum_ax, profile_ax) = plt.subplots(1, 2, figsize=(14, 5.5), layout="constrained")
     fig.suptitle(title)
@@ -322,8 +291,6 @@ def plot_peaks(
     ----------
     runs:
         The runs of both sources, plain then masked, on the same bins.
-    title:
-        The title of the figure.
     peaks:
         The times of the sub-pulses, from :func:`find_peaks`, in ms.
     half_width:

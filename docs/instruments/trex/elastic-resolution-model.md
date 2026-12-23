@@ -8,8 +8,7 @@ computes the same width without McStas, from the geometry of T-Rex alone. At $\l
 it goes step by step: first with the formula of Lechner (2000) as written, then with a model that
 keeps his formula but changes two of its steps for T-Rex. Finally, it compares both with McStas
 at all three wavelengths. The calculations are in
-[`mcdgs.diagnostics.trex.elastic_resolution_model`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/elastic_resolution_model.py),
-whose docstrings follow the same steps.
+[`mcdgs.diagnostics.trex.elastic_resolution_model`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/elastic_resolution_model.py).
 
 In short: the formula as written gives lines 3 % to 27 % narrower than McStas, and puts the two
 mixed modes in the wrong order. The model, with no free parameter, gives the simulated width

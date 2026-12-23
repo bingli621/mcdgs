@@ -90,13 +90,6 @@ def plot_wavelengths(
     ----------
     reduced:
         As :func:`reduce_wavelengths` returns it.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     with plt.rc_context({"font.size": FONT_SIZE}):
         fig, axes = plt.subplots(1, 3, figsize=(21, 6.5), sharex=True, layout="constrained")
@@ -166,11 +159,6 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
         folder of :meth:`.Workspace.find`.
     modes:
         The modes to reduce, whose runs each of ``DIAGNOSTICS`` made.
-
-    Returns
-    -------
-    :
-        The paths of the files.
     """
     folder = cli.output_folder(out, NAME, TRex.name)
     reduced = reduce_wavelengths(modes)

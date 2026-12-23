@@ -1,21 +1,8 @@
 """The integrated intensity of each Bragg line of a powder, as reduced and as expected.
 
-The powder-diffraction diagnostic of each instrument reduces the neutrons of each sub-pulse to
-its intensity in |Q| with :func:`.powder_patterns`, per incident neutron and per steradian. This
-module integrates each Bragg line of those patterns and sets it beside the intensity that the
-structure of the powder and the beam on it give, for every sub-pulse:
-
-- :func:`cif_reflections` lists the reflections of a CIF file, with their multiplicity j and
-  |F|², and the cross-sections per unit cell, with ``cif2hkl`` of McStas, as ``PowderN`` does.
-- :func:`sample_beam` reads the beam file of a run to the sample and keeps the neutrons that
-  cross a cylinder sample, each with its sub-pulse and its path through the sample.
-- :func:`expected_line_intensities` gives the intensity each reflection puts in its line, per
-  incident neutron and per steradian, integrated over |Q|, from those neutrons.
-- :func:`integrated_intensities` integrates the lines of the patterns, over the same windows.
-- :func:`bragg_lines` does all of it for a ``PowderN`` cylinder and the beam file of a run to
-  the sample (:func:`bragg_lines_of_run` for the run itself), and :func:`ratio_summary` writes how the two agree.
-- :func:`plot_integrated_intensities` draws the reduced intensity of each line against the
-  expected one, and their ratio along |Q|, for every sub-pulse.
+:func:`bragg_lines` integrates the lines of the patterns of :func:`.powder_patterns`, and sets them
+beside the intensity that the structure of the powder, from its CIF file with ``cif2hkl`` of McStas,
+as ``PowderN`` does, and the beam on it, from the beam file, give, for every sub-pulse.
 
 A line of a reflection of multiplicity j holds, per unit volume of the powder and of path, the
 fraction ``μ_hkl = λ³ j |F|² / (4 V0² sin θ)`` of the neutrons, those of ``PowderN``, spread
@@ -102,11 +89,6 @@ def read_reflections(path: Path) -> Reflections:
     path:
         The file, with the columns h, k, l, j, d and |F|² in barn, and ``Vc``, ``sigma_abs`` and
         ``sigma_inc`` in its header.
-
-    Returns
-    -------
-    :
-        The reflections.
     """
     header: dict[str, float] = {}
     for line in path.read_text().splitlines():
@@ -136,8 +118,6 @@ def cif_reflections(cif: Path, wavelength: float) -> Reflections:
 
     Parameters
     ----------
-    cif:
-        The CIF file.
     wavelength:
         The shortest wavelength of the neutrons, in Å: the list holds every reflection they
         reach, those with ``d > wavelength / 2``.
@@ -376,8 +356,6 @@ def expected_line_intensities(
         The vertical range of the scattering of the powder, in deg, its ``d_phi``.
     pack:
         The packing factor of the powder.
-    seed:
-        The seed of the random numbers.
 
     Returns
     -------
@@ -470,8 +448,6 @@ def integrated_intensities(
     ----------
     patterns:
         The patterns of :func:`.powder_patterns`.
-    reflections:
-        The reflections of the powder.
     expected:
         The intensities of :func:`expected_line_intensities`, of the same sub-pulses.
     half_width:
@@ -637,11 +613,8 @@ def plot_integrated_intensities(
 ) -> Figure:
     """Draw the integrated intensity of each line against the expected one, for every sub-pulse.
 
-    On the left, the reduced intensity against the expected one, on linear scales from 0, with the line
-    where they are equal; on the right, their ratio along |Q|, at the strongest reflection of each
-    line, labeled with its Miller indices. Each sub-pulse has its own color, of turbo, from the
-    shortest wavelength, as :func:`.plot_powder_patterns`. The bins of the patterns and the half
-    width of the windows are written under the title, as :func:`.bins_title`.
+    On the left, one against the other, with the line where they are equal; on the right, their ratio along
+    |Q|, labeled with the Miller indices of the strongest reflection of each line.
 
     Parameters
     ----------
@@ -649,20 +622,12 @@ def plot_integrated_intensities(
         The lines of :func:`integrated_intensities`.
     patterns:
         The patterns they are integrated from, for their bins.
-    title:
-        The title of the figure.
     monitor:
         The monitor the intensities are normalized by, as :func:`.plot_powder_patterns`.
     half_width:
         The half width of the windows, in 1/Å, for the title.
     window:
-        The smallest and the largest ``E / Ei`` of the arrival windows, as
-        :func:`.arrival_window`, which the patterns sum over.
-
-    Returns
-    -------
-    :
-        The figure.
+        The smallest and the largest ``E / Ei`` of the arrival windows, which the patterns sum over.
     """
     expected = lines.coords["expected"].values
     q = lines.coords["Q"].values

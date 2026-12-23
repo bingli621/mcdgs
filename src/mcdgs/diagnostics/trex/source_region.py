@@ -248,8 +248,6 @@ def read_region(folder: Path, name: str = "source") -> dict:
 
     Parameters
     ----------
-    folder:
-        The run folder.
     name:
         The name of the source component.
 

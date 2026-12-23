@@ -1,23 +1,12 @@
 """The banana detector of T-Rex lit by vanadium in the white beam.
 
-:class:`TRexWithVanadium` is :class:`.TRex` with the vanadium cylinder of :func:`.vanadium` on
-``sample_pos``, and every chopper parked with a slit on the beam, so the sample is in the white
-beam: ``lambda0`` is ``None``, so the source simulates its whole band, ``L_MIN`` to ``L_MAX``,
-at every time of the pulse. Vanadium scatters it elastically
-and evenly in every direction, so each pixel of the banana detector counts in proportion to the
-solid angle it spans, less what the sample absorbs on the way out.
+:class:`TRexWithVanadium` has every chopper parked with a slit on the beam and ``lambda0`` ``None``,
+so the vanadium is in the whole band, ``L_MIN`` to ``L_MAX``, at every time of the pulse. It scatters
+elastically and evenly in every direction, so each pixel counts in proportion to the solid angle it
+spans, less what the sample absorbs on the way out: the solid angle times one factor for the whole
+detector, :func:`intensity_per_solid_angle`, follows the intensity.
 
-:func:`detector_image` sums the neutrons of each pixel, on the grid of the detector: the angle
-2θ of the pixel in the horizontal plane, from the beam, and its height from the beam axis.
-:func:`plot_detector_image` draws it.
-
-:func:`pixel_intensity` gives the intensity of each pixel against its number, with the solid
-angle of the pixel from :func:`.pixel_solid_angle`, and :func:`plot_pixel_intensity` draws
-both: the solid angle times one factor for the whole detector, the intensity per steradian of
-:func:`intensity_per_solid_angle`, follows the intensity.
-
-:func:`main` runs McStas, from the source to the detector, then draws both figures. Run the
-module for them::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.trex.solid_angles
 """
@@ -196,15 +185,8 @@ def plot_detector_image(
     ----------
     image:
         The intensity of each pixel, as :func:`detector_image`.
-    title:
-        The title of the figure.
     direct_beam_angle:
         The |2θ| of the direct beam, in deg, that the color scale leaves out.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     two_theta = sc.midpoints(image.coords["two_theta"]).values
     vmax = float(image.values[:, np.abs(two_theta) > direct_beam_angle].max())
@@ -314,15 +296,8 @@ def plot_pixel_intensity(
     ----------
     pixels:
         The intensity of each pixel, as :func:`pixel_intensity`.
-    title:
-        The title of the figure.
     direct_beam_angle:
         The |2θ| of the direct beam, in deg, left out of the factor and of the intensity axis.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     factor = intensity_per_solid_angle(pixels, direct_beam_angle)
     pixel_id = pixels.coords["pixel_id"].values
@@ -371,17 +346,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``trex_solid_angles`` in the results folder of
-        :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas rays.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The paths of the figures, in that order.
+        Folder of the files; by default ``trex_solid_angles`` in the results folder.
     """
     instrument = define_instrument()
     sim = Simulation(instrument)

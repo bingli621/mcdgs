@@ -68,11 +68,6 @@ def detector_panel(index: int) -> Monitor_nD:
     ----------
     index:
         The panel, from 0 to 11, from the largest angle to the smallest.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     angle = panel_angle(index)
     phi = math.radians(angle)

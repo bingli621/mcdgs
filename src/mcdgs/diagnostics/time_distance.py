@@ -37,8 +37,6 @@ def parameters_table(
         The control parameters that set the choppers, as (name, value) rows, already formatted.
     neutrons:
         Number of tof neutrons per pulse.
-    seed:
-        Seed of the random numbers.
     n_pulses:
         Number of pulses.
     visible_rays, blocked_rays:

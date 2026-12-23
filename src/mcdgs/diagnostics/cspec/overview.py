@@ -1,41 +1,12 @@
 """The whole of CSPEC as McStas sees it: its printout, its instrument file and its views.
 
-:func:`main` writes ``print(cspec)``, the McStas instrument file of :class:`.CSPEC` at the
-default control parameters and McStasScript's diagram of how its components are placed, and
-draws it with McStasScript's ``show_instrument``, which runs mcdisplay. Each is a function of
-:mod:`.diagnostics.drawing`, for any instrument:
+:func:`main` writes them at the default control parameters, with the functions of
+:mod:`.diagnostics.drawing`. :func:`write_repository_instr` writes ``CSPEC_main.instr`` for the ESS
+repository of the CSPEC model, https://git.esss.dk/dmsc-instrumentmodels/cspec.
 
-- ``cspec_print.txt``: ``print(cspec)``, the parameters and the position of every component;
-- ``CSPEC.instr``: the McStas instrument file;
-- ``cspec_diagram_legend.png`` and ``cspec_diagram.png``: McStasScript's ``show_diagram()``, its
-  legend and which component each one is placed and rotated relative to;
-- ``overview_top_equal.png``: the instrument seen from above, from the source to the sample, z
-  along the beam and x across it, with the same scale on both axes;
-- ``overview_top.png``: likewise, z along the beam and x across it,
-  with x stretched, so that the tilted guide segments look like parallelograms;
-- ``overview_side.png``: seen from the side, z along the beam and y up, with the drop of the
-  S-bender;
-- ``overview_along_beam.png``: seen from the sample to the source, x across the beam and y up,
-  with the components from after the source to ``sample_pos``.
-
-The first view from above and the view along the beam have the same scale on their two axes.
-Run the module for them::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.cspec.overview
-
-:func:`write_repository_instr` writes the instrument file for the ESS repository of the CSPEC
-model, https://git.esss.dk/dmsc-instrumentmodels/cspec, laid out as ``mcstas-ess-instr-citool``
-checks it: ``CSPEC_main.instr``, with an ``%Example`` test that CI runs with ``mctest``: the
-total of ``sample_monitor``, with the choppers turning at the defaults and the source masked,
-``source_masked`` = 1. ``mctest`` checks it at its own default, 1e6 neutrons, so the repository
-needs no ``ncount`` in a ``citool.toml``. The repository holds McStasScript code, in ``instrpy/``:
-``mcstas-pygen`` translates the file to it. Write the file with::
-
-    from pathlib import Path
-
-    from mcdgs.diagnostics.cspec.overview import write_repository_instr
-
-    write_repository_instr(Path("<folder>"))
 """
 
 from pathlib import Path
@@ -69,14 +40,7 @@ def main(out: Path | None = None) -> list[Path]:
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``cspec_overview`` in the results folder of
-        :meth:`.Workspace.find`.
-
-    Returns
-    -------
-    :
-        The paths of the printout, of the instrument file, of the legend and the diagram, and of
-        the four views.
+        Folder of the files; by default ``cspec_overview`` in the results folder.
     """
     cspec = define_instrument()
     folder = cli.output_folder(out, "cspec_overview", CSPEC.name)
@@ -149,11 +113,6 @@ def write_repository_instr(folder: Path) -> Path:
     instrument of the repository, ``<PROJECT>_main``. The test is the total of
     ``sample_monitor`` with the source masked, from a run of 1e7 neutrons, as
     :func:`.write_tested_instr` writes it.
-
-    Parameters
-    ----------
-    folder:
-        The folder of the file.
 
     Returns
     -------

@@ -1,14 +1,10 @@
 """The neutrons that reach the sample of CSPEC, from ESS_butterfly and from Polygon_ESS_butterfly.
 
-Both runs are :class:`CSPECToSampleMonitor`, CSPEC up to its sample monitor, with the same number
-of rays and the same seed. The first has the source of :func:`.sources.source`,
-``ESS_butterfly``. The second has that of :func:`.sources.masked_source`,
-``Polygon_ESS_butterfly``, masked by the eight choppers. The sample monitor of both has
-wavelength bins of ``LAMBDA_RESOLUTION`` and time bins of ``TIME_RESOLUTION``, finer than those
-of CSPEC, to show the shape of each sub-pulse. :mod:`mcdgs.diagnostics.masked_source` runs and
-compares them.
+Both runs are :class:`CSPECToSampleMonitor`, with the same number of rays and the same seed, one
+with the plain source, one with that masked by the eight choppers.
+:mod:`mcdgs.diagnostics.masked_source` runs and compares them.
 
-:func:`main` runs both and saves the figures and the table. Run the module to do it::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.cspec.masked_source
 """
@@ -42,8 +38,6 @@ class CSPECToSampleMonitor(CSPEC):
 
     Parameters
     ----------
-    params:
-        Control parameters.
     lambda_resolution:
         The wavelength bin of the sample monitor, in Å.
     time_resolution:
@@ -84,11 +78,6 @@ def define_instrument(
         True for the masked source, False for the plain one.
     lambda_resolution, time_resolution:
         As in :class:`CSPECToSampleMonitor`.
-
-    Returns
-    -------
-    :
-        The instrument.
     """
     params = Params(source_masked=source_masked)  # the defaults otherwise
     instrument = CSPECToSampleMonitor(
@@ -121,21 +110,11 @@ def main(
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``cspec_masked_source`` in the results folder of
-        :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas rays of each run.
-    seed:
-        Seed of the random numbers of both runs.
+        Folder of the files; by default ``cspec_masked_source`` in the results folder.
     lambda_resolution:
         The wavelength bin of the sample monitor, in Å.
     time_resolution:
         Its time bin, in s.
-
-    Returns
-    -------
-    :
-        The paths of the figures, linear, log then the peaks, and of the table.
     """
     name = "cspec_masked_source"
     plain_instrument, masked_instrument = (

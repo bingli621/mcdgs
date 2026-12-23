@@ -1,18 +1,8 @@
 """Describe and draw any instrument: its printout, its McStas instrument file and its views.
 
-- :func:`write_printout` writes ``print(instrument)``: its parameters and the position of every
-  component.
-- :func:`built_to_draw` builds the McStasScript instrument that the next ones take, in a temporary
-  folder.
-- :func:`write_instr_file` writes the McStas instrument file to where the other files go.
-- :func:`draw_instrument` draws the instrument with McStasScript's ``show_instrument``, which runs
-  mcdisplay, in any projection, and :func:`component_range` gives the components a view draws.
-- :func:`draw_diagram` draws McStasScript's diagram of how the components are placed; the same
-  with the intensity before each component is :meth:`.McStasScriptDiagnostics.run_analysis`,
-  as it runs McStas.
-
-McStasScript's drawings end in ``plt.show()`` and return None, so they are drawn with
-``plt.show`` held back, and the figures they would show are saved instead.
+McStasScript's drawings end in ``plt.show()`` and return None, so they are drawn with ``plt.show``
+held back, and the figures they would show are saved instead. The instrument is built in a
+temporary folder (:func:`built_to_draw`).
 """
 
 import shutil
@@ -36,15 +26,8 @@ def write_printout(instrument: Instrument, path: Path) -> Path:
 
     Parameters
     ----------
-    instrument:
-        The instrument.
     path:
         The file, such as ``trex_print.txt``.
-
-    Returns
-    -------
-    :
-        ``path``.
     """
     return cli.save_text(f"{instrument}\n", path)
 
@@ -55,11 +38,6 @@ def built_to_draw(instrument: Instrument) -> Iterator[McStas_instr]:
 
     The folder is removed at the end, with all that mcdisplay leaves in it. The build folder of the
     workspace is left alone, as a run may be using it.
-
-    Parameters
-    ----------
-    instrument:
-        The instrument.
 
     Yields
     ------
@@ -100,8 +78,6 @@ def component_range(instrument: Instrument, after: str, before: str) -> tuple[in
 
     Parameters
     ----------
-    instrument:
-        The instrument.
     after:
         The component just before the first one drawn.
     before:
@@ -140,8 +116,6 @@ def draw_instrument(
     ----------
     mcstas_instr:
         The McStasScript instrument.
-    path:
-        The file of the figure.
     dpi:
         Its resolution, in dots per inch.
     equal_aspect:
@@ -151,11 +125,6 @@ def draw_instrument(
         ``projection="zx"``, from above with z along the beam, or ``"xy"``, along the beam;
         ``limits`` in m, ``[min, max]`` across then up; ``index_min`` and ``index_max``
         (:func:`component_range`); and ``width`` and ``height``, in pixels at 100 dpi.
-
-    Returns
-    -------
-    :
-        ``path``.
     """
     with patch.object(plt, "show"):
         mcstas_instr.show_instrument(backend="matplotlib_2d", **view)
@@ -181,11 +150,6 @@ def draw_diagram(mcstas_instr: McStas_instr, legend_path: Path, diagram_path: Pa
         The file of the legend.
     diagram_path:
         The file of the diagram.
-
-    Returns
-    -------
-    :
-        ``legend_path`` and ``diagram_path``.
     """
     plt.close("all")  # the two figures it draws are then the only ones
     with patch.object(plt, "show"):

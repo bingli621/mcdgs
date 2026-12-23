@@ -1,36 +1,16 @@
 """The neutrons that reach the sample of LET, from McStas and from tof.
 
-:class:`LETToSample` is :class:`.LET` up to the sample, without a sample, and without the
-detector after it. Its control parameters are those of :class:`.LET`. It has one time and
-wavelength monitor that LET does not: ``source_monitor``, at the entrance of the shutter, from
-:func:`.monitors.shutter_monitor`. At ``sample_pos`` it reads the two monitors of LET there
-(:func:`.monitors.sample_monitors`): ``sample_monitor``, the time and wavelength map, and
-``sample_psd``, where the neutrons cross the sample position: :func:`.read_xy_map` reads its map
-from the McStas run and :func:`.plot_xy_map` draws it. tof has no x and y, so the map is that of
-McStas alone.
+:class:`LETToSample` is :class:`.LET` up to the sample, with ``source_monitor`` at the entrance of
+the shutter, and the two monitors of LET at ``sample_pos``: the time and wavelength map, and the map
+of x against y, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to
+McStas at ``source_monitor``, and by a transmission on top at ``sample_monitor``, tuned so that both
+have the same total there.
 
-tof has no guides: every neutron its choppers let through reaches the sample. As at the source,
-its counts are scaled at ``source_monitor``, to the total of McStas there, where both see the
-same beam. At ``sample_monitor``, a transmission on top of that scale stands for what the guides
-take out of the beam. It is tuned so that both have the same total there. The transmission is
-then that of the guides in McStas, and the shape in time and wavelength that of each model.
+:func:`subpulse_windows` gives each sub-pulse its arrival window at the banana detector, with its
+incident energy from its flight from the source, leaving it at ``pha_offset``, to the sample.
 
-:func:`.plot_comparison` draws both models twice, with the points of the wavelength spectrum and
-the time profile joined by lines: first all on linear scales, then all on log scales, the maps
-``LOG_DECADES`` deep, so that the weak bins show too. :func:`.find_patches` finds the patches of
-each model, the sub-pulses and any weak ones between them, and :func:`.plot_patches` draws the
-center of mass of each in time and wavelength, with its width as error bars.
-
-:func:`subpulse_windows` gives each sub-pulse of the tof run its arrival window at the banana
-detector: its incident energy follows from its flight from the source, leaving it at
-``pha_offset``, to ``sample_monitor``, at the sample, which also gives when it reaches the
-sample. :func:`.arrival_window` gives when its neutrons reach the detector, and
-:func:`.windows_table` lists them.
-
-:func:`main` runs both models, reads the intensity of each on the bins of the monitors, scales
-tof at the source monitor, tunes the transmission at the sample monitor and saves the figures.
-Run the module to do it at the defaults, over the widest band, and over the band of
-LET_vanad.instr, ``de`` = ``FILE_DE``, with one incident energy::
+It runs over the widest band, and over that of LET_vanad.instr, ``de`` = ``FILE_DE``, with one
+incident energy::
 
     pixi run python -m mcdgs.diagnostics.let.neutrons_on_sample
 """
@@ -67,11 +47,6 @@ class LETToSample(LET):
 
     The detector and the arm of LET_vanad.instr at the sample are left out. The time and
     wavelength monitor :func:`.monitors.shutter_monitor` is added right after the source.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "let_to_sample"  # the McStas instrument name
@@ -116,19 +91,11 @@ def subpulse_windows(
 ) -> sc.DataArray:
     """Give each sub-pulse of a tof run its arrival window at the banana detector.
 
-    :func:`.find_patches` finds the sub-pulses at the sample monitor, the patches with at least
-    ``min_fraction`` of the intensity of the strongest. :func:`.incident_flight` gives their
-    incident energy from the flight from the source, every sub-pulse leaving it at
-    ``pha_offset``, and :func:`.arrival_window` when their neutrons reach the detector,
-    ``BANANA_RADIUS`` from the sample. The sample monitor is at the sample: the time of a
-    sub-pulse there is when it reaches the sample.
+    The sub-pulses are found at the sample monitor. Their incident energy comes from the flight from the
+    source, leaving it at ``pha_offset``, and their time there is that at the sample.
 
     Parameters
     ----------
-    instrument:
-        The instrument of the run.
-    tof_run:
-        The tof run.
     energy_transfer_ratio:
         The smallest and the largest ``E / Ei`` of the windows, as :func:`.arrival_window`.
     min_fraction:
@@ -137,11 +104,9 @@ def subpulse_windows(
     Returns
     -------
     :
-        The sub-pulses along ``subpulse``, with the coordinates of :func:`.incident_flight`,
-        ``Ltotal``, ``tof``, ``incident_wavelength`` and ``incident_energy``;
-        ``time_at_sample``; and ``earliest_arrival``, ``elastic_arrival``, of a neutron that
-        keeps its speed, and ``latest_arrival`` at the detector, in ms. The data are tof
-        neutrons at the sample monitor, not n/s.
+        The sub-pulses along ``subpulse``, in tof neutrons, not n/s, with the coordinates of
+        :func:`.incident_flight`; ``time_at_sample``; and ``earliest_arrival``, ``elastic_arrival``
+        and ``latest_arrival`` at the detector, in ms.
     """
     positions = instrument.positions()
     bins = {MONITOR: monitor_bins(instrument.sample_monitor.bin_limits)}
@@ -190,15 +155,10 @@ def main(
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``let_neutrons_on_sample`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``let_neutrons_on_sample`` in the results folder.
     ncount:
         Number of McStas neutrons. Many: the guides and the choppers let through a small
         fraction of the beam.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     de:
         The source simulates ``ei / de`` to ``ei * de``. If ``None``, the default of LET: the
         widest band.
@@ -206,12 +166,6 @@ def main(
         Name of the McStas run folder, and start of the file names.
     draw_xy:
         Draw the x and y map.
-
-    Returns
-    -------
-    :
-        The paths of the figures: linear, log, then the patches; of the table of the arrival
-        windows; and of the x and y map, if drawn.
     """
     instrument = define_instrument()
     if de is not None:

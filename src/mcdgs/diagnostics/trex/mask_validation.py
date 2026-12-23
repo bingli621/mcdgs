@@ -1,34 +1,22 @@
 """Test whether the mask of T-Rex's source keeps every neutron the choppers pass, in the guides.
 
-``Polygon_ESS_butterfly`` takes each disk to be reached over a flight path from its ``path``,
-along the guide axis, to ``path`` plus the depth of the moderator plus ``path_spread_fraction``
-of ``path``: 1e-4 for T-Rex (``PATH_SPREAD_FRACTION``). A neutron bouncing along the guides
-flies further than the axis, about θ²/2 per meter at an angle θ to it. One that flies further
-than the mask allows passes the disks but is never emitted by the masked source, so the mask can
-only lose intensity, never add it.
+``Polygon_ESS_butterfly`` takes each disk to be reached over a flight path from its ``path``, along
+the guide axis, to ``path`` plus the depth of the moderator plus ``path_spread_fraction`` of
+``path``: 1e-4 for T-Rex (``PATH_SPREAD_FRACTION``). A neutron bouncing along the guides flies
+further than the axis, about θ²/2 per meter at an angle θ to it. One that flies further than the mask
+allows passes the disks but is never emitted by the masked source, so the mask can only lose
+intensity, never add it.
 
-The test, at ``LAMBDA0`` = 2 Å, runs T-Rex to its sample monitor twice, with the same seed:
+The test, at ``LAMBDA0`` = 2 Å, runs T-Rex to its sample monitor twice, with the same seed: with the
+default mask, and with one ``WIDE_SPREAD`` wide, which contains it. In the wide one, each neutron
+carries its emission time, inverse speed and emission depth, and a list monitor right after mc2
+records those that pass. The neutrons there outside the default mask (:func:`inside`) are what it
+loses. Their flight path beyond the axis (:func:`excess_path`) must stay well below ``WIDE_SPREAD``,
+or the wide mask is not wide enough.
 
-- with the default mask, ``PATH_SPREAD_FRACTION``, for the intensity at the sample;
-- with a mask ``WIDE_SPREAD`` wide, which contains it and is as unbiased inside it. Each neutron
-  carries its emission time, inverse speed and emission depth, user variables the source sets in
-  its ``extend``, and a list monitor right after mc2 records every neutron that passes it.
+Run it::
 
-Then:
-
-- :func:`inside` tells which of the neutrons at mc2 the default mask holds, from its region, as
-  :func:`.source_region.transmit_train` computes it. Those outside it are what the default mask
-  loses: :func:`loss_table` gives their share of the weight, per sub-pulse and in all, and
-  :func:`plot_neutrons` draws them over the region.
-- :func:`excess_path` gives each neutron's flight path to mc2 beyond the path the mask takes,
-  as a fraction of ``path``: :func:`plot_excess_path` draws it against the wavelength, with
-  ``PATH_SPREAD_FRACTION`` and ``WIDE_SPREAD``. It must stay well below ``WIDE_SPREAD``, or the
-  wide mask is not wide enough.
-- :func:`totals_table` compares the intensity of both masks at the sample.
-
-:func:`main` runs both and saves the figures and the tables. Run the module to do it::
-
-    pixi run python -m mcdgs.diagnostics.trex.mask_validation --out <folder>
+    pixi run python -m mcdgs.diagnostics.trex.mask_validation
 """
 
 from collections.abc import Sequence
@@ -188,11 +176,6 @@ def read_neutrons(folder: Path) -> Neutrons:
     ----------
     folder:
         The run folder, with ``mccode.h5``.
-
-    Returns
-    -------
-    :
-        The neutrons.
 
     Raises
     ------
@@ -404,13 +387,6 @@ def plot_neutrons(
         The rectangle the source draws from.
     mc2_path:
         The ``path`` of mc2, in m.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, (whole, zoom) = plt.subplots(
         1, 2, figsize=(15, 6), layout="constrained", width_ratios=(1.3, 1)
@@ -465,8 +441,6 @@ def plot_excess_path(neutrons: Neutrons, held: NDArray, mc2_path: float, title: 
         Which of them the default mask holds.
     mc2_path:
         The ``path`` of mc2, in m.
-    title:
-        The title of the figure.
 
     Returns
     -------
@@ -508,17 +482,7 @@ def main(out: Path | None = None, ncount: float = NCOUNT, seed: int = 1) -> list
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_mask_validation`` in the results folder of
-        :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas rays of each run.
-    seed:
-        Seed of the random numbers of both runs.
-
-    Returns
-    -------
-    :
-        The paths of the figures and the tables.
+        Folder of the files; by default ``trex_mask_validation`` in the results folder.
     """
     name = "mask_validation"
     default_instrument = define_instrument(PATH_SPREAD_FRACTION)

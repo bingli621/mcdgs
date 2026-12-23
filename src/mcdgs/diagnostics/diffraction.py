@@ -1,21 +1,9 @@
 """Diffraction from a crystal, reduced and drawn, for any instrument.
 
-The diffraction diagnostic of each instrument runs McStas, finds its sub-pulses, reads its
-detector and converts every neutron in the arrival window of its sub-pulse to its momentum
-transfer (Qx, Qy, Qz) with :func:`.normalized_events`, whatever its energy transfer: the
-inelastic scattering is weak next to the Bragg peaks, so the plane is a diffraction pattern.
-This module does the rest:
-
-- :func:`print_subpulse_table` prints the incident energy, ki and time at the sample of each
-  sub-pulse, and the fraction of its neutrons that reach the detector.
-- :func:`plot_plane` draws the intensity in (Qx, Qz) of every sub-pulse, summed over a slice of
-  Qy near the horizontal plane, ``|Qy| < QY_HALF_WIDTH``, with :func:`draw_plane`, on a log
-  color scale, and the bins of :func:`plot_bins` under the title. Each sub-pulse has its own
-  incident wavevector ki, so its elastic neutrons lie near its own circle, of radius ki through
-  the origin, where the detector covers it.
-- :func:`plot_vertical_planes` draws the intensity in (Qy, Qz) of each sub-pulse on its own
-  panel, summed over ``|Qx| < QX_HALF_WIDTH``, on one log color scale for all.
-- :func:`save_crystal_figures` does all three for the La2Ni7 crystal.
+Every neutron in the arrival window of its sub-pulse counts, whatever its energy transfer: the
+inelastic scattering is weak next to the Bragg peaks, so the plane is a diffraction pattern. Each
+sub-pulse has its own incident wavevector ki, so its elastic neutrons lie near its own circle, of
+radius ki through the origin, where the detector covers it.
 
 The frame is that of ``sample_pos``, the beam frame of a run from the sample: the origin is the
 sample, z along the beam, y up and x to the left of the beam.
@@ -102,19 +90,12 @@ def plot_plane(
     ----------
     events:
         The neutrons of :func:`.events_to_q_and_energy`.
-    title:
-        The title of the figure.
     step:
         The bin width in Qx and Qz, in 1/Å.
     qy_half_width:
         Half the width of the slice in Qy, in 1/Å.
     log_decades:
         How many decades the color scale spans below its top, as :func:`draw_plane`.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     qy = events.coords["Qy"].to(unit="1/Å").values
     (dim,) = events.dims
@@ -158,41 +139,25 @@ def plot_vertical_planes(
     vmax_fraction: float = VMAX_FRACTION,
     columns: int = PANEL_COLUMNS,
 ) -> Figure:
-    """Draw the intensity in (Qy, Qz) of each sub-pulse on its own panel.
+    """Draw the intensity in (Qy, Qz) of each sub-pulse on its own panel, Qz across and Qy up.
 
-    Only the neutrons with ``|Qx| < qx_half_width`` count, summed over Qx. All the panels share
-    the axes and one log color scale, in turbo, with the empty bins in white. Its bottom is
-    ``log_decades`` below the highest bin of any sub-pulse beyond the direct beam, as
-    :func:`draw_plane`; its top is ``vmax_fraction`` of that bin, so that the Bragg peaks, not
-    only the one bin, reach the red end, and the bins above it take the color of the top. The
-    bins are written under the title, as :func:`.bins_title`. Qz runs across, along the
-    beam, and Qy up.
+    Only the neutrons with ``|Qx| < qx_half_width`` count. The panels share the axes and one log color
+    scale, in turbo, with the empty bins in white: from ``log_decades`` below the highest bin beyond the
+    direct beam up to ``vmax_fraction`` of it, so that the Bragg peaks, not only the one bin, reach the
+    red end.
 
     Parameters
     ----------
     events:
-        The neutrons of :func:`.normalized_events`, with the index ``subpulse`` of the
-        sub-pulse of each.
+        The neutrons of :func:`.normalized_events`.
     pulses:
-        The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``, to label the
-        panels.
-    title:
-        The title of the figure.
+        The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
     step:
         The bin width in Qy and Qz, in 1/Å.
     qx_half_width:
         Half the width of the slice in Qx, in 1/Å.
-    log_decades:
-        How many decades below the highest bin the color scale starts.
-    vmax_fraction:
-        The top of the color scale, as a part of the highest bin.
     columns:
         How many panels to a row.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     qx = events.coords["Qx"].to(unit="1/Å").values
     (dim,) = events.dims
@@ -333,34 +298,21 @@ def draw_plane(
     vmax: float | None = None,
     log_decades: float = LOG_DECADES,
 ) -> Figure:
-    """Draw a histogram in (Qx, Qz) on a log color scale.
+    """Draw a histogram in (Qx, Qz) on a log color scale, turbo, with the empty bins in white.
 
-    The scale is turbo, ``log_decades`` deep below the highest bin beyond the direct beam,
-    ``|Q| > direct_beam_radius``, with the empty bins in white: the direct beam that passes the
-    beamstop, a few bins far above all others, would leave the rest at the bottom of the scale,
-    so it takes the color of the top instead. The axes have the same scale, so that circles look
-    round.
+    The direct beam that passes the beamstop, a few bins far above all others, would leave the rest at the
+    bottom of the scale, so it takes the color of the top instead.
 
     Parameters
     ----------
     plane:
         The histogram, with the bin edges ``Qx`` and ``Qz``, in 1/Å, evenly spaced.
-    title:
-        The title of the figure.
-    xlabel, ylabel:
-        The labels of the axes.
     direct_beam_radius:
         The |Q| of the direct beam, in 1/Å, that the color scale leaves out.
     vmax:
         The top of the color scale. If ``None``, the highest bin beyond the direct beam.
     log_decades:
-        How many decades the color scale spans below its top. Fewer put the weak bins lower
-        on the scale, darker.
-
-    Returns
-    -------
-    :
-        The figure.
+        How many decades the color scale spans below its top.
     """
     step = float(np.diff(plane.coords["Qx"].values)[0])
     if vmax is None:
@@ -402,8 +354,6 @@ def save_crystal_figures(
     ----------
     pulses, events:
         The sub-pulses, and their neutrons from :func:`.normalized_events`.
-    folder:
-        The folder of the figures.
     name:
         The start of the file names.
     label:

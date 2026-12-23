@@ -79,8 +79,6 @@ def window_intensity(
     ----------
     rays:
         The rays at the point, with the ``RAY_VARIABLES``, in the frame of the point.
-    window:
-        The window.
     bins:
         The edges of the wavelength bins, in Å.
 
@@ -112,8 +110,6 @@ def brilliance(
     ----------
     rays:
         The rays at the point, with the ``RAY_VARIABLES``, in the frame of the point.
-    window:
-        The window.
     bins:
         The edges of the wavelength bins, in Å.
 

@@ -75,8 +75,6 @@ def _copy_local_components(instrument: Instrument, input_path: Path) -> None:
 
     Parameters
     ----------
-    instrument:
-        The instrument.
     input_path:
         Its build folder.
     """
@@ -151,8 +149,6 @@ def _parameter_value(
         The McStasScript instrument, to declare the arrays in.
     mcstas_comp:
         The McStasScript component.
-    component:
-        The component.
     name:
         The McStas parameter.
     value:
@@ -202,8 +198,6 @@ def _formatted_parameters(
         The McStasScript instrument, to declare the arrays in.
     mcstas_comp:
         The McStasScript component.
-    component:
-        The component.
     params:
         Its McStas parameters.
 
@@ -237,11 +231,6 @@ def model_name(instrument: Instrument) -> str:
     for every variant of T-Rex, so they all work in ``"TRex"`` and can share a beam. An
     instrument that derives from :class:`.Instrument` directly is its own model.
 
-    Parameters
-    ----------
-    instrument:
-        The instrument.
-
     Returns
     -------
     :
@@ -256,8 +245,6 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
 
     Parameters
     ----------
-    instrument:
-        The instrument to build.
     input_path:
         Folder for the McStas files, created if missing. If ``None``, the build folder of the
         instrument in the workspace of its model, :func:`model_name`, in :meth:`.Workspace.find`.

@@ -1,46 +1,19 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of CSPEC: the resolution across the train.
 
-:class:`CSPECPowderMagnon` is :class:`.CSPEC` with the powder of :func:`.powder_magnon` on
-``sample_pos``, and the detector panels, as
-:mod:`.diagnostics.cspec.elastic_resolution_incoherent_short` has its vanadium: the same
-cylinder, the same choppers, so the same 14 sub-pulses, each with its own incident energy. It
-follows :mod:`.diagnostics.trex.powder_magnon_middle`, with a magnon in reach of the sub-pulses of
-CSPEC, which have about a third of the Ei of those of T-Rex: the same cell of
-:data:`.MAGNON_A`, so the same zone centers in |Q|, with a gap of ``MAGNON_GAP`` and a top of
-``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``, far narrower than the resolution of CSPEC. As on
-T-Rex, the powder also scatters elastically: its table holds the Bragg rings of the cell at
-E = 0, and it scatters incoherently with ``SIGMA_INC``. It scatters once, within ``d_phi`` of the
-horizontal plane: the height of the window of
-:func:`.sample_runs.detector_window`, which covers the panels.
+:class:`CSPECPowderMagnon` has the cylinder and the choppers of
+:mod:`.diagnostics.cspec.elastic_resolution_incoherent_short`, so the same 14 sub-pulses. The magnon
+is in their reach: they have about a third of the Ei of those of T-Rex. It has the cell of
+:data:`.MAGNON_A`, a gap of ``MAGNON_GAP``, a top of ``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``,
+far narrower than the resolution. The powder also scatters elastically, on the Bragg rings of the
+cell and incoherently with ``SIGMA_INC``.
 
-:func:`simulate` writes the S(|Q|, E) file of the powder into the inputs folder of the workspace,
-:func:`sqw_path`, then runs in two parts, with :class:`.Simulation`, as the vanadium does: from
-the source to ``sample_pos``, then from the beam there through the powder to the detector, into
-the folders of :func:`run_names`.
+The runs are split at ``sample_pos`` and reduced as those of vanadium;
+:mod:`.diagnostics.powder_magnon` draws the maps. Their color scale is set by the bins of the
+magnon, so the elastic line saturates.
 
-The reduction is that of the vanadium (:meth:`.ElasticResolutionPage.reduce_runs`):
-the sub-pulses at ``mc_monitor``, every pixel of the panels, the neutrons of each sub-pulse
-normalized by the solid angle of their pixel and by its flux, and :func:`.q_e_maps`, S(Q, E)
-normalized by the coverage of each bin. :func:`.plot_magnon_maps` draws the 14 maps in one figure,
-over their whole arrival windows, energy gain and energy loss, on a color scale up to the
-``MAP_PERCENTILE`` percentile of the bins of the magnon, so that the elastic line saturates,
-with the edges of the band of the model,
-:func:`.magnon_band`, over them. :func:`.combined_q_e_map` pools the neutrons of all the
-sub-pulses, then normalizes them once by the flux times the coverage of each, and
-:func:`.plot_combined_magnon_map` draws that one map. :func:`.plot_time_distance` draws the
-time-distance diagram of tof from ``TIME_DISTANCE_MONITOR``, ``mc_monitor``, to the detector, where
-the powder spreads the arrival times of each sub-pulse over the energy gain and the energy loss.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-:func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
-draws. Run it to do both::
-
-    pixi run python -c "from mcdgs.diagnostics.cspec.powder_magnon import main; main()"
-
-Running the module only reduces the runs again, without McStas, with :func:`analyze`::
-
-    pixi run python -m mcdgs.diagnostics.cspec.powder_magnon
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
+    pixi run python -m mcdgs.diagnostics.cspec.powder_magnon [--simulate]
 """
 
 from pathlib import Path
@@ -119,8 +92,6 @@ class CSPECPowderMagnon(CSPEC):
 
     Parameters
     ----------
-    params:
-        Control parameters.
     sqw_file:
         As :func:`sample`.
     """
@@ -232,25 +203,17 @@ def analyze(
 ) -> list[Path]:
     """Reduce the runs and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
 
-    It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. The
-    figures are ``cspec_powder_magnon_sqe.png``, from :func:`.plot_magnon_maps`,
-    ``cspec_powder_magnon_combined_sqe.png``, the sub-pulses together, from
-    :func:`.plot_combined_magnon_map`, and
-    ``cspec_powder_magnon_time_distance.png``, from :func:`.plot_time_distance`, which reads the
-    S(|Q|, E) file at :func:`sqw_path`.
+    It runs no McStas. The figures are ``cspec_powder_magnon_sqe.png``, from
+    :func:`.plot_magnon_maps`, ``cspec_powder_magnon_combined_sqe.png``, the sub-pulses together,
+    from :func:`.plot_combined_magnon_map`, and ``cspec_powder_magnon_time_distance.png``, from
+    :func:`.plot_time_distance`, which reads the S(|Q|, E) file at :func:`sqw_path`.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``cspec_powder_magnon`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``cspec_powder_magnon`` in the results folder.
     to_sample, from_sample:
         The folders of the two parts, as :func:`reduce_runs`.
-
-    Returns
-    -------
-    :
-        The paths of the figures.
     """
     pulses, maps, combined = reduce_runs(to_sample, from_sample)
     fig = plot_magnon_maps(
@@ -294,13 +257,6 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     ----------
     out:
         Folder of the figures, as :func:`analyze`.
-    seed:
-        As :func:`simulate`.
-
-    Returns
-    -------
-    :
-        The paths of the figures.
     """
     to_sample, from_sample = simulate(seed=seed)
     return analyze(out, to_sample, from_sample)

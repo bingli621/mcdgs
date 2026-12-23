@@ -1,21 +1,11 @@
 """The beam at the entrance of the guide system of CSPEC, from McStas and from tof.
 
-:class:`CSPECSource` is the source and a time and wavelength monitor at the entrance of
-W03-01-011, the first optics of CSPEC, 1.90424 m from the source and 16.3 mm off its axis, with
-the opening of that guide. Nothing stands between the two, so McStas and tof should see the same
-pulse there: only their models of the ESS moderator differ.
+:class:`CSPECSource` is the source and the source monitor of :class:`.CSPEC`, at the entrance of
+W03-01-011, 1.90424 m from the source and 16.3 mm off its axis. Nothing stands between the two, so
+McStas and tof should see the same pulse there: only their models of the ESS moderator differ. tof
+is scaled to the total of McStas, as at the source of T-Rex.
 
-The monitor is the source monitor of :class:`.CSPEC`, from :func:`.monitors.source_monitor`.
-
-Counts and intensity, scale and error bars are as at the source of T-Rex: McStas sets the
-weights of its rays itself, in n/s, while each tof neutron has weight 1, so tof takes its weight
-from McStas, the total of McStas over that of tof (:func:`.rescale_tof_to_mcstas`).
-
-:func:`main` runs both models and reads the intensity of each on the bins of the monitor.
-:func:`.rescale_tof_to_mcstas` gives the scale of tof, :func:`.mcstas_vs_tof` puts both maps side by
-side in n/s, :func:`.print_means` prints their mean time and wavelength, and
-:func:`.plot_comparison` draws them. Run the module to do all of it, at 1e6 and at 1e5 neutrons
-in both models, and with the band of ``lambda0`` = 3 Å::
+It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda0`` = 3 Å::
 
     pixi run python -m mcdgs.diagnostics.cspec.source
 """
@@ -115,21 +105,10 @@ def main(
     out:
         Folder of the figure, ``<folder_name>.png``. If ``None``, ``cspec_source`` in the
         results folder of :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas neutrons.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
     lambda0:
         Central wavelength of the band of the source, in Å. If ``None``, the widest band.
     folder_name:
         Name of the McStas run folder, and file name of the figure, without ``.png``.
-
-    Returns
-    -------
-    :
-        The path of the figure.
     """
     instrument = define_instrument(lambda0)
     # --8<-- [start:run_mcstas]

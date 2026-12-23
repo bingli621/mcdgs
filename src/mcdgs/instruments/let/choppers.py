@@ -245,11 +245,6 @@ def disks(res: str) -> dict[str, LETDisk]:
     res:
         Resolution, a key of :data:`RESOLUTIONS`: it sets the slits of the resolution choppers.
 
-    Returns
-    -------
-    :
-        The disks.
-
     Raises
     ------
     ValueError

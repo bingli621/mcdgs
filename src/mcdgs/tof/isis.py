@@ -98,11 +98,6 @@ def table_path(face: str) -> Path:
 def read_moderator_table(path: Path) -> sc.DataArray:
     """Read a moderator table of ``Commodus_I3``.
 
-    Parameters
-    ----------
-    path:
-        The table.
-
     Returns
     -------
     :

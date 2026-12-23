@@ -27,11 +27,6 @@ def banana_detector() -> Monitor_nD:
     Its pixels are ``BANANA_THETA_BINS`` in angle by ``BANANA_Y_BINS`` in height, numbered from 0
     as Mantid does. It lists every neutron that reaches it, with its pixel, time and wavelength, for
     :func:`mcdgs.mcstas.reader.read_pixels`.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     theta_start, theta_stop = BANANA_THETA_LIMITS
     return Monitor_nD(

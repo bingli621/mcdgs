@@ -1,31 +1,14 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of T-Rex: the resolution across the RRM.
 
-:class:`.TRexPowderMagnon` is :class:`.TRex` with the powder of :func:`.powder_magnon` on
-``sample_pos``, with the beamstop and the banana detector, as
-:mod:`.diagnostics.trex.elastic_resolution_incoherent_short` has its vanadium: the same
-cylinder and the same choppers, but at the default ``lambda0`` of :class:`.Params`, 2 Å, so 15
-sub-pulses, each with its own incident energy; :mod:`.diagnostics.trex.powder_magnon_long` runs
-it at 3 Å. Where vanadium gives one line at E = 0, the powder gives a dispersive magnon, from its
-gap of :data:`.MAGNON_GAP` at small |Q| to the top of its band, :data:`.MAGNON_TOP`. The
-S(|Q|, E) of the powder, from :func:`.write_magnon_sqw`, is a band at each |Q| between sharp edges, with a line
-far narrower than the resolution: how much each sub-pulse blurs those edges is its resolution,
-across E and |Q|. The powder scatters once, within ``d_phi`` of the horizontal plane: the height
-of the window of :func:`.solid_angles.detector_window`, which covers the banana detector.
+The page of :mod:`.diagnostics.trex.powder_magnon` at the default ``lambda0`` of :class:`.Params`,
+2 Å, in ``"FF"``, for high flux: 15 sub-pulses, each with its own incident energy. The magnon runs
+from its gap of :data:`.MAGNON_GAP` at small |Q| to the top of its band, :data:`.MAGNON_TOP`. At each
+|Q|, its S(|Q|, E) is a band between sharp edges, with a line far narrower than the resolution: how
+much each sub-pulse blurs those edges is its resolution, across E and |Q|.
 
-It runs in the mode of ``MODES``, ``"FF"``, the wide slits of the choppers, for high flux. The
-S(|Q|, E) file of the powder, :func:`sqw_path`, is in the inputs folder of the workspace.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-The runs, the reduction and the figures are those of :class:`.PowderMagnonPage`, with the bins
-``ENERGY_STEP`` and ``Q_STEP`` and a color scale up to the ``MAP_PERCENTILE`` percentile.
-
-Run McStas, then reduce and draw::
-
-    pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import page; page.main()"
-
-Running the module only reduces the runs again, without McStas; with ``--simulate``, it runs McStas
-first::
-
-    pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle
+    pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle [--simulate]
 """
 
 from pathlib import Path

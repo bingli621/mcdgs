@@ -1,16 +1,9 @@
 """The elastic resolution of T-Rex in its four modes, against the analytic model, in figures and tables.
 
-What the pages of the elastic resolution share to compare the modes of ``MODES`` at one
-``lambda0``: the functions take the fits of :func:`.fit_elastic_lines` and the sub-pulses of
-:func:`.sample_runs.subpulse_timing`, by mode, and the geometries of :func:`.model_geometry`.
-
-- :func:`plot_resolutions` and :func:`resolution_table`: the FWHM and the flux of the modes.
-- :func:`model_resolutions` and :func:`model_table`: the FWHM of :mod:`.elastic_resolution_model`
-  against that of McStas; :func:`model_terms`, :func:`terms_table` and :func:`plot_model_terms`:
-  its terms at the Ei of ``lambda0``.
-- :func:`literature_resolutions`, :func:`calculations`, :func:`plot_calculations`,
-  :func:`calculations_table` and :func:`lechner_table`: the formula of Lechner (2000), the model
-  and McStas together.
+The functions take the fits of :func:`.fit_elastic_lines` and the sub-pulses of
+:func:`.sample_runs.subpulse_timing`, by mode, at one ``lambda0``, and the geometries of
+:func:`.model_geometry`. They compare McStas with :mod:`.elastic_resolution_model`, and with the
+formula of Lechner (2000).
 """
 
 import matplotlib.pyplot as plt
@@ -397,15 +390,10 @@ def plot_resolutions(
 ) -> Figure:
     """Draw the FWHM of the elastic line and the flux of each sub-pulse against Ei, in every mode.
 
-    Four panels on one Ei axis, each with one linear y axis: the FWHM, the FWHM as a fraction of Ei,
-    the flux at the pre-sample monitor, and the FWHM and the flux of each mode after the first over
-    those of the first, the price of the resolution. Each sub-pulse is a point, not joined, in the
-    color of its mode, ``MODE_COLORS``; in the last panel an open circle is the FWHM and an open
-    square the flux. The FWHM has the error of the fit of :func:`.fit_elastic_lines`; the flux has
-    none: :func:`.find_patches` sums the intensity of the monitor without its errors, which are
-    small from 1e9 rays. The n-th sub-pulse of one mode is the n-th of another, as in
-    :func:`resolution_table`. The first panel also draws the FWHM of ``models``, the analytic
-    model of :mod:`.elastic_resolution_model`, as a line in the color of its mode.
+    Four panels: the FWHM, with the analytic ``models`` as lines, the FWHM / Ei, the flux at the pre-sample
+    monitor, and the FWHM, open circles, and the flux, open squares, of each mode over those of the first:
+    the price of the resolution. The n-th sub-pulse of one mode is the n-th of another. The flux has no
+    errors: :func:`.find_patches` leaves out those of the monitor, which are small from 1e9 rays.
 
     Parameters
     ----------
@@ -413,15 +401,8 @@ def plot_resolutions(
         The fits of :func:`.fit_elastic_lines`, by mode, with the same sub-pulses.
     pulses:
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, by mode, with their flux.
-    title:
-        The title of the figure.
     models:
         The widths of :func:`model_resolutions`, by mode. If ``None``, no lines.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     modes = list(lines)
     first = modes[0]
@@ -528,13 +509,6 @@ def plot_calculations(
         The widths of :func:`calculations` across the Ei, by calculation and mode.
     at_subpulses:
         The widths of :func:`calculations` at the Ei of the sub-pulses, by calculation and mode.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     modes = list(lines)
     with plt.rc_context({"font.size": FONT_SIZE}):
@@ -608,13 +582,6 @@ def plot_model_terms(
         The incident energy, in meV.
     geometries:
         The geometries of :func:`.model_geometry`, by mode, one panel each.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     modes = list(geometries)
     columns = 2

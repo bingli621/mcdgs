@@ -69,13 +69,6 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
         :meth:`.Workspace.find`.
     neutrons:
         Number of tof neutrons per pulse.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The paths of the diagram and of the table of its parameters.
     """
     folder = cli.output_folder(out, "trex_time_distance", TRex.name)
 

@@ -1,21 +1,13 @@
 """The time-distance diagram of LET, from its tof model.
 
-tof takes the monitors of LET as detectors, and its banana detector as one, 3.5 m beyond the
-sample, so the rays reach the detector.
+:func:`main` draws one pulse at the default control parameters, and with ``de`` = ``FILE_DE``, the
+band of LET_vanad.instr, which holds one incident energy, and writes the parameters of the run. The
+banana detector is a tof detector 3.5 m beyond the sample. One pulse is enough: its neutrons arrive
+within about 75 ms, and the next leaves after 100 ms. It needs no McStas.
 
-:func:`main` writes, at the default control parameters:
+Run it::
 
-- ``let_time_distance.png``: the time-distance diagram of one pulse, from
-  :func:`.time_distance_diagram`;
-- ``let_time_distance_params.txt``: the parameters of that run, from
-  :func:`.time_distance.parameters_table`;
-- ``let_time_distance_de_1.1.png``: the same with ``de`` = ``FILE_DE``, the band of
-  LET_vanad.instr, which holds one incident energy, ``ei``.
-
-One pulse: the neutrons that reach the detector do so within about 75 ms, and the next pulse
-leaves 100 ms after the first. It needs only mcdgs and tof. Run the module for them::
-
-    pixi run python -m mcdgs.diagnostics.let.time_distance --out FOLDER
+    pixi run python -m mcdgs.diagnostics.let.time_distance
 """
 
 from pathlib import Path
@@ -80,14 +72,6 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
         :meth:`.Workspace.find`.
     neutrons:
         Number of tof neutrons per pulse.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The paths of the diagram, of the table of its parameters and of the diagram with
-        ``de`` = ``FILE_DE``.
     """
     folder = cli.output_folder(out, "let_time_distance", LET.name)
 

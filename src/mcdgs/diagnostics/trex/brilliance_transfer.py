@@ -2,29 +2,19 @@
 
 The brilliance of a beam is its intensity per area, per solid angle and per wavelength, in
 n/s/cm²/sr/Å. Along the beam it can only fall (Liouville's theorem), so the brilliance in a
-window over that of the moderator, the brilliance transfer, says how much of what the moderator
-could give there the guides deliver: 1 at most.
-
-A :class:`.Window`, from :mod:`.diagnostics.phase_space`, is an area across the beam, centered
-on its axis, and a divergence of ± its half divergence from the axis, both horizontally and
-vertically. :func:`main` reads windows at two points of T-Rex, in the white beam with its
-choppers parked, as :mod:`.guides_diagnostics` runs it, first with the bender out, then with it
-in: before the beam monitor, at the exit of the extraction, and before ``sample_pos``.
+:class:`.Window` over that of the moderator, the brilliance transfer, is 1 at most. :func:`main`
+reads it before the beam monitor and before ``sample_pos``, in the white beam with the choppers
+parked, with the bender out and in.
 
 The brilliance of the moderator comes from :class:`ModeratorView`: the source alone, and a plane
 ``REFERENCE_DISTANCE`` in front of it on its axis. A ray that crosses the plane at x within
-``REFERENCE_HALF_DIVERGENCE`` of the axis comes from the moderator at about the same x, so the
-brilliance there is that of the moderator at x. The thermal face, at x < 0, and the cold face,
-at x > 0, are each flat over ``THERMAL_FACE`` and ``COLD_FACE``; the reference is, at each
-wavelength, the brighter of the two, averaged over that span.
+``REFERENCE_HALF_DIVERGENCE`` of the axis comes from the moderator at about the same x. The thermal
+face, at x < 0, and the cold face, at x > 0, are each flat over ``THERMAL_FACE`` and ``COLD_FACE``;
+the reference is, at each wavelength, the brighter of the two, averaged over that span.
 
-From the same rays, :func:`lambda0_flux` sums the intensity on the sample over the band T-Rex
-passes around a central wavelength ``lambda0``, on each path, to show which ``lambda0`` gives
-the most with the bender out and with it in.
+Run it::
 
-The figures are on the Brilliance transfer page of T-Rex. Run the module for them::
-
-    pixi run python -m mcdgs.diagnostics.trex.brilliance_transfer --out docs/instruments/trex/figures/brilliance-transfer
+    pixi run python -m mcdgs.diagnostics.trex.brilliance_transfer
 """
 
 from collections.abc import Mapping
@@ -332,8 +322,6 @@ def plot_lambda0_flux(
         The central wavelengths, in Å.
     bins:
         The edges of the wavelength bins, in Å.
-    title:
-        The title of the figure.
 
     Returns
     -------
@@ -413,32 +401,16 @@ def main(
 ) -> list[Path]:
     """Run the moderator alone, then T-Rex on each path, and save the brilliance and its transfer.
 
-    T-Rex runs twice, first with the bender out, through guide 4a, then with it in, through the
-    bender and guide 4b. The figures are ``trex_brilliance_transfer.png`` and
-    ``trex_brilliance_transfer_bender_in.png``, and ``trex_brilliance_transfer_lambda0.png``:
-    the intensity on the area of the window, within ±0.5° and in every direction, over the
-    band of each ``lambda0`` of ``LAMBDA0_VALUES``, on both paths. The runs go to the run folders
-    ``trex_moderator_brilliance``, ``trex_brilliance_transfer`` and
-    ``trex_brilliance_transfer_bender_in``, replaced on every run. It also prints the
-    brilliance transfer of each path in the ``BANDS``, and the intensity of each path for the
-    ``lambda0`` of ``LAMBDA0_TABLE``.
+    The figures are ``trex_brilliance_transfer.png``, with the bender out, ``_bender_in``, and
+    ``_lambda0``: the intensity on the area of the window over the band of each of ``LAMBDA0_VALUES``. It
+    also prints the transfer of each path in the ``BANDS``, and its intensity at ``LAMBDA0_TABLE``.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``trex_brilliance_transfer`` in the results folder
-        of :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas neutrons of T-Rex on each path, which keeps every ray at both points.
-    reference_ncount:
-        Number of McStas neutrons of the moderator alone, which keeps every ray on its plane.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The paths of the figures: bender out, bender in, then the sweep of ``lambda0``.
+        Folder of the files; by default ``trex_brilliance_transfer`` in the results folder.
+    ncount, reference_ncount:
+        Number of McStas neutrons of T-Rex on each path, and of the moderator alone.
     """
     moderator = McStasScriptDiagnostics(define_moderator_view(), workfolder=TRex.name)
     moderator.add_point(before="plane")

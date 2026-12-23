@@ -1,16 +1,10 @@
 """The elastic resolution of CSPEC, from vanadium, at the ``lambda0`` of its defaults, 3 Å.
 
-The page of :mod:`.diagnostics.cspec.elastic_resolution`, which has the instrument, the runs, the
-reduction and the figures, at the defaults of :class:`.Params`.
+The page of :mod:`.diagnostics.cspec.elastic_resolution` at the defaults of :class:`.Params`.
 
-Run McStas, then reduce and draw::
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-    pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import page; page.main()"
-
-Running the module only reduces the runs again, without McStas; with ``--simulate``, it runs McStas
-first::
-
-    pixi run python -m mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short
+    pixi run python -m mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short [--simulate]
 """
 
 from mcdgs.diagnostics import cli

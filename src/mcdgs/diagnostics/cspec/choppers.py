@@ -36,11 +36,6 @@ def main(out: Path | None = None) -> list[Path]:
     out:
         Folder to write to. If ``None``, ``cspec_choppers`` in the results folder of
         :meth:`.Workspace.find`.
-
-    Returns
-    -------
-    :
-        The paths of the pictures of the disks, in beam order, then of the diagram.
     """
     folder = cli.output_folder(out, "cspec_choppers", CSPEC.name)
     paths = []

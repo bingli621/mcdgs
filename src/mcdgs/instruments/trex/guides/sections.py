@@ -48,11 +48,6 @@ def guide(z: float, l: float, **values: Any) -> Section:
         Length in m.
     values:
         The other keywords of :class:`.Guide_gravity`.
-
-    Returns
-    -------
-    :
-        A new section.
     """
     return Section(z, l, Guide_gravity(l=l, **values))
 
@@ -66,11 +61,6 @@ def gap(z: float, length: float) -> Section:
         Start along the beam axis, in m.
     length:
         Length in m.
-
-    Returns
-    -------
-    :
-        A new section.
     """
     return Section(z, length, Arm())
 

@@ -230,11 +230,6 @@ class Workspace:
         compiled binary. Each instrument name has its own folder, so two instruments do not
         overwrite each other.
 
-        Parameters
-        ----------
-        instrument_name:
-            The name of the instrument.
-
         Returns
         -------
         :
@@ -244,11 +239,6 @@ class Workspace:
 
     def run_folder(self, run_name: str) -> Path:
         """Return the folder of a run.
-
-        Parameters
-        ----------
-        run_name:
-            The name of the run folder.
 
         Returns
         -------
@@ -366,11 +356,6 @@ class Workspace:
             What the run did. If ``None``, any type.
         instrument:
             The name of the instrument. If ``None``, any instrument.
-
-        Returns
-        -------
-        :
-            The run.
 
         Raises
         ------

@@ -33,8 +33,6 @@ class McStasScriptDiagnostics:
 
     Parameters
     ----------
-    instrument:
-        The instrument to diagnose.
     workspace, workfolder:
         The folders to write into, as for :class:`.Simulation`.
 
@@ -169,11 +167,6 @@ class McStasScriptDiagnostics:
 
         The title is the instrument's :meth:`.Instrument.running_conditions`.
 
-        Returns
-        -------
-        :
-            The figure.
-
         Raises
         ------
         RuntimeError
@@ -277,8 +270,6 @@ class McStasScriptDiagnostics:
         ----------
         folder_name:
             Run folder name. If ``None``, ``<time>_analysis``.
-        ncount:
-            Number of neutrons.
         seed:
             Random seed. If ``None``, McStas picks one.
         mpi:

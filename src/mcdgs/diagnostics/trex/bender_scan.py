@@ -108,8 +108,6 @@ def run_bender_scan(
         The values of ``b_rot``, in deg. If ``None``, 19 from -0.8 to 0.1 deg.
     ncount:
         Number of McStas neutrons, per angle and in the run without the bender.
-    seed:
-        Seed of the random numbers.
     workspace:
         The folders to write into. If ``None``, :meth:`.Workspace.find`.
 
@@ -161,11 +159,6 @@ def plot_bender_scan(
         The scan with the bender in.
     bender_out_run:
         The run with the bender out.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     bins = {"sample_monitor": monitor_bins(instrument.sample_monitor.bin_limits)}
     # --8<-- [start:read]
@@ -214,17 +207,9 @@ def main(out: Path | None = None, ncount: float = 1e7, seed: int = 1) -> Path:
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``trex_bender_scan`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_bender_scan`` in the results folder.
     ncount:
         Number of McStas neutrons, per angle and in the run without the bender.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The path of the figure, ``bender_scan.png``.
     """
     instrument = define_instrument()
     bender_in_scan, bender_out_run = run_bender_scan(instrument, ncount=ncount, seed=seed)

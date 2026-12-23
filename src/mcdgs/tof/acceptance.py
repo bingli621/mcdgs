@@ -173,11 +173,6 @@ def acceptance_diagram(
     n_pulses:
         Number of pulses, one source period apart.
 
-    Returns
-    -------
-    :
-        The figure.
-
     Raises
     ------
     ValueError

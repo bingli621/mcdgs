@@ -26,11 +26,6 @@ def al2o3(**params: Any) -> PowderN:
     **params:
         Further ``PowderN`` parameters, or changes to the defaults (e.g. ``name``, ``at``,
         ``relative``, the shape, ``pack``, ``d_phi``).
-
-    Returns
-    -------
-    :
-        The powder.
     """
     return PowderN(
         **{
@@ -58,11 +53,6 @@ def vanadium(**params: Any) -> Incoherent:
     **params:
         Further ``Incoherent`` parameters, or changes to the defaults (e.g. ``name``, ``at``,
         ``relative``, the shape, ``pack``, the focusing window).
-
-    Returns
-    -------
-    :
-        The sample.
     """
     return Incoherent(
         **{

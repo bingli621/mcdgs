@@ -1,44 +1,13 @@
 """The elastic resolution of CSPEC from vanadium: its instrument, its runs and their reduction.
 
-What the pages of the elastic resolution share, :mod:`.cspec.elastic_resolution_incoherent_short`
-at a ``lambda0`` of 3 Å and :mod:`.cspec.elastic_resolution_incoherent_long` at 8 Å: each is an
-:class:`ElasticResolutionPage`, with its own ``define_instrument`` and bins.
+The pages at 3 Å (:mod:`.cspec.elastic_resolution_incoherent_short`) and at 8 Å
+(:mod:`.cspec.elastic_resolution_incoherent_long`) are each an :class:`ElasticResolutionPage`, with
+their own ``define_instrument`` and bins.
 
-:class:`CSPECElasticResolution` is :class:`.CSPEC` with the vanadium cylinder of :func:`.vanadium`
-on ``sample_pos``, and the detector panels. Its control parameters are those of :class:`.CSPEC`,
-so the choppers turn and the beam on the sample is a train of sub-pulses, each with its own
-incident energy. Vanadium scatters incoherently and elastically, in every direction, so every
-neutron it scatters has an energy transfer of zero: the width of its elastic line is the energy
-resolution of the instrument, and whatever lies away from it comes from the reduction or the
-instrument, not the sample. The cylinder scatters only once, into the window of
-:func:`.sample_runs.detector_window`, which covers the panels.
-
-:meth:`ElasticResolutionPage.simulate` runs it in two parts, with :class:`.Simulation`, as
-:mod:`.diagnostics.trex.elastic_resolution` does: from the source to
-``sample_pos``, which dumps the beam there into a beam file, then from that beam through the
-vanadium to the detector.
-
-The reduction is that of T-Rex, with the sub-pulses of :mod:`.diagnostics.cspec.incident_energy`:
-
-1. :func:`.sample_runs.subpulse_timing` finds the sub-pulses at ``mc_monitor``, the monitor
-   after the monochromatic choppers, of the first part. CSPEC has no beamstop monitor, so their
-   incident energy comes from their flight from the source to ``mc_monitor`` alone, every
-   sub-pulse leaving the source at ``t0_offset``, and the time they reach the sample from the
-   flight on from ``mc_monitor``.
-2. :func:`.sample_runs.read_detector` reads the neutrons of the twelve detector panels of the
-   second part, by pixel, and :func:`.sample_runs.pixel_solid_angle` gives the solid angle of
-   each pixel of the flat panels.
-3. :func:`.normalized_events` keeps the neutrons inside the arrival window of a sub-pulse, gives
-   them their energy transfer, and divides each by the solid angle of its pixel and by the flux
-   of its sub-pulse.
-4. :func:`.energy_spectra` sums them into a histogram of the energy transfer of each sub-pulse,
-   averaged over the solid angle of the pixels: per incident neutron, per steradian and per meV.
-
-:func:`.fit_elastic_lines` fits a Gaussian to the elastic line of each sub-pulse, against the
-final energy Ef, and gives its FWHM. :func:`.plot_spectra` draws the spectra with their errors and
-their Gaussians, against E, and :func:`.plot_q_e_maps` the S(Q, E) map of each sub-pulse.
-:func:`.elastic_resolution.plot_resolution` draws the FWHM and the flux of each sub-pulse against
-Ei, as the first three panels of :func:`.trex.elastic_resolution_modes.plot_resolutions`.
+Vanadium scatters incoherently and elastically, so the width of its elastic line is the energy
+resolution of the instrument. The runs are split at ``sample_pos`` and reduced as
+:mod:`.diagnostics.cspec.sample_runs` says; :mod:`.diagnostics.elastic_resolution` has the spectra,
+the fits and the figures.
 """
 
 from collections.abc import Callable
@@ -83,11 +52,6 @@ class CSPECElasticResolution(CSPEC):
 
     The cylinder is that of :func:`sample`. ``mc_monitor`` has time bins of
     ``MC_MONITOR_TIME_RESOLUTION``, finer than those of CSPEC, to time each sub-pulse.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "cspec_elastic_resolution"  # the McStas instrument name
@@ -216,22 +180,16 @@ class ElasticResolutionPage:
     def analyze(self, out: Path | None = None) -> list[Path]:
         """Reduce the runs, and save their spectra, their fits and their S(Q, E) maps.
 
-        It runs no McStas, so it can run again on the same runs; :meth:`main` runs them first. The
-        files are ``NAME.png``, from :func:`.plot_spectra`,
-        ``NAME_lines.txt``, the table of :func:`.lines_table`,
-        ``NAME_sqe.png``, from :func:`.plot_q_e_maps`, and
-        ``NAME_resolution.png``, from :func:`.elastic_resolution.plot_resolution`.
+        It runs no McStas. The files are ``NAME.png``, from :func:`.plot_spectra`,
+        ``NAME_lines.txt``, the table of :func:`.lines_table`, ``NAME_sqe.png``, from
+        :func:`.plot_q_e_maps`, and ``NAME_resolution.png``, from
+        :func:`.elastic_resolution.plot_resolution`.
 
         Parameters
         ----------
         out:
             Folder of the files. If ``None``, that of the name of the page in the results folder
             of :meth:`.Workspace.find`.
-
-        Returns
-        -------
-        :
-            The paths of the files.
         """
         folder = cli.output_folder(out, self.name, CSPEC.name)
         pulses, spectra, maps = self.reduce_runs()
@@ -268,13 +226,6 @@ class ElasticResolutionPage:
         ----------
         out:
             Folder of the files, as :meth:`analyze`.
-        seed:
-            As :meth:`simulate`.
-
-        Returns
-        -------
-        :
-            The paths of the files.
         """
         self.simulate(seed=seed)
         return self.analyze(out)

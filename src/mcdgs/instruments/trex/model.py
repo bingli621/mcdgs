@@ -111,8 +111,6 @@ class TRex(Instrument):
         ``Single_crystal`` or a ``Phonon_simple``, relative to ``sample_pos`` or to nothing
         (``relative`` ``None``). A copy goes in the instrument, relative to ``sample_pos``;
         ``sample`` itself is not changed.
-    params:
-        Control parameters.
 
     Notes
     -----

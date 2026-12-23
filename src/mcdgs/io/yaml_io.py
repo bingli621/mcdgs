@@ -30,8 +30,6 @@ def save(instrument: Instrument, path: str | Path) -> None:
 
     Parameters
     ----------
-    instrument:
-        The instrument.
     path:
         The file, overwritten if it exists.
 

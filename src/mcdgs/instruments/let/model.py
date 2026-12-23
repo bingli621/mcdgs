@@ -119,8 +119,6 @@ class LET(Instrument):
         The sample, if any: any component, such as :func:`.samples.vanadium_tube`, relative to
         ``sample_pos`` or to nothing (``relative`` ``None``). A copy goes in the instrument,
         relative to ``sample_pos``, after the monitors there; ``sample`` itself is not changed.
-    params:
-        Control parameters.
 
     Notes
     -----

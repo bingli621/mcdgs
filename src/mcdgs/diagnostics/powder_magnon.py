@@ -1,30 +1,14 @@
 """The S(Q, E) of a powder magnon in every sub-pulse, drawn for any instrument.
 
-The powder-magnon diagnostic of each instrument writes the S(|Q|, E) of its powder with
-:func:`.write_magnon_sqw`, runs McStas, and reduces its detector to the S(Q, E) of each sub-pulse
-with :func:`.q_e_maps`, as for vanadium. Each chooses a magnon in reach of its sub-pulses. This
-module does the rest:
+Each instrument chooses a magnon in reach of its sub-pulses. :func:`reduce_magnon` reduces the
+detector to the S(Q, E) of each sub-pulse, and to one of all of them. The figures draw the edges of
+the band of the model, :func:`.magnon_band`, over them: how far the intensity spreads past them is
+the resolution of each sub-pulse, and whatever lies elsewhere comes from the instrument or the
+reduction.
 
-- :func:`reduce_magnon` reduces the detector to those maps, and to one of all the sub-pulses.
-- :func:`plot_magnon_maps` draws the maps of :func:`.plot_q_e_maps` over the whole arrival
-  windows, energy gain and energy loss, with the edges of the band of the model,
-  :func:`.magnon_band`, over them: how far the intensity spreads past them is the resolution of
-  each sub-pulse, and whatever lies elsewhere comes from the instrument or the reduction.
-- :func:`plot_combined_magnon_map` draws the one map of :func:`.combined_q_e_map`, the neutrons of
-  all the sub-pulses pooled, beside the S(|Q|, E) of the model, :func:`.magnon_powder_map`, in the
-  same bins and where the sub-pulses reach, with the same edges over both, and the outline of
-  the (|Q|, E) each Ei reaches.
-- A powder may also scatter elastically, at E = 0: the Bragg rings of its cell in its table
-  (:func:`.write_magnon_sqw`, :func:`.bragg_rings`) and an incoherent line from a ``sigma_inc``.
-  With ``rings`` and ``incoherent``, the model of :func:`plot_combined_magnon_map` holds them
-  too. The color scale of every map is set by the bins of the magnon, at |E| from its gap up:
-  the elastic line, far brighter, saturates, and the band spans the scale. With ``log``, the
-  maps are on a log scale, as :func:`.map_color_scale`.
-- :func:`plot_time_distance` draws the time-distance diagram of tof, zoomed in on the flight from
-  a monitor before the sample to the detector: there the tof sample of the powder
-  (:mod:`.tof.sample`) gives each neutron an energy transfer over both sides of the band of its
-  S(|Q|, E), so the rays fan out from the sample, and show which sub-pulses reach the detector at
-  the same time.
+A powder may also scatter elastically: the Bragg rings of its cell in its table, and an incoherent
+line from a ``sigma_inc``. The color scale is set by the bins of the magnon, at |E| from its gap up,
+so that the elastic line, far brighter, saturates.
 """
 
 import matplotlib.pyplot as plt
@@ -132,35 +116,18 @@ def plot_magnon_maps(
 ) -> Figure:
     """Draw the S(Q, E) of every sub-pulse, with the edges of the band of the model over it.
 
-    The maps are those of :func:`.plot_q_e_maps`, over all their E, from the energy gain to the
-    energy loss of the arrival window of the highest Ei: one panel per sub-pulse, from the
-    highest Ei, on one color scale, white where the sub-pulse cannot reach.
-
-    Over each, the lowest and the highest energy of the magnon at each |Q|, :func:`.magnon_band`,
-    are dashed lines, at positive E, where the powder creates the magnon, and mirrored at negative
-    E, where it annihilates it: the band of the powder has sharp edges, and how far the intensity
-    spreads past them is the resolution of the sub-pulse. Whatever lies outside both bands comes
-    from the instrument or the reduction.
+    The maps are those of :func:`.plot_q_e_maps`. The dashed lines are the lowest and the highest energy of
+    the magnon at each |Q|, :func:`.magnon_band`, at positive E, where the powder creates the magnon, and
+    mirrored at negative E, where it annihilates it.
 
     Parameters
     ----------
     maps:
         The maps of :func:`.q_e_maps`.
-    title:
-        The title of the figure.
     js, gap, a:
         The magnon of the powder, as :func:`.magnon_energies`.
-    percentile:
-        The top of the color scale, as :func:`.plot_q_e_maps`.
-    columns:
-        The panels in each row, as :func:`.plot_q_e_maps`.
-    log:
-        True for a log color scale, as :func:`.plot_q_e_maps`.
-
-    Returns
-    -------
-    :
-        The figure.
+    percentile, columns, log:
+        As :func:`.plot_q_e_maps`.
     """
     energy = maps.coords["energy_transfer"].to(unit="meV").values
     fig = plot_q_e_maps(
@@ -199,20 +166,11 @@ def plot_combined_magnon_map(
 ) -> Figure:
     """Draw the S(Q, E) of all the sub-pulses together beside that of the model, where they reach.
 
-    On the left, the map of :func:`.combined_q_e_map`, drawn as each map of :func:`.plot_q_e_maps`:
-    turbo, from 0 to the ``percentile`` percentile of the bins with neutrons, white where no
-    sub-pulse reaches. On the right, the S(|Q|, E) of the model, :func:`.magnon_powder_map`, in the
-    same bins, at the center of each bin of |Q|, without resolution, and white where the left one
-    is: so both show the same part of (|Q|, E). The two have color scales of their own, to the
-    same percentile unless ``model_percentile`` is given: the model is one magnon per side, in 1/meV, and the map of the neutrons per
-    steradian and per incident neutron, so they differ by a scale that this figure does not set.
-    Over both, the edges of the band of :func:`.magnon_band`, dashed, as :func:`plot_magnon_maps`
-    draws them, and the outline of the bins each sub-pulse reaches, its map of ``maps`` where it is
-    not NaN, in solid lines: the (|Q|, E) of each Ei, whose union is the colored area.
-
-    With ``rings`` or ``incoherent``, the model holds the elastic part of the powder too,
-    :func:`.powder_elastic_map`, at E = 0: its Bragg rings and its incoherent line. With ``log``,
-    both color scales are log, as :func:`.map_color_scale`.
+    On the left, the map of :func:`.combined_q_e_map`; on the right, the model, :func:`.magnon_powder_map`,
+    in the same bins, without resolution. Each has its own color scale: the model is one magnon per side,
+    in 1/meV, and the map is per steradian and per incident neutron, so they differ by a factor this figure
+    does not set. The dashed lines are the edges of the band, as in :func:`plot_magnon_maps`; the solid
+    ones outline the bins each sub-pulse reaches.
 
     Parameters
     ----------
@@ -220,30 +178,22 @@ def plot_combined_magnon_map(
         The map of :func:`.combined_q_e_map`.
     maps:
         The maps of :func:`.q_e_maps` of the same neutrons, in the same bins.
-    title:
-        The title of the figure.
     js, gap, a:
         The magnon of the powder, as :func:`.magnon_energies`.
     percentile:
         The top of each color scale, as :func:`.plot_q_e_maps`.
     model_percentile:
-        The top of the color scale of the model, if not ``percentile``: the map of the neutrons
-        is noisy where few sub-pulses reach, which a lower ``percentile`` leaves out of its
-        scale, while the model is smooth.
+        That of the model, if not ``percentile``: the map of the neutrons is noisy where few sub-pulses
+        reach, which a lower ``percentile`` leaves out of its scale, while the model is smooth.
     directions:
-        The number of directions of :func:`.sphere_directions` the model averages over: more than
-        the table of the powder, so that it is smooth on the bins of the map.
+        The number of directions of :func:`.sphere_directions` the model averages over: more than the
+        table of the powder, so that it is smooth on the bins of the map.
     rings:
-        True if the powder has the Bragg rings of its cell.
+        True if the powder has the Bragg rings of its cell; the model then has them too, at E = 0.
     incoherent:
         The ratio of ``sigma_inc`` to ``sigma_coh`` of the powder; 0 for no incoherent line.
     log:
         True for log color scales.
-
-    Returns
-    -------
-    :
-        The figure.
 
     Raises
     ------
@@ -376,14 +326,10 @@ def plot_time_distance(
 ) -> Figure:
     """Draw the time-distance diagram of tof, from a monitor before the sample to the detector.
 
-    It is :func:`.time_distance_diagram` of ``TIME_DISTANCE_PULSES`` pulse, zoomed in on the
-    flight from ``monitor`` to the detector, ``DETECTOR``, of the neutrons that reach it, without
-    the neutrons the choppers stop. The time axis ends at the ``TIME_DISTANCE_END_PERCENTILE``
-    percentile of their arrivals. The color scale spans the wavelengths at ``monitor``, the
-    incident ones, and ``TIME_DISTANCE_COLOR_HEADROOM`` more: each stretch of a ray takes the
-    wavelength where it starts, so before the sample each sub-pulse has its own color, and after
-    it the energy gain and the energy loss move the rays along the scale, past its ends for the
-    larger transfers.
+    The color scale spans the wavelengths at ``monitor`` and ``TIME_DISTANCE_COLOR_HEADROOM`` more, so
+    before the sample each sub-pulse has its own color, and after it the energy gain and the energy loss
+    move the rays along the scale. The time axis ends at the ``TIME_DISTANCE_END_PERCENTILE`` percentile of
+    the arrivals. The neutrons the choppers stop are left out.
 
     Parameters
     ----------
@@ -393,15 +339,6 @@ def plot_time_distance(
         The name of the monitor before the sample that the diagram starts from.
     title:
         A line above the running conditions.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     return time_distance_diagram(
         instrument,

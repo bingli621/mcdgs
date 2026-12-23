@@ -193,8 +193,6 @@ class Instrument:
         ----------
         name:
             The name of the disk chopper.
-        chopper:
-            The disk chopper.
 
         Returns
         -------

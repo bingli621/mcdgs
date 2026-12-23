@@ -1,18 +1,9 @@
 """A diffraction scan of a crystal, reduced and drawn, for any instrument.
 
-The diffraction scan of each instrument turns the La2Ni7 crystal of :func:`.la2ni7`, with
-``IN_PLANE`` in the horizontal plane, by the instrument parameter ``omega`` about the vertical,
-and runs the part from ``sample_pos`` to the detector once per angle, from the beam file of its
-diffraction diagnostic. This module does the rest:
-
-- :func:`reduce_scan` reduces each angle as :mod:`.diagnostics.diffraction` does, per incident
-  neutron and per steradian, turns the momentum transfer into the frame of the crystal with
-  :func:`crystal_frame`, and keeps the neutrons near the horizontal plane,
-  ``|Qy| < QY_HALF_WIDTH``, in one (Qx, Qz) map per angle.
-- :func:`crop` cuts the maps to the bins with neutrons.
-- :func:`plot_scan` draws the whole scan, the sum of the maps, and :func:`animate` saves it as a
-  GIF that adds one angle per frame, both on the log color scale of :func:`.draw_plane`;
-  :func:`save_scan` does both.
+The scan of each instrument turns the La2Ni7 crystal by ``omega`` about the vertical, and runs from
+``sample_pos`` once per angle. :func:`reduce_scan` reduces each angle as
+:mod:`.diagnostics.diffraction` does, in the frame of the crystal, to one (Qx, Qz) map near the
+horizontal plane; :func:`save_scan` draws their sum, and a GIF that adds one angle per frame.
 """
 
 from collections.abc import Callable
@@ -93,20 +84,16 @@ def reduce_scan(
 ) -> sc.DataArray:
     """Reduce every angle of a scan into its own (Qx, Qz) map, in the crystal's frame.
 
-    Each angle is read and reduced on its own, so the scan never needs all its neutrons in memory
-    at once.
+    Each angle is read and reduced on its own, so the scan never needs all its neutrons in memory.
 
     Parameters
     ----------
     scan:
-        The scan folder, with one entry per angle and the angle as the instrument parameter
-        ``omega``.
+        The scan folder, with the angle as the instrument parameter ``omega``.
     pulses:
-        The sub-pulses of the run to the sample whose beam the scan started from, the same for
-        every angle.
+        The sub-pulses of the beam the scan started from, the same for every angle.
     read_detector:
-        Reads the neutrons of the detector of an entry of the scan, from 1, by pixel, as the
-        ``read_detector`` of the instrument's ``sample_runs``.
+        Reads the neutrons of the detector of an entry of the scan, from 1, by pixel.
     pixel_solid_angle:
         The solid angle of each pixel of what ``read_detector`` reads.
     q_limit:
@@ -119,10 +106,8 @@ def reduce_scan(
     Returns
     -------
     :
-        The intensity per bin of :func:`.normalized_events`, per incident neutron and per
-        steradian, summed over the slice in Qy, along ``omega``, ``Qz`` and ``Qx``, with the
-        angle of each map as the coordinate ``omega``, in deg, and the bin edges ``Qz`` and
-        ``Qx``.
+        The intensity per incident neutron and per steradian, summed over the slice in Qy, along
+        ``omega``, in deg, ``Qz`` and ``Qx``.
 
     Raises
     ------
@@ -247,15 +232,8 @@ def animate(
         The GIF to write.
     title:
         The title of every frame; the bins and the angles so far are added below it.
-    fps:
-        Frames per second.
     qy_half_width, log_decades:
         As :func:`plot_scan`.
-
-    Returns
-    -------
-    :
-        ``path``.
     """
     omegas = maps.coords["omega"].to(unit="deg").values
     values = maps.transpose(["omega", "Qz", "Qx"]).values
@@ -285,8 +263,6 @@ def save_scan(
     ----------
     maps:
         The maps of :func:`reduce_scan`.
-    folder:
-        The folder of the files.
     name:
         The start of the file names.
     label:

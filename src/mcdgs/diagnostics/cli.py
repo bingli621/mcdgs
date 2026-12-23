@@ -93,11 +93,6 @@ def run_page(
         Runs McStas, then reduces the runs, for ``--simulate``. It takes ``out`` too.
     argv:
         The arguments. If ``None``, those of the command line.
-
-    Returns
-    -------
-    :
-        The files written.
     """
     args = parse_args(description, argv)
     return main(out=args.out) if args.simulate else analyze(out=args.out)
@@ -133,17 +128,10 @@ def save_figure(fig: Figure, path: Path, dpi: int = 150) -> Path:
 
     Parameters
     ----------
-    fig:
-        The figure.
     path:
         The file, whose extension gives the format.
     dpi:
         Its resolution, in dots per inch.
-
-    Returns
-    -------
-    :
-        ``path``.
     """
     fig.savefig(path, dpi=dpi)
     plt.close(fig)
@@ -156,15 +144,8 @@ def save_text(text: str, path: Path) -> Path:
 
     Parameters
     ----------
-    text:
-        The text.
     path:
         The file, overwritten if it exists.
-
-    Returns
-    -------
-    :
-        ``path``.
     """
     path.write_text(text)
     print(f"Saved {path}")

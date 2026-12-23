@@ -1,18 +1,12 @@
 """The elastic resolution of T-Rex at a short wavelength, from vanadium: ``lambda0`` of 1 Å.
 
-The page of :mod:`.diagnostics.trex.elastic_resolution`, which has the instrument, the runs, the
-reduction and the figures, at ``LAMBDA0`` with the bender out. The lines are 0.9 to 38 meV wide: on
-bins finer than ``ENERGY_STEP``, the tails of the widest are so sparse that the bins left empty,
-which the fit drops, widen its Gaussian.
+The page of :mod:`.diagnostics.trex.elastic_resolution` at ``LAMBDA0`` with the bender out. The lines
+are 0.9 to 38 meV wide: on bins finer than ``ENERGY_STEP``, the tails of the widest are so sparse
+that the bins left empty, which the fit drops, widen its Gaussian.
 
-Run McStas, then reduce and draw::
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-    pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import page; page.main()"
-
-Running the module only reduces the runs again, without McStas; with ``--simulate``, it runs McStas
-first::
-
-    pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_short
+    pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_short [--simulate]
 """
 
 from mcdgs.diagnostics import cli

@@ -1,31 +1,15 @@
 """A diffraction scan of the La2Ni7 crystal on T-Rex, mapping the horizontal plane of reciprocal space.
 
-:class:`TRexWithRotatingLa2Ni7` is :class:`.TRex` with the La2Ni7 crystal of :func:`.la2ni7`,
-(2 1 0) in the horizontal plane, on a goniometer that turns it by the instrument parameter
-``omega`` about the vertical. Rotating about the vertical sweeps the plane of 2a* + b* and c*
-through the horizontal plane of the instrument, so every angle sees more of it.
+:class:`TRexWithRotatingLa2Ni7` turns the crystal by ``omega`` about the vertical, which sweeps the
+plane of 2a* + b* and c* through the horizontal plane. Only the part from ``sample_pos`` runs, once
+per angle of ``OMEGAS``, from the beam of :mod:`.diagnostics.trex.diffraction`. The crystal repeats
+each neutron ``SCAN_SPLIT`` times, fewer than there: from the 5e9 rays of the shared beam, a split
+of 10 would give each angle 163 million neutrons, more than its reduction holds in memory.
+:mod:`.diagnostics.diffraction_scan` reduces and draws the scan.
 
-:func:`simulate` runs only the part from ``sample_pos`` to the detector, once per angle of
-``OMEGAS``, from the beam of :mod:`.diagnostics.trex.diffraction`: the beam before the sample
-does not depend on the crystal. The crystal repeats each neutron that reaches it ``SCAN_SPLIT``
-times, fewer than in :mod:`.diagnostics.trex.diffraction`, since every angle lists its own neutrons:
-from the 5e9 rays of the shared beam, a split of 10 would give each angle 163 million neutrons,
-more than the reduction of an angle holds in memory.
-
-:func:`reduce_angles` reduces each angle with :func:`.diffraction_scan.reduce_scan`, as
-:mod:`.diagnostics.trex.diffraction` does, per incident neutron and per steradian, with the
-sub-pulses of its run to the sample, turns the momentum transfer into the frame of the crystal,
-as it stands at ``omega`` = 0, and keeps the neutrons near the horizontal plane,
-``|Qy| < QY_HALF_WIDTH``, in one (Qx, Qz) map per angle. :func:`analyze` draws them with
-:func:`.diffraction_scan.animate`, as a GIF that adds one angle per frame, and the whole scan,
-its last frame, with :func:`.diffraction_scan.plot_scan`, both on the log color scale of
-:func:`.draw_plane`. :func:`main` is :func:`simulate`, then :func:`analyze`. Run the module
-for both::
+Run McStas and reduce the scan, or only reduce it again::
 
     pixi run python -m mcdgs.diagnostics.trex.diffraction_scan
-
-or reduce the scan again without McStas::
-
     pixi run python -c "from mcdgs.diagnostics.trex.diffraction_scan import analyze; analyze()"
 """
 
@@ -59,11 +43,6 @@ class TRexWithRotatingLa2Ni7(TRex):
 
     The crystal is that of :func:`.la2ni7`, with ``IN_PLANE`` in the horizontal plane at
     ``omega`` = 0, split ``SCAN_SPLIT`` times.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "trex_la2ni7_scan"  # the McStas instrument name
@@ -130,31 +109,19 @@ def reduce_angles(
     step: float = Q_STEP,
     qy_half_width: float = QY_HALF_WIDTH,
 ) -> sc.DataArray:
-    """Reduce every angle of a scan into its own (Qx, Qz) map, in the crystal's frame.
-
-    The sub-pulses come from the run to the sample of :mod:`.diagnostics.trex.diffraction`, the same
-    for every angle. Each angle is read and reduced on its own, so the scan never needs all its
-    neutrons in memory at once.
+    """Reduce every angle of a scan with :func:`.diffraction_scan.reduce_scan`.
 
     Parameters
     ----------
     scan:
-        The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder of
-        :meth:`.Workspace.find`.
+        The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder.
     to_sample:
-        The run to the sample. If ``None``, that of :mod:`.diagnostics.trex.diffraction`.
+        The run to the sample, which gives the sub-pulses of every angle. If ``None``, that of
+        :mod:`.diagnostics.trex.diffraction`.
     step:
         The bin width in Qx and Qz, in 1/Å.
     qy_half_width:
         Half the width of the slice in Qy, in the crystal's frame, in 1/Å.
-
-    Returns
-    -------
-    :
-        The intensity per bin of :func:`.normalized_events`, per incident neutron and per
-        steradian, summed over the slice in Qy, along ``omega``, ``Qz`` and ``Qx``, with the
-        angle of each map as the coordinate ``omega``, in deg, and the bin edges ``Qz`` and
-        ``Qx``.
 
     Raises
     ------
@@ -185,15 +152,9 @@ def analyze(
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_diffraction_scan`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_diffraction_scan`` in the results folder.
     scan, to_sample:
         As :func:`reduce_angles`.
-
-    Returns
-    -------
-    :
-        The paths of the GIF and of the figure.
     """
     return rotation_scan.save_scan(
         reduce_angles(scan, to_sample),
@@ -211,11 +172,6 @@ def main(out: Path | None = None) -> list[Path]:
     ----------
     out:
         Folder of the files, as :func:`analyze`.
-
-    Returns
-    -------
-    :
-        The paths of the GIF and of the figure.
     """
     return analyze(out, simulate())
 

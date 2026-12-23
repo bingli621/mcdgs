@@ -1,48 +1,25 @@
 """The magnons of a single crystal on T-Rex: S(Q, E) along Qx, and in a plane, from a scan.
 
-:class:`TRexWithRotatingMagnonCrystal` is :class:`.TRex` with the antiferromagnet of
-:func:`.crystal_magnon` on ``sample_pos``, on a goniometer that turns it by the instrument
-parameter ``omega`` about the vertical. At ``omega`` = 0 its cubic axes are those of
-``sample_pos``: a along x, across the beam, and c along z, the beam. It scatters every neutron
-that reaches it once, from one magnon, into the window of :func:`scan_window`, split
-``SAMPLE_SPLIT`` times.
+:class:`TRexWithRotatingMagnonCrystal` turns the antiferromagnet of :func:`.crystal_magnon` by
+``omega`` about the vertical. At ``omega`` = 0, its cubic axis a is along x, across the beam, and c
+along z, the beam. Only the part from ``sample_pos`` runs, once per angle of ``OMEGAS``, from the
+beam the diagnostics share at 2 Å in FF.
 
-:func:`simulate` runs only the part from ``sample_pos`` to the detector, once per angle of
-``OMEGAS``, 30° to 90°, from the beam the diagnostics share, of
-:func:`.sample_runs.beam_run`, at the default ``lambda0`` of :class:`.Params`, 2 Å, in FF, the one
-:mod:`.diagnostics.trex.powder_magnon_middle` reads too: the beam before the sample does not
-depend on the sample.
+:func:`reduce_scan` reduces each angle to S(Q, E) along Qx, (h 0 0), and in the horizontal plane of
+the crystal, (Qx, Qz), at E within ``PLANE_ENERGY``. The fraction of the incident neutrons in each
+bin, divided by their kf / ki and summed over the angles, is divided by the coverage of the bin
+(:func:`.cut_coverage`, :func:`.plane_coverage`): the solid angle of every pixel times the length in
+E of its trajectory inside the bin, over every angle. That is S(Q, E) per steradian and per meV of
+each sub-pulse. Pooled, each sub-pulse weighs by its flux times its coverage, as in
+:func:`.combined_q_e_map`.
 
-:func:`reduce_scan` reduces each angle to S(Q, E) along Qx, (h 0 0), the Q with ``|Qy|`` and
-``|Qz|`` below ``Q_HALF_WIDTH`` in the frame of the crystal at ``omega`` = 0, and in the
-horizontal plane of the crystal, (Qx, Qz), with ``|Qy|`` below it and E within
-``PLANE_ENERGY``. It leaves out the
-pixels within ``MIN_TWO_THETA`` of the beam, which see the direct beam past the beamstop, as the
-vanadium does. Each neutron, per incident neutron of its sub-pulse and per steradian from
-:func:`.normalized_events`, times the solid angle of its pixel, is the fraction of the incident
-neutrons it stands for; divided by its kf / ki, :func:`.scattered_fractions`, they sum to
-S(Q, E). Their histogram, summed over the angles, is divided by the coverage of each bin,
-:func:`.cut_coverage` or :func:`.plane_coverage`: the solid angle of every pixel times the
-length in E of its trajectory inside the bin, over every angle. That is S(Q, E) per steradian and per meV of each sub-pulse,
-normalized by the solid angle of the detector, the width in E and the incoming flux of its Ei.
-The sub-pulses pooled, each weighed by its flux times its coverage, as
-:func:`.combined_q_e_map` does for the powder, give one S(Q, E) of them all.
+The pooled maps stand beside the S(Q, E) of the model, :func:`model_cut` and :func:`model_plane`: the
+one-magnon cross-section of the crystal, as McStas weighs it, averaged over each bin, without the
+resolution of the instrument, scaled to the simulation by one factor.
 
-:func:`plot_cuts_by_subpulse` draws the cut of each sub-pulse, at its incident energy, and
-:func:`plot_cut` that of all of them together, on a linear color scale, with the dispersion of
-the model over them; :func:`plot_planes_by_subpulse` and :func:`plot_plane` do the same for the
-plane, with the contours of the model at the ends of ``PLANE_ENERGY``. The pooled maps stand
-beside the S(Q, E) of the model, :func:`model_cut` and :func:`model_plane`: the one-magnon
-cross-section of the crystal, as McStas weighs it, averaged over each bin, without the
-resolution of the instrument, scaled to the simulation by one factor. :func:`main` is :func:`simulate`, then :func:`analyze`. Run it to do both::
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-    pixi run python -c "from mcdgs.diagnostics.trex.single_crystal_magnon import main; main()"
-
-Running the module only reduces the scan again, without McStas, with :func:`analyze`::
-
-    pixi run python -m mcdgs.diagnostics.trex.single_crystal_magnon
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
+    pixi run python -m mcdgs.diagnostics.trex.single_crystal_magnon [--simulate]
 """
 
 from pathlib import Path
@@ -155,11 +132,6 @@ class TRexWithRotatingMagnonCrystal(TRex):
     """T-Rex with a magnon crystal on a goniometer, turned by ``omega`` about the vertical.
 
     The crystal is that of :func:`crystal`.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "trex_magnon_crystal_scan"  # the McStas instrument name
@@ -538,8 +510,6 @@ def model_cut(
 
     Parameters
     ----------
-    sample:
-        The crystal.
     energy_edges, qx_edges:
         The bin edges in E, in meV, and in Qx, in 1/Å.
     q_half_width:
@@ -589,8 +559,6 @@ def model_plane(
 
     Parameters
     ----------
-    sample:
-        The crystal.
     energy_band:
         The two edges of the band in E, in meV.
     qz_edges, qx_edges:
@@ -664,32 +632,21 @@ def plot_cut(
 ) -> Figure:
     """Draw the S(Q, E) along Qx of all the sub-pulses pooled beside that of the model.
 
-    The model, of :func:`model_cut`, is scaled to the simulation by one factor, least squares
-    over the bins the simulation covers, and drawn over them only, on the same color scale.
+    The model is scaled to the simulation by one factor, least squares over the bins the simulation covers,
+    and drawn over them only, on the same linear color scale.
 
     Parameters
     ----------
-    combined:
-        The map of :attr:`Reduced.cut`, along ``energy_transfer`` and ``Qx``.
-    model:
-        The map of the model, on the same bins.
+    combined, model:
+        The map of :attr:`Reduced.cut`, and that of :func:`model_cut` on the same bins.
     omegas:
         The angles of the scan, in deg.
     sample:
         The crystal, whose dispersion along (h 0 0) to draw.
-    title:
-        The title of the figure; the bins, with the cut and the angles summed over, are added
-        below it, as :func:`.bins_title`.
     q_half_width:
         Half the width of the cut in Qy and in Qz the neutrons were summed over, in 1/Å.
     percentile:
-        The top of the linear color scale, as a percentile of the covered bins of the
-        simulation.
-
-    Returns
-    -------
-    :
-        The figure, Qx along (h 0 0) of the crystal at ``omega`` = 0, over the bins covered.
+        The top of the color scale, as a percentile of the covered bins of the simulation.
     """
     cut = _reached(combined)
     scaled, factor = _scaled_to(model["Qx", _qx_slice(combined, cut)], cut)
@@ -726,25 +683,16 @@ def plot_cuts_by_subpulse(
     percentile: float = MAP_PERCENTILE,
     columns: int = SUBPULSE_COLUMNS,
 ) -> Figure:
-    """Draw the S(Q, E) along Qx of each sub-pulse, at its incident energy.
-
-    Every panel has the same axes and the same linear color scale, so they compare: from 0 to
-    the ``percentile`` of the covered bins of all the sub-pulses.
+    """Draw the S(Q, E) along Qx of each sub-pulse, on one linear color scale, from the highest Ei.
 
     Parameters
     ----------
     maps:
-        The maps of :attr:`Reduced.cuts`, along ``subpulse``, ``energy_transfer`` and ``Qx``,
-        with the ``incident_energy`` of each sub-pulse.
+        The maps of :attr:`Reduced.cuts`, with the ``incident_energy`` of each sub-pulse.
     omegas, sample, title, q_half_width, percentile:
         As :func:`plot_cut`.
     columns:
-        The panels, in rows of this many.
-
-    Returns
-    -------
-    :
-        The figure, one panel per sub-pulse, from the highest incident energy.
+        How many panels to a row.
     """
     cuts = _reached(maps.transpose(["subpulse", "energy_transfer", "Qx"]))
     energies = cuts.coords["incident_energy"].to(unit="meV").values
@@ -775,24 +723,14 @@ def plot_plane(
 ) -> Figure:
     """Draw the S(Q, E) in the plane of all the sub-pulses pooled beside that of the model.
 
-    The model, of :func:`model_plane`, is scaled and drawn as in :func:`plot_cut`.
-
     Parameters
     ----------
-    combined:
-        The map of :attr:`Reduced.plane`, along ``Qz`` and ``Qx``.
-    model:
-        The map of the model, on the same bins.
+    combined, model:
+        The map of :attr:`Reduced.plane`, and that of :func:`model_plane` on the same bins.
     omegas, sample, title, percentile:
         As :func:`plot_cut`.
     q_half_width:
         Half the width of the plane in Qy the neutrons were summed over, in 1/Å.
-
-    Returns
-    -------
-    :
-        The figure, Qx along (h 0 0) and Qz along (0 0 l) of the crystal at ``omega`` = 0, over
-        the bins covered.
     """
     plane = _reached(combined, ("Qz", "Qx"))
     qz = _qz_slice(combined, plane)
@@ -831,25 +769,16 @@ def plot_planes_by_subpulse(
     percentile: float = MAP_PERCENTILE,
     columns: int = SUBPULSE_COLUMNS,
 ) -> Figure:
-    """Draw the S(Q, E) in the plane of each sub-pulse, at its incident energy.
-
-    Every panel has the same axes and the same linear color scale, as
-    :func:`plot_cuts_by_subpulse`.
+    """Draw the S(Q, E) in the plane of each sub-pulse, on one linear color scale, from the highest Ei.
 
     Parameters
     ----------
     maps:
-        The maps of :attr:`Reduced.planes`, along ``subpulse``, ``Qz`` and ``Qx``, with the
-        ``incident_energy`` of each sub-pulse.
+        The maps of :attr:`Reduced.planes`, with the ``incident_energy`` of each sub-pulse.
     omegas, sample, title, q_half_width, percentile:
         As :func:`plot_plane`.
     columns:
-        The panels, in rows of this many.
-
-    Returns
-    -------
-    :
-        The figure, one panel per sub-pulse, from the highest incident energy.
+        How many panels to a row.
     """
     planes = _reached(maps.transpose(["subpulse", "Qz", "Qx"]), ("Qz", "Qx"))
     energies = planes.coords["incident_energy"].to(unit="meV").values
@@ -885,15 +814,9 @@ def analyze(
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_single_crystal_magnon`` in the results folder
-        of :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_single_crystal_magnon`` in the results folder.
     scan, to_sample:
         As :func:`reduce_scan`.
-
-    Returns
-    -------
-    :
-        The paths of the figures.
     """
     reduced = reduce_scan(scan, to_sample)
     conditions = define_instrument().running_conditions()
@@ -960,13 +883,6 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     ----------
     out:
         Folder of the files, as :func:`analyze`.
-    seed:
-        As :func:`simulate`.
-
-    Returns
-    -------
-    :
-        The paths of the figures.
     """
     simulate(seed=seed)
     return analyze(out)

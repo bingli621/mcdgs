@@ -1,24 +1,9 @@
 """The whole of LET as McStas sees it: its printout, its instrument file and its views.
 
-:func:`main` writes ``print(let)``, the McStas instrument file of :class:`.LET` at the default
-control parameters and McStasScript's diagram of how its components are placed, and draws it
-with McStasScript's ``show_instrument``, which runs mcdisplay. Each is a function of
-:mod:`.diagnostics.drawing`, for any instrument:
+:func:`main` writes them at the default control parameters, with the functions of
+:mod:`.diagnostics.drawing`.
 
-- ``let_print.txt``: ``print(let)``, the parameters and the position of every component;
-- ``LET.instr``: the McStas instrument file;
-- ``let_diagram_legend.png`` and ``let_diagram.png``: McStasScript's ``show_diagram()``, its
-  legend and which component each one is placed and rotated relative to;
-- ``overview_top.png``: the instrument seen from above, from the source to the sample, z along
-  the beam and x across it, with x stretched, without the detector;
-- ``overview_side.png``: seen from the side, z along the beam and y up, with y stretched, without
-  the detector;
-- ``overview_sample_top.png``: the end of the beamline and the detector around the sample, from
-  above, at the same scale on both axes;
-- ``overview_along_beam.png``: seen from the sample to the source, x across the beam and y up,
-  with the components from after the source to ``sample_pos``, at the same scale on both axes.
-
-Run the module for them::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.let.overview
 """
@@ -53,14 +38,7 @@ def main(out: Path | None = None) -> list[Path]:
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``let_overview`` in the results folder of
-        :meth:`.Workspace.find`.
-
-    Returns
-    -------
-    :
-        The paths of the printout, of the instrument file, of the legend and the diagram, and of
-        the four views.
+        Folder of the files; by default ``let_overview`` in the results folder.
     """
     let = define_instrument()
     folder = cli.output_folder(out, "let_overview", LET.name)

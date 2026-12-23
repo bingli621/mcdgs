@@ -74,11 +74,6 @@ def source_monitor(
         :func:`.bins_from_limits`.
     time_resolution:
         Width of a time bin, in s, likewise.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     entrance = guides_extraction()["arm_nboa"]  # the entrance of guide 1
     return Monitor_nD(
@@ -120,11 +115,6 @@ def beam_monitor(
         ``lambda_limits``, see :func:`.bins_from_limits`.
     time_resolution:
         Width of a time bin, in s, likewise.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     return Monitor_nD(
         xwidth=0.06,  # FIXME cell E32, the entrance of guide 5
@@ -155,11 +145,6 @@ def pre_sample_monitor(
     ----------
     time_limits, lambda_limits, lambda_resolution, time_resolution:
         As in :func:`.time_lambda_options`, at ``PRE_SAMPLE_MONITOR_Z``.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     return Monitor_nD(
         xwidth=PRE_SAMPLE_MONITOR_WIDTH,
@@ -189,11 +174,6 @@ def sample_monitor(
     ----------
     time_limits, lambda_limits, lambda_resolution, time_resolution:
         As in :func:`.time_lambda_options`, at ``SAMPLE_Z``.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,
@@ -226,11 +206,6 @@ def beamstop_monitor(
     time_limits, lambda_limits, lambda_resolution, time_resolution:
         As in :func:`.time_lambda_options`, at ``SAMPLE_Z + BEAMSTOP_DISTANCE`` from the
         moderator.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     return Monitor_nD(
         xwidth=BEAMSTOP_WIDTH,
@@ -250,13 +225,7 @@ def beamstop_monitor(
 
 
 def beamstop() -> Beamstop:
-    """Create the beamstop, on the beam axis ``BEAMSTOP_DISTANCE`` after ``sample_pos``.
-
-    Returns
-    -------
-    :
-        A new beamstop.
-    """
+    """Create the beamstop, on the beam axis ``BEAMSTOP_DISTANCE`` after ``sample_pos``."""
     return Beamstop(
         xwidth=BEAMSTOP_WIDTH,
         yheight=BEAMSTOP_HEIGHT,

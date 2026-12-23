@@ -130,11 +130,6 @@ def read_monitor_total(run: Run, monitor: str) -> float:
     monitor:
         The name of the monitor component.
 
-    Returns
-    -------
-    :
-        The total intensity, in n/s.
-
     Raises
     ------
     ValueError

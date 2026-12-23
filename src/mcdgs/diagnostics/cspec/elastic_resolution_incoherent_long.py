@@ -1,25 +1,14 @@
 """The elastic resolution of CSPEC at a long wavelength, from vanadium: ``lambda0`` of 8 Å.
 
-:mod:`.diagnostics.cspec.elastic_resolution` at ``LAMBDA0`` instead of the
-3 Å of :class:`.Params`: the same instrument, :class:`.CSPECElasticResolution` with the vanadium
-cylinder and the detector panels, the same two runs split at ``sample_pos``, and the same
-reduction, fits and figures, into the folders and files of ``NAME``. Only ``lambda0`` changes:
-the choppers are phased to it, and the source simulates its band. The sub-pulses have about
-a seventh of the Ei of those at 3 Å, and their elastic lines are some 0.01 meV wide, under a
-tenth of those at 3 Å, so the spectra and the S(Q, E) maps are binned in E by ``ENERGY_STEP``, a
-fiftieth of the 3 Å bins. The Gaussians are fitted within ``FIT_RANGE`` of E = 0 only: the
-elastic neutrons of a 15th sub-pulse, too weak for :func:`.sample_runs.subpulse_timing`, fall in
-the window of the last one found, near E = 0.66 meV. The S(Q, E) maps are drawn within
-``MAP_RANGE`` of E = 0, where the lines are.
+The page of :mod:`.diagnostics.cspec.elastic_resolution` at ``LAMBDA0``. The sub-pulses have about a
+seventh of the Ei of those at 3 Å, and their lines are some 0.01 meV wide, so ``ENERGY_STEP`` is a
+fiftieth of that at 3 Å. The Gaussians are fitted within ``FIT_RANGE`` of E = 0 only: the elastic
+neutrons of a 15th sub-pulse, too weak for :func:`.sample_runs.subpulse_timing`, fall in the window
+of the last one found, near E = 0.66 meV.
 
-Run McStas, then reduce and draw::
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-    pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long import page; page.main()"
-
-Running the module only reduces the runs again, without McStas; with ``--simulate``, it runs McStas
-first::
-
-    pixi run python -m mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long
+    pixi run python -m mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long [--simulate]
 """
 
 from mcdgs.diagnostics import cli

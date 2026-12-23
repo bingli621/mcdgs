@@ -1,36 +1,23 @@
 """What the LET diagnostics with a sample share: the two parts of a run split at the sample.
 
-A diagnostic with a sample, such as :mod:`.diagnostics.let.diffraction`, runs McStas in two parts
-with :class:`.Simulation`: from the source to ``SAMPLE``, which dumps the beam there into a beam
-file, then from that beam through the sample to ``DETECTOR``.
+The first part runs from the source to ``SAMPLE`` and dumps the beam there into a beam file; the
+second, from that beam through the sample to ``DETECTOR``, in the frame of ``SAMPLE``: the origin is
+the sample, z along the beam, y up and x to the left of the beam. The beam does not depend on the
+sample, so the diagnostics share it (:func:`beam_run`, :mod:`.diagnostics.sample_beams`).
 
-The beam at ``SAMPLE`` does not depend on the sample, so the diagnostics share it, as
-:mod:`.diagnostics.sample_beams` says: :func:`beam_run` gives the beam of a set of control
-parameters, made by :func:`beam_instrument`, LET without a sample, into the run folder of
-:func:`beam_name`, with ``BEAM_NCOUNT`` rays and ``BEAM_SEED``. McStas runs only if that folder
-does not hold that beam already. The second parts take ``SAMPLE_SEED``.
+The reduction, with :mod:`mcdgs.reduction`:
 
-This module reduces both parts, with :mod:`mcdgs.reduction`:
+1. :func:`subpulse_timing` finds the sub-pulses at ``MONITOR``, ``sample_monitor``, which comes after
+   ``SAMPLE`` in beam order, so it is in the second part, before the sample. Their incident energy
+   comes from their flight from the source, leaving it at ``pha_offset``.
+2. :func:`read_detector` reads the neutrons of the banana detector, by pixel.
+3. :func:`.normalized_events` keeps the neutrons in the arrival window of a sub-pulse, gives them
+   their energy and momentum transfer, and divides them by the solid angle of their pixel
+   (:func:`pixel_solid_angle`) and the flux of their sub-pulse.
 
-1. :func:`subpulse_timing` finds the sub-pulses at ``MONITOR``, ``sample_monitor``, with
-   :func:`.find_patches`, as :mod:`.diagnostics.let.neutrons_on_sample` does. ``sample_monitor``
-   comes after ``SAMPLE`` in beam order, so it is in the second part, and before the sample: it
-   records the beam that reaches the sample. It is at the sample, so the time of a sub-pulse
-   there is when it reaches the sample; its incident energy comes from its flight from the
-   source, every sub-pulse leaving it at ``pha_offset``, with :func:`.incident_flight`.
-   :func:`subpulse_timing_of_run` does it for the folder of a run.
-2. :func:`read_detector` reads the neutrons of the banana detector of the second part, by pixel.
-   That part runs in the frame of ``SAMPLE``, which is the beam frame: the origin is the sample,
-   z along the beam, ``BEAM_DIRECTION``, y up and x to the left of the beam.
-3. :func:`pixel_solid_angle` gives the solid angle of each pixel, for
-   :func:`.normalized_events`, which gives each neutron its energy and momentum transfer, per
-   incident neutron and per steradian.
-
-Each sample absorbs the neutrons it does not scatter, :data:`.ABSORB_UNSCATTERED`, as the
-vanadium of LET_vanad.instr does: the banana runs through 0°, and LET has no beamstop, so the
-direct beam would reach it.
-
-It is not a diagnostic itself: it has no instrument of its own.
+Each sample absorbs the neutrons it does not scatter, :data:`.ABSORB_UNSCATTERED`, as the vanadium
+of LET_vanad.instr does: the banana runs through 0°, and LET has no beamstop, so the direct beam
+would reach it.
 """
 
 from pathlib import Path
@@ -154,28 +141,23 @@ def detector_half_height() -> float:
 def subpulse_timing(run: Run, instrument: LET, min_fraction: float = MIN_FRACTION) -> sc.DataArray:
     """Find the sub-pulses at ``sample_monitor``, and their incident energy and time at the sample.
 
-    The sub-pulses are the patches of :func:`.find_patches` with at least ``min_fraction`` of the
-    intensity of the strongest. ``sample_monitor`` is at the sample, so the time of a sub-pulse
-    there is when it reaches the sample. The incident energy comes from the flight from the
-    source to the sample, through :func:`.incident_flight`, every sub-pulse leaving the source at
-    ``pha_offset``.
+    ``sample_monitor`` is at the sample, so the time of a sub-pulse there is when it reaches the sample.
+    The incident energy comes from the flight from the source, leaving it at ``pha_offset``.
 
     Parameters
     ----------
     run:
         The McStas run from the sample, with ``sample_monitor``.
     instrument:
-        The instrument of the run, as it ran: it gives the bins of ``sample_monitor``, the
-        positions of the components and ``pha_offset``.
+        The instrument of the run, as it ran.
     min_fraction:
         The weakest patch that counts as a sub-pulse, as a fraction of the strongest.
 
     Returns
     -------
     :
-        The intensity of each sub-pulse at ``sample_monitor``, in n/s, along ``subpulse``, with
-        the coordinates of :func:`.incident_flight` from the source (``Ltotal``, ``tof``,
-        ``incident_wavelength``, ``incident_energy``) and ``time_at_sample``.
+        The intensity of each sub-pulse at ``sample_monitor``, in n/s, along ``subpulse``, with the
+        coordinates of :func:`.incident_flight` and ``time_at_sample``.
     """
     bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
     intensity = read_mcstas_maps(run, bins)[MONITOR]

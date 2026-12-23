@@ -1,26 +1,13 @@
 """The incident energy of CSPEC, from the direct beam at the monitor after the monochromatic choppers.
 
-:class:`CSPECToMcMonitor` is :class:`.CSPEC` up to ``mc_monitor``, after ``mc2``, with time bins
-of ``MC_MONITOR_TIME_RESOLUTION``, finer than those of CSPEC, to time each sub-pulse. Its control
-parameters are those of :class:`.CSPEC`. CSPEC has no pre-sample or beamstop monitor yet, so the
-incident energy of each sub-pulse follows from its flight from the source to ``mc_monitor``
-alone, leaving the source at ``t0_offset``, the time the choppers are phased to, as the
-pre-sample monitor alone gives it for T-Rex.
+:class:`CSPECToMcMonitor` is :class:`.CSPEC` up to ``mc_monitor``, with time bins fine enough to
+time each sub-pulse. CSPEC has no pre-sample or beamstop monitor yet, so the incident energy of each
+sub-pulse follows from its flight from the source to ``mc_monitor`` alone, leaving the source at
+``t0_offset``, the time the choppers are phased to. The mean wavelength the monitor records gives
+the energy it should have. tof is scaled as in :mod:`.diagnostics.cspec.beam_monitor`, but to the
+total of McStas at ``mc_monitor``.
 
-As in :mod:`.diagnostics.cspec.beam_monitor`, tof's counts are scaled at the source monitor, to
-the total of McStas there. A transmission on top of that scale stands for what the guides take
-out of the beam, which tof does not model: by default, it is tuned so that tof has the total of
-McStas at ``mc_monitor``.
-
-:func:`subpulse_flights` finds the sub-pulses at ``mc_monitor`` with :func:`.find_patches`, and
-:func:`.incident_flight` turns the start and end of the flight of each, and the times there, into
-the flight path, the time of flight, the incident wavelength and the incident energy, through a
-graph of scippneutron's kernels. The mean wavelength of each sub-pulse at ``mc_monitor``, which
-the monitor records, gives the incident energy it should have.
-
-:func:`.plot_time_profiles` draws the intensity of the monitor against time,
-:func:`.plot_incident_energies` the incident energy of each sub-pulse, and :func:`.save_graph` the
-graph, all of :mod:`mcdgs.diagnostics.incident_energy`. Run the module to do it::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.cspec.incident_energy
 """
@@ -57,11 +44,6 @@ class CSPECToMcMonitor(CSPEC):
     W03-09-02, ``sample_pos``, the sample monitor and the detector panels, after ``mc_monitor``,
     are left out.
     ``mc_monitor`` has time bins of ``MC_MONITOR_TIME_RESOLUTION``, finer than those of CSPEC.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "cspec_to_mc_monitor"  # the McStas instrument name
@@ -102,11 +84,6 @@ def subpulse_flights(
 ) -> sc.DataArray:
     """Find the sub-pulses of one model at ``mc_monitor``, and compute their incident energy.
 
-    The sub-pulses are the patches of :func:`.find_patches` with at least ``min_fraction`` of
-    the intensity of the strongest. The incident energy comes from the flight from the source to
-    the monitor, through :func:`.incident_flight`, every sub-pulse leaving the source at
-    ``time_on_source``.
-
     Parameters
     ----------
     comparison:
@@ -116,18 +93,16 @@ def subpulse_flights(
     time_on_source:
         When every sub-pulse leaves the source.
     model:
-        Which map of the comparison: ``"first"``, McStas, or ``"second"``, tof.
+        ``"first"``, McStas, or ``"second"``, tof.
     min_fraction:
         The weakest patch that counts as a sub-pulse, as a fraction of the strongest.
 
     Returns
     -------
     :
-        The intensity of each sub-pulse at the monitor, along ``subpulse``, with
-        ``time_at_mc_monitor``; the coordinates of :func:`.incident_flight`, ``Ltotal``,
-        ``tof``, ``incident_wavelength`` and ``incident_energy``, with the prefix
-        ``from_single_monitor_``; and ``reference_energy``,
-        from the mean wavelength at the monitor.
+        The intensity of each sub-pulse, along ``subpulse``, with ``time_at_mc_monitor``; the
+        coordinates of :func:`.incident_flight`, with the prefix ``from_single_monitor_``; and
+        ``reference_energy``, from the mean wavelength at the monitor.
     """
     patches = find_patches(getattr(comparison, model).values, comparison.bins)
     subpulses = patches.strongest(min_fraction)
@@ -196,22 +171,10 @@ def main(
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``cspec_incident_energy`` in the results folder of
-        :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas neutrons.
-    neutrons:
-        Number of tof neutrons.
-    seed:
-        Seed of the random numbers of both models.
+        Folder of the files; by default ``cspec_incident_energy`` in the results folder.
     transmission:
         The factor on tof at ``mc_monitor``, on top of the scale of the source monitor. If
         ``None``, tuned so that tof has the total of McStas there.
-
-    Returns
-    -------
-    :
-        The paths of the figures: the time profile, the incident energies, then the graph.
     """
     instrument = define_instrument()
     name = "cspec_determine_ei"

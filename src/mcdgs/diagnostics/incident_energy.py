@@ -30,16 +30,9 @@ def plot_time_profiles(
     ----------
     comparisons:
         One per monitor, in beam order.
-    title:
-        The title of the figure.
     labels:
         The label of each monitor by its name, such as ``"Pre-sample monitor"``. A monitor
         without one is labeled with its name.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, ax = plt.subplots(figsize=(11, 6), layout="constrained")
     for color, c in zip(("tab:blue", "tab:orange"), comparisons):
@@ -79,19 +72,12 @@ def plot_incident_energies(
         The sub-pulses of each model, by its name, ``"McStas"`` and ``"tof"``, along
         ``subpulse``, with ``<method>_incident_energy`` of each method, ``time`` and
         ``reference_energy``, the incident energy from the mean wavelength.
-    title:
-        The title of the figure.
     methods:
         The color and the label of each method, by its name, such as ``"from_two_monitors"``.
     time:
         The coordinate of the time of each sub-pulse, on the horizontal axis.
     time_label:
         The label of that axis.
-
-    Returns
-    -------
-    :
-        The figure.
     """
     fig, (energy_ax, difference_ax) = plt.subplots(
         2, 1, figsize=(11, 8), sharex=True, height_ratios=(2, 1), layout="constrained"
@@ -145,11 +131,6 @@ def save_graph(path: Path) -> Path:
     ----------
     path:
         The file, without the extension, which graphviz adds.
-
-    Returns
-    -------
-    :
-        The path of the SVG file.
     """
     graph = sc.show_graph(EI_GRAPH, simplified=False)
     return Path(graph.render(path, format="svg", cleanup=True))

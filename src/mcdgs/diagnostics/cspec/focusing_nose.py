@@ -1,17 +1,11 @@
 """The two ends of the CSPEC guide exchanger, drawn from the side and from above.
 
-:func:`main` draws the end of :class:`.CSPEC`, with ``focused`` 1 and with ``focused`` 0, with
-McStasScript's ``show_instrument``, which runs mcdisplay, from z = 158.6 to 160.0 m, and joins two
-views side by side for each:
+:func:`main` draws the end of :class:`.CSPEC`, z = 158.6 to 160.0 m, with ``focused`` 1 and with
+``focused`` 0. From the side it shows the first optic of the nose, which focuses in y, and from above
+the second, which focuses in x. mcdisplay draws every component, whatever its ``WHEN``, so the other
+end is left out, and so are the detector panels, which would cover the guide.
 
-- from the side, z along the beam and y up, from -0.45 to -0.395 m: with the nose, the mirrors of
-  the first optic, which focuses in y;
-- from above, z along the beam and x across it, from 0.3175 to 0.3725 m, as wide as from the side:
-  with the nose, the mirrors of the second optic, which focuses in x.
-
-mcdisplay draws every component, whatever its ``WHEN``, so the other end is left out, and so are
-the detector panels, which would cover the end of the guide. The figures are
-``cspec_focusing_nose.png`` and ``cspec_unfocused_guide.png``. Run the module for them::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.cspec.focusing_nose
 """
@@ -70,13 +64,7 @@ def main(out: Path | None = None) -> list[Path]:
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``cspec_focusing_nose`` in the results folder of
-        :meth:`.Workspace.find`.
-
-    Returns
-    -------
-    :
-        The paths of the figures, the nose first.
+        Folder of the files; by default ``cspec_focusing_nose`` in the results folder.
     """
     folder = cli.output_folder(out, NAME, CSPEC.name)
     return [draw_end(focused, folder / f"{FIGURES[focused]}.png") for focused in FIGURES]
@@ -89,13 +77,6 @@ def draw_end(focused: bool, path: Path) -> Path:
     ----------
     focused:
         The focusing nose if ``True``, the unfocused guide if ``False``.
-    path:
-        The file of the figure.
-
-    Returns
-    -------
-    :
-        The path of the figure.
     """
     fig, axes = plt.subplots(1, 2, figsize=(16, 6.5))  # 4:3 views, with their titles
     with (

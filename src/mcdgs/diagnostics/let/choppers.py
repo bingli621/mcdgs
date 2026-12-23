@@ -1,18 +1,13 @@
 """The choppers of LET: a picture of each disk, and the acceptance diagram of the cascade.
 
-:func:`main` writes, at the default control parameters:
+:func:`main` draws them at the default control parameters, over the widest band, 0.1 to 10 Å, and
+over that of LET_vanad.instr, ``de`` = ``FILE_DE``. The pulse of the diagram runs from 0 to
+``EMISSION_TIME``, by when the moderator has emitted 99.9 % of its neutrons: that of LET has no
+pulse length, its pulse tails off over ms. It needs no McStas.
 
-- ``chopper_<name>.svg``: scippneutron's drawing of each disk as built, from
-  :func:`.get_choppers`: each resolution chopper with its two slits;
-- ``let_acceptance.png``: the chopper acceptance diagram over the band of the source, the widest
-  band, 0.1 to 10 Å, from :func:`.acceptance_diagram`;
-- ``let_acceptance_de_1.1.png``: the same over the band of LET_vanad.instr, ``de`` = ``FILE_DE``.
+Run it::
 
-The pulse of the diagram runs from 0 to ``EMISSION_TIME``, by when the moderator has emitted
-99.9 % of its neutrons: the moderator of LET has no pulse length, its pulse tails off over ms. It
-needs only mcdgs and scippneutron. Run the module for them::
-
-    pixi run python -m mcdgs.diagnostics.let.choppers --out docs/instruments/let/figures/choppers
+    pixi run python -m mcdgs.diagnostics.let.choppers
 """
 
 from pathlib import Path
@@ -41,11 +36,6 @@ def main(out: Path | None = None) -> list[Path]:
     out:
         Folder to write to. If ``None``, ``let_choppers`` in the results folder of
         :meth:`.Workspace.find`.
-
-    Returns
-    -------
-    :
-        The paths of the pictures of the disks, in beam order, then of the two diagrams.
     """
     folder = cli.output_folder(out, "let_choppers", LET.name)
     paths = []

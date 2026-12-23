@@ -347,11 +347,6 @@ def write_magnon_sqw(
         The number of directions averaged over.
     rings:
         True to add the Bragg rings, at E = 0.
-
-    Returns
-    -------
-    :
-        The path of the file.
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -416,11 +411,6 @@ def powder_magnon(sqw_file: str | Path, **params: Any) -> Isotropic_Sqw:
     **params:
         Further ``Isotropic_Sqw`` parameters, or changes to the defaults (e.g. ``name``,
         ``at``, ``relative``, ``order``, ``d_phi``, ``p_interact``, ``sigma_inc``).
-
-    Returns
-    -------
-    :
-        The sample.
     """
     return Isotropic_Sqw(
         **{

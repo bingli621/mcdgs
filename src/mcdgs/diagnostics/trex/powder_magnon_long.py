@@ -1,30 +1,13 @@
 """The S(Q, E) of the powder magnon of CSPEC in every sub-pulse of T-Rex at 3 Å, bender in.
 
-:mod:`.diagnostics.trex.powder_magnon_middle` at ``LAMBDA0`` instead of its 2 Å, with the bender
-in, as :mod:`.diagnostics.trex.elastic_resolution_incoherent_long` has its vanadium: the same
-instrument, :class:`.TRexPowderMagnon`, the same modes of ``MODES``, the same two runs split at
-``sample_pos`` in each mode, and the same reduction and figures, into the folders and files of
-``NAME``. Two parameters change: ``lambda0``, to which the choppers are phased and whose band the
-source simulates, and ``bender_in``, so the beam goes through the bender and the cold guide 4b
-instead of the thermal guide 4a.
+The page of :mod:`.diagnostics.trex.powder_magnon` at ``LAMBDA0`` with the bender in, so the beam goes
+through the cold guide 4b. The sub-pulses have an Ei of 15 to 6 meV, close to those of CSPEC, so the
+powder is that of :mod:`.diagnostics.cspec.powder_magnon`, and the maps are binned as there, to
+compare the two instruments. Only the height it scatters into is that of T-Rex.
 
-The sub-pulses have about half the Ei of those at 2 Å, 15 to 6 meV, close to those of CSPEC, so
-the powder is that of :mod:`.diagnostics.cspec.powder_magnon`, so that the two instruments can be
-compared: the same cylinder, the same cell, and the same magnon, from its gap of
-:data:`.cspec.magnon.MAGNON_GAP` to :data:`.cspec.magnon.MAGNON_TOP`, in the same
-S(|Q|, E) table, written into the workspace of T-Rex, :func:`sqw_path`. Only the height it scatters into is that of
-T-Rex, the window of :func:`.solid_angles.detector_window`. The maps are binned as those of CSPEC,
-by ``ENERGY_STEP`` and ``Q_STEP``, and drawn on a color scale up to the ``MAP_PERCENTILE``
-percentile of the bins.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-Run McStas, then reduce and draw::
-
-    pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_long import page; page.main()"
-
-Running the module only reduces the runs again, without McStas; with ``--simulate``, it runs McStas
-first::
-
-    pixi run python -m mcdgs.diagnostics.trex.powder_magnon_long
+    pixi run python -m mcdgs.diagnostics.trex.powder_magnon_long [--simulate]
 """
 
 from pathlib import Path

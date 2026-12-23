@@ -45,11 +45,6 @@ def define_instrument(
         True for the masked source, False for the plain one.
     lambda_resolution, time_resolution:
         As in :class:`.TRexToSampleMonitor`.
-
-    Returns
-    -------
-    :
-        The instrument.
     """
     params = Params(source_masked=source_masked)  # the defaults otherwise
     instrument = TRexToSampleMonitor(
@@ -81,21 +76,11 @@ def main(
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_masked_source`` in the results folder of
-        :meth:`.Workspace.find`.
-    ncount:
-        Number of McStas rays of each run.
-    seed:
-        Seed of the random numbers of both runs.
+        Folder of the files; by default ``trex_masked_source`` in the results folder.
     lambda_resolution:
         The wavelength bin of the sample monitor, in Å.
     time_resolution:
         Its time bin, in s.
-
-    Returns
-    -------
-    :
-        The paths of the figures, linear, log then the peaks, and of the table.
     """
     name = "trex_masked_source"
     plain_instrument, masked_instrument = (

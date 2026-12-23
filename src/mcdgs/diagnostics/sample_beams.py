@@ -1,23 +1,12 @@
 """The beams at the sample that the diagnostics with a sample share.
 
-A diagnostic with a sample runs McStas in two parts, split at the arm of the sample: from the
-source to the arm, which dumps the beam there into a beam file, then from that beam through the
-sample to the detector (the ``sample_runs`` module of each instrument). The beam at the arm does
-not depend on the sample, so the diagnostics with the same control parameters share it, and
-McStas makes it once:
-
-- :func:`sample_free` gives the control parameters of the beam: those that act on the sample
-  alone, such as the angle of the goniometer, at their defaults; :func:`beam_params` those, with
-  the masked source, ``source_masked``, which every beam is made with.
-- :func:`name_suffix` names the parameters of a beam that its name does not already give.
-  ``source_masked``, ``MASKED``, is the same for every beam, so a name leaves it out.
-- :func:`run_beam` gives the beam, and runs McStas only if its folder does not hold that beam
-  already, as :meth:`.Simulation.same_beam` decides.
-- :func:`run_folders` gives the folders of the two parts of an earlier run, to reduce them again,
-  if they simulated the instrument as it is now.
-
-The ``sample_runs`` module of each instrument says which parameters act on the sample alone, how
-its beams are named, and how many rays each takes.
+A diagnostic with a sample runs McStas in two parts, split at the arm of the sample. The beam at the
+arm does not depend on the sample, so the diagnostics with the same control parameters share it, and
+:func:`run_beam` makes it only if its folder does not hold it already
+(:meth:`.Simulation.same_beam`). Every beam is made with the masked source, ``source_masked``, and
+with the parameters that act on the sample alone at their defaults (:func:`beam_params`).
+:func:`run_folders` gives the two parts of an earlier run, to reduce them again, if they simulated
+the instrument as it is now.
 """
 
 from collections.abc import Iterable

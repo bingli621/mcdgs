@@ -1,22 +1,13 @@
 """How the choppers of T-Rex mask its source, for the how-to page Mask a source.
 
-It looks inside ``Polygon_ESS_butterfly``, the masked source of
-:mod:`mcdgs.diagnostics.trex.masked_source`, at T-Rex's defaults (``lambda0`` = 2 Å, ``rrm`` = 18,
-mode ``"FF"``):
+It looks inside ``Polygon_ESS_butterfly``, the masked source, at T-Rex's defaults:
+:func:`.transmit_train` computes the region of (inverse velocity, emission time) the six disks let
+through, disk by disk, as chopper-lib's ``chopper_polygon_set_transmit_train_depth`` does for the
+component, and :func:`main` checks that the last stage is the region McStas writes to
+``source.json``. The rays of both sources are drawn at the entrance of guide 1, and their statistics
+compared at the sample monitor, for each number of rays of ``NCOUNTS``.
 
-- :func:`.transmit_train` computes the region of (inverse velocity, emission time) the six disks
-  let through, disk by disk, as chopper-lib's ``chopper_polygon_set_transmit_train_depth`` does
-  for the component. :func:`main` checks that the last stage is the region McStas writes to
-  ``source.json``.
-- :func:`plot_disks` draws what each disk lets through of the sampled rectangle, and the region
-  left after it; :func:`plot_region` the region, and a zoom on one of its polygons with the
-  edge of each disk that bounds it.
-- :func:`plot_rays` draws the rays of both sources at the entrance of guide 1, on a monitor with
-  finer bins than T-Rex's source monitor, with the region carried there.
-- :func:`plot_statistics` and :func:`statistics_table` compare both sources at the sample
-  monitor, for each number of rays of ``NCOUNTS``, with :func:`.masked_source.run_source`.
-
-:func:`main` runs both sources and saves the figures and the tables. Run the module to do it::
+Run it::
 
     pixi run python -m mcdgs.diagnostics.trex.mask_a_source
 """
@@ -183,8 +174,6 @@ def plot_disks(
         As in :func:`transmit_train`.
     names:
         The name of each disk.
-    title:
-        The title of the figure.
 
     Returns
     -------
@@ -270,8 +259,6 @@ def plot_region(
         As in :func:`transmit_train`.
     names:
         The name of each disk.
-    title:
-        The title of the figure.
 
     Returns
     -------
@@ -365,8 +352,6 @@ def plot_rays(
         The region, as McStas writes it.
     emission_z:
         The nearest and the furthest point the moderator emits from along the beam, in m.
-    title:
-        The title of the figure.
 
     Returns
     -------
@@ -438,8 +423,6 @@ def plot_statistics(runs: Sequence[tuple[float, SourceRun, int]], title: str) ->
     ----------
     runs:
         As in :func:`statistics_table`.
-    title:
-        The title of the figure.
 
     Returns
     -------
@@ -515,17 +498,11 @@ def main(out: Path | None = None, ncounts: Sequence[float] = NCOUNTS, seed: int 
     Parameters
     ----------
     out:
-        Folder of the files. If ``None``, ``trex_mask_a_source`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_mask_a_source`` in the results folder.
     ncounts:
         The numbers of rays of each pair of runs.
     seed:
         Seed of the random numbers of every run.
-
-    Returns
-    -------
-    :
-        The paths of the figures and the tables.
     """
     name = "mask_a_source"
     plain_instrument, masked_instrument = (define_instrument(masked) for masked in (False, True))

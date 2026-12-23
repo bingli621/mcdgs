@@ -1,22 +1,13 @@
 """The S(Q, E) of a powder magnon on T-Rex: its instrument, its runs, their reduction and figures.
 
-What the pages of the powder magnon share, :mod:`.diagnostics.trex.powder_magnon_short` at a
-``lambda0`` of 1 Å, :mod:`.diagnostics.trex.powder_magnon_middle` at 2 Å and
-:mod:`.diagnostics.trex.powder_magnon_long` at 3 Å: each is a :class:`PowderMagnonPage`, with its
-own ``define_instrument``, magnon and bins.
+The pages at 1 Å (:mod:`.diagnostics.trex.powder_magnon_short`), 2 Å
+(:mod:`.diagnostics.trex.powder_magnon_middle`) and 3 Å (:mod:`.diagnostics.trex.powder_magnon_long`)
+are each a :class:`PowderMagnonPage`, with their own ``define_instrument``, magnon and bins.
 
-:class:`TRexPowderMagnon` is :class:`.TRex` with the powder of :func:`.powder_magnon` on
-``sample_pos``, with the beamstop and the banana detector, as :class:`.TRexElasticResolution` has
-its vanadium. The powder scatters once, within ``d_phi`` of the horizontal plane: the height of
-the window of :func:`.solid_angles.detector_window`, which covers the banana detector.
-
-The reduction is that of the vanadium (:meth:`.ElasticResolutionPage.reduce_runs`), but with every
-pixel, also those close to the beam, which hold the low |Q| of the magnon: the sub-pulses, the
-neutrons of each sub-pulse normalized by the solid angle of their pixel and by its flux, and
-:func:`.q_e_maps`, S(Q, E) normalized by the coverage of each bin. The direct beam that passes the
+The reduction is that of vanadium (:meth:`.ElasticResolutionPage.reduce_runs`), but with every pixel,
+also those close to the beam, which hold the low |Q| of the magnon. The direct beam that passes the
 beamstop lands in a few bins at E = 0 and the smallest |Q|, far brighter than the magnon, so the
-color scale stops at a percentile of the bins, below them. :func:`.combined_q_e_map` pools the
-neutrons of all the sub-pulses, then normalizes them once by the flux times the coverage of each.
+color scale stops at a percentile of the bins, below them.
 """
 
 from collections.abc import Callable
@@ -81,8 +72,6 @@ class TRexPowderMagnon(TRex):
     ----------
     sqw_file:
         As :func:`sample`.
-    params:
-        Control parameters.
     """
 
     name = "trex_powder_magnon"  # the McStas instrument name
@@ -152,17 +141,13 @@ class PowderMagnonPage:
     ) -> dict[Mode, tuple[Path, Path]]:
         """Write the S(|Q|, E) file, then run McStas in each mode, in two parts.
 
-        The first part is the beam at ``sample_pos`` the diagnostics share, of
-        :func:`.sample_runs.beam_run`: made only if it is not there yet. The second part runs from
-        that beam through the powder to the detector. Both are in the folders of
-        :meth:`run_names`, in the runs folder of :meth:`.Workspace.find`; the second replaces the
-        folder of an earlier run.
+        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only if it is not
+        there yet; the second replaces that of an earlier run. Both are in the folders of :meth:`run_names`.
 
         Parameters
         ----------
         seed:
-            Seed of the random numbers of the second part, in every mode. The beam has its own,
-            :data:`.sample_runs.BEAM_SEED`.
+            Seed of the second part, in every mode. The beam has its own, :data:`.sample_runs.BEAM_SEED`.
         modes:
             The modes to run. If ``None``, those of the page.
 
@@ -231,11 +216,11 @@ class PowderMagnonPage:
     def analyze(self, out: Path | None = None, modes: tuple[Mode, ...] | None = None) -> list[Path]:
         """Reduce the runs of each mode and draw the S(Q, E) of its sub-pulses.
 
-        It runs no McStas, so it can run again on the same runs; :meth:`main` runs them first. For
-        each mode, ``m`` its name in lower case and ``NAME`` that of the page, the files are
-        ``NAME_m_sqe.png``, from :func:`.plot_magnon_maps`, ``NAME_m_combined_sqe.png``, the
-        sub-pulses together, from :func:`.plot_combined_magnon_map`, and
-        ``NAME_m_time_distance.png``, from :func:`.plot_time_distance`.
+        It runs no McStas. For each mode, ``m`` its name in lower case and ``NAME`` that of the
+        page, the files are ``NAME_m_sqe.png``, from :func:`.plot_magnon_maps`,
+        ``NAME_m_combined_sqe.png``, the sub-pulses together, from
+        :func:`.plot_combined_magnon_map`, and ``NAME_m_time_distance.png``, from
+        :func:`.plot_time_distance`.
 
         Parameters
         ----------
@@ -244,11 +229,6 @@ class PowderMagnonPage:
             of :meth:`.Workspace.find`.
         modes:
             The modes to reduce, whose runs :meth:`simulate` made. If ``None``, those of the page.
-
-        Returns
-        -------
-        :
-            The paths of the files.
         """
         folder = cli.output_folder(out, self.name, TRex.name)
         combined_percentile = (
@@ -301,13 +281,6 @@ class PowderMagnonPage:
         ----------
         out:
             Folder of the files, as :meth:`analyze`.
-        seed:
-            As :meth:`simulate`.
-
-        Returns
-        -------
-        :
-            The paths of the files.
         """
         self.simulate(seed=seed)
         return self.analyze(out)

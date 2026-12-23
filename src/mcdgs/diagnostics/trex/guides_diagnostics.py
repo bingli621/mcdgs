@@ -1,21 +1,12 @@
 """McStasScript's diagnostics of T-Rex: the beam along the guides, and the intensity before each component.
 
-:func:`main` runs T-Rex in the white beam, 0.1 to 10 Å, with every chopper parked at 0 Hz on
-the slit of the mode, ``rrm`` 0, with :class:`.McStasScriptDiagnostics`, twice, and writes:
+:func:`main` runs T-Rex in the white beam, 0.1 to 10 Å, with every chopper parked at 0 Hz on the slit
+of the mode, ``rrm`` 0, with :class:`.McStasScriptDiagnostics`, and writes the figures of the Guide
+transmission page. Its code is that of the how-to page on McStasScript's diagnostics.
 
-- ``trex_guides_diagnostics.png``: the beam after the source, before the first bandwidth chopper,
-  at the end of the curved guide, at the end of the straight guide and at the sample position;
-  its profile, wavelength against time, and its spectra in time and in wavelength;
-- ``trex_guides_transmission.png``: the transmission by wavelength of the sections of guide
-  between the points, and from the source and from ``bw1`` to the sample position, from the rays
-  of the first run, with :func:`.transmission` and :func:`.plot_transmission`;
-- ``trex_intensity.png``: McStasScript's diagram of the components, with the intensity and the
-  number of rays just before each.
+Run it::
 
-They are the figures of the Guide transmission page of T-Rex, and its code that of the how-to
-page on McStasScript's diagnostics. Run the module for them::
-
-    pixi run python -m mcdgs.diagnostics.trex.guides_diagnostics --out docs/instruments/trex/figures/guides
+    pixi run python -m mcdgs.diagnostics.trex.guides_diagnostics
 """
 
 from pathlib import Path
@@ -73,20 +64,12 @@ def main(
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``trex_guides_diagnostics`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_guides_diagnostics`` in the results folder.
     ncount:
         Number of McStas neutrons of the run with the diagnostics, which keeps every ray at
         each point.
     analysis_ncount:
         Number of McStas neutrons of the run of the diagram.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The paths of the diagnostics, of the transmission and of the diagram.
     """
     folder = cli.output_folder(out, NAME, TRex.name)
 

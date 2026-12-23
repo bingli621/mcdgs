@@ -335,11 +335,6 @@ def sample_monitor(
     ----------
     time_limits, lambda_limits, lambda_resolution, time_resolution:
         As in :func:`.time_lambda_options`, at ``SAMPLE_PATH``.
-
-    Returns
-    -------
-    :
-        A new monitor.
     """
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,

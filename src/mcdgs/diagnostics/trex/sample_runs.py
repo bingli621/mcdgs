@@ -1,33 +1,20 @@
 """What the T-Rex diagnostics with a sample share: the two parts of a run split at the sample.
 
-A diagnostic with a sample, such as :mod:`.diagnostics.trex.diffraction`, runs McStas in two
-parts with :class:`.Simulation`: from the source to ``SAMPLE``, which holds the monitors of
-``MONITORS`` and dumps the beam there into a beam file, then from that beam through the sample to
-``DETECTOR``.
+The first part runs from the source to ``SAMPLE`` and dumps the beam there into a beam file; the
+second, from that beam through the sample to ``DETECTOR``, in the frame of ``SAMPLE``: the origin is
+the sample, z the axis of ``arm_mc``, straight along the beam from the pre-sample monitor to the
+sample, y up and x to the left of the beam. The beam does not depend on the sample, so the
+diagnostics share it (:func:`beam_run`, :mod:`.diagnostics.sample_beams`).
 
-The beam at ``SAMPLE`` does not depend on the sample, so the diagnostics share it, as
-:mod:`.diagnostics.sample_beams` says: :func:`beam_run` gives the beam of a set of control
-parameters, made by :func:`beam_instrument`, T-Rex without a sample, into the run folder of
-:func:`beam_name`, with :func:`beam_ncount` rays and ``BEAM_SEED``. McStas runs only if that
-folder does not hold that beam already. The second parts take ``SAMPLE_SEED``.
+The reduction, with :mod:`mcdgs.reduction`:
 
-This module reduces both parts, with :mod:`mcdgs.reduction`:
-
-1. :func:`subpulse_timing` finds the sub-pulses at the pre-sample and beamstop monitors of the
-   first part with :func:`.find_patches`: both come before ``SAMPLE`` in beam order. It gives each
-   sub-pulse its incident energy, from its flight between the monitors with
-   :func:`.subpulse_flight`, and the time it reaches the sample, with :func:`.time_at_sample`.
-   :func:`subpulse_timing_of_run` does it for the folder of a run, on the monitor bins of its
-   instrument.
-2. :func:`read_detector` reads the neutrons of the banana detector of the second part, by pixel.
-   That part runs in the frame of ``SAMPLE``, which is the beam frame: the origin is the sample,
-   z the axis of ``arm_mc``, straight along the beam from the pre-sample monitor to the sample,
-   ``BEAM_DIRECTION``, y up and x to the left of the beam.
-3. :func:`pixel_solid_angle` gives the solid angle of each pixel, for
-   :func:`.normalized_events`, which gives each neutron its energy and momentum transfer, per
-   incident neutron and per steradian.
-
-It is not a diagnostic itself: it has no instrument of its own.
+1. :func:`subpulse_timing` finds the sub-pulses at the pre-sample and beamstop monitors of the first
+   part: both come before ``SAMPLE`` in beam order. Their incident energy comes from their flight
+   between the two.
+2. :func:`read_detector` reads the neutrons of the banana detector, by pixel.
+3. :func:`.normalized_events` keeps the neutrons in the arrival window of a sub-pulse, gives them
+   their energy and momentum transfer, and divides them by the solid angle of their pixel
+   (:func:`pixel_solid_angle`) and the flux of their sub-pulse.
 """
 
 from pathlib import Path
@@ -169,17 +156,14 @@ def subpulse_timing(
 ) -> sc.DataArray:
     """Find the sub-pulses at both monitors, and their incident energy and time at the sample.
 
-    The sub-pulses are the patches of :func:`.find_patches` with at least ``min_fraction`` of
-    the intensity of the strongest, paired by :func:`.subpulse_flight`: the n-th at one monitor
-    is the n-th at the other.
+    The n-th sub-pulse at one monitor is the n-th at the other (:func:`.subpulse_flight`).
 
     Parameters
     ----------
     run:
         The McStas run to the sample, with the monitors of ``MONITORS``.
     bins:
-        The bin edges of the time and wavelength map of each monitor of ``MONITORS``, by name,
-        as :func:`.monitor_bins`.
+        The bin edges of the map of each monitor, by name, as :func:`.monitor_bins`.
     positions:
         The position of every component, in m, by name, as :meth:`.Instrument.positions`.
     min_fraction:
@@ -189,15 +173,13 @@ def subpulse_timing(
     -------
     :
         The intensity of each sub-pulse at the pre-sample monitor, along ``subpulse``, with the
-        coordinates of :func:`.incident_flight` between the monitors (``Ltotal``, ``tof``,
-        ``incident_wavelength``, ``incident_energy``), ``time_at_pre_sample_monitor`` and
+        coordinates of :func:`.incident_flight` between the monitors, ``time_at_pre_sample_monitor`` and
         ``time_at_sample``.
 
     Raises
     ------
     ValueError
-        If the monitors do not have as many sub-pulses, or one arrives at the beamstop monitor
-        first.
+        If the monitors do not have as many sub-pulses, or one arrives at the beamstop monitor first.
     """
     maps = read_mcstas_maps(run, {name: bins[name] for name in MONITORS})
     pre_sample, beamstop = (find_patches(maps[name].values, bins[name]) for name in MONITORS)

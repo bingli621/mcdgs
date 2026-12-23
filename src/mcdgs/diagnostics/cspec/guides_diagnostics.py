@@ -1,20 +1,12 @@
 """McStasScript's diagnostics of CSPEC: the beam along the guides, and the intensity before each component.
 
-:func:`main` runs CSPEC in the white beam, 0.1 to 10 Å, with every chopper parked on its first
-slit, ``nu_mc`` 0, with :class:`.McStasScriptDiagnostics`, twice, and writes:
+:func:`main` runs CSPEC in the white beam, 0.1 to 10 Å, with every chopper parked on its first slit,
+``nu_mc`` 0, with :class:`.McStasScriptDiagnostics`, and writes the figures of the Guide
+transmission page.
 
-- ``cspec_guides_diagnostics.png``: the beam after the source, before the first bandwidth
-  chopper, at the end of the S-bender, at the end of the straight guide and at the sample
-  position; its profile, wavelength against time, and its spectra in time and in wavelength;
-- ``cspec_guides_transmission.png``: the transmission by wavelength of the sections of guide
-  between the points, and from the source and from ``bw1`` to the sample position, from the rays
-  of the first run, with :func:`.transmission` and :func:`.plot_transmission`;
-- ``cspec_intensity.png``: McStasScript's diagram of the components, with the intensity and the
-  number of rays just before each.
+Run it::
 
-They are the figures of the Guide transmission page of CSPEC. Run the module for them::
-
-    pixi run python -m mcdgs.diagnostics.cspec.guides_diagnostics --out docs/instruments/cspec/figures/guides
+    pixi run python -m mcdgs.diagnostics.cspec.guides_diagnostics
 """
 
 from pathlib import Path
@@ -72,20 +64,12 @@ def main(
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``cspec_guides_diagnostics`` in the results folder
-        of :meth:`.Workspace.find`.
+        Folder of the files; by default ``cspec_guides_diagnostics`` in the results folder.
     ncount:
         Number of McStas neutrons of the run with the diagnostics, which keeps every ray at
         each point.
     analysis_ncount:
         Number of McStas neutrons of the run of the diagram.
-    seed:
-        Seed of the random numbers.
-
-    Returns
-    -------
-    :
-        The paths of the diagnostics, of the transmission and of the diagram.
     """
     folder = cli.output_folder(out, NAME, CSPEC.name)
 

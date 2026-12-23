@@ -1,29 +1,14 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of T-Rex at 1 Å, RR, bender out.
 
-:mod:`.diagnostics.trex.powder_magnon_middle` at ``LAMBDA0`` instead of its 2 Å, as
-:mod:`.diagnostics.trex.elastic_resolution_incoherent_short` has its vanadium: the same
-instrument, :class:`.TRexPowderMagnon`, the same two runs split at ``sample_pos``, and the same
-reduction and figures, into the folders and files of ``NAME``. It runs in the mode of ``MODES``,
-``"RR"``, the narrow slits of the choppers, for high resolution, with the bender out
-(``BENDER_IN``), so the beam goes through the thermal guide 4a.
+The page of :mod:`.diagnostics.trex.powder_magnon` at ``LAMBDA0`` in ``"RR"``, for high resolution.
+The 12 sub-pulses have an Ei of 217 to 29 meV, about four times those at 2 Å, so the magnon is one of
+its own, in their reach: the cell of :data:`.MAGNON_A`, a gap of ``MAGNON_GAP``, a top of
+``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``, far narrower than the resolution at 1 Å. Its
+S(|Q|, E) table runs to ``SQW_Q_MAX``, past 2 ki at the highest Ei.
 
-The 12 sub-pulses at 1 Å have an Ei of 217 to 29 meV, about four times those at 2 Å, so the magnon
-is one of its own, in reach of them: the same cell of :data:`.MAGNON_A`, so the same zone centers in
-|Q|, with a gap of ``MAGNON_GAP`` and a top of ``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``, far
-narrower than the narrowest FWHM at 1 Å, 1.5 meV. Its S(|Q|, E) table runs to ``SQW_Q_MAX``,
-past 2 ki at the highest Ei, in steps of ``SQW_Q_STEP`` and ``SQW_E_STEP``, in its own file,
-:func:`sqw_path`. The maps are binned by ``ENERGY_STEP`` and ``Q_STEP``, and drawn on a color scale
-up to the ``MAP_PERCENTILE`` percentile of the bins of the magnon, those of the map of all the
-sub-pulses together up to the ``COMBINED_PERCENTILE`` one.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-Run McStas, then reduce and draw::
-
-    pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_short import page; page.main()"
-
-Running the module only reduces the runs again, without McStas; with ``--simulate``, it runs McStas
-first::
-
-    pixi run python -m mcdgs.diagnostics.trex.powder_magnon_short
+    pixi run python -m mcdgs.diagnostics.trex.powder_magnon_short [--simulate]
 """
 
 from pathlib import Path
@@ -84,11 +69,6 @@ def write_sqw(path: str | Path) -> Path:
     ----------
     path:
         The file to write; its folder is created.
-
-    Returns
-    -------
-    :
-        The path of the file.
     """
     return write_magnon_sqw(
         path,

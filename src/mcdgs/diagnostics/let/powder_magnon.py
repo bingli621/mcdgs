@@ -1,44 +1,17 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of LET: the resolution across the train.
 
-:class:`LETPowderMagnon` is :class:`.LET` with the powder of :func:`.powder_magnon` on
-``sample_pos``, and the banana detector. It follows :mod:`.diagnostics.cspec.powder_magnon`,
-with a magnon in reach of the sub-pulse of ``ei``, 3.7 meV, whose arrival window reaches an
-energy transfer of 3 meV: the same cell of :data:`.MAGNON_A`, so the same zone centers in |Q|,
-with a gap of ``MAGNON_GAP`` and a top of ``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``,
-narrower than the resolution of LET at the lowest Ei. The six sub-pulses of LET reach from 46 to
-0.86 meV, so the maps span only ``ENERGY_LIMIT`` and ``Q_LIMIT``, around the band. As on T-Rex
-and CSPEC, the powder also scatters elastically: its table holds the Bragg rings of the cell at
-E = 0, and it scatters incoherently with ``SIGMA_INC``. It scatters once, within ``d_phi`` of the horizontal plane, the height of the banana, and absorbs
-the neutrons it does not scatter: the banana runs through 0°, and LET has no beamstop.
+:class:`LETPowderMagnon` follows :mod:`.diagnostics.cspec.powder_magnon`, with a magnon in reach of
+the sub-pulse of ``ei``, 3.7 meV, whose arrival window reaches an energy transfer of 3 meV: the cell
+of :data:`.MAGNON_A`, a gap of ``MAGNON_GAP``, a top of ``MAGNON_TOP``, and a line of
+``MAGNON_WIDTH``, narrower than the resolution of LET at the lowest Ei. The six sub-pulses reach
+from 46 to 0.86 meV, so the maps span only ``ENERGY_LIMIT`` and ``Q_LIMIT``, around the band.
 
-:func:`simulate` writes the S(|Q|, E) file of the powder into the inputs folder of the workspace,
-:func:`sqw_path`, then runs in two parts, with :class:`.Simulation`, as
-:mod:`.diagnostics.let.diffraction` does: from the source to ``sample_pos``, then from the beam
-there through ``sample_monitor`` and the powder to the detector, into the folders of
-:func:`run_names`.
+The runs are split at ``sample_pos`` and reduced as :mod:`.diagnostics.let.sample_runs` says;
+:mod:`.diagnostics.powder_magnon` draws the maps.
 
-The reduction is that of :mod:`.diagnostics.let.sample_runs`: the sub-pulses at ``sample_monitor``,
-every pixel of the banana, the neutrons of each sub-pulse normalized by the solid angle of their
-pixel and by its flux, and :func:`.q_e_maps`, S(Q, E) normalized by the coverage of each bin.
-:func:`.plot_magnon_maps` draws the six maps in one figure, energy gain and energy loss, on a color
-scale up to the ``MAP_PERCENTILE`` percentile of the bins of the magnon, so that the elastic line
-saturates, with the edges of the band of the model,
-:func:`.magnon_band`, over them. :func:`.combined_q_e_map` pools the neutrons of all the
-sub-pulses, then normalizes them once by the flux times the coverage of each, and
-:func:`.plot_combined_magnon_map` draws that one map. :func:`.plot_time_distance` draws the
-time-distance diagram of tof from ``TIME_DISTANCE_MONITOR``, ``monitor6``, to the detector, where
-the powder spreads the arrival times of each sub-pulse over the energy gain and the energy loss.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-:func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
-draws. Run it to do both::
-
-    pixi run python -c "from mcdgs.diagnostics.let.powder_magnon import main; main()"
-
-Running the module only reduces the runs again, without McStas, with :func:`analyze`::
-
-    pixi run python -m mcdgs.diagnostics.let.powder_magnon
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
+    pixi run python -m mcdgs.diagnostics.let.powder_magnon [--simulate]
 """
 
 from pathlib import Path
@@ -107,16 +80,6 @@ def write_sqw(path: str | Path) -> Path:
     The magnon has ``MAGNON_JS``, ``MAGNON_GAP`` and ``MAGNON_WIDTH``; the table runs to
     ``SQW_Q_MAX`` in |Q|, in steps of ``SQW_E_STEP`` in E, with the Bragg rings of the cell at
     E = 0.
-
-    Parameters
-    ----------
-    path:
-        The file to write.
-
-    Returns
-    -------
-    :
-        The path of the file.
     """
     return write_magnon_sqw(
         path,
@@ -163,8 +126,6 @@ class LETPowderMagnon(LET):
 
     Parameters
     ----------
-    params:
-        Control parameters.
     sqw_file:
         As :func:`sample`.
     """
@@ -274,25 +235,17 @@ def reduce_runs(
 def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> list[Path]:
     """Reduce the run and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
 
-    It runs no McStas, so it can run again on the same run; :func:`main` runs it first. The
-    figures are ``let_powder_magnon_sqe.png``, from :func:`.plot_magnon_maps`,
-    ``let_powder_magnon_combined_sqe.png``, the sub-pulses together, from
-    :func:`.plot_combined_magnon_map`, and
-    ``let_powder_magnon_time_distance.png``, from :func:`.plot_time_distance`, which reads the
-    S(|Q|, E) file at :func:`sqw_path`.
+    It runs no McStas. The figures are ``let_powder_magnon_sqe.png``, from
+    :func:`.plot_magnon_maps`, ``let_powder_magnon_combined_sqe.png``, the sub-pulses together,
+    from :func:`.plot_combined_magnon_map`, and ``let_powder_magnon_time_distance.png``, from
+    :func:`.plot_time_distance`, which reads the S(|Q|, E) file at :func:`sqw_path`.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``let_powder_magnon`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``let_powder_magnon`` in the results folder.
     from_sample:
         The folder of the second part, as :func:`reduce_runs`.
-
-    Returns
-    -------
-    :
-        The paths of the figures.
     """
     pulses, maps, combined = reduce_runs(from_sample)
     fig = plot_magnon_maps(
@@ -337,13 +290,6 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     ----------
     out:
         Folder of the figures, as :func:`analyze`.
-    seed:
-        As :func:`simulate`.
-
-    Returns
-    -------
-    :
-        The paths of the figures.
     """
     _, from_sample = simulate(seed=seed)
     return analyze(out, from_sample)

@@ -293,13 +293,7 @@ def guides_straight() -> list[dict[str, Component]]:
 
 
 def slit_mc() -> Slit:
-    """Create the slit after the last guide.
-
-    Returns
-    -------
-    :
-        A new slit.
-    """
+    """Create the slit after the last guide."""
     slit_mc_z = 163.105  # m, cell AB145
 
     return Slit(
@@ -311,11 +305,5 @@ def slit_mc() -> Slit:
 
 
 def sample_pos() -> Arm:
-    """Create the arm at the sample position.
-
-    Returns
-    -------
-    :
-        A new arm.
-    """
+    """Create the arm at the sample position."""
     return Arm(at=[0, 0, SAMPLE_Z - ARM_MC_Z], relative="arm_mc")

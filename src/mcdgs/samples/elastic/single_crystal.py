@@ -18,11 +18,6 @@ def aluminum(**params: Any) -> Single_crystal:
     **params:
         Further ``Single_crystal`` parameters, or changes to the defaults (e.g. ``name``,
         ``at``, ``relative``, ``mosaic``).
-
-    Returns
-    -------
-    :
-        The crystal.
     """
     return Single_crystal(
         **{
@@ -51,11 +46,6 @@ def la2ni7(**params: Any) -> Single_crystal:
     **params:
         Further ``Single_crystal`` parameters, or changes to the defaults (e.g. ``name``,
         ``at``, ``relative``, ``mosaic``).
-
-    Returns
-    -------
-    :
-        The crystal.
     """
     return Single_crystal(
         **{

@@ -19,8 +19,6 @@ class TRexToSampleMonitor(TRex):
 
     Parameters
     ----------
-    params:
-        Control parameters.
     lambda_resolution:
         The wavelength bin of the sample monitor, in Å.
     time_resolution:

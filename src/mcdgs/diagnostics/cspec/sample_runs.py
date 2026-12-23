@@ -1,36 +1,19 @@
 """What the CSPEC diagnostics with a sample share: the two parts of a run split at the sample.
 
-A diagnostic with a sample, such as :mod:`.diagnostics.cspec.diffraction`, runs McStas in two
-parts with :class:`.Simulation`: from the source to ``SAMPLE``, which holds ``MONITOR`` and dumps
-the beam there into a beam file, then from that beam through the sample to the detector panels.
+The first part runs from the source to ``SAMPLE`` and dumps the beam there into a beam file; the
+second, from that beam through the sample to the detector panels, in the frame of ``SAMPLE``: the
+origin is the sample, z along the beam, y up and x to the left of the beam. The beam does not depend
+on the sample, so the diagnostics share it (:func:`beam_run`, :mod:`.diagnostics.sample_beams`).
 
-The beam at ``SAMPLE`` does not depend on the sample, so the diagnostics share it, as
-:mod:`.diagnostics.sample_beams` says: :func:`beam_run` gives the beam of a set of control
-parameters, made by :func:`beam_instrument`, CSPEC without a sample, into the run folder of
-:func:`beam_name`, with :func:`beam_ncount` rays and ``BEAM_SEED``. McStas runs only if that
-folder does not hold that beam already. The second parts take ``SAMPLE_SEED``.
+The reduction, with :mod:`mcdgs.reduction`:
 
-This module reduces both parts, with :mod:`mcdgs.reduction`:
-
-1. :func:`timing_monitor` is ``mc_monitor``, the monitor after the monochromatic choppers, with
-   time bins of ``MC_MONITOR_TIME_RESOLUTION``, finer than those of CSPEC, to time each
-   sub-pulse: the instrument of each diagnostic puts it in place of its own.
-2. :func:`subpulse_timing` finds the sub-pulses at ``MONITOR`` of the first part with
-   :func:`.find_patches`. CSPEC has no beamstop monitor, so, as in
-   :mod:`.diagnostics.cspec.incident_energy`, the incident energy of each comes from its flight
-   from the source to ``MONITOR`` alone, leaving the source at ``t0_offset``, and the time it
-   reaches the sample from the flight on, with :func:`.time_at_sample`.
-   :func:`subpulse_timing_of_run` does it for the folder of a run.
-3. :func:`read_detector` reads the neutrons of the twelve detector panels of the second part, by
-   pixel. That part runs in the frame of ``SAMPLE``, which is the beam frame: the origin is the
-   sample, z along the beam, ``BEAM_DIRECTION``, y up and x to the left of the beam.
-4. :func:`pixel_solid_angle` gives the solid angle of each pixel of the flat panels, for
-   :func:`.normalized_events`, which gives each neutron its energy and momentum transfer, per
-   incident neutron and per steradian.
-
-:func:`detector_window` is the window the samples scatter into, which covers the panels.
-
-It is not a diagnostic itself: it has no instrument of its own.
+1. :func:`subpulse_timing` finds the sub-pulses at ``MONITOR``, ``mc_monitor``, of the first part.
+   CSPEC has no beamstop monitor, so their incident energy comes from their flight from the source
+   alone, leaving it at ``t0_offset``.
+2. :func:`read_detector` reads the neutrons of the twelve detector panels, by pixel.
+3. :func:`.normalized_events` keeps the neutrons in the arrival window of a sub-pulse, gives them
+   their energy and momentum transfer, and divides them by the solid angle of their pixel
+   (:func:`pixel_solid_angle`) and the flux of their sub-pulse.
 """
 
 import math
@@ -224,18 +207,15 @@ def subpulse_timing(
 ) -> sc.DataArray:
     """Find the sub-pulses at ``mc_monitor``, and their incident energy and time at the sample.
 
-    The sub-pulses are the patches of :func:`.find_patches` with at least ``min_fraction`` of the
-    intensity of the strongest. The incident energy comes from the flight from the source to the
-    monitor, through :func:`.incident_flight`, every sub-pulse leaving the source at
-    ``t0_offset``, and the time at the sample from the flight on, with :func:`.time_at_sample`.
+    The incident energy comes from the flight from the source, leaving it at ``t0_offset``, and the time
+    at the sample from the flight on.
 
     Parameters
     ----------
     run:
         The McStas run to the sample, with ``mc_monitor``.
     instrument:
-        The instrument of the run, as it ran: it gives the bins of ``mc_monitor``, the positions
-        of the components and ``t0_offset``.
+        The instrument of the run, as it ran.
     min_fraction:
         The weakest patch that counts as a sub-pulse, as a fraction of the strongest.
 
@@ -243,9 +223,7 @@ def subpulse_timing(
     -------
     :
         The intensity of each sub-pulse at ``mc_monitor``, in n/s, along ``subpulse``, with the
-        coordinates of :func:`.incident_flight` from the source (``Ltotal``, ``tof``,
-        ``incident_wavelength``, ``incident_energy``), ``time_at_mc_monitor`` and
-        ``time_at_sample``.
+        coordinates of :func:`.incident_flight`, ``time_at_mc_monitor`` and ``time_at_sample``.
     """
     bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
     intensity = read_mcstas_maps(run, bins)[MONITOR]

@@ -42,16 +42,6 @@ def write_sqw(path: str | Path) -> Path:
 
     The magnon has ``MAGNON_JS``, ``MAGNON_GAP`` and ``MAGNON_WIDTH``; the table runs to
     ``SQW_Q_MAX`` in |Q|, in steps of ``SQW_E_STEP`` in E.
-
-    Parameters
-    ----------
-    path:
-        The file to write.
-
-    Returns
-    -------
-    :
-        The path of the file.
     """
     return write_magnon_sqw(
         path,

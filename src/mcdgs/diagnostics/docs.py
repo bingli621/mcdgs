@@ -1,19 +1,14 @@
 """Remake the files of the documentation, from the diagnostics of each page.
 
-``pixi run docs-diagnostics [INSTRUMENT ...]`` runs ``python -m mcdgs.diagnostics.docs``: every
-module of the :data:`~mcdgs.diagnostics.trex.PAGES` of T-Rex, then of CSPEC and LET, or of the
-instruments named, in that order, as
-``python -m <module> --out <results>/docs/<folder>``, in the results folder of the workspace of the
-instrument. Of the files it writes there, those a page of the documentation shows are copied to
-``docs/instruments/<instrument>/figures/<folder>`` (:func:`copy_shown`); the others stay in the
-results. Each module runs in a process of its own, and the first that fails stops the rest, since
-one may read the files of another. Run it from the root of the repository, then commit what it
-changes.
+``pixi run docs-diagnostics [INSTRUMENT ...]``, from the root of the repository, runs every module
+of the :data:`~mcdgs.diagnostics.trex.PAGES` of each instrument, or of those named, in that order
+and each in a process of its own. The first that fails stops the rest, since one may read the files
+of another. They write into ``docs/<folder>`` of the results folder of their workspace; the files a
+page of the documentation shows are copied to ``docs/instruments/<instrument>/figures/<folder>``
+(:func:`copy_shown`).
 
-Most pages run McStas each time. Those that run it in two parts, split at the sample, only reduce
-the runs already in the workspace; ``--simulate`` passes ``--simulate`` to every page, so they
-run McStas first, as on an empty workspace: ``pixi run docs-diagnostics --simulate``. Their
-beams at the sample are made once and shared (:mod:`.diagnostics.sample_beams`).
+Pages that run McStas in two parts only reduce the runs already in the workspace; with
+``--simulate``, they run McStas first, as on an empty workspace.
 """
 
 import argparse
@@ -90,11 +85,6 @@ def copy_shown(files: Sequence[Path], target: Path, pages: str) -> list[Path]:
         ``docs/instruments/<instrument>/figures/<folder>``, created if it is not there.
     pages:
         The text of the pages, from :func:`pages_text`.
-
-    Returns
-    -------
-    :
-        The copies.
     """
     target.mkdir(parents=True, exist_ok=True)
     shown = [file for file in files if is_shown(file.name, target.name, pages)]

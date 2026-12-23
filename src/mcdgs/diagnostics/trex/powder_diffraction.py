@@ -1,59 +1,20 @@
 """Diffraction from an Al2O3 powder on T-Rex: its Debye-Scherrer rings, in (Qx, Qz) and in |Q|.
 
-Every neutron in the arrival window of its sub-pulse counts, whatever its energy transfer: the
-powder of :func:`.al2o3` scatters elastically only, on its Bragg cones and incoherently.
+:class:`TRexWithAl2O3` runs in two parts, split at ``sample_pos``, and is reduced as the crystal of
+:mod:`.diagnostics.trex.diffraction`. ``slit_mc`` is closed to the size of the powder, so that the
+pre-sample monitor counts the beam that reaches it; the beam is then not the one the other
+diagnostics share, but one of its own, ``TO_SAMPLE``.
 
-:class:`TRexWithAl2O3` is :class:`.TRex` with the Al2O3 powder of :func:`.al2o3` on
-``sample_pos``, with the beamstop and the banana detector, which lists every neutron reaching
-it. Its control parameters are those of :class:`.TRex`. The powder spreads each Bragg cone
-within ``d_phi`` of the horizontal plane only, the height of the window of
-:func:`.solid_angles.detector_window`, which covers the detector. McStas repeats each neutron
-reaching the powder ``SAMPLE_SPLIT`` times, with its weight divided among them. ``slit_mc`` is
-closed to the size of the powder, as wide as the cylinder and as high, so the pre-sample monitor
-counts the beam that reaches the powder, not the wider beam of the guide.
+The powder scatters elastically only, so every neutron in the arrival window of its sub-pulse
+counts. Each sub-pulse has its own ki: its Bragg neutrons lie where its circle of radius ki, through
+the origin, crosses the rings of the powder, of radius 2π / d.
+:mod:`.diagnostics.powder_diffraction` reduces the patterns in |Q| and the views of the detector, and
+:mod:`.diagnostics.powder_intensities` sets the integrated Bragg lines beside those the structure
+and the beam give.
 
-:func:`simulate` runs it in two parts, with :class:`.Simulation`: from the source to
-``sample_pos``, which dumps the beam there into a beam file, then from that beam through the
-powder to the detector. The beam before the sample goes through the closed slit, so it is not
-the one the other diagnostics share (:func:`.sample_runs.beam_run`), but one of its own,
-``TO_SAMPLE``, of :func:`.run_beam`: made only if it is not there yet.
+Reduce the runs already there, or with ``--simulate`` run McStas first::
 
-The reduction is that of :mod:`.diagnostics.trex.diffraction`, with the sub-pulses of the first
-part, and the same neutrons and normalization: per incident neutron and per steradian.
-
-:func:`.plot_plane` draws the intensity in (Qx, Qz) of every sub-pulse, summed over a slice of
-Qy near the horizontal plane, ``|Qy| < QY_HALF_WIDTH``, on a log color scale. Each sub-pulse has
-its own incident wavevector ki, so its elastic neutrons lie near its own circle, of radius ki
-through the origin, and its Bragg neutrons where that circle crosses the rings of the powder,
-of radius 2π / d about the origin.
-
-A powder scatters the same way about the beam, so its pattern depends on |Q| alone:
-:func:`.powder_patterns` reduces the neutrons of each sub-pulse to its intensity in the elastic
-|Q| of their pixel, from every pixel, over the solid angle of the pixels that see each bin, and
-:func:`.plot_powder_patterns` draws those of all the sub-pulses over each other.
-
-:func:`.detector_views` puts the same neutrons on the detector, in the horizontal angle θ and the
-height of their pixel, and :func:`.plot_detector_views` draws the view of each sub-pulse on its
-own panel: each Bragg cone of the powder crosses the detector as a Debye-Scherrer ring.
-
-:func:`bragg_intensities` integrates each Bragg line of the patterns, as
-:func:`.integrated_intensities`, beside the intensity that the structure of the powder and the
-beam on it give, as :func:`.expected_line_intensities`, from the neutrons of the beam file that
-cross the powder, and :func:`.plot_integrated_intensities` draws one against the other for
-every sub-pulse.
-
-:func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
-draws. Run it to do both::
-
-    pixi run python -c "from mcdgs.diagnostics.trex.powder_diffraction import main; main()"
-
-Running the module only reduces the runs again, without McStas, with :func:`analyze`;
-:func:`reduce_runs` gives the sub-pulses, the neutrons, the patterns
-and the detector views alone::
-
-    pixi run python -m mcdgs.diagnostics.trex.powder_diffraction
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
+    pixi run python -m mcdgs.diagnostics.trex.powder_diffraction [--simulate]
 """
 
 from pathlib import Path
@@ -96,11 +57,6 @@ class TRexWithAl2O3(TRex):
     plane, the height of the window of :func:`.solid_angles.detector_window`, split
     ``SAMPLE_SPLIT`` times. ``slit_mc`` is closed to the size of the powder: as wide as the
     cylinder, ``2 * radius``, and as high, ``yheight``.
-
-    Parameters
-    ----------
-    params:
-        Control parameters.
     """
 
     name = "trex_al2o3"  # the McStas instrument name
@@ -215,28 +171,16 @@ def analyze(
 ) -> list[Path]:
     """Reduce the two parts of a McStas run, print the sub-pulses and save their figures.
 
-    It runs no McStas, so it can run again on the same runs; :func:`main` runs them first. The
-    figures are ``trex_powder_diffraction.png``, the (Qx, Qz) plane of :func:`.plot_plane`, and
-    ``trex_powder_diffraction_q.png``, the intensity in |Q| of every sub-pulse of
-    :func:`.plot_powder_patterns`, and ``trex_powder_diffraction_detector.png``, the detector
-    view of every sub-pulse of :func:`.plot_detector_views`, and
-    ``trex_powder_diffraction_intensities.png``, the integrated intensity of each Bragg line
-    against the expected one, of :func:`bragg_intensities`, drawn by
-    :func:`.plot_integrated_intensities`.
+    It runs no McStas. The figures are ``trex_powder_diffraction.png``, the (Qx, Qz) plane, and with
+    ``_q``, ``_detector`` and ``_intensities``, the patterns in |Q|, the detector views and the integrated
+    Bragg lines against the expected ones.
 
     Parameters
     ----------
     out:
-        Folder of the figures. If ``None``, ``trex_powder_diffraction`` in the results folder of
-        :meth:`.Workspace.find`.
+        Folder of the files; by default ``trex_powder_diffraction`` in the results folder.
     to_sample, from_sample:
         As :func:`reduce_runs`.
-
-    Returns
-    -------
-    :
-        The paths of the (Qx, Qz) plane, of the patterns in |Q|, of the detector views and of
-        the integrated intensities.
     """
     pulses, events, patterns, views = reduce_runs(to_sample, from_sample)
     print_subpulse_table(pulses, events)
@@ -284,13 +228,6 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
     ----------
     out:
         Folder of the figures, as :func:`analyze`.
-    seed:
-        As :func:`simulate`.
-
-    Returns
-    -------
-    :
-        The paths of the figures, as :func:`analyze`.
     """
     to_sample, from_sample = simulate(seed=seed)
     return analyze(out, to_sample, from_sample)
