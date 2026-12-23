@@ -17,6 +17,13 @@
 </style>
 <defs><marker id="layout-head" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker></defs>
 <rect class="package" x="4" y="4" width="136" height="196" rx="8"/>
+<rect class="main" x="198" y="4" width="352" height="196" rx="8"/>
+<rect class="package" x="608" y="4" width="148" height="196" rx="8"/>
+<rect class="package" x="4" y="252" width="446" height="306" rx="8"/>
+<rect class="package" x="464" y="252" width="182" height="306" rx="8"/>
+<rect class="package" x="660" y="252" width="96" height="306" rx="8"/>
+<rect class="package" x="4" y="602" width="752" height="100" rx="8"/>
+<rect class="main" x="4" y="746" width="752" height="186" rx="8"/>
 <text class="name" x="14" y="24">samples</text>
 <text class="note" x="14" y="39">ready-made samples</text>
 <rect class="in" x="14" y="60" width="116" height="62" rx="5"/>
@@ -29,7 +36,6 @@
 <text class="code mid" x="72" y="156">powder_magnon()</text>
 <text class="code mid" x="72" y="170">crystal_magnon()</text>
 <text class="note mid" x="72" y="183">inelastic</text>
-<rect class="main" x="198" y="4" width="352" height="196" rx="8"/>
 <text class="name" x="208" y="24">core</text>
 <text class="note" x="208" y="39">what every instrument is made of</text>
 <rect class="in" x="210" y="76" width="130" height="34" rx="5"/>
@@ -38,14 +44,13 @@
 <rect class="in" x="428" y="76" width="110" height="34" rx="5"/>
 <text class="code mid" x="483" y="90">Instrument</text>
 <text class="note mid" x="483" y="103">in beam order</text>
-<rect class="in" x="428" y="150" width="110" height="34" rx="5"/>
-<text class="code mid" x="483" y="164">InstrParam</text>
-<text class="note mid" x="483" y="177">a McStas parameter</text>
+<rect class="in" x="428" y="14" width="110" height="34" rx="5"/>
+<text class="code mid" x="483" y="28">InstrParam</text>
+<text class="note mid" x="483" y="41">a McStas parameter</text>
 <text class="note" x="210" y="130">its subclasses, among them:</text>
 <text class="code" x="210" y="146">ESS_butterfly, Guide_gravity,</text>
 <text class="code" x="210" y="160">NXdisk_chopper, Monitor_nD,</text>
 <text class="code" x="210" y="174">Isotropic_Sqw, Single_crystal</text>
-<rect class="package" x="608" y="4" width="148" height="196" rx="8"/>
 <text class="name" x="618" y="24">instruments</text>
 <text class="note" x="618" y="39">one folder for each</text>
 <rect class="in" x="618" y="70" width="128" height="62" rx="5"/>
@@ -63,16 +68,16 @@
 <text class="note mid" x="578" y="87">are an</text>
 <path class="arrow" d="M428 93H346" marker-end="url(#layout-head)"/>
 <text class="note mid" x="384" y="87">holds its</text>
-<path class="arrow" d="M483 110V144" marker-end="url(#layout-head)"/>
-<text class="note" x="489" y="130">has</text>
+<path class="arrow" d="M483 76V54" marker-end="url(#layout-head)"/>
+<text class="note" x="489" y="66">has</text>
 <path class="arrow" d="M682 132V150" marker-end="url(#layout-head)"/>
 <text class="note" x="688" y="146">set by</text>
-<path class="arrow" d="M483 200V226"/>
-<path class="arrow" d="M483 226H322V246" marker-end="url(#layout-head)"/>
-<path class="arrow" d="M483 226H555V246" marker-end="url(#layout-head)"/>
-<path class="arrow" d="M483 226H708V246" marker-end="url(#layout-head)"/>
-<text class="note end" x="475" y="218">any Instrument goes into</text>
-<rect class="package" x="4" y="252" width="446" height="306" rx="8"/>
+<path class="arrow" d="M483 110V226"/>
+<path class="arrow" d="M483 226H343V300" marker-end="url(#layout-head)"/>
+<path class="arrow" d="M483 226H638V330h-6" marker-end="url(#layout-head)"/>
+<path class="arrow" d="M638 330V399h-6" marker-end="url(#layout-head)"/>
+<path class="arrow" d="M638 226H740V314" marker-end="url(#layout-head)"/>
+<text class="note end" x="475" y="218">any Instrument, such as TRex, goes into</text>
 <text class="name" x="14" y="272">mcstas</text>
 <text class="note" x="14" y="287">runs any instrument in McStas and reads the output</text>
 <rect class="in" x="14" y="306" width="164" height="34" rx="5"/>
@@ -119,53 +124,52 @@
 <path class="arrow" d="M365 476V500" marker-end="url(#layout-head)"/>
 <text class="note" x="371" y="495">read by</text>
 <path class="arrow" d="M365 488H236V523H224" marker-end="url(#layout-head)"/>
-<rect class="package" x="464" y="252" width="182" height="306" rx="8"/>
 <text class="name" x="474" y="272">tof</text>
 <text class="note" x="474" y="287">the choppers, without optics</text>
-<rect class="in" x="474" y="306" width="162" height="48" rx="5"/>
-<text class="code mid" x="555" y="320">acceptance_diagram()</text>
-<text class="code mid" x="555" y="334">time_distance_diagram()</text>
-<text class="note mid" x="555" y="347">figures</text>
-<rect class="in" x="474" y="382" width="162" height="34" rx="5"/>
-<text class="code mid" x="555" y="396">build_tof()</text>
-<text class="note mid" x="555" y="409">a Model of the package tof</text>
-<rect class="in" x="474" y="506" width="162" height="34" rx="5"/>
-<text class="code mid" x="555" y="520">read_tof_maps()</text>
-<text class="note mid" x="555" y="533">in the bins of a monitor</text>
-<path class="arrow" d="M555 416V500" marker-end="url(#layout-head)"/>
-<text class="note" x="561" y="462">once run</text>
-<rect class="package" x="660" y="252" width="96" height="306" rx="8"/>
+<rect class="in" x="474" y="306" width="152" height="48" rx="5"/>
+<text class="code mid" x="550" y="320">acceptance_diagram()</text>
+<text class="code mid" x="550" y="334">time_distance_diagram()</text>
+<text class="note mid" x="550" y="347">figures</text>
+<rect class="in" x="474" y="382" width="152" height="34" rx="5"/>
+<text class="code mid" x="550" y="396">build_tof()</text>
+<text class="note mid" x="550" y="409">a Model of the package tof</text>
+<rect class="in" x="474" y="506" width="152" height="34" rx="5"/>
+<text class="code mid" x="550" y="520">read_tof_maps()</text>
+<text class="note mid" x="550" y="533">in the bins of a monitor</text>
+<path class="arrow" d="M550 416V500" marker-end="url(#layout-head)"/>
+<text class="note" x="556" y="462">once run</text>
 <text class="name" x="670" y="272">io</text>
 <text class="note" x="670" y="287">a record</text>
 <text class="note" x="670" y="300">to read</text>
 <rect class="in" x="668" y="320" width="80" height="34" rx="5"/>
 <text class="code mid" x="708" y="334">save()</text>
 <text class="note mid" x="708" y="347">YAML</text>
-<path class="arrow data" d="M147 540V596" marker-end="url(#layout-head)"/>
-<path class="arrow data" d="M365 540V596" marker-end="url(#layout-head)"/>
-<text class="note" x="373" y="588">scipp data</text>
-<rect class="package" x="4" y="602" width="752" height="100" rx="8"/>
+<path class="arrow data" d="M200 540V648" marker-end="url(#layout-head)"/>
+<text class="note" x="208" y="584">maps</text>
+<path class="arrow data" d="M365 540V590H553V648" marker-end="url(#layout-head)"/>
+<text class="note" x="373" y="584">neutrons</text>
 <text class="name" x="14" y="622">reduction</text>
-<text class="note" x="14" y="637">the energy and momentum transfer of the neutrons, and what normalizes them</text>
-<rect class="in" x="14" y="654" width="120" height="34" rx="5"/>
-<text class="code mid" x="74" y="668">Patches</text>
-<text class="note mid" x="74" y="681">on a monitor map</text>
-<rect class="in" x="194" y="654" width="140" height="34" rx="5"/>
-<text class="code mid" x="264" y="668">subpulse_flight()</text>
-<text class="note mid" x="264" y="681">Ei of each sub-pulse</text>
-<rect class="in" x="394" y="654" width="150" height="34" rx="5"/>
-<text class="code mid" x="469" y="668">normalized_events()</text>
-<text class="note mid" x="469" y="681">E and Q of each neutron</text>
-<rect class="in" x="604" y="654" width="142" height="34" rx="5"/>
-<text class="code mid" x="675" y="668">q_e_coverage()</text>
-<text class="note mid" x="675" y="681">reach of each (|Q|, E) bin</text>
-<path class="arrow" d="M134 671H188" marker-end="url(#layout-head)"/>
-<text class="note mid" x="164" y="665">timed by</text>
-<path class="arrow" d="M334 671H388" marker-end="url(#layout-head)"/>
-<text class="note mid" x="364" y="665">used by</text>
-<path class="arrow data" d="M483 702V740" marker-end="url(#layout-head)"/>
-<text class="note" x="491" y="730">neutrons and coverage</text>
-<rect class="main" x="4" y="746" width="752" height="186" rx="8"/>
+<text class="note" x="14" y="637">Ei, E and Q, and</text>
+<text class="note" x="14" y="650">their coverage</text>
+<rect class="in" x="146" y="654" width="108" height="34" rx="5"/>
+<text class="code mid" x="200" y="668">Patches</text>
+<text class="note mid" x="200" y="681">on a monitor map</text>
+<rect class="in" x="308" y="654" width="124" height="34" rx="5"/>
+<text class="code mid" x="370" y="668">subpulse_flight()</text>
+<text class="note mid" x="370" y="681">Ei of each sub-pulse</text>
+<rect class="in" x="484" y="654" width="132" height="34" rx="5"/>
+<text class="code mid" x="550" y="668">normalized_events()</text>
+<text class="note mid" x="550" y="681">E and Q of neutrons</text>
+<rect class="in" x="636" y="654" width="110" height="34" rx="5"/>
+<text class="code mid" x="691" y="668">q_e_coverage()</text>
+<text class="note mid" x="691" y="681">of each (|Q|, E) bin</text>
+<path class="arrow" d="M254 671H302" marker-end="url(#layout-head)"/>
+<text class="note mid" x="281" y="665">timed by</text>
+<path class="arrow" d="M432 671H478" marker-end="url(#layout-head)"/>
+<text class="note mid" x="458" y="665">used by</text>
+<path class="arrow data" d="M691 688V724H544"/>
+<path class="arrow data" d="M544 688V800" marker-end="url(#layout-head)"/>
+<text class="note" x="552" y="738">binned to S(Q, E)</text>
 <text class="name" x="14" y="766">diagnostics</text>
 <text class="note" x="14" y="781">one module for each page of the documentation, in trex/, cspec/ and let/, built on all of the above but io</text>
 <text class="note" x="14" y="794">a page with a sample goes through these steps:</text>
@@ -177,7 +181,7 @@
 <text class="note mid" x="293" y="833">runs it in McStas</text>
 <rect class="in" x="412" y="806" width="142" height="34" rx="5"/>
 <text class="code mid" x="483" y="820">reduce_runs()</text>
-<text class="note mid" x="483" y="833">the runs, to S(Q, E)</text>
+<text class="note mid" x="483" y="833">S(Q, E) of the runs</text>
 <rect class="in" x="610" y="806" width="136" height="34" rx="5"/>
 <text class="code mid" x="678" y="820">analyze()</text>
 <text class="note mid" x="678" y="833">figures and tables</text>

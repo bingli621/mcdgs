@@ -58,6 +58,7 @@ class Drawing:
     """The elements of the figure, and the names in it by package."""
 
     def __init__(self) -> None:
+        self.packages: list[str] = []  # their boxes, below all the rest: arrows cross them
         self.elements: list[str] = []
         self.names: list[tuple[str, str]] = []  # (package, class or function)
         self.modules: list[tuple[str, str]] = []  # (package, module)
@@ -78,6 +79,7 @@ class Drawing:
         """Draw the box of a package, with lines on what it is. Then draw what is in it."""
         self.package = name
         self.rect("main" if main else "package", x, y, width, height, 8)
+        self.packages.append(self.elements.pop())
         self.text("name", x + 10, y + 20, name)
         for i, note in enumerate(notes):
             self.text("note", x + 10, y + 35 + 13 * i, note)
@@ -111,7 +113,7 @@ class Drawing:
         view = f'viewBox="0 0 {WIDTH + 2 * LEFT} {height:g}" role="img" aria-label="{LABEL}"'
         start = f'<svg id="layout" xmlns="http://www.w3.org/2000/svg" {view}>'
         style = f"<style>\n{STYLE}\n</style>"
-        return "\n".join([start, style, HEAD, *self.elements, "</svg>\n"])
+        return "\n".join([start, style, HEAD, *self.packages, *self.elements, "</svg>\n"])
 
 
 def describe(d: Drawing, top: float) -> None:
@@ -127,7 +129,7 @@ def describe(d: Drawing, top: float) -> None:
     d.start("core", core, top, 352, height, "what every instrument is made of", main=True)
     d.box(core + 12, top + 72, 130, "Component", "one McStas component")
     d.box(core + 230, top + 72, 110, "Instrument", "in beam order")
-    d.box(core + 230, top + 146, 110, "InstrParam", "a McStas parameter")
+    d.box(core + 230, top + 10, 110, "InstrParam", "a McStas parameter")
     d.text("note", core + 12, top + 126, "its subclasses, among them:")
     subclasses = (
         "ESS_butterfly, Guide_gravity,",
@@ -148,16 +150,18 @@ def describe(d: Drawing, top: float) -> None:
     d.arrow(f"M{LEFT + 126} {top + 155}H{LEFT + 160}V{line}", head=False)  # the inelastic ones
     d.across(instruments + 10, core + 340, line, "are an")
     d.across(core + 230, core + 142, line, "holds its")
-    d.down(core + 285, top + 106, top + 146, "has", top + 126)
+    d.arrow(f"M{core + 285} {top + 72}V{top + 10 + ROW + GAP}")
+    d.text("note", core + 291, top + 62, "has")
     d.down(instruments + width / 2, top + 128, top + 152, "set by", top + 142)
 
-    # from Instrument to the packages of the next band
-    bus, below = top + 222, top + 248
-    x = core + 285
-    d.arrow(f"M{x} {top + height}V{bus}", head=False)
-    for end in (LEFT + 318, LEFT + 551, LEFT + 704):
-        d.arrow(f"M{x} {bus}H{end}V{below - GAP}")
-    d.text("note end", x - 8, bus - 8, "any Instrument goes into")
+    # from Instrument to what takes one, in the packages of the next band
+    x, bus, below = core + 285, top + 222, top + 302
+    d.arrow(f"M{x} {top + 106}V{bus}", head=False)
+    d.arrow(f"M{x} {bus}H{LEFT + 339}V{below - GAP}")  # Simulation
+    d.arrow(f"M{x} {bus}H{LEFT + 634}V{below + 24}h{GAP - 12}")  # the diagrams of tof
+    d.arrow(f"M{LEFT + 634} {below + 24}V{below + 93}h{GAP - 12}")  # build_tof
+    d.arrow(f"M{LEFT + 634} {bus}H{LEFT + 736}V{below + 14 - GAP}")  # save
+    d.text("note end", x - 8, bus - 8, "any Instrument, such as TRex, goes into")
 
 
 def simulate(d: Drawing, top: float, height: float) -> None:
@@ -188,34 +192,37 @@ def simulate(d: Drawing, top: float, height: float) -> None:
 
     x = LEFT + 460
     d.start("tof", x, top, 182, height, "the choppers, without optics")
-    d.box(x + 10, rows[0], 162, "acceptance_diagram() time_distance_diagram()", "figures")
-    d.box(x + 10, rows[1] + 8, 162, "build_tof()", "a Model of the package tof")
-    d.box(x + 10, rows[3], 162, "read_tof_maps()", "in the bins of a monitor")
-    d.down(x + 91, rows[1] + 8 + ROW, rows[3], "once run", rows[2] + 20)
+    d.box(x + 10, rows[0], 152, "acceptance_diagram() time_distance_diagram()", "figures")
+    d.box(x + 10, rows[1] + 8, 152, "build_tof()", "a Model of the package tof")
+    d.box(x + 10, rows[3], 152, "read_tof_maps()", "in the bins of a monitor")
+    d.down(x + 86, rows[1] + 8 + ROW, rows[3], "once run", rows[2] + 20)
 
     x = LEFT + 656
     d.start("io", x, top, 96, height, "a record", "to read")
     d.box(x + 8, rows[0] + 14, 80, "save()", "YAML")
 
-    # the data, to the package of the next band
-    for start in (LEFT + 143, LEFT + 361):
-        d.arrow(f"M{start} {rows[3] + ROW}V{top + height + 44 - GAP}", "arrow data")
-    d.text("note", LEFT + 369, top + height + 30, "scipp data")
+    # the data, to the functions of the next band
+    end = top + height + 44 + 52 - GAP
+    d.arrow(f"M{LEFT + 196} {rows[3] + ROW}V{end}", "arrow data")
+    d.text("note", LEFT + 204, top + height + 26, "maps")
+    d.arrow(f"M{LEFT + 361} {rows[3] + ROW}V{top + height + 32}H{LEFT + 549}V{end}", "arrow data")
+    d.text("note", LEFT + 369, top + height + 26, "neutrons")
 
 
 def reduce(d: Drawing, top: float) -> None:
     """Draw reduction."""
     x, y = LEFT, top + 52
-    note = "the energy and momentum transfer of the neutrons, and what normalizes them"
-    d.start("reduction", x, top, WIDTH, 100, note)
-    d.box(x + 10, y, 120, "Patches", "on a monitor map")
-    d.box(x + 190, y, 140, "subpulse_flight()", "Ei of each sub-pulse")
-    d.box(x + 390, y, 150, "normalized_events()", "E and Q of each neutron")
-    d.box(x + 600, y, 142, "q_e_coverage()", "reach of each (|Q|, E) bin")
-    d.across(x + 130, x + 190, y + 17, "timed by")
-    d.across(x + 330, x + 390, y + 17, "used by")
-    d.arrow(f"M{x + 479} {top + 100}V{top + 144 - GAP}", "arrow data")
-    d.text("note", x + 487, top + 128, "neutrons and coverage")
+    d.start("reduction", x, top, WIDTH, 100, "Ei, E and Q, and", "their coverage")
+    d.box(x + 142, y, 108, "Patches", "on a monitor map")
+    d.box(x + 304, y, 124, "subpulse_flight()", "Ei of each sub-pulse")
+    d.box(x + 480, y, 132, "normalized_events()", "E and Q of neutrons")
+    d.box(x + 632, y, 110, "q_e_coverage()", "of each (|Q|, E) bin")
+    d.across(x + 250, x + 304, y + 17, "timed by")
+    d.across(x + 428, x + 480, y + 17, "used by")
+    # both, to reduce_runs in the next band
+    d.arrow(f"M{x + 687} {y + ROW}V{top + 122}H{x + 540}", "arrow data", head=False)
+    d.arrow(f"M{x + 540} {y + ROW}V{top + 144 + 60 - GAP}", "arrow data")
+    d.text("note", x + 548, top + 136, "binned to S(Q, E)")
 
 
 def study(d: Drawing, top: float) -> None:
@@ -234,7 +241,7 @@ def study(d: Drawing, top: float) -> None:
     )
     d.box(x + 10, y, 162, "define_instrument()", "such as a TRex with a sample")
     d.box(x + 226, y, 126, "simulate()", "runs it in McStas")
-    d.box(x + 408, y, 142, "reduce_runs()", "the runs, to S(Q, E)")
+    d.box(x + 408, y, 142, "reduce_runs()", "S(Q, E) of the runs")
     d.box(x + 606, y, 136, "analyze()", "figures and tables")
     d.across(x + 172, x + 226, y + 17, "goes to")
     d.across(x + 352, x + 408, y + 17, "then")
