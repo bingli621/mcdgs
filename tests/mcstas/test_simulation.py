@@ -113,12 +113,11 @@ def test_only_a_run_to_an_arm_is_a_beam_run_and_it_is_not_replaced(tmp_path, fin
 
 
 def test_the_folders_are_those_of_the_workspace(tmp_path, monkeypatch):
-    monkeypatch.delenv("MCDGS_WORKSPACE", raising=False)
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path / "found"))
     sim = Simulation(TRex())
-    assert sim.workspace == Workspace(tmp_path / "mcdgs_workspace" / "TRex")
-    monkeypatch.chdir(tmp_path.parent)  # fixed when the simulation was created
-    assert sim.workspace.root == tmp_path / "mcdgs_workspace" / "TRex"
+    assert sim.workspace == Workspace(tmp_path / "found" / "TRex")
+    monkeypatch.delenv("MCDGS_WORKSPACE")  # fixed when the simulation was created
+    assert sim.workspace.root == tmp_path / "found" / "TRex"
     assert Simulation(TRex(), Workspace(tmp_path / "w")).workspace.root == tmp_path / "w" / "TRex"
 
 

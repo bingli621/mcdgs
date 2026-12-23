@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from mcdgs.mcstas import RunType, Workspace
+from mcdgs.mcstas import RunType, Workspace, workspace
 
 TO_ARM, FROM_ARM = RunType.RUN_TO_ARM, RunType.SCAN_FROM_ARM
 
@@ -19,13 +19,29 @@ def test_without_a_root_it_is_the_one_of_the_environment_variable(tmp_path, monk
     assert Workspace.find().root == tmp_path / "variable"
 
 
-def test_without_the_variable_the_root_is_in_the_current_folder(tmp_path, monkeypatch):
+def test_without_the_variable_the_root_is_next_to_the_repo(tmp_path, monkeypatch):
     monkeypatch.delenv("MCDGS_WORKSPACE", raising=False)
+    monkeypatch.chdir(tmp_path)  # the current folder does not matter
+    repo = tmp_path / "GitHub" / "mcdgs"
+    (repo / "src" / "mcdgs").mkdir(parents=True)
+    (repo / "pyproject.toml").touch()
+    assert workspace._repo(repo / "src" / "mcdgs") == repo
+    monkeypatch.setattr(workspace, "_repo", lambda: repo)
+    assert Workspace.find().root == tmp_path / "GitHub" / "mcdgs_workspace"
+    (repo / "mcdgs_workspace").mkdir()  # where the root was before
+    with pytest.warns(UserWarning, match="is not used"):
+        assert Workspace.find().root == tmp_path / "GitHub" / "mcdgs_workspace"
+
+
+def test_without_the_repo_the_root_is_in_the_current_folder(tmp_path, monkeypatch):
+    monkeypatch.delenv("MCDGS_WORKSPACE", raising=False)
+    assert workspace._repo(tmp_path / "lib" / "site-packages" / "mcdgs") is None
+    monkeypatch.setattr(workspace, "_repo", lambda: None)
     monkeypatch.chdir(tmp_path)
-    workspace = Workspace.find()
-    assert workspace.root == tmp_path / "mcdgs_workspace"
+    found = Workspace.find()
+    assert found.root == tmp_path / "mcdgs_workspace"
     monkeypatch.chdir(tmp_path.parent)
-    assert workspace.root == tmp_path / "mcdgs_workspace"  # fixed when it was found
+    assert found.root == tmp_path / "mcdgs_workspace"  # fixed when it was found
 
 
 def test_each_kind_of_file_has_its_folder_in_the_root(tmp_path):

@@ -76,16 +76,18 @@ instrument, `TRex/` here:
 | `mcdgs_workspace/TRex/runs/<run name>/` | What McStas wrote in one run, the output of `mcrun`, `mcrun.log`, and the record of the run. |
 | `mcdgs_workspace/TRex/results/<name>/` | What is made from the runs, such as the figures of a diagnostics module. |
 
-Without anything else, `mcdgs_workspace/` is in the folder you run Python in. To keep it in one
-place, set the environment variable `MCDGS_WORKSPACE` to a folder, or give the simulation a
-workspace:
+`mcdgs_workspace/` is next to your clone of the repository, wherever you run Python: outside it, so
+that cleaning or deleting the clone leaves your runs alone. Two clones in the same folder share it.
+If mcdgs is installed without its repository, it is in the folder you run Python in. To have it
+somewhere else, such as on a larger disk, set the environment variable `MCDGS_WORKSPACE` to a
+folder, or give the simulation a workspace:
 
 ```python
 from mcdgs.mcstas import Workspace
 
-workspace = Workspace.find("~/mcdgs_workspace")
+workspace = Workspace.find("~/my_workspace")
 simulation = Simulation(TRex(), workspace)
-simulation.workspace.root  # ~/mcdgs_workspace/TRex, the folder of T-Rex in it
+simulation.workspace.root  # ~/my_workspace/TRex, the folder of T-Rex in it
 ```
 
 Each run writes a new folder in `runs/`, named after its start time and what it did, such as

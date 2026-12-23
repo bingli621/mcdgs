@@ -48,9 +48,11 @@ scripts/         build tooling of the documentation site, and the pixi activatio
                  registers the plugins of graphviz
 tests/
 docs/            the documentation site, built with Zensical
-mcdgs_workspace/ generated McStas files per instrument (builds/), simulation results in a
-                 folder per run (runs/), and what is made from them (results/); git-ignored
 ```
+
+What the simulations write goes next to the clone, not in it, to `../mcdgs_workspace/`: a folder per
+instrument, with the generated McStas files (`builds/`), a folder per run (`runs/`) and what is made
+from the runs (`results/`). The environment variable `MCDGS_WORKSPACE` names another folder.
 
 Dependencies point inwards: `core` imports nothing from the other layers; `instruments` and
 `samples` build on it; `io`, `mcstas`, `tof` and `reduction` import only `core`, so they work with

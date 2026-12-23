@@ -28,6 +28,7 @@ into it.
 import os
 import re
 import shutil
+import warnings
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -35,7 +36,37 @@ from pathlib import Path
 from mcdgs.mcstas.runs import RUN_FILE, Run, RunType
 
 ROOT_VARIABLE = "MCDGS_WORKSPACE"  # the environment variable naming the root
-ROOT_NAME = "mcdgs_workspace"  # the root in the current folder, without the variable
+ROOT_NAME = "mcdgs_workspace"  # the root next to the repo, without the variable
+PACKAGE = Path(__file__).resolve().parents[1]  # src/mcdgs in a clone of the repo
+
+
+def _repo(package: Path = PACKAGE) -> Path | None:
+    """Return the clone of the repo ``package`` runs from, or ``None`` if it is installed.
+
+    In a clone the package is ``src/mcdgs``, with the ``pyproject.toml`` of the repo above
+    ``src``. An installed package sits in the ``site-packages`` of its Python.
+    """
+    repo = package.parents[1]
+    return repo if package.parent.name == "src" and (repo / "pyproject.toml").is_file() else None
+
+
+def _default_root() -> Path:
+    """Return the root without the variable: next to the repo, else in the current folder.
+
+    Warns if the repo holds a workspace of its own, where the root was before, as it is not
+    used.
+    """
+    repo = _repo()
+    if repo is None:
+        return Path.cwd() / ROOT_NAME
+    root, old = repo.parent / ROOT_NAME, repo / ROOT_NAME
+    if old.is_dir():
+        warnings.warn(
+            f"the workspace is {root}, and {old} is not used: move its runs there, or set "
+            f"{ROOT_VARIABLE} to it",
+            stacklevel=3,
+        )
+    return root
 
 
 def _check_name(folder_name: object) -> None:
@@ -95,7 +126,9 @@ class Workspace:
         ----------
         root:
             Its root folder. If ``None``, the folder the environment variable
-            ``MCDGS_WORKSPACE`` names, else ``mcdgs_workspace`` in the current folder.
+            ``MCDGS_WORKSPACE`` names, else ``mcdgs_workspace`` next to the clone of the repo
+            mcdgs runs from, wherever Python runs. If mcdgs is installed without its repo, it is
+            in the current folder.
         instrument:
             The workfolder of an instrument, e.g. ``"TRex"``: the workspace of that instrument
             in it, as :meth:`for_instrument` gives it. If ``None``, the workspace itself.
@@ -107,7 +140,7 @@ class Workspace:
             does not move it.
         """
         if root is None:
-            root = os.environ.get(ROOT_VARIABLE) or Path.cwd() / ROOT_NAME
+            root = os.environ.get(ROOT_VARIABLE) or _default_root()
         workspace = cls(Path(root).expanduser())
         return workspace if instrument is None else workspace.for_instrument(instrument)
 
