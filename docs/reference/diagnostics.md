@@ -114,6 +114,10 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.trex.sample_runs
 
+::: mcdgs.diagnostics.trex.elastic_resolution
+
+::: mcdgs.diagnostics.trex.elastic_resolution_modes
+
 ::: mcdgs.diagnostics.trex.elastic_resolution_incoherent_short
 
 ::: mcdgs.diagnostics.trex.elastic_resolution_incoherent_middle

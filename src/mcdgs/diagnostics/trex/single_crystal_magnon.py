@@ -64,7 +64,7 @@ from mcdgs.diagnostics.diffraction_scan import crystal_frame
 from mcdgs.diagnostics.elastic_resolution import scattered_fractions, scattered_pixels
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import MIN_TWO_THETA
+from mcdgs.diagnostics.trex.elastic_resolution import MIN_TWO_THETA
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex

@@ -37,8 +37,10 @@ In the order of the beam, which is also the order of :data:`PAGES`:
 25. :mod:`.single_crystal_magnon`: the S(Q, E) of the magnons of an antiferromagnet crystal along
     (h 0 0), from a scan of its angle, from the beam file of :mod:`.powder_magnon_middle`.
 
-The diagnostics share three modules that are not diagnostics of a page themselves:
+The diagnostics share five modules that are not diagnostics of a page themselves:
 :mod:`.sample_runs`, which reduces the two parts of a run split at the sample;
+:mod:`.diagnostics.trex.elastic_resolution`, the instrument, the runs and the reduction of the
+three pages with vanadium; :mod:`.elastic_resolution_modes`, which compares their modes;
 :mod:`.elastic_resolution_model`, the analytic elastic resolution; and :mod:`.solid_angles`, whose
 :func:`.solid_angles.detector_window` is the window the samples scatter into.
 """

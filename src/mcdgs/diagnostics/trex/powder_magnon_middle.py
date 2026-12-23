@@ -19,7 +19,7 @@ folder of the workspace, :func:`sqw_path`, then runs each mode in two parts, wit
 :class:`.Simulation`, as the vanadium does: from the source to ``sample_pos``, then from the beam
 there through the powder to the detector, into the folders of :func:`run_names`.
 
-The reduction is that of the vanadium (:func:`.elastic_resolution_incoherent_short.reduce_runs`),
+The reduction is that of the vanadium (:meth:`.ElasticResolutionPage.reduce_runs`),
 but with every pixel, also those close to the beam, which hold the low |Q| of the magnon: the
 sub-pulses, the neutrons of each sub-pulse normalized by the solid angle of their pixel and by its
 flux, and :func:`.q_e_maps`, S(Q, E) normalized by the coverage of each bin.
@@ -222,7 +222,7 @@ def reduce_runs(
 ) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
     """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
 
-    As :func:`.elastic_resolution_incoherent_short.reduce_runs`, with the bins ``ENERGY_STEP``
+    As :meth:`.ElasticResolutionPage.reduce_runs`, with the bins ``ENERGY_STEP``
     and ``Q_STEP``, but with every pixel of the detector: none is left out near the beam, since
     those hold the low |Q| of the magnon.
 

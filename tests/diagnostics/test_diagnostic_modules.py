@@ -13,7 +13,9 @@ from mcdgs.diagnostics import docs
 
 SHARED = {  # used by the diagnostics, not one itself
     "mcdgs.diagnostics.trex.sample_runs",
+    "mcdgs.diagnostics.trex.elastic_resolution",
     "mcdgs.diagnostics.trex.elastic_resolution_model",
+    "mcdgs.diagnostics.trex.elastic_resolution_modes",
     "mcdgs.diagnostics.trex.solid_angles",
     "mcdgs.diagnostics.cspec.sample_runs",
     "mcdgs.diagnostics.let.sample_runs",

@@ -165,16 +165,16 @@ beam out of guide 4b is carried better than that out of guide 4a.
 The figures need McStas, so they are not made with the site. To run McStas and make them, run:
 
 ```bash
-pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_long import main; main()"
+pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_long import page; page.main()"
 ```
 
-At its defaults, `main` runs, in all four modes, the beam at `sample_pos` with seed 1 if it is not
+At its defaults, `page.main` runs, in all four modes, the beam at `sample_pos` with seed 1 if it is not
 there yet, then the part from it with seed 2, as for the figures here: the beam of FF, 5e9 rays,
 takes 7.5 minutes, and those of the other modes, 1e9 rays, about a minute and a half each. It prints
 the tables and saves the figures and the tables of each mode, and those that compare them, to
 `mcdgs_workspace/TRex/results/trex_elastic_resolution_incoherent_long/`, or to the folder given as
 `out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
-McStas; with `--simulate`, it runs `main`, McStas first:
+McStas; with `--simulate`, it runs `page.main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_long

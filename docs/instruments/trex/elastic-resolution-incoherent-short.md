@@ -1,7 +1,7 @@
 # Elastic resolution (short wavelength)
 
 `TRexElasticResolution`, in
-[`mcdgs.diagnostics.trex.elastic_resolution_incoherent_short`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/elastic_resolution_incoherent_short.py),
+[`mcdgs.diagnostics.trex.elastic_resolution`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/elastic_resolution.py),
 puts a vanadium cylinder on `sample_pos` and reduces every neutron that reaches the banana
 detector to its energy transfer E = Ei − Ef. Vanadium scatters incoherently and elastically, so
 every neutron it scatters has E = 0. The width of the line it gives is the energy resolution of
@@ -9,7 +9,9 @@ T-Rex, one value for each of the 12 sub-pulses at `lambda0` = 1 Å. Anything awa
 would come from the instrument or the reduction, not from the sample.
 [Elastic resolution (middle wavelength)](elastic-resolution-incoherent-middle.md) does the same
 at `lambda0` = 2 Å, and [Elastic resolution (long wavelength)](elastic-resolution-incoherent-long.md)
-at 3 Å, with the bender in.
+at 3 Å, with the bender in. The three pages share the instrument, the runs and the reduction,
+`ElasticResolutionPage`; the settings of this one are in
+[`mcdgs.diagnostics.trex.elastic_resolution_incoherent_short`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/elastic_resolution_incoherent_short.py).
 
 The reduction is the one used on [Diffraction (single-crystal)](diffraction.md), with the sub-pulses and
 incident energies of [Incident energy](incident-energy.md) and the
@@ -41,6 +43,14 @@ Vanadium scatters in every direction, so without a window few neutrons would rea
 The window covers the banana detector with a 1° margin on every side. It is centered in the
 horizontal plane, which makes McStas span it exactly in height: it reaches as far above the beam
 as the bottom of the detector lies below it.
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/trex/elastic_resolution.py:instrument"
+```
+<!-- fmt:on -->
+
+This page runs it at its own settings:
 
 <!-- fmt:off -->
 ```python
@@ -264,16 +274,16 @@ geometry alone. `resolution_table` gives the numbers side by side:
 The figures need McStas, so they are not made with the site. To run McStas and make them, run:
 
 ```bash
-pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import main; main()"
+pixi run python -c "from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import page; page.main()"
 ```
 
-At its defaults, `main` runs, in all four modes, the beam at `sample_pos` with seed 1 if it is not
+At its defaults, `page.main` runs, in all four modes, the beam at `sample_pos` with seed 1 if it is not
 there yet, then the part from it with seed 2, as for the figures here: the beam of RR, 2e10 rays,
 takes 22 minutes, and those of the other modes, 1e9 rays, about a minute each. It prints the tables
 and saves the figures and the tables of each mode, and those that compare them, to
 `mcdgs_workspace/TRex/results/trex_elastic_resolution_incoherent_short/`, or to the folder given as
 `out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
-McStas; with `--simulate`, it runs `main`, McStas first:
+McStas; with `--simulate`, it runs `page.main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.trex.elastic_resolution_incoherent_short

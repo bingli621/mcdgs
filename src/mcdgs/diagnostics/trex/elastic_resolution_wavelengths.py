@@ -3,7 +3,7 @@
 :mod:`.elastic_resolution_incoherent_short`, :mod:`.elastic_resolution_incoherent_middle` and
 :mod:`.elastic_resolution_incoherent_long` each run the vanadium cylinder in the four modes of
 ``MODES``, at a ``lambda0`` of 1, 2 and 3 Å. :func:`analyze` reduces the runs of all three with
-their own ``reduce_runs``, fits the elastic lines with :func:`.fit_elastic_lines`, and draws them
+their own ``page``, fits the elastic lines with :func:`.fit_elastic_lines`, and draws them
 together with :func:`plot_wavelengths`: the FWHM, the FWHM as a fraction of Ei, and the flux of
 each sub-pulse, against Ei. It runs no McStas: the three modules make the runs.
 
@@ -26,11 +26,7 @@ from mcdgs.diagnostics.elastic_resolution import FONT_SIZE, fit_elastic_lines
 from mcdgs.diagnostics.trex import elastic_resolution_incoherent_long as long
 from mcdgs.diagnostics.trex import elastic_resolution_incoherent_middle as middle
 from mcdgs.diagnostics.trex import elastic_resolution_incoherent_short as short
-from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import (
-    MODE_COLORS,
-    MODE_LABELS,
-    MODES,
-)
+from mcdgs.diagnostics.trex.elastic_resolution_modes import MODE_COLORS, MODE_LABELS, MODES
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import TRex
 
@@ -71,7 +67,7 @@ def reduce_wavelengths(
         lines: dict[Mode, sc.Dataset] = {}
         pulses: dict[Mode, sc.DataArray] = {}
         for mode in modes:
-            reduction = diagnostic.reduce_runs(mode)
+            reduction = diagnostic.page.reduce_runs(mode)
             lines[mode] = fit_elastic_lines(reduction.spectra)
             pulses[mode] = reduction.pulses
         reduced[lambda0_of(diagnostic)] = (lines, pulses)
@@ -85,7 +81,7 @@ def plot_wavelengths(
 
     Three panels on one logarithmic Ei axis: the FWHM of the elastic line, on a logarithmic axis,
     with the error of its fit; the FWHM as a fraction of Ei; and the flux at the pre-sample
-    monitor, without errors, as :func:`.elastic_resolution_incoherent_short.plot_resolutions`
+    monitor, without errors, as :func:`.elastic_resolution_modes.plot_resolutions`
     draws it. Each sub-pulse is a point in the color of its mode, ``MODE_COLORS``, and with the
     marker of its ``lambda0``, ``LAMBDA0_MARKERS``; in the flux, the sub-pulses of one mode and
     ``lambda0`` are joined.

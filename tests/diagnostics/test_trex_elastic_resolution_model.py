@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import (
+from mcdgs.diagnostics.trex.elastic_resolution import (
     MIN_TWO_THETA,
     TRexElasticResolution,
     sample,
