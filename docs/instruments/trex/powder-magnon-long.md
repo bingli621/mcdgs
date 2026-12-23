@@ -116,11 +116,11 @@ among the rays of later sub-pulses: the frame overlap of the S(Q, E) maps.
 ## Making the figures
 
 ```console
-pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_long import main; main()"
+pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_long import page; page.main()"
 ```
 
 This runs McStas, then `analyze`, which writes `trex_powder_magnon_long_ff_sqe.png`,
 `trex_powder_magnon_long_ff_combined_sqe.png` and
 `trex_powder_magnon_long_ff_time_distance.png` into the results folder.
 `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_long` only reduces the runs again,
-without McStas; with `--simulate`, it runs `main`, McStas first.
+without McStas; with `--simulate`, it runs `page.main`, McStas first.

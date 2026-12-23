@@ -123,7 +123,7 @@ compares the unfocused guide and the focusing nose:
 
 ## The setup of the comparison
 
-`CSPECNoseComparison` is `CSPECWithAl2O3` of [Diffraction (powder)](powder-diffraction.md), at
+`CSPECNoseComparison` is `CSPEC` with the powder of [Diffraction (powder)](powder-diffraction.md), at
 the default control parameters, with the [masked source](masked-source.md). Before the powder,
 at `sample_pos`, it has seven monitors that leave the neutrons unchanged:
 

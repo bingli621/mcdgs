@@ -1,12 +1,10 @@
 import numpy as np
 import pytest
 
-from mcdgs.diagnostics.trex.mask_a_source import (
+from mcdgs.diagnostics.trex.mask_a_source import LAMBDA0, check_region, define_instrument
+from mcdgs.diagnostics.trex.source_region import (
     H_OVER_M_N,
-    LAMBDA0,
-    check_region,
     clip_halfplane,
-    define_instrument,
     numeric_train,
     opening_times,
     region_area,

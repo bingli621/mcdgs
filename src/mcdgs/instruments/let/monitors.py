@@ -17,6 +17,9 @@ and bins, and the neutron left unchanged.
   40 mm by 40 mm beam the double funnel brings there, where LET_vanad.instr has 40 mm by 60 mm.
   LET_vanad.instr also has a ``Divergence_monitor``, a ``TOF_monitor`` and an ``E_monitor``
   there, which are left out.
+
+:func:`shutter_monitor`, at the entrance of the shutter, is not in LET_vanad.instr, nor in
+:class:`.LET`: the diagnostics of the source and of the neutrons on the sample add it.
 """
 
 from mcdgs.core import speed_from_energy
@@ -24,7 +27,13 @@ from mcdgs.core.components import Monitor_nD
 from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 
 from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, L_SAMPLE, PAIR_HALFGAP, SMIDGE, distance
-from .sources import EMISSION_TIME, wavelength_band
+from .sources import (
+    EMISSION_TIME,
+    FOCUS_DISTANCE,
+    FOCUS_HEIGHT,
+    FOCUS_WIDTH,
+    wavelength_band,
+)
 
 TIME_BINS = 100  # of every time monitor
 TOF_WIDTH = 0.06  # m, of monitor1 to monitor6
@@ -39,6 +48,10 @@ SAMPLE_HEIGHT = 0.1  # m
 PSD_BINS = 100  # each way, of the position monitor at the sample
 SAMPLE_TIME_RESOLUTION = 1e-5  # s, the width of a time bin of sample_monitor, 10 µs
 SAMPLE_LAMBDA_BINS = 400  # of sample_monitor, over the band of the source
+# the time axis of shutter_monitor runs from the fastest neutron leaving at 0 to the slowest leaving
+# EMISSION_TIME late, by when the moderator of LET has emitted 99.9 % of its neutrons
+SHUTTER_TIME_RESOLUTION = 2e-5  # s, the width of a time bin, 20 µs
+SHUTTER_LAMBDA_BINS = 100  # over the band, whatever its width
 
 MONITORS_ON = "monitors_on == 1"  # when monitor1 to monitor6 record
 MOVABLE_ON = "movable_monitors == 1"  # when the monitors at the movable guide record
@@ -224,3 +237,46 @@ def sample_monitors(ei: float, de: float | None) -> dict[str, Monitor_nD]:
         ),
         "sample_monitor": _sample_monitor("sample_monitor", options),
     }
+
+
+# --8<-- [start:shutter_monitor]
+def shutter_monitor(ei: float, de: float | None) -> Monitor_nD:
+    """Create the time and wavelength monitor at the entrance of the shutter.
+
+    It is the entrance of the shutter, 1.68 m from the moderator, 40 mm wide and 90 mm high: the
+    focusing rectangle of the source of LET. Its wavelength axis is the band of the source in
+    ``SHUTTER_LAMBDA_BINS`` bins; its time axis runs from the fastest neutron of the band, leaving at
+    once, to the slowest, leaving ``EMISSION_TIME`` late, in bins of ``SHUTTER_TIME_RESOLUTION``.
+
+    Parameters
+    ----------
+    ei:
+        Incident energy, in meV.
+    de:
+        The source simulates ``ei / de`` to ``ei * de``, or with ``None`` the widest band.
+
+    Returns
+    -------
+    :
+        A new monitor named ``source_monitor`` in McStas, relative to ``origin``.
+    """
+    band = wavelength_band(ei, de)
+    time_limits = monitor_time_limits(FOCUS_DISTANCE, band, EMISSION_TIME)
+    return Monitor_nD(
+        xwidth=FOCUS_WIDTH,
+        yheight=FOCUS_HEIGHT,
+        restore_neutron=1,
+        options=time_lambda_options(
+            FOCUS_DISTANCE,
+            time_limits,
+            band,
+            (band[1] - band[0]) / SHUTTER_LAMBDA_BINS,
+            SHUTTER_TIME_RESOLUTION,
+        ),
+        filename="source_monitor",
+        at=[0, 0, FOCUS_DISTANCE],
+        relative="origin",
+    )
+
+
+# --8<-- [end:shutter_monitor]

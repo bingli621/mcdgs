@@ -6,7 +6,7 @@ parts with :class:`.Simulation`: once from the source to ``arm_guide_exchanger``
 the guide exchanger, which dumps the beam there into a beam file, then from that beam to the
 detector panels with each end: open, with the slit, and with the slit and a vanadium sample.
 
-:class:`CSPECNoseComparison` is :class:`.powder_diffraction.CSPECWithAl2O3`, the Al2O3 powder on
+:class:`CSPECNoseComparison` is :class:`.CSPEC` with the Al2O3 powder of :func:`.al2o3` on
 ``sample_pos``, with two monitors of ``WINDOW_WIDTH`` by ``WINDOW_HEIGHT``, 1 × 1 cm, at the
 sample position, before the powder:
 
@@ -25,7 +25,7 @@ from the beam file.
 With ``slit``, it has ``guide_exit_slit``, ``SLIT_WIDTH`` by ``SLIT_HEIGHT``, 10 × 10 mm, at the
 end of the guide exchanger, ``NOSE_LENGTH`` after ``arm_guide_exchanger``, past the end of
 either guide, and its powder is as wide as the slit and as high: 10 mm across and 10 mm high.
-Without it, the powder is that of :class:`.CSPECWithAl2O3`, 20 mm across.
+Without it, the powder is that of :mod:`.diagnostics.cspec.powder_diffraction`, 20 mm across.
 
 The beam at the sample position is that of the runs without the slit:
 :func:`plot_divergence` draws the divergence of both ends, each way, summed over the other, and
@@ -85,8 +85,6 @@ from mcdgs.core import bins_from_limits
 from mcdgs.core.components import Arm, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
-from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import detector_window
-from mcdgs.diagnostics.cspec.powder_diffraction import CSPECWithAl2O3
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
 from mcdgs.diagnostics.elastic_resolution import (
     ENERGY_STEP,
@@ -111,9 +109,11 @@ from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bin_edges, bins_title, monitor_bins
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.samples import al2o3
 from mcdgs.samples import vanadium as vanadium_cylinder
 
 NAME = "cspec_nose_comparison"
+SAMPLE_SPLIT = 10  # McStas SPLIT on the powder: each neutron reaching it is repeated this often
 LAMBDA0 = 3.0  # Å, the central wavelength of the whole comparison: that of Params
 # Å, the longer central wavelengths, each compared on the beam at the sample position, open and
 # with the slit, and on the elastic line of vanadium
@@ -345,7 +345,7 @@ def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
 
 
 # --8<-- [start:instrument]
-class CSPECNoseComparison(CSPECWithAl2O3):
+class CSPECNoseComparison(CSPEC):
     """CSPEC with an Al2O3 powder, and a divergence, a wavelength and x and y monitors before it.
 
     ``sample_pos`` hangs off ``arm_guide_exchanger``, as :func:`sample_pos_after_exchanger`, so
@@ -357,7 +357,7 @@ class CSPECNoseComparison(CSPECWithAl2O3):
     With ``slit``, :func:`guide_exit_slit` is at the end of the guide, and the powder is as wide
     and as high as the slit. With ``vanadium``, the sample is the vanadium cylinder of
     :func:`.vanadium` in place of the powder, as wide and as high as the powder, scattering once
-    into the window of :func:`.detector_window`, as for the elastic resolution.
+    into the window of :func:`.sample_runs.detector_window`, as for the elastic resolution.
 
     Parameters
     ----------
@@ -377,7 +377,13 @@ class CSPECNoseComparison(CSPECWithAl2O3):
         slit: bool = False,
         vanadium: bool = False,
     ) -> None:
-        super().__init__(params=params)
+        super().__init__(
+            sample=al2o3(
+                name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT
+            ),
+            params=params,
+        )
+        self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
         # in the same place, but hanging off the guide exchanger, where the beam is cut
         self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
         # the monitors go before the powder: the powder and the panels are set again after them
@@ -393,7 +399,7 @@ class CSPECNoseComparison(CSPECWithAl2O3):
         if slit:
             powder = self.sample
             if not isinstance(powder, PowderN):
-                raise TypeError("the sample of CSPECWithAl2O3 is not a PowderN powder")
+                raise TypeError("the sample is not a PowderN powder")
             self.sample = replace(powder, radius=SLIT_WIDTH / 2, yheight=SLIT_HEIGHT)
             # the slit goes after the guide: what follows it is set again after it
             names = list(self.components)
@@ -406,14 +412,14 @@ class CSPECNoseComparison(CSPECWithAl2O3):
         if vanadium:  # in the place of the powder, of its size
             powder = self.sample
             if not isinstance(powder, PowderN):
-                raise TypeError("the sample of CSPECWithAl2O3 is not a PowderN powder")
+                raise TypeError("the sample is not a PowderN powder")
             self.sample = vanadium_cylinder(
                 name="sample",
                 relative="sample_pos",  # as CSPEC places the sample it is given
                 order=1,
                 radius=powder.radius,
                 yheight=powder.yheight,
-                **detector_window(),
+                **runs.detector_window(),
             )
 
 

@@ -104,7 +104,11 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.trex.neutrons_on_sample
 
+::: mcdgs.diagnostics.trex.to_sample_monitor
+
 ::: mcdgs.diagnostics.trex.masked_source
+
+::: mcdgs.diagnostics.trex.source_region
 
 ::: mcdgs.diagnostics.trex.mask_a_source
 
@@ -135,6 +139,8 @@ T-Rex, and
 ::: mcdgs.diagnostics.trex.diffraction_scan
 
 ::: mcdgs.diagnostics.trex.powder_diffraction
+
+::: mcdgs.diagnostics.trex.powder_magnon
 
 ::: mcdgs.diagnostics.trex.powder_magnon_short
 
@@ -168,6 +174,8 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.cspec.sample_runs
 
+::: mcdgs.diagnostics.cspec.elastic_resolution
+
 ::: mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short
 
 ::: mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long
@@ -177,6 +185,8 @@ T-Rex, and
 ::: mcdgs.diagnostics.cspec.diffraction_scan
 
 ::: mcdgs.diagnostics.cspec.powder_diffraction
+
+::: mcdgs.diagnostics.cspec.magnon
 
 ::: mcdgs.diagnostics.cspec.powder_magnon
 

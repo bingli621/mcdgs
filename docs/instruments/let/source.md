@@ -39,6 +39,15 @@ creates its components in beam order, with their positions.
 ```
 <!-- fmt:on -->
 
+The monitor is `shutter_monitor`, which
+[Neutrons on sample](neutrons-on-sample.md) uses too:
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/instruments/let/monitors.py:shutter_monitor"
+```
+<!-- fmt:on -->
+
 ## Running both models
 
 The same `LETSource` object runs in McStas and in tof. McStasScript writes the instrument file,

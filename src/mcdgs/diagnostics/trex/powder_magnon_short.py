@@ -16,41 +16,23 @@ past 2 ki at the highest Ei, in steps of ``SQW_Q_STEP`` and ``SQW_E_STEP``, in i
 up to the ``MAP_PERCENTILE`` percentile of the bins of the magnon, those of the map of all the
 sub-pulses together up to the ``COMBINED_PERCENTILE`` one.
 
-:func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
-draws. Run it to do both::
+Run McStas, then reduce and draw::
 
-    pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_short import main; main()"
+    pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_short import page; page.main()"
 
-Running the module only reduces the runs again, without McStas, with :func:`analyze`::
+Running the module only reduces the runs again, without McStas; with ``--simulate``, it runs McStas
+first::
 
     pixi run python -m mcdgs.diagnostics.trex.powder_magnon_short
-
-With ``--simulate``, it runs :func:`main` instead, McStas first.
 """
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-import scipp as sc
-
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics import elastic_resolution as resolution
-from mcdgs.diagnostics.powder_magnon import (
-    plot_combined_magnon_map,
-    plot_magnon_maps,
-    plot_time_distance,
-)
-from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.diagnostics.trex.powder_magnon_middle import (
-    INCOHERENT,
-    TIME_DISTANCE_MONITOR,
-    TRexPowderMagnon,
-)
+from mcdgs.diagnostics.trex.powder_magnon import PowderMagnonPage, TRexPowderMagnon
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import Params, TRex
-from mcdgs.mcstas import Simulation, Workspace
-from mcdgs.reduction.inelastic import normalized_events
+from mcdgs.mcstas import Workspace
 from mcdgs.samples import write_magnon_sqw
 
 NAME = "trex_powder_magnon_short"
@@ -141,189 +123,30 @@ def define_instrument(mode: Mode = "RR") -> TRexPowderMagnon:
     """
     # the defaults otherwise, in the mode
     params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
-    return TRexPowderMagnon(params=params, sqw_file=sqw_path())
+    return TRexPowderMagnon(sqw_path(), params=params)
 
 
 # --8<-- [end:instrument]
 
-
-def run_names(mode: Mode) -> tuple[str, str]:
-    """Return the run folders of a mode: the beam at ``sample_pos``, and the part from it.
-
-    The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
-
-    Examples
-    --------
-    >>> run_names("RR")
-    ('trex_beam_1A_rr_bender_out', 'trex_powder_magnon_short_rr_run_from_sample')
-    """
-    return runs.beam_name(define_instrument(mode).params), f"{NAME}_{mode.lower()}_run_from_sample"
-
-
-def simulate(
-    seed: int = runs.SAMPLE_SEED, modes: tuple[Mode, ...] = MODES
-) -> dict[Mode, tuple[Path, Path]]:
-    """Write the S(|Q|, E) of the powder, then run the instrument in each mode.
-
-    As :func:`.trex.powder_magnon_long.simulate`, with the file of :func:`write_sqw` at
-    :func:`sqw_path`, into the folders of :func:`run_names`.
-
-    Parameters
-    ----------
-    seed:
-        Seed of the random numbers of the second part, in every mode. The beam has its own,
-        :data:`.sample_runs.BEAM_SEED`.
-    modes:
-        The modes to run.
-
-    Returns
-    -------
-    :
-        The folders of the first and the second part, by mode.
-    """
-    write_sqw(sqw_path())
-    folders = {}
-    for mode in modes:
-        instrument = define_instrument(mode)
-        beam = runs.beam_run(instrument.params)  # made only if it is not there yet
-        from_sample = Simulation(instrument).run_from_arm(
-            instrument.sample_pos, folder_name=run_names(mode)[1], beam_run=beam.name, seed=seed
-        )
-        folders[mode] = (beam.folder, from_sample.folder)
-    return folders
-
-
-def reduce_runs(
-    mode: Mode = "RR", to_sample: str | Path | None = None, from_sample: str | Path | None = None
-) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
-    """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
-
-    As :func:`.trex.powder_magnon_middle.reduce_runs`, with every pixel, binned by ``ENERGY_STEP``
-    and ``Q_STEP``; and, from the same neutrons, the S(Q, E) of all the sub-pulses together, of
-    :func:`.combined_q_e_map`: their neutrons pooled, then normalized once by the flux times the
-    coverage of every sub-pulse, not the maps of the sub-pulses added.
-
-    Parameters
-    ----------
-    mode:
-        The mode of the run.
-    to_sample, from_sample:
-        The folders of the first and the second part. If ``None``, those of :func:`run_names`
-        in the runs folder of :meth:`.Workspace.find`, where :func:`simulate` writes.
-
-    Returns
-    -------
-    :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
-        :func:`.q_e_maps`, and the map of :func:`.combined_q_e_map`, from every pixel.
-    """
-    instrument = define_instrument(mode)
-    to_sample, from_sample = run_folders(
-        instrument,
-        runs.beam_instrument(instrument.params),
-        run_names(mode)[1],
-        to_sample,
-        from_sample,
-    )
-    pulses = runs.subpulse_timing_of_run(to_sample, instrument)
-    binned = runs.read_detector(from_sample)  # every pixel: the low |Q| is close to the beam
-    pixels = runs.pixel_solid_angle(binned)
-    events = normalized_events(binned, pulses, pixels)
-    two_theta = resolution.two_theta(binned)
-    maps = resolution.q_e_maps(
-        events, pulses, two_theta, pixels, energy_step=ENERGY_STEP, q_step=Q_STEP
-    )
-    combined = resolution.combined_q_e_map(
-        events, pulses, two_theta, pixels, energy_step=ENERGY_STEP, q_step=Q_STEP
-    )
-    return pulses, maps, combined
-
-
-def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Path]:
-    """Reduce the runs of each mode and draw the S(Q, E) of all its sub-pulses.
-
-    As :func:`.trex.powder_magnon_middle.analyze`, with the band of the magnon of this
-    diagnostic over the maps, into the files of ``NAME``: ``trex_powder_magnon_short_m_sqe.png``,
-    ``trex_powder_magnon_short_m_combined_sqe.png``, from :func:`.plot_combined_magnon_map`, the
-    sub-pulses together, and ``trex_powder_magnon_short_m_time_distance.png``, ``m`` the mode in
-    lower case.
-
-    Parameters
-    ----------
-    out:
-        Folder of the files. If ``None``, ``trex_powder_magnon_short`` in the results folder of
-        :meth:`.Workspace.find`.
-    modes:
-        The modes to reduce, whose runs :func:`simulate` made.
-
-    Returns
-    -------
-    :
-        The paths of the files.
-    """
-    folder = cli.output_folder(out, NAME, TRex.name)
-    files = []
-    for mode in modes:
-        instrument = define_instrument(mode)
-        pulses, maps, combined = reduce_runs(mode)
-        conditions = instrument.running_conditions()
-        fig = plot_magnon_maps(
-            maps,
-            f"T-Rex, a powder magnon: S(Q, E) of each of the {pulses.sizes['subpulse']} "
-            f"sub-pulses\n{conditions} · bender out",
-            js=MAGNON_JS,
-            gap=MAGNON_GAP,
-            percentile=MAP_PERCENTILE,
-            columns=MAP_COLUMNS,
-        )
-        files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_sqe.png"))
-        plt.close(fig)
-        fig = plot_combined_magnon_map(
-            combined,
-            maps,
-            f"T-Rex, a powder magnon: S(Q, E) of all the {pulses.sizes['subpulse']} sub-pulses "
-            f"together\n{conditions} · bender out",
-            js=MAGNON_JS,
-            gap=MAGNON_GAP,
-            percentile=COMBINED_PERCENTILE,
-            model_percentile=MAP_PERCENTILE,
-            rings=True,
-            incoherent=INCOHERENT,
-        )
-        files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_combined_sqe.png"))
-        plt.close(fig)
-        fig = plot_time_distance(
-            instrument,
-            TIME_DISTANCE_MONITOR,
-            "T-Rex, a powder magnon: from pre_sample_monitor to the detector",
-        )
-        files.append(cli.save_figure(fig, folder / f"{NAME}_{mode.lower()}_time_distance.png"))
-        plt.close(fig)
-    return files
-
-
-def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
-    """Run McStas in every mode with :func:`simulate`, then reduce and draw with :func:`analyze`.
-
-    Parameters
-    ----------
-    out:
-        Folder of the files, as :func:`analyze`.
-    seed:
-        As :func:`simulate`.
-
-    Returns
-    -------
-    :
-        The paths of the files.
-    """
-    simulate(seed=seed)
-    return analyze(out)
+page = PowderMagnonPage(
+    NAME,
+    define_instrument,
+    lambda: write_sqw(sqw_path()),
+    MODES,
+    js=MAGNON_JS,
+    gap=MAGNON_GAP,
+    energy_step=ENERGY_STEP,
+    q_step=Q_STEP,
+    percentile=MAP_PERCENTILE,
+    combined_percentile=COMBINED_PERCENTILE,
+    columns=MAP_COLUMNS,
+    note=" · bender out",
+)
 
 
 if __name__ == "__main__":
     args = cli.parse_args(__doc__)
     if args.simulate:
-        main(out=args.out)  # McStas, then the reduction
+        page.main(out=args.out)  # McStas, then the reduction
     else:
-        analyze(out=args.out)  # the reduction of the runs already there, without McStas
+        page.analyze(out=args.out)  # the reduction of the runs already there, without McStas

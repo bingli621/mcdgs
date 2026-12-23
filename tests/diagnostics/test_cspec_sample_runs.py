@@ -4,11 +4,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import (
-    FOCUS_MARGIN,
-    detector_window,
-)
-from mcdgs.diagnostics.cspec.sample_runs import pixel_solid_angle
+from mcdgs.diagnostics.cspec.sample_runs import FOCUS_MARGIN, detector_window, pixel_solid_angle
 from mcdgs.instruments.cspec.detectors import (
     PANEL_ARM_ANGLES,
     PANEL_DISTANCE,

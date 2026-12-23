@@ -1,7 +1,7 @@
 # Powder magnon (middle wavelength)
 
 `TRexPowderMagnon`, in
-[`mcdgs.diagnostics.trex.powder_magnon_middle`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon_middle.py),
+[`mcdgs.diagnostics.trex.powder_magnon`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon.py),
 replaces the vanadium of
 [Elastic resolution (short wavelength)](elastic-resolution-incoherent-short.md) with a powder
 that scatters from one magnon branch, and elastically too: on the Bragg rings of its cell and
@@ -11,7 +11,9 @@ intensity across E and |Q|, and its band has sharp edges, so the figure shows ho
 blurs a dispersive excitation over its whole Q–E window, beside its elastic line. This
 page runs at `lambda0` = 2 Å; [Powder magnon (short wavelength)](powder-magnon-short.md) runs at
 1 Å, in RR, with a wider band, and [Powder magnon (long wavelength)](powder-magnon-long.md) at
-3 Å, with the powder of CSPEC.
+3 Å, with the powder of CSPEC. The three pages share the instrument, the runs and the reduction,
+`PowderMagnonPage`; the settings of this one are in
+[`mcdgs.diagnostics.trex.powder_magnon_middle`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/powder_magnon_middle.py).
 
 ## The sample
 
@@ -90,6 +92,14 @@ instrument or the reduction, not from the sample.
 `simulate` writes the table into the inputs folder of the workspace, `sqw_path`, before it runs
 McStas. McStas reads it when the instrument starts, in both parts of the run, so the path is
 absolute.
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/trex/powder_magnon.py:instrument"
+```
+<!-- fmt:on -->
+
+This page runs it at its own settings:
 
 <!-- fmt:off -->
 ```python
@@ -242,10 +252,10 @@ those that keep it. The shallowest rays, the neutrons that lose the most energy,
 ## Making the figures
 
 ```console
-pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import main; main()"
+pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_middle import page; page.main()"
 ```
 
 This runs McStas, then `analyze`, which writes `trex_powder_magnon_middle_ff_sqe.png`,
 `trex_powder_magnon_middle_ff_combined_sqe.png` and
 `trex_powder_magnon_middle_ff_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle` only reduces the runs again,
-without McStas; with `--simulate`, it runs `main`, McStas first.
+without McStas; with `--simulate`, it runs `page.main`, McStas first.

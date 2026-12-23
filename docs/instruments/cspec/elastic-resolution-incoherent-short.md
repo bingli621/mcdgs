@@ -1,7 +1,7 @@
 # Elastic resolution (short wavelength)
 
 `CSPECElasticResolution`, in
-[`mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/elastic_resolution_incoherent_short.py),
+[`mcdgs.diagnostics.cspec.elastic_resolution`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/elastic_resolution.py),
 puts a vanadium cylinder on `sample_pos` and reduces every neutron that reaches the detector
 panels to its energy transfer E = Ei − Ef. Vanadium scatters incoherently and elastically, so
 every neutron it scatters has E = 0. The width of the line it gives is the energy resolution of
@@ -9,7 +9,9 @@ CSPEC, one value for each of the 14 sub-pulses. Anything away from the line woul
 instrument or the reduction, not from the sample. It follows
 [Elastic resolution of T-Rex](../trex/elastic-resolution-incoherent-short.md), at the default
 settings of the choppers only. [Elastic resolution (long wavelength)](elastic-resolution-incoherent-long.md)
-does the same at `lambda0` = 8 Å.
+does the same at `lambda0` = 8 Å. Both pages share the instrument, the runs and the reduction,
+`ElasticResolutionPage`; the settings of this one are in
+[`mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/elastic_resolution_incoherent_short.py).
 
 The reduction is that of T-Rex, with the sub-pulses and incident energies of
 [Incident energy](incident-energy.md) and the
@@ -29,7 +31,7 @@ sub-pulses. It has the [masked source](masked-source.md), and `mc_monitor` has t
 | Sample | vanadium, a solid cylinder 20 mm across and 10 mm high, `Incoherent` |
 | Cross-sections | 5.08 b absorption at 2200 m/s, 5.08 b incoherent, 13.827 Å³ per atom |
 | Scattering | elastic, single scattering only (`order=1`) |
-| Focusing | the window of `detector_window`: 177.3° by 55.1°, centered on the panels in the horizontal plane |
+| Focusing | the window of `sample_runs.detector_window`: 177.3° by 55.1°, centered on the panels in the horizontal plane |
 | Detector | the twelve flat panels, 3.5 m from the sample, each 32 tubes of 256 pixels, 25.7 mm by 13.7 mm |
 
 Vanadium scatters in every direction, so without a window few neutrons would reach the detector.
@@ -37,6 +39,14 @@ The panels run from −31.5° to 143.8° from the beam in the horizontal plane, 
 below it. The window covers them with a 1° margin on every side. It is centered in the
 horizontal plane, which makes McStas span it exactly in height: it reaches the top and the bottom
 of the panels at their centers, where they are nearest the sample and so the highest in angle.
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/cspec/elastic_resolution.py:instrument"
+```
+<!-- fmt:on -->
+
+This page runs it at its defaults:
 
 <!-- fmt:off -->
 ```python
@@ -182,14 +192,14 @@ from the intensity of the monitor alone.
 The figures need McStas, so they are not made with the site. To run McStas and make them, run:
 
 ```bash
-pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import main; main()"
+pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import page; page.main()"
 ```
 
-At its defaults, `main` runs the beam at `sample_pos` with seed 1 if it is not there yet, then the
+At its defaults, `page.main` runs the beam at `sample_pos` with seed 1 if it is not there yet, then the
 part from it with seed 2, as for the figures here. It prints the table and saves the three figures and the table to
 `mcdgs_workspace/CSPEC/results/cspec_elastic_resolution_incoherent_short/`, or to the folder given as `out`.
 Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again, without
-McStas; with `--simulate`, it runs `main`, McStas first:
+McStas; with `--simulate`, it runs `page.main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short

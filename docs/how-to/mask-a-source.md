@@ -157,7 +157,7 @@ source's origin. There the edges of mc1 and mc2, which close it in time, stand u
 of ps1 and ps2, which close it in wavelength, slant: each edge of the polygon is the edge of a
 window of one disk. The bandwidth choppers pass the whole of it.
 
-`mcdgs.diagnostics.trex.mask_a_source` does the clipping again in Python, disk by disk, for these
+`mcdgs.diagnostics.trex.source_region` does the clipping again in Python, disk by disk, for these
 figures. It gives the same 29 polygons as the region McStas writes, with the same area to
 2.5e-7, the precision of the moderator depth McStas prints.
 
@@ -278,7 +278,7 @@ source: region acceptance 0.00688148; sampled 0.006876 over 1e+06 draws; 29 poly
 
 It also writes the region to `source.json` in the run folder: the sampled rectangle, the
 acceptance, the inverse velocity bands and the vertices of every polygon, in s/m and s.
-`read_region` in `mcdgs.diagnostics.trex.mask_a_source` reads it. `Polygon_Commodus_I3` writes
+`read_region` in `mcdgs.diagnostics.trex.source_region` reads it. `Polygon_Commodus_I3` writes
 `source.json` too, and `source_sampling.json`, the factors of its weights and the acceptance.
 
 ## What to watch out for

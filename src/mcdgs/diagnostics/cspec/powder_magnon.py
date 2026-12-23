@@ -11,14 +11,14 @@ CSPEC, which have about a third of the Ei of those of T-Rex: the same cell of
 T-Rex, the powder also scatters elastically: its table holds the Bragg rings of the cell at
 E = 0, and it scatters incoherently with ``SIGMA_INC``. It scatters once, within ``d_phi`` of the
 horizontal plane: the height of the window of
-:func:`.elastic_resolution_incoherent_short.detector_window`, which covers the panels.
+:func:`.sample_runs.detector_window`, which covers the panels.
 
 :func:`simulate` writes the S(|Q|, E) file of the powder into the inputs folder of the workspace,
 :func:`sqw_path`, then runs in two parts, with :class:`.Simulation`, as the vanadium does: from
 the source to ``sample_pos``, then from the beam there through the powder to the detector, into
 the folders of :func:`run_names`.
 
-The reduction is that of the vanadium (:func:`.elastic_resolution_incoherent_short.reduce_runs`):
+The reduction is that of the vanadium (:meth:`.ElasticResolutionPage.reduce_runs`):
 the sub-pulses at ``mc_monitor``, every pixel of the panels, the neutrons of each sub-pulse
 normalized by the solid angle of their pixel and by its flux, and :func:`.q_e_maps`, S(Q, E)
 normalized by the coverage of each bin. :func:`.plot_magnon_maps` draws the 14 maps in one figure,
@@ -51,8 +51,15 @@ import scipp as sc
 from mcdgs.core.components import Isotropic_Sqw
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
-from mcdgs.diagnostics.cspec import elastic_resolution_incoherent_short as vanadium
 from mcdgs.diagnostics.cspec import sample_runs as runs
+from mcdgs.diagnostics.cspec.magnon import (
+    ENERGY_STEP,
+    MAGNON_GAP,
+    MAGNON_JS,
+    Q_STEP,
+    sqw_path,
+    write_sqw,
+)
 from mcdgs.diagnostics.powder_magnon import (
     plot_combined_magnon_map,
     plot_magnon_maps,
@@ -60,74 +67,22 @@ from mcdgs.diagnostics.powder_magnon import (
 )
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
-from mcdgs.samples import powder_magnon, write_magnon_sqw
+from mcdgs.samples import powder_magnon
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
 
 NAME = "cspec_powder_magnon"
-SQW_NAME = "cspec_powder_magnon.sqw"  # in the inputs folder of the workspace; not that of T-Rex
-# the magnon: a gap of MAGNON_GAP at Q = 0, up to MAGNON_TOP at the corner of the zone, within
-# the 0.8 Ei that the arrival windows of the sub-pulses reach, 12 to 4.6 meV
-MAGNON_GAP = 1.0  # meV
-MAGNON_TOP = 8.0  # meV
-MAGNON_JS = (MAGNON_TOP - MAGNON_GAP) / 24  # meV: the band is 24 JS wide
-MAGNON_WIDTH = 0.01  # meV, the σ of the line: far below the narrowest FWHM of CSPEC, 0.1 meV
-SQW_E_STEP = 0.005  # meV, the spacing of E of the table, finer than the line
-SQW_Q_MAX = 6.0  # 1/Å, past the largest |Q| of CSPEC, 2 ki at the highest Ei
 P_INTERACT = 0.9  # the fraction of the neutrons made to scatter in the powder
 SIGMA_INC = MAGNON_SIGMA_INC  # barns per cell: the incoherent line of the powder, elastic
 INCOHERENT = SIGMA_INC / MAGNON_SIGMA_COH  # its weight against the coherent S, for the model
 SAMPLE_SPLIT = 4  # each neutron of the beam goes through the powder this many times
-ENERGY_STEP = 0.1  # meV, the bin width in E of the maps
-Q_STEP = 0.05  # 1/Å, the bin width in |Q| of the maps
 # the top of the color scale, as a percentile of the bins of the magnon: lower than for vanadium,
 # so that the band shows in the upper colors, not only the hottest bins of the last sub-pulse
 MAP_PERCENTILE = 98.0
 # where the time-distance diagram starts: the monitor after the monochromatic choppers, the last
 # before the sample, as CSPEC has no pre_sample_monitor
 TIME_DISTANCE_MONITOR = "mc_monitor"
-
-
-def sqw_path(workspace: Workspace | None = None) -> Path:
-    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the inputs folder.
-
-    McStas reads it from the folder it runs in, so the path is absolute.
-
-    Parameters
-    ----------
-    workspace:
-        The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
-    """
-    workspace = Workspace.find(instrument=CSPEC.name) if workspace is None else workspace
-    return (workspace.inputs_folder / SQW_NAME).resolve()
-
-
-def write_sqw(path: str | Path) -> Path:
-    """Write the S(|Q|, E) of the magnon of this diagnostic with :func:`.write_magnon_sqw`.
-
-    The magnon has ``MAGNON_JS``, ``MAGNON_GAP`` and ``MAGNON_WIDTH``; the table runs to
-    ``SQW_Q_MAX`` in |Q|, in steps of ``SQW_E_STEP`` in E.
-
-    Parameters
-    ----------
-    path:
-        The file to write.
-
-    Returns
-    -------
-    :
-        The path of the file.
-    """
-    return write_magnon_sqw(
-        path,
-        js=MAGNON_JS,
-        gap=MAGNON_GAP,
-        width=MAGNON_WIDTH,
-        q_max=SQW_Q_MAX,
-        e_step=SQW_E_STEP,
-        rings=True,
-    )
 
 
 # --8<-- [start:instrument]
@@ -137,7 +92,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     Besides its table, the magnon and the Bragg rings of :func:`write_sqw`, it scatters
     incoherently, with ``SIGMA_INC``: elastic, the same in every direction, as vanadium. It
     scatters within ``d_phi`` of the horizontal plane, the height of the window of
-    :func:`.elastic_resolution_incoherent_short.detector_window`, and makes ``P_INTERACT`` of the
+    :func:`.sample_runs.detector_window`, and makes ``P_INTERACT`` of the
     neutrons scatter. Each neutron goes through it ``SAMPLE_SPLIT`` times (McStas SPLIT), to
     fill S(Q, E) more smoothly.
 
@@ -150,7 +105,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
         sqw_path() if sqw_file is None else sqw_file,
         name="sample",
         order=1,
-        d_phi=vanadium.detector_window()["focus_ah"],
+        d_phi=runs.detector_window()["focus_ah"],
         p_interact=P_INTERACT,
         split=SAMPLE_SPLIT,
         sigma_inc=SIGMA_INC,
@@ -239,7 +194,7 @@ def reduce_runs(
 ) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
     """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
 
-    As :func:`.elastic_resolution_incoherent_short.reduce_runs`, with the bins ``ENERGY_STEP`` and
+    As :meth:`.ElasticResolutionPage.reduce_runs`, with the bins ``ENERGY_STEP`` and
     ``Q_STEP``. Every pixel is kept: the direct beam passes between the two panels closest to it.
 
     Parameters

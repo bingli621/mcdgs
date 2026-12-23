@@ -28,19 +28,23 @@ This module reduces both parts, with :mod:`mcdgs.reduction`:
    :func:`.normalized_events`, which gives each neutron its energy and momentum transfer, per
    incident neutron and per steradian.
 
+:func:`detector_window` is the window the samples scatter into, which covers the panels.
+
 It is not a diagnostic itself: it has no instrument of its own.
 """
 
+import math
 from pathlib import Path
 
 import numpy as np
 import scipp as sc
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.diagnostics.cspec.incident_energy import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.elastic_resolution import BEAM_DIRECTION
 from mcdgs.diagnostics.sample_beams import beam_params, name_suffix, run_beam, sample_free
 from mcdgs.instruments.cspec.detectors import (
+    PANEL_ARM_ANGLES,
+    PANEL_DISTANCE,
     PANEL_HEIGHT,
     PANEL_PIXELS,
     PANEL_WIDTH,
@@ -62,6 +66,8 @@ from mcdgs.reduction.solid_angle import rectangle_solid_angle
 __all__ = [
     "BEAM_DIRECTION",
     "BEAM_SEED",
+    "FOCUS_MARGIN",
+    "MC_MONITOR_TIME_RESOLUTION",
     "MONITOR",
     "SAMPLE",
     "SAMPLE_SEED",
@@ -69,6 +75,7 @@ __all__ = [
     "beam_name",
     "beam_ncount",
     "beam_run",
+    "detector_window",
     "pixel_solid_angle",
     "read_detector",
     "subpulse_timing",
@@ -78,6 +85,8 @@ __all__ = [
 
 MONITOR = "mc_monitor"  # times the sub-pulses, before the sample
 SAMPLE = "sample_pos"
+MC_MONITOR_TIME_RESOLUTION = 5e-6  # s, as the pre-sample monitor of T-Rex
+FOCUS_MARGIN = 1.0  # deg, the focusing window of the sample is this much wider than the detector
 BEAM_SEED = 1  # the random seed of every beam
 SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
 BEAM_NCOUNT = 1e9  # McStas rays of a beam, from the masked source
@@ -86,6 +95,40 @@ BEAM_NCOUNT = 1e9  # McStas rays of a beam, from the masked source
 BEAM_NCOUNTS = {"cspec_beam_3A": 5e9}
 # the control parameters that act on the sample alone: a beam has their defaults
 SAMPLE_PARAMS = ("omega",)
+
+
+def detector_window() -> dict[str, float]:
+    """Return the focusing window that covers the twelve detector panels, seen from the sample.
+
+    In the horizontal plane, the window runs from the outer edge of the panel at the smallest
+    angle, on one side of the beam, to that of the panel at the largest, on the other. It is
+    centered in the horizontal plane, which makes McStas span it exactly in height, and reaches
+    the top and the bottom edges of the panels at their centers, where they are nearest and so
+    the highest in angle. It is ``FOCUS_MARGIN`` wider on every side: the sample is not a point.
+
+    Returns
+    -------
+    :
+        ``target_x``, ``target_z``, ``focus_aw`` and ``focus_ah`` of the sample, in the frame
+        of ``sample_pos``.
+
+    Examples
+    --------
+    >>> window = detector_window()
+    >>> round(window["focus_aw"], 2), round(window["focus_ah"], 2)
+    (177.28, 55.13)
+    """
+    half_width = math.degrees(math.atan2(PANEL_WIDTH / 2, PANEL_DISTANCE))
+    angles = [panel_angle(i) for i in range(len(PANEL_ARM_ANGLES))]
+    start, stop = min(angles) - half_width, max(angles) + half_width
+    elevation = math.degrees(math.atan2(PANEL_HEIGHT / 2, PANEL_DISTANCE))
+    azimuth = math.radians((start + stop) / 2)
+    return {
+        "target_x": math.sin(azimuth),
+        "target_z": math.cos(azimuth),
+        "focus_aw": stop - start + 2 * FOCUS_MARGIN,
+        "focus_ah": 2 * (elevation + FOCUS_MARGIN),
+    }
 
 
 def timing_monitor(params: Params) -> Monitor_nD:

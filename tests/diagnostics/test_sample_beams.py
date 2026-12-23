@@ -13,7 +13,6 @@ from mcdgs.diagnostics.cspec import powder_magnon as cspec_powder_magnon
 from mcdgs.diagnostics.let import elastic_resolution as let_elastic_resolution
 from mcdgs.diagnostics.let import powder_magnon as let_powder_magnon
 from mcdgs.diagnostics.trex import elastic_resolution_incoherent_short as trex_elastic_short
-from mcdgs.diagnostics.trex import elastic_resolution_modes as trex_elastic_modes
 from mcdgs.diagnostics.trex import powder_diffraction as trex_powder_diffraction
 from mcdgs.diagnostics.trex import powder_magnon_short as trex_powder_magnon_short
 from mcdgs.diagnostics.trex import sample_runs as trex_runs
@@ -22,7 +21,7 @@ from mcdgs.diagnostics.trex import sample_runs as trex_runs
 def _shares_a_beam(module):
     """Whether a module is a diagnostic that starts from a beam the diagnostics share."""
     source = inspect.getsource(module)
-    makes_one = "runs.beam_run(" in source or "ElasticResolutionPage(" in source
+    makes_one = "runs.beam_run(" in source or "\npage = " in source
     return makes_one and hasattr(module, "define_instrument")
 
 
@@ -35,8 +34,8 @@ SHARING = sorted(
 
 
 def _modes(module):
-    """The modes a diagnostic runs: its own, or those of the elastic resolution of T-Rex."""
-    return trex_elastic_modes.MODES if hasattr(module, "page") else module.MODES
+    """The modes a diagnostic runs: its own, or the four of the elastic resolution of T-Rex."""
+    return getattr(module, "MODES", ("FF", "FR", "RF", "RR"))
 
 
 def _sample_runs(name):
@@ -82,7 +81,10 @@ def test_the_second_parts_never_share_a_folder():
 
 
 def test_the_diagnostics_at_the_same_settings_read_the_same_beam():
-    assert trex_elastic_short.page.run_names("RR")[0] == trex_powder_magnon_short.run_names("RR")[0]
+    assert (
+        trex_elastic_short.page.run_names("RR")[0]
+        == trex_powder_magnon_short.page.run_names("RR")[0]
+    )
     assert cspec_powder_magnon.run_names()[0] == cspec_diffraction.TO_SAMPLE
     assert let_elastic_resolution.run_names()[0] == let_powder_magnon.run_names()[0]
 

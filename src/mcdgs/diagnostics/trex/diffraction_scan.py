@@ -39,7 +39,6 @@ from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import diffraction_scan as rotation_scan
 from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.diagnostics.trex import diffraction as plane
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
 from mcdgs.mcstas import Simulation
@@ -166,8 +165,7 @@ def reduce_angles(
     to_sample, scan = run_folders(
         instrument, runs.beam_instrument(instrument.params), SCAN, to_sample, scan
     )
-    # the beam of the scan is that of diffraction, which its instrument ran
-    pulses = runs.subpulse_timing_of_run(to_sample, plane.define_instrument())
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)
     return rotation_scan.reduce_scan(
         scan, pulses, runs.read_detector, runs.pixel_solid_angle, Q_LIMIT, step, qy_half_width
     )

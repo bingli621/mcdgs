@@ -443,7 +443,7 @@ def plot_maps(maps: list[sc.DataArray], title: str, percentile: float = MAP_PERC
 def plot_resolution(lines: sc.Dataset, pulses: sc.DataArray, title: str) -> Figure:
     """Draw the FWHM of the elastic line and the flux of each sub-pulse against Ei.
 
-    Three panels, as :func:`.cspec.elastic_resolution_incoherent_short.plot_resolution`: the
+    Three panels, as :func:`.cspec.elastic_resolution.plot_resolution`: the
     FWHM of the Gaussian, the FWHM as a fraction of Ei, and the flux at ``sample_monitor``. The
     Ei span a factor of 50, so the Ei axis is logarithmic, as is that of the FWHM.
 

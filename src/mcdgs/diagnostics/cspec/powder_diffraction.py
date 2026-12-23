@@ -7,7 +7,7 @@ powder of :func:`.al2o3` scatters elastically only, on its Bragg cones and incoh
 ``sample_pos``, as on T-Rex, and the detector panels, which list every neutron reaching them. Its
 control parameters are those of :class:`.CSPEC`. The powder spreads each Bragg cone within
 ``d_phi`` of the horizontal plane only, the height of the window of
-:func:`.elastic_resolution_incoherent_short.detector_window`, which covers the panels. McStas
+:func:`.sample_runs.detector_window`, which covers the panels. McStas
 repeats each neutron reaching the powder ``SAMPLE_SPLIT`` times, with its weight divided among
 them.
 
@@ -60,10 +60,7 @@ import scipp as sc
 
 from mcdgs.core.components import PowderN
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.cspec import diffraction as crystal
 from mcdgs.diagnostics.cspec import sample_runs as runs
-from mcdgs.diagnostics.cspec.diffraction import LOG_DECADES
-from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import detector_window
 from mcdgs.diagnostics.diffraction import plot_plane, print_subpulse_table
 from mcdgs.diagnostics.elastic_resolution import two_theta
 from mcdgs.diagnostics.powder_diffraction import (
@@ -86,6 +83,10 @@ from mcdgs.samples import al2o3
 NAME = "cspec_powder_diffraction"
 FROM_SAMPLE = f"{NAME}_run_from_sample"  # the run folder, sample_pos -> detector
 SAMPLE_SPLIT = 10  # McStas SPLIT on the powder: each neutron reaching it is repeated this often
+# the color scale spans this many decades below the highest bin, two fewer than for T-Rex: the
+# highest bin, where the arcs of all the sub-pulses meet near the origin, is only about two decades
+# above the incoherent arcs, which a deeper scale would lift into cyan and green
+LOG_DECADES = 2
 QY_HALF_WIDTH = 0.25  # 1/Å: the (Qx, Qz) plane keeps the neutrons with |Qy| below this
 
 
@@ -94,7 +95,7 @@ class CSPECWithAl2O3(CSPEC):
     """CSPEC with an Al2O3 powder, from the source to the detector panels.
 
     The powder is that of :func:`.al2o3`, its Bragg cones within ``d_phi`` of the horizontal
-    plane, the height of the window of :func:`.elastic_resolution_incoherent_short.detector_window`,
+    plane, the height of the window of :func:`.sample_runs.detector_window`,
     split ``SAMPLE_SPLIT`` times. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`, with
     finer time bins, to time each sub-pulse.
 
@@ -107,7 +108,7 @@ class CSPECWithAl2O3(CSPEC):
     name = "cspec_al2o3"  # the McStas instrument name
 
     def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
-        sample = al2o3(name="sample", d_phi=detector_window()["focus_ah"], split=SAMPLE_SPLIT)
+        sample = al2o3(name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT)
         super().__init__(sample=sample, params=params)
         self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
 
@@ -174,9 +175,8 @@ def reduce_runs(
     to_sample, from_sample = run_folders(
         instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE, to_sample, from_sample
     )
-    # the beam is that of diffraction, which its instrument ran: the incident energy and the
-    # time at the sample of each sub-pulse
-    pulses = runs.subpulse_timing_of_run(to_sample, crystal.define_instrument())
+    # the first part: the incident energy and the time at the sample of each sub-pulse
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)
     binned = runs.read_detector(from_sample)
     pixels, angles = runs.pixel_solid_angle(binned), two_theta(binned)
     binned.bins.coords["two_theta"] = sc.bins_like(binned, angles)  # each neutron, its pixel's

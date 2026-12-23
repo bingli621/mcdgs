@@ -115,7 +115,7 @@ def test_each_powder_magnon_page_has_a_table_of_its_own_in_the_inputs_folder():
 
 @pytest.mark.parametrize(
     ("name", "module"),
-    [("cspec", "powder_magnon"), ("let", "powder_magnon"), ("trex", "powder_magnon_short")],
+    [("cspec", "magnon"), ("let", "powder_magnon"), ("trex", "powder_magnon_short")],
 )
 def test_the_magnon_of_a_page_runs_from_its_gap_to_its_top(name, module):
     page = _page(name, module)

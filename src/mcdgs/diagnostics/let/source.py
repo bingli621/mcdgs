@@ -24,15 +24,11 @@ from pathlib import Path
 
 from mcdgs.core import Instrument, param
 from mcdgs.core.components import Commodus_I3, Monitor_nD, Progress_bar
-from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.let.model import LET
+from mcdgs.instruments.let.monitors import shutter_monitor
 from mcdgs.instruments.let.sources import (
-    EMISSION_TIME,
     FILE_DE,
-    FOCUS_DISTANCE,
-    FOCUS_HEIGHT,
-    FOCUS_WIDTH,
     energy_band,
     source,
     wavelength_band,
@@ -40,11 +36,6 @@ from mcdgs.instruments.let.sources import (
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
-
-# the time axis of the monitor runs from the fastest neutron leaving at 0 to the slowest leaving
-# EMISSION_TIME late, by when the moderator of LET has emitted 99.9 % of its neutrons
-TIME_RESOLUTION = 2e-5  # s, the width of a time bin, 20 µs
-LAMBDA_BINS = 100  # over the band, whatever its width
 
 
 # --8<-- [start:instrument]
@@ -92,41 +83,6 @@ class LETSource(Instrument):
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source(*energy_band(ei, de))
         self.source_monitor = shutter_monitor(ei, de)
-
-
-def shutter_monitor(ei: float, de: float | None) -> Monitor_nD:
-    """Create the time and wavelength monitor at the entrance of the shutter.
-
-    It is the entrance of the shutter, 1.68 m from the moderator, 40 mm wide and 90 mm high: the
-    focusing rectangle of the source of LET. Its wavelength axis is the band of the source in
-    ``LAMBDA_BINS`` bins; its time axis runs from the fastest neutron of the band, leaving at
-    once, to the slowest, leaving ``EMISSION_TIME`` late, in bins of ``TIME_RESOLUTION``.
-
-    Parameters
-    ----------
-    ei:
-        Incident energy, in meV.
-    de:
-        The source simulates ``ei / de`` to ``ei * de``, or with ``None`` the widest band.
-
-    Returns
-    -------
-    :
-        A new monitor named ``source_monitor`` in McStas, relative to ``origin``.
-    """
-    band = wavelength_band(ei, de)
-    time_limits = monitor_time_limits(FOCUS_DISTANCE, band, EMISSION_TIME)
-    return Monitor_nD(
-        xwidth=FOCUS_WIDTH,
-        yheight=FOCUS_HEIGHT,
-        restore_neutron=1,
-        options=time_lambda_options(
-            FOCUS_DISTANCE, time_limits, band, (band[1] - band[0]) / LAMBDA_BINS, TIME_RESOLUTION
-        ),
-        filename="source_monitor",
-        at=[0, 0, FOCUS_DISTANCE],
-        relative="origin",
-    )
 
 
 def define_instrument(ei: float = 3.7, de: float | None = None) -> LETSource:

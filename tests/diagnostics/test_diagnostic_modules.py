@@ -1,3 +1,4 @@
+import ast
 import importlib
 import inspect
 import pkgutil
@@ -16,7 +17,12 @@ SHARED = {  # used by the diagnostics, not one itself
     "mcdgs.diagnostics.trex.elastic_resolution",
     "mcdgs.diagnostics.trex.elastic_resolution_model",
     "mcdgs.diagnostics.trex.elastic_resolution_modes",
+    "mcdgs.diagnostics.trex.powder_magnon",
     "mcdgs.diagnostics.trex.solid_angles",
+    "mcdgs.diagnostics.trex.source_region",
+    "mcdgs.diagnostics.trex.to_sample_monitor",
+    "mcdgs.diagnostics.cspec.elastic_resolution",
+    "mcdgs.diagnostics.cspec.magnon",
     "mcdgs.diagnostics.cspec.sample_runs",
     "mcdgs.diagnostics.let.sample_runs",
 }
@@ -28,6 +34,17 @@ MODULES = sorted(
     for info in pkgutil.iter_modules(package.__path__)
     if not info.ispkg and (name := f"{package.__name__}.{info.name}") not in SHARED
 )
+# the only imports of a page: those that reduce the runs another page made
+READS_THE_RUNS_OF = {
+    ("mcdgs.diagnostics.let.diffraction_scan", "mcdgs.diagnostics.let.diffraction"),
+    *(
+        (
+            "mcdgs.diagnostics.trex.elastic_resolution_wavelengths",
+            f"mcdgs.diagnostics.trex.elastic_resolution_incoherent_{wavelength}",
+        )
+        for wavelength in ("short", "middle", "long")
+    ),
+}
 ROOT = Path(__file__).parents[2]  # docs.DOCS is relative to it
 
 
@@ -35,6 +52,18 @@ def test_the_pages_run_every_diagnostic_and_nothing_else():
     run = [command[2] for command in docs.commands(list(docs.INSTRUMENTS))]
     assert len(run) == len(set(run))  # each once
     assert sorted(run) == MODULES
+
+
+def test_no_module_imports_a_page_but_to_read_its_runs():
+    """What two pages share is in a module of its own."""
+    imported = set()
+    for path in (ROOT / "src/mcdgs").rglob("*.py"):
+        name = ".".join(path.relative_to(ROOT / "src").with_suffix("").parts)
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                targets = {node.module, *(f"{node.module}.{alias.name}" for alias in node.names)}
+                imported |= {(name, target) for target in targets if target in MODULES}
+    assert imported == READS_THE_RUNS_OF
 
 
 @pytest.mark.parametrize("instrument", list(docs.INSTRUMENTS))

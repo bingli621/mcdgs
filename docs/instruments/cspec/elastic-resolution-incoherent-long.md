@@ -149,14 +149,14 @@ its Ei. Where the rest comes from has not been studied yet.
 The figures need McStas, so they are not made with the site. To run McStas and make them, run:
 
 ```bash
-pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long import main; main()"
+pixi run python -c "from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long import page; page.main()"
 ```
 
-At its defaults, `main` runs the beam at `sample_pos`, 1e9 rays from the masked source with seed 1,
+At its defaults, `page.main` runs the beam at `sample_pos`, 1e9 rays from the masked source with seed 1,
 if it is not there yet, then the part from it with seed 2, as for the figures here. It prints the table and saves the three figures and the table to
 `mcdgs_workspace/CSPEC/results/cspec_elastic_resolution_incoherent_long/`, or to the folder given as
 `out`. Running the module, as `pixi run docs-diagnostics` does, only reduces the runs again,
-without McStas; with `--simulate`, it runs `main`, McStas first:
+without McStas; with `--simulate`, it runs `page.main`, McStas first:
 
 ```bash
 pixi run python -m mcdgs.diagnostics.cspec.elastic_resolution_incoherent_long

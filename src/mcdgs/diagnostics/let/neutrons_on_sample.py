@@ -3,7 +3,7 @@
 :class:`LETToSample` is :class:`.LET` up to the sample, without a sample, and without the
 detector after it. Its control parameters are those of :class:`.LET`. It has one time and
 wavelength monitor that LET does not: ``source_monitor``, at the entrance of the shutter, from
-:func:`.source.shutter_monitor`. At ``sample_pos`` it reads the two monitors of LET there
+:func:`.monitors.shutter_monitor`. At ``sample_pos`` it reads the two monitors of LET there
 (:func:`.monitors.sample_monitors`): ``sample_monitor``, the time and wavelength map, and
 ``sample_psd``, where the neutrons cross the sample position: :func:`.read_xy_map` reads its map
 from the McStas run and :func:`.plot_xy_map` draws it. tof has no x and y, so the map is that of
@@ -43,7 +43,6 @@ import tof
 
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli, compare
-from mcdgs.diagnostics.let.source import shutter_monitor
 from mcdgs.diagnostics.neutrons_on_sample import (
     elastic_arrival,
     plot_patches,
@@ -53,6 +52,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
 )
 from mcdgs.instruments.let.detectors import BANANA_RADIUS
 from mcdgs.instruments.let.model import BAND_PARAMS, DEFAULT_PARAMS, LET, Params
+from mcdgs.instruments.let.monitors import shutter_monitor
 from mcdgs.instruments.let.sources import FILE_DE
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -70,7 +70,7 @@ class LETToSample(LET):
     """LET from the source to the sample, without a sample, with one more monitor.
 
     The detector and the arm of LET_vanad.instr at the sample are left out. The time and
-    wavelength monitor :func:`.source.shutter_monitor` is added right after the source.
+    wavelength monitor :func:`.monitors.shutter_monitor` is added right after the source.
 
     Parameters
     ----------

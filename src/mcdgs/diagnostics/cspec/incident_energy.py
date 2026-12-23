@@ -31,6 +31,7 @@ import scipp as sc
 from scippneutron.conversion import tof as tof_kernels
 
 from mcdgs.diagnostics import cli, compare
+from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles, save_graph
 from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
@@ -43,7 +44,6 @@ from mcdgs.reduction.patches import MIN_FRACTION, find_patches
 from mcdgs.tof import build_tof, read_tof_maps
 
 MONITOR = "mc_monitor"  # the monitor the sub-pulses are timed at
-MC_MONITOR_TIME_RESOLUTION = 5e-6  # s, as the pre-sample monitor of T-Rex
 MONITOR_LABELS = {MONITOR: "Monitor after the monochromatic choppers"}
 # the method of the incident energy, the prefix of the coordinates of its flight
 SINGLE_MONITOR = "from_single_monitor"

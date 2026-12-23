@@ -17,7 +17,7 @@ The test, at ``LAMBDA0`` = 2 Å, runs T-Rex to its sample monitor twice, with th
 Then:
 
 - :func:`inside` tells which of the neutrons at mc2 the default mask holds, from its region, as
-  :func:`.mask_a_source.transmit_train` computes it. Those outside it are what the default mask
+  :func:`.source_region.transmit_train` computes it. Those outside it are what the default mask
   loses: :func:`loss_table` gives their share of the weight, per sub-pulse and in all, and
   :func:`plot_neutrons` draws them over the region.
 - :func:`excess_path` gives each neutron's flight path to mc2 beyond the path the mask takes,
@@ -46,22 +46,22 @@ from mcdgs.core.components import Monitor_nD
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import SourceRun, run_source
-from mcdgs.diagnostics.trex.mask_a_source import (
+from mcdgs.diagnostics.trex.source_region import (
     H_OVER_M_N,
-    LAMBDA0,
     Polygon,
-    _draw,
-    _frame,
+    draw_region,
+    frame_rectangle,
     numeric_train,
     read_emission_depth,
     read_region,
     sampled_rectangle,
     transmit_train,
 )
-from mcdgs.diagnostics.trex.masked_source import TRexToSampleMonitor
+from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.instruments.trex.sources import PATH_SPREAD_FRACTION
 
+LAMBDA0 = 2.0  # Å, the central wavelength, that of the example of the how-to page
 WIDE_SPREAD = 1e-3  # the path spread of the wide mask, ten times PATH_SPREAD_FRACTION
 MC2_MONITOR = "mc2_monitor"  # the list monitor right after mc2
 NCOUNT = 1e8  # rays of each run of main
@@ -418,11 +418,11 @@ def plot_neutrons(
     fig.suptitle(title)
     time_ms = neutrons.t_emit * 1e3
     wavelength = neutrons.inv_v_emit * H_OVER_M_N
-    _draw(whole, wide, fill=False, color="tab:blue", linewidth=0.6)
-    _draw(whole, default, fill=False, color="black", linewidth=0.6)
+    draw_region(whole, wide, fill=False, color="tab:blue", linewidth=0.6)
+    draw_region(whole, default, fill=False, color="black", linewidth=0.6)
     whole.scatter(time_ms[held], wavelength[held], s=1, color="0.6", rasterized=True)
     whole.scatter(time_ms[~held], wavelength[~held], s=6, color="tab:red", rasterized=True)
-    _frame(whole, rectangle)
+    frame_rectangle(whole, rectangle)
     whole.set_title(f"{len(neutrons)} neutrons at mc2, {(~held).sum()} outside the default mask")
 
     target = LAMBDA0 / H_OVER_M_N

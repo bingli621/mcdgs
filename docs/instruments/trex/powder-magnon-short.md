@@ -158,11 +158,11 @@ The arrival windows, $\mp 0.8\, E_i$, leave most of them out.
 ## Making the figures
 
 ```console
-pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_short import main; main()"
+pixi run python -c "from mcdgs.diagnostics.trex.powder_magnon_short import page; page.main()"
 ```
 
 This runs McStas, then `analyze`, which writes `trex_powder_magnon_short_rr_sqe.png`,
 `trex_powder_magnon_short_rr_combined_sqe.png` and
 `trex_powder_magnon_short_rr_time_distance.png` into the results folder.
 `pixi run python -m mcdgs.diagnostics.trex.powder_magnon_short` only reduces the runs again,
-without McStas; with `--simulate`, it runs `main`, McStas first.
+without McStas; with `--simulate`, it runs `page.main`, McStas first.
