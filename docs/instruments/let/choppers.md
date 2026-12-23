@@ -120,15 +120,15 @@ folder = Path(".")  # where the pictures go
 
 | `ps1` | `ps2` |
 | :---: | :---: |
-| ![The first pulse-shaping chopper, ps1](figures/choppers/ps1.svg) | ![The second pulse-shaping chopper, ps2](figures/choppers/ps2.svg) |
+| ![The first pulse-shaping chopper, ps1](figures/choppers/chopper_ps1.svg) | ![The second pulse-shaping chopper, ps2](figures/choppers/chopper_ps2.svg) |
 
 | `fo` | `pr` | `cr` |
 | :---: | :---: | :---: |
-| ![The frame-overlap chopper, fo](figures/choppers/fo.svg) | ![The pulse-removal chopper, pr](figures/choppers/pr.svg) | ![The contaminant-removal chopper, cr](figures/choppers/cr.svg) |
+| ![The frame-overlap chopper, fo](figures/choppers/chopper_fo.svg) | ![The pulse-removal chopper, pr](figures/choppers/chopper_pr.svg) | ![The contaminant-removal chopper, cr](figures/choppers/chopper_cr.svg) |
 
 | `res1` | `res2` |
 | :---: | :---: |
-| ![The first resolution chopper, res1](figures/choppers/res1.svg) | ![The second resolution chopper, res2](figures/choppers/res2.svg) |
+| ![The first resolution chopper, res1](figures/choppers/chopper_res1.svg) | ![The second resolution chopper, res2](figures/choppers/chopper_res2.svg) |
 
 Each disk is seen from the source, with its zero mark at the top (`TDC`, blue). The slits are
 cut out of the gray disk, with their edges labeled `begin` and `end`; the red line is where the

@@ -28,8 +28,8 @@ def _page(name, module):
 @pytest.mark.parametrize("name", INSTRUMENTS)
 def test_the_choppers_page_draws_every_disk_and_the_acceptance_diagram(name, tmp_path):
     paths = _page(name, "choppers").main(out=tmp_path / "figures")
-    disks = [f"{chopper}.svg" for chopper in INSTRUMENTS[name]().choppers]
-    names = [p.name.removeprefix("chopper_") for p in paths]
+    disks = [f"chopper_{chopper}.svg" for chopper in INSTRUMENTS[name]().choppers]
+    names = [p.name for p in paths]
     assert names[: len(disks) + 1] == [*disks, f"{name}_acceptance.png"]
     assert all(p.parent == tmp_path / "figures" and p.stat().st_size > 0 for p in paths)
 

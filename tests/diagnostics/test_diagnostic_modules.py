@@ -67,11 +67,27 @@ def test_no_module_imports_a_page_but_to_read_its_runs():
 
 
 @pytest.mark.parametrize("instrument", list(docs.INSTRUMENTS))
-def test_each_page_writes_to_a_folder_of_its_own_in_the_docs(instrument):
+def test_each_page_has_a_folder_of_its_own_in_the_docs(instrument):
     folders = [folder for _, folder in docs.INSTRUMENTS[instrument].PAGES]
     assert len(folders) == len(set(folders))
     for folder in folders:
         assert (ROOT / docs.DOCS / instrument / "figures" / folder).is_dir()
+
+
+def test_every_file_of_the_figures_is_shown_on_a_page():
+    pages = docs.pages_text(ROOT / "docs")
+    files = [file for file in (ROOT / docs.DOCS).glob("*/figures/*/*") if file.name != ".DS_Store"]
+    assert files
+    assert [f for f in files if not docs.is_shown(f.name, f.parent.name, pages)] == []
+
+
+def test_docs_copies_only_the_files_a_page_shows(tmp_path):
+    files = [tmp_path / name for name in ("shown.png", "other.png")]
+    for file in files:
+        file.write_text(file.name)
+    target = tmp_path / "figures" / "source"
+    copies = docs.copy_shown(files, target, "![The source](figures/source/shown.png)")
+    assert copies == [target / "shown.png"] == list(target.iterdir())
 
 
 def test_docs_runs_the_pages_of_the_instruments_named_in_their_order(monkeypatch):
@@ -89,7 +105,7 @@ def test_docs_runs_the_pages_of_the_instruments_named_in_their_order(monkeypatch
         "-m",
         "mcdgs.diagnostics.cspec.overview",
         "--out",
-        "docs/instruments/cspec/figures/overview",
+        str(docs.results_folder("cspec", "overview")),
     ]
 
 

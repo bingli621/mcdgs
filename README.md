@@ -23,8 +23,8 @@ pixi run docs-diagnostics trex  # the same, for T-Rex only
 The files the site includes, such as the table of the chopper modes, the McStas drawings of
 T-Rex and the figures of its diagnostics, are committed: the site does not make them.
 `docs-diagnostics` runs every diagnostics module, in the order of the `PAGES` of its
-instrument, and writes the files of each to its own folder in
-`docs/instruments/<instrument>/figures/`, such as `trex/figures/source/`.
+instrument, writes the files of each to the results folder of the workspace, and copies those
+the site shows to `docs/instruments/<instrument>/figures/`, such as `trex/figures/source/`.
 
 ## Layout
 

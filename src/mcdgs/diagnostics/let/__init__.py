@@ -18,7 +18,7 @@ is not a page.
 """
 
 # the modules of the pages, in the order above, with the folder of docs/instruments/let/figures/
-# each writes to: pixi run docs-diagnostics runs them one after the other
+# the files its page shows go to: pixi run docs-diagnostics runs them one after the other
 PAGES: tuple[tuple[str, str], ...] = (
     ("overview", "overview"),
     ("source", "source"),
