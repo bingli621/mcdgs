@@ -40,6 +40,7 @@ from mcdgs.diagnostics.powder_magnon import (
     plot_magnon_maps,
     plot_time_distance,
 )
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.powder_magnon_middle import (
     INCOHERENT,
@@ -53,7 +54,7 @@ from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import write_magnon_sqw
 
 NAME = "trex_powder_magnon_short"
-SQW_NAME = "trex_powder_magnon_short.sqw"  # in the builds folder of the workspace
+SQW_NAME = "trex_powder_magnon_short.sqw"  # in the inputs folder of the workspace
 LAMBDA0 = 1.0  # Å, the central wavelength
 MODES: tuple[Mode, ...] = ("RR",)  # high resolution
 BENDER_IN = False  # the thermal guide 4a, not the bender and the cold guide 4b
@@ -77,7 +78,7 @@ MAP_COLUMNS = 4  # the panels in each row: the 12 sub-pulses in 3 rows of 4
 
 
 def sqw_path(workspace: Workspace | None = None) -> Path:
-    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the builds folder.
+    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the inputs folder.
 
     McStas reads it from the folder it runs in, so the path is absolute.
 
@@ -87,7 +88,7 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
         The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
     """
     workspace = Workspace.find(instrument=TRex.name) if workspace is None else workspace
-    return (workspace.builds_folder / SQW_NAME).resolve()
+    return (workspace.inputs_folder / SQW_NAME).resolve()
 
 
 def write_sqw(path: str | Path) -> Path:
@@ -216,11 +217,15 @@ def reduce_runs(
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
         :func:`.q_e_maps`, and the map of :func:`.combined_q_e_map`, from every pixel.
     """
-    workspace = Workspace.find(instrument=TRex.name)
-    to_name, from_name = run_names(mode)
-    to_sample = Path(to_sample or workspace.run_folder(to_name))
-    from_sample = Path(from_sample or workspace.run_folder(from_name))
-    pulses = runs.subpulse_timing_of_run(to_sample, define_instrument(mode))
+    instrument = define_instrument(mode)
+    to_sample, from_sample = run_folders(
+        instrument,
+        runs.beam_instrument(instrument.params),
+        run_names(mode)[1],
+        to_sample,
+        from_sample,
+    )
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)
     binned = runs.read_detector(from_sample)  # every pixel: the low |Q| is close to the beam
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)

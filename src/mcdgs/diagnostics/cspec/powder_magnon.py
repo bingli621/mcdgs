@@ -13,7 +13,7 @@ E = 0, and it scatters incoherently with ``SIGMA_INC``. It scatters once, within
 horizontal plane: the height of the window of
 :func:`.elastic_resolution_incoherent_short.detector_window`, which covers the panels.
 
-:func:`simulate` writes the S(|Q|, E) file of the powder into the builds folder of the workspace,
+:func:`simulate` writes the S(|Q|, E) file of the powder into the inputs folder of the workspace,
 :func:`sqw_path`, then runs in two parts, with :class:`.Simulation`, as the vanadium does: from
 the source to ``sample_pos``, then from the beam there through the powder to the detector, into
 the folders of :func:`run_names`.
@@ -58,6 +58,7 @@ from mcdgs.diagnostics.powder_magnon import (
     plot_magnon_maps,
     plot_time_distance,
 )
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
@@ -65,7 +66,7 @@ from mcdgs.samples import powder_magnon, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
 
 NAME = "cspec_powder_magnon"
-SQW_NAME = "cspec_powder_magnon.sqw"  # in the builds folder of the workspace; not that of T-Rex
+SQW_NAME = "cspec_powder_magnon.sqw"  # in the inputs folder of the workspace; not that of T-Rex
 # the magnon: a gap of MAGNON_GAP at Q = 0, up to MAGNON_TOP at the corner of the zone, within
 # the 0.8 Ei that the arrival windows of the sub-pulses reach, 12 to 4.6 meV
 MAGNON_GAP = 1.0  # meV
@@ -89,7 +90,7 @@ TIME_DISTANCE_MONITOR = "mc_monitor"
 
 
 def sqw_path(workspace: Workspace | None = None) -> Path:
-    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the builds folder.
+    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the inputs folder.
 
     McStas reads it from the folder it runs in, so the path is absolute.
 
@@ -99,7 +100,7 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
         The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
     """
     workspace = Workspace.find(instrument=CSPEC.name) if workspace is None else workspace
-    return (workspace.builds_folder / SQW_NAME).resolve()
+    return (workspace.inputs_folder / SQW_NAME).resolve()
 
 
 def write_sqw(path: str | Path) -> Path:
@@ -254,11 +255,11 @@ def reduce_runs(
         :func:`.q_e_maps`, and the map of all the sub-pulses together of
         :func:`.combined_q_e_map`.
     """
-    workspace = Workspace.find(instrument=CSPEC.name)
-    to_name, from_name = run_names()
-    to_sample = Path(to_sample or workspace.run_folder(to_name))
-    from_sample = Path(from_sample or workspace.run_folder(from_name))
-    pulses = runs.subpulse_timing_of_run(to_sample, define_instrument())  # as simulate runs it
+    instrument = define_instrument()
+    to_sample, from_sample = run_folders(
+        instrument, runs.beam_instrument(instrument.params), run_names()[1], to_sample, from_sample
+    )
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)

@@ -40,8 +40,9 @@ from mcdgs.diagnostics import diffraction_scan as rotation_scan
 from mcdgs.diagnostics.cspec import diffraction as plane
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.samples import la2ni7
 
 NAME = "cspec_diffraction_scan"
@@ -161,9 +162,10 @@ def reduce_angles(
     ValueError
         If the scan has no angles.
     """
-    workspace = Workspace.find(instrument=CSPEC.name)
-    scan = Path(scan or workspace.run_folder(SCAN))
-    to_sample = Path(to_sample or workspace.run_folder(plane.TO_SAMPLE))
+    instrument = define_instrument()
+    to_sample, scan = run_folders(
+        instrument, runs.beam_instrument(instrument.params), SCAN, to_sample, scan
+    )
     # the beam of the scan is that of diffraction, which its instrument ran
     pulses = runs.subpulse_timing_of_run(to_sample, plane.define_instrument())
     return rotation_scan.reduce_scan(
@@ -195,7 +197,6 @@ def analyze(
     :
         The paths of the GIF and of the figure.
     """
-    scan = Path(scan or Workspace.find(instrument=CSPEC.name).run_folder(SCAN))
     maps = rotation_scan.crop(reduce_angles(scan, to_sample))
     hkl = " ".join(str(i) for i in IN_PLANE)
     title = (

@@ -70,6 +70,7 @@ from mcdgs.diagnostics.elastic_resolution import (
     q_e_maps,
     two_theta,
 )
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.detectors import (
     PANEL_ARM_ANGLES,
     PANEL_DISTANCE,
@@ -78,7 +79,7 @@ from mcdgs.instruments.cspec.detectors import (
     panel_angle,
 )
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import vanadium
 
@@ -226,11 +227,11 @@ def reduce_runs(
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, the spectra of
         :func:`.energy_spectra` and the maps of :func:`.q_e_maps`.
     """
-    workspace = Workspace.find(instrument=CSPEC.name)
-    to_name, from_name = run_names()
-    to_sample = Path(to_sample or workspace.run_folder(to_name))
-    from_sample = Path(from_sample or workspace.run_folder(from_name))
-    pulses = runs.subpulse_timing_of_run(to_sample, define_instrument())  # as simulate runs it
+    instrument = define_instrument()
+    to_sample, from_sample = run_folders(
+        instrument, runs.beam_instrument(instrument.params), run_names()[1], to_sample, from_sample
+    )
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)

@@ -7,6 +7,7 @@ workspace found (:meth:`Workspace.find`, :meth:`Workspace.for_instrument`)::
     mcdgs_workspace/                     the workspace found
         TRex/                            root of the workspace of T-Rex, its workfolder
             builds/<instrument name>/    the .instr and .c files and the compiled instrument
+            inputs/                      files the runs read, such as the S(q, w) of a sample
             runs/<run name>/             what McStas wrote in one run
             results/<name>/              figures, tables and other files made from the runs
         CSPEC/
@@ -14,12 +15,12 @@ workspace found (:meth:`Workspace.find`, :meth:`Workspace.for_instrument`)::
 
 It gives the paths, and looks after what is in them:
 
-- :meth:`Workspace.new_run_folder` picks the folder of a run and clears the way for the run to
-  write it. By default the folder is named after the start time and what the run does, e.g.
+- :meth:`Workspace.new_run_folder` picks the folder a run writes into until it finishes, when it
+  takes the place of an earlier run of its name (:meth:`.Run.finish`). By default the folder is named after the start time and what the run does, e.g.
   ``20261022-143005_scan_omega``.
 - :meth:`Workspace.list_runs` and :meth:`Workspace.latest_run` find the finished runs, by their
   records (:class:`.Run`).
-- :meth:`Workspace.clean_runs` removes older runs, and :meth:`Workspace.clean_builds` the builds.
+- :meth:`Workspace.clean_runs` removes older runs, not those given a name, and :meth:`Workspace.clean_builds` the builds.
 
 Nothing here knows McStas or an instrument, and no folder is created before something is written
 into it.
@@ -33,10 +34,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from mcdgs.mcstas.runs import RUN_FILE, Run, RunType
+from mcdgs.mcstas.runs import RUN_FILE, UNFINISHED, Run, RunType, unfinished_folder
 
 ROOT_VARIABLE = "MCDGS_WORKSPACE"  # the environment variable naming the root
 ROOT_NAME = "mcdgs_workspace"  # the root next to the repo, without the variable
+TIME_NAME = re.compile(r"\d{8}-\d{6}_")  # how the name of a run that was given none starts
 PACKAGE = Path(__file__).resolve().parents[1]  # src/mcdgs in a clone of the repo
 
 
@@ -73,7 +75,7 @@ def _check_name(folder_name: object) -> None:
     """Check that ``folder_name`` is a plain folder name.
 
     A plain name has letters, digits, ``.``, ``_`` and ``-``, and starts with a letter or digit.
-    A run removes its folder before writing it, so a name like ``..``, ``/home`` or ``a/b`` must
+    A run replaces an earlier one of its name, so a name like ``..``, ``/home`` or ``a/b`` must
     never get through: it would remove a folder outside the runs folder.
 
     Raises
@@ -97,7 +99,9 @@ def _new_name(runs_folder: Path, label: str) -> str:
     """
     name = unique = f"{datetime.now().astimezone():%Y%m%d-%H%M%S}_{label}"
     n = 1
-    while (runs_folder / unique).exists():
+    while any(
+        path.exists() for path in (runs_folder / unique, runs_folder / (UNFINISHED + unique))
+    ):
         n += 1
         unique = f"{name}-{n}"
     return unique
@@ -168,6 +172,11 @@ class Workspace:
         return self.root / "builds"
 
     @property
+    def inputs_folder(self) -> Path:
+        """The folder of the files the runs read, such as S(q, w) tables, ``root/inputs``."""
+        return self.root / "inputs"
+
+    @property
     def runs_folder(self) -> Path:
         """The folder of the runs, ``root/runs``."""
         return self.root / "runs"
@@ -227,7 +236,11 @@ class Workspace:
         return self.results_folder / name
 
     def new_run_folder(self, folder_name: str | None, label: str) -> Path:
-        """Return the folder a run writes into, and clear the way for it.
+        """Return the folder a run writes into until it finishes, and clear the way for it.
+
+        It is the :func:`.unfinished_folder` of the run: :meth:`.Run.finish` moves it to
+        ``runs_folder/<folder name>``. An earlier run there stays until then, so a run that fails
+        does not lose it.
 
         The run folder itself is not created, since McStas refuses to write into an existing
         folder. ``runs_folder`` is created with its parents, since McStas does not create them.
@@ -235,8 +248,8 @@ class Workspace:
         Parameters
         ----------
         folder_name:
-            Name of the run folder. A folder of that name from an earlier run is removed, so the
-            run replaces it. If ``None``, a new name from the time now and ``label`` is used, so
+            Name of the run folder. The run replaces an earlier one of that name once it has
+            finished. If ``None``, a new name from the time now and ``label`` is used, so
             each run keeps its own output.
         label:
             What the run does, for the new name, e.g. ``"run"``, ``"scan_omega"``,
@@ -245,7 +258,7 @@ class Workspace:
         Returns
         -------
         :
-            ``runs_folder/<folder name>``.
+            ``runs_folder/_unfinished_<folder name>``.
 
         Raises
         ------
@@ -256,7 +269,7 @@ class Workspace:
         if folder_name is None:
             folder_name = _new_name(self.runs_folder, label)
         _check_name(folder_name)
-        path = self.run_folder(folder_name)
+        path = unfinished_folder(self.run_folder(folder_name))
         shutil.rmtree(path, ignore_errors=True)
         self.runs_folder.mkdir(parents=True, exist_ok=True)
         return path
@@ -275,7 +288,11 @@ class Workspace:
         """
         if not self.runs_folder.is_dir():
             return []
-        runs = [Run.load(d) for d in self.runs_folder.iterdir() if (d / RUN_FILE).is_file()]
+        runs = [
+            Run.load(d)
+            for d in self.runs_folder.iterdir()
+            if (d / RUN_FILE).is_file() and not d.name.startswith("_")  # still being moved
+        ]
         return sorted(runs, key=lambda run: run.started, reverse=True)
 
     def latest_run(self, run_type: RunType | None = None, instrument: str | None = None) -> Run:
@@ -309,8 +326,13 @@ class Workspace:
         of = f" of {' and '.join(wanted)}" if wanted else ""
         raise FileNotFoundError(f"no finished run{of} in {self.runs_folder}")
 
-    def clean_runs(self, keep: int = 5, run_type: RunType | None = None) -> list[Path]:
-        """Remove all but the newest finished runs.
+    def clean_runs(
+        self, keep: int = 5, run_type: RunType | None = None, named: bool = False
+    ) -> list[Path]:
+        """Remove all but the newest finished runs, of those named by their start time.
+
+        A run that was given a ``folder_name`` is left as it is, and does not count, unless
+        ``named``: the diagnostics read theirs again by name.
 
         Only a finished run is ever removed: a folder without a ``run.json``, an unfinished run
         or anything else in ``runs_folder``, is left as it is.
@@ -327,13 +349,15 @@ class Workspace:
             its ``mccode.h5`` has the incident monitor that normalizes them. It still counts
             toward ``keep``, so fewer other runs may be kept. Clean those with
             ``run_type=RunType.RUN_TO_ARM``.
+        named:
+            True cleans the runs that were given a name too, together with the others.
 
         Returns
         -------
         :
             The removed folders, the newest first.
         """
-        runs = self.list_runs()
+        runs = [run for run in self.list_runs() if named or TIME_NAME.match(run.name)]
         if run_type is None:
             old = [run for run in runs[keep:] if run.run_type is not RunType.RUN_TO_ARM]
         else:

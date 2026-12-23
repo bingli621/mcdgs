@@ -55,8 +55,9 @@ import scipp as sc
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.diffraction import plot_plane, plot_vertical_planes, print_subpulse_table
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import la2ni7
 
@@ -148,11 +149,12 @@ def reduce_runs(
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the neutrons of
         :func:`.normalized_events`.
     """
-    workspace = Workspace.find(instrument=CSPEC.name)
-    to_sample = Path(to_sample or workspace.run_folder(TO_SAMPLE))
-    from_sample = Path(from_sample or workspace.run_folder(FROM_SAMPLE))
+    instrument = define_instrument()
+    to_sample, from_sample = run_folders(
+        instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE, to_sample, from_sample
+    )
     # the first part: the incident energy and the time at the sample of each sub-pulse
-    pulses = runs.subpulse_timing_of_run(to_sample, define_instrument())  # as simulate runs it
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
     return pulses, normalized_events(binned, pulses, runs.pixel_solid_angle(binned))
 

@@ -7,6 +7,7 @@ from mcdgs.core.components import Arm
 from mcdgs.instruments import CSPEC, LET
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import RunType, Simulation, Workspace, model_name
+from mcdgs.mcstas.simulation import _with_contents
 
 
 def test_a_scan_has_a_point_per_value_of_its_variable():
@@ -147,7 +148,7 @@ def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
     sim = Simulation(TRexSource(), Workspace(tmp_path), workfolder=TRex.name)
     assert (sim.workfolder, sim.workspace.root) == ("TRex", tmp_path / "TRex")
     run, inst = sim._prepare("source")
-    assert run.folder == tmp_path / "TRex" / "runs" / "source"
+    assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_source"
     assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "trex_source"
 
 
@@ -157,7 +158,7 @@ def test_a_variant_runs_in_the_workspace_of_its_model(tmp_path):
 
     sim = Simulation(Variant(), Workspace(tmp_path))
     run, inst = sim._prepare("mine")
-    assert run.folder == tmp_path / "TRex" / "runs" / "mine"
+    assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_mine"
     assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "trex_variant"
 
 
@@ -170,7 +171,7 @@ def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):
     assert run.instr_params["b_rot"] == defaults["b_rot"]  # not given: as the instrument has it
     assert (run.instrument, run.ncount, run.seed) == ("TRex", 1e4, 3)
     assert (
-        run.folder == tmp_path / "TRex" / "runs" / "mine" and not run.folder.exists()
+        run.folder == tmp_path / "TRex" / "runs" / "_unfinished_mine" and not run.folder.exists()
     )  # not saved yet
 
 
@@ -196,8 +197,22 @@ def test_a_run_mcstasscript_starts_itself_gets_its_settings_without_nexus(tmp_pa
     sim = Simulation(TRex(), Workspace(tmp_path))
     run, inst = sim._prepare("diagnose", ncount=1e4, seed=3)
     Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi="auto")
-    assert run.run_type is RunType.RUN and run.folder == tmp_path / "TRex" / "runs" / "diagnose"
+    assert (
+        run.run_type is RunType.RUN
+        and run.folder == tmp_path / "TRex" / "runs" / "_unfinished_diagnose"
+    )
     assert run.instr_params == {p.name: float(p.value) for p in TRex().instr_params}
     assert inst._run_settings["NeXus"] is False  # McStasScript keeps them private
     assert inst._run_settings["output_path"] == str(run.folder)
     assert (inst._run_settings["ncount"], inst._run_settings["seed"]) == (1e4, 3)
+
+
+def test_a_file_the_instr_reads_is_told_by_its_contents_not_its_path(tmp_path):
+    texts = []
+    for folder, contents in (("a", "same"), ("b", "same"), ("c", "other")):
+        path = tmp_path / folder / "table.sqw"
+        path.parent.mkdir()
+        path.write_text(contents)
+        texts.append(_with_contents(f'Sqw_coh = "{path}", geometry = "/no/such/file"'))
+    assert texts[0] == texts[1] != texts[2]
+    assert '"/no/such/file"' in texts[0]

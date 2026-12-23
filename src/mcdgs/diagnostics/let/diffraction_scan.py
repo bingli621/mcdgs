@@ -41,8 +41,9 @@ from mcdgs.diagnostics import diffraction_scan as rotation_scan
 from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
 from mcdgs.diagnostics.let import diffraction as plane
 from mcdgs.diagnostics.let import sample_runs as runs
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.samples import la2ni7
 
 NAME = "let_diffraction_scan"
@@ -168,11 +169,12 @@ def reduce_angles(
     ValueError
         If the scan has no angles.
     """
-    workspace = Workspace.find(instrument=LET.name)
-    scan = Path(scan or workspace.run_folder(SCAN))
-    from_sample = Path(from_sample or workspace.run_folder(plane.FROM_SAMPLE))
+    instrument, still = define_instrument(), plane.define_instrument()
+    beam_instrument = runs.beam_instrument(instrument.params)
+    _, scan = run_folders(instrument, beam_instrument, SCAN, None, scan)
+    _, from_sample = run_folders(still, beam_instrument, plane.FROM_SAMPLE, None, from_sample)
     # the beam of the scan is that of diffraction, which its instrument ran
-    pulses = runs.subpulse_timing_of_run(from_sample, plane.define_instrument())
+    pulses = runs.subpulse_timing_of_run(from_sample, still)
     return rotation_scan.reduce_scan(
         scan, pulses, runs.read_detector, runs.pixel_solid_angle, Q_LIMIT, step, qy_half_width
     )
@@ -202,7 +204,6 @@ def analyze(
     :
         The paths of the GIF and of the figure.
     """
-    scan = Path(scan or Workspace.find(instrument=LET.name).run_folder(SCAN))
     maps = rotation_scan.crop(reduce_angles(scan, from_sample))
     hkl = " ".join(str(i) for i in IN_PLANE)
     title = (

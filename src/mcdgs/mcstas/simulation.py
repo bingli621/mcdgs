@@ -15,7 +15,8 @@ McStasScript builds the instrument (``set_parameters``, ``run_to``, ``run_from``
 its values run in parallel (``-L --scan_split``), into one file with an entry per value.
 
 Each of them returns the :class:`.Run` it made, which is also left as ``run.json`` in the
-folder of the run.
+folder of the run. ``current_run`` returns an earlier run, if it simulated the instrument as it is
+now.
 
 ``_prepare`` is the step they all share: it gives the run its folder, its instrument and its
 record, which the caller finishes once McStas has run. :class:`.McStasScriptDiagnostics` starts
@@ -23,6 +24,8 @@ with it too, for the runs that McStasScript starts itself, and gives them their 
 settings with ``_set_mcstasscript_settings``.
 """
 
+import hashlib
+import re
 import shlex
 from collections.abc import Mapping
 from dataclasses import replace
@@ -46,27 +49,61 @@ from mcdgs.mcstas.mcrun import (
     random_seed,
     run_mcrun,
 )
-from mcdgs.mcstas.runs import BEAM_FILE, Run, RunType, recorded_instr_params
+from mcdgs.mcstas.runs import (
+    BEAM_FILE,
+    OutdatedRunError,
+    Run,
+    RunType,
+    recorded_instr_params,
+)
 from mcdgs.mcstas.workspace import Workspace
 
 
-def write_instr(inst: McStas_instr) -> str:
+def _contents(path: Path) -> str:
+    """Return what tells the contents of a file a run reads, wherever the file is.
+
+    A beam file is told by the time its run started, which is quicker than reading the beam, and
+    any other file by the SHA-256 of its contents.
+    """
+    if path.name == BEAM_FILE:
+        return f"beam of {Run.load(path.parent).started.isoformat()}"
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _with_contents(text: str) -> str:
+    """Return an ``.instr`` file with the contents of the files it reads in place of their paths.
+
+    These are the files given by an absolute path in quotes: beam files, S(q, w) tables and
+    crystal structures. So a digest changes with a file, and not with the folder it is in. A path
+    without a file is left as it is.
+    """
+
+    def contents(match: re.Match[str]) -> str:
+        path = Path(match[1])
+        return f'"{_contents(path)}"' if path.is_file() else match[0]
+
+    return re.sub(r'"(/[^"\n]*)"', contents, text)
+
+
+def write_instr(inst: McStas_instr, version: str | None = None) -> str:
     """Write the ``.instr`` file of a McStasScript instrument, and return its digest.
 
     Parameters
     ----------
     inst:
         The instrument, as :func:`.build_mcstas` builds it, cut for a split run or not.
+    version:
+        The McStas version of the digest. If ``None``, the one mcrun runs.
 
     Returns
     -------
     :
         The :func:`.instr_digest` of the file written, ``<input_path>/<name>.instr``, with the
-        McStas version mcrun runs.
+        contents of the files it reads in place of their paths.
     """
     inst.write_full_instrument()  # the .instr, in the build folder
     text = (Path(inst.input_path) / f"{inst.name}.instr").read_text()
-    return instr_digest(text, mcstas_version())
+    return instr_digest(_with_contents(text), version or mcstas_version())
 
 
 def _cut_to(inst: McStas_instr, arm: str, ncount: float) -> None:
@@ -80,6 +117,12 @@ def _cut_to(inst: McStas_instr, arm: str, ncount: float) -> None:
         # default to the raw weights of mode 2, which are deprecated
         weight_mode=1,
     )
+
+
+def _start_at(inst: McStas_instr, arm: str, beam_folder: Path) -> None:
+    """Cut a McStasScript instrument at ``arm``, to start there from the beam of a run."""
+    # in C quotes, and absolute, because mcrun runs in the build folder
+    inst.run_from(arm, filename=f'"{(beam_folder / BEAM_FILE).resolve()}"')
 
 
 class Simulation:
@@ -118,8 +161,8 @@ class Simulation:
     Each run writes into a new folder of the runs folder, named by its start time and type:
     ``<time>_run``, ``<time>_scan_<variable>``, ``<time>_run_to_arm``,
     ``<time>_run_from_arm`` and ``<time>_scan_<variable>_from_arm``, with ``<time>`` e.g.
-    ``20261022-143005``. A ``folder_name`` names the folder instead, and it is then replaced on
-    every run. :meth:`.Workspace.list_runs` and :meth:`.Workspace.latest_run` find finished
+    ``20261022-143005``. A ``folder_name`` names the folder instead, and an earlier run of that
+    name is then replaced, once the new one has finished. :meth:`.Workspace.list_runs` and :meth:`.Workspace.latest_run` find finished
     runs, and :meth:`.Workspace.clean_runs` removes older ones.
 
     The ``instr_params`` of a run are its instrument parameters by McStas name
@@ -187,7 +230,8 @@ class Simulation:
         -------
         :
             The record of the run, not saved yet, and the McStasScript instrument, built in the
-            build folder of the instrument. The run folder is only named: mcrun makes it.
+            build folder of the instrument. The run folder is only named: mcrun makes it. It is
+            the unfinished folder of the run until ``run.finish()``.
         """
         instr_params = {} if instr_params is None else instr_params
         started = datetime.now().astimezone()
@@ -264,8 +308,7 @@ class Simulation:
         run, inst = self._prepare(
             folder_name, run_type, instr_params, beam_run=beam.name, arm=name, **prepare
         )
-        # in C quotes, and absolute, because mcrun runs in the build folder
-        inst.run_from(name, filename=f'"{(beam.folder / BEAM_FILE).resolve()}"')
+        _start_at(inst, name, beam.folder)
         return run, inst
 
     @staticmethod
@@ -334,7 +377,7 @@ class Simulation:
         RuntimeError
             If mcrun fails, or a scan misses a value.
         """
-        run = replace(run, instr_digest=write_instr(inst))
+        run = replace(run, instr_digest=write_instr(inst), mcstas_version=mcstas_version())
         parameters = instrument_parameters(inst)
         scan_split: int | str | None = None
         if run.variable is not None and run.values is not None:
@@ -423,6 +466,68 @@ class Simulation:
         if folder_name == beam_run:
             raise ValueError(f"folder_name {folder_name!r} is the run to the arm it starts from")
         return run
+
+    def _digest_now(
+        self, run: Run, instr_params: Mapping[str, float], version: str | None = None
+    ) -> str:
+        """Return the digest a run would have now: of this instrument, cut as the run was.
+
+        Nothing runs. The ``.instr`` is written into the build folder, to sum it up.
+        """
+        inst = build_mcstas(
+            self.instrument, input_path=self.workspace.build_folder(self.instrument.name)
+        )
+        inst.set_parameters(**instr_params)
+        if run.run_type is RunType.RUN_TO_ARM and run.arm and run.ncount:
+            _cut_to(inst, run.arm, run.ncount)
+        elif run.beam_run and run.arm:
+            _start_at(inst, run.arm, self.workspace.run_folder(run.beam_run))
+        return write_instr(inst, version)
+
+    def current_run(self, folder_name: str, **instr_params: float) -> Run:
+        """Return the run in ``folder_name``, if it simulated the instrument as it is now.
+
+        It did if it had these instrument parameters, and its ``instr_digest`` is that of the
+        instrument now, cut as the run was: the same components, reading the same files, such as
+        the beam it starts from. The McStas version may be another, as may the number of neutrons,
+        the seed and the values of a scan. McStas does not run.
+
+        Of a run from an arm, only the part after the arm is compared. Its beam, the run
+        ``beam_run``, is another run, to check with the instrument that made it.
+
+        Parameters
+        ----------
+        folder_name:
+            The run folder to look in.
+        **instr_params:
+            Instrument parameters by McStas name, as given to the run.
+
+        Returns
+        -------
+        :
+            The run.
+
+        Raises
+        ------
+        FileNotFoundError
+            If there is no finished run in the folder.
+        OutdatedRunError
+            If the run simulated something else.
+        """
+        folder = self.workspace.run_folder(folder_name)
+        again = "simulate it again, on a diagnostics page with --simulate"
+        try:
+            run = Run.load(folder)
+        except FileNotFoundError:
+            raise FileNotFoundError(f"no finished run in {folder}: {again}") from None
+        defaults = self.instrument.instr_params
+        if run.instr_params != recorded_instr_params(defaults, instr_params, run.variable):
+            changed = "the instrument parameters"
+        elif run.instr_digest != self._digest_now(run, instr_params, run.mcstas_version):
+            changed = "the instrument, or a file it reads,"
+        else:
+            return run
+        raise OutdatedRunError(f"{folder} is out of date, {changed} changed since: {again}")
 
     def get_scan_points(
         self, variable: str, values: ArrayLike, instr_params: Mapping[str, float]
@@ -673,12 +778,7 @@ class Simulation:
         )
         if not same_record:
             return None
-        inst = build_mcstas(
-            self.instrument, input_path=self.workspace.build_folder(self.instrument.name)
-        )
-        inst.set_parameters(**instr_params)
-        _cut_to(inst, name, ncount)
-        return run if write_instr(inst) == run.instr_digest else None
+        return run if self._digest_now(run, instr_params) == run.instr_digest else None
 
     def run_from_arm(
         self,

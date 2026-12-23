@@ -47,6 +47,7 @@ def test_without_the_repo_the_root_is_in_the_current_folder(tmp_path, monkeypatc
 def test_each_kind_of_file_has_its_folder_in_the_root(tmp_path):
     workspace = Workspace(tmp_path)
     assert workspace.builds_folder == tmp_path / "builds"
+    assert workspace.inputs_folder == tmp_path / "inputs"
     assert workspace.runs_folder == tmp_path / "runs"
     assert workspace.results_folder == tmp_path / "results"
     assert workspace.build_folder("TRex") == tmp_path / "builds" / "TRex"
@@ -86,18 +87,25 @@ def test_runs_without_a_name_get_new_folders_by_time_and_label(tmp_path):
     first = workspace.new_run_folder(None, "scan_omega")
     assert first.parent == workspace.runs_folder
     assert workspace.runs_folder.is_dir() and not first.exists()  # mcrun creates the run folder
+    assert re.fullmatch(r"_unfinished_\d{8}-\d{6}_scan_omega", first.name)
     first.mkdir()  # as the run fills it
     second = workspace.new_run_folder(None, "scan_omega")
-    assert re.fullmatch(r"\d{8}-\d{6}_scan_omega", first.name)
-    assert second != first and second.name.startswith(first.name[:8])
+    assert second != first
     assert first.exists()  # a new run never cleans an earlier one
 
 
-def test_a_named_run_replaces_its_folder(tmp_path, finished_run):
+def test_a_named_run_replaces_an_earlier_one_only_once_it_has_finished(tmp_path, finished_run):
     workspace = Workspace(tmp_path)
-    finished_run(workspace.run_folder("mine"), 1)
-    assert workspace.new_run_folder("mine", "run") == workspace.run_folder("mine")
-    assert not workspace.run_folder("mine").exists()
+    earlier = finished_run(workspace.run_folder("mine"), 1)
+    folder = workspace.new_run_folder("mine", "run")
+    run = finished_run(folder, 2)  # as McStas fills it, then a failure
+    assert workspace.list_runs() == [earlier]
+    assert workspace.new_run_folder("mine", "run") == folder and not folder.exists()  # again
+    folder.mkdir()
+    finished = run.finish()
+    assert finished.folder == workspace.run_folder("mine")
+    assert workspace.list_runs() == [finished]
+    assert [path.name for path in workspace.runs_folder.iterdir()] == ["mine"]
 
 
 def test_the_finished_runs_are_listed_newest_first_by_their_start(tmp_path, finished_run):
@@ -138,15 +146,19 @@ def test_clean_keeps_the_newest_runs_the_beam_and_unfinished_folders(tmp_path, f
     unfinished.mkdir()
     (unfinished / "mccode.h5").touch()
 
-    assert workspace.clean_runs(keep=2) == runs[1::-1]
+    assert workspace.clean_runs(keep=0) == []  # they were given their names
+    assert workspace.clean_runs(keep=2, named=True) == runs[1::-1]
     assert sorted(workspace.runs_folder.iterdir()) == [beam.folder, *runs[2:], unfinished]
 
 
 def test_clean_without_a_type_never_removes_a_run_to_an_arm(tmp_path, finished_run):
     workspace = Workspace(tmp_path)
-    beams = [finished_run(workspace.run_folder(f"beam{n}"), n, TO_ARM).folder for n in range(3)]
+    beams = [
+        finished_run(workspace.run_folder(f"20261022-12000{n}_run_to_arm"), n, TO_ARM).folder
+        for n in range(3)
+    ]
     scans = [
-        finished_run(workspace.run_folder(f"scan{n}"), 10 + n, RunType.SCAN).folder
+        finished_run(workspace.run_folder(f"20261022-13000{n}_scan"), 10 + n, RunType.SCAN).folder
         for n in range(2)
     ]
     assert workspace.clean_runs(keep=0) == scans[::-1]
@@ -155,9 +167,12 @@ def test_clean_without_a_type_never_removes_a_run_to_an_arm(tmp_path, finished_r
 
 def test_clean_of_a_type_removes_only_the_older_runs_of_that_type(tmp_path, finished_run):
     workspace = Workspace(tmp_path)
-    beams = [finished_run(workspace.run_folder(f"beam{n}"), n, TO_ARM).folder for n in range(3)]
+    beams = [
+        finished_run(workspace.run_folder(f"20261022-12000{n}_run_to_arm"), n, TO_ARM).folder
+        for n in range(3)
+    ]
     scans = [
-        finished_run(workspace.run_folder(f"scan{n}"), 10 + n, RunType.SCAN).folder
+        finished_run(workspace.run_folder(f"20261022-13000{n}_scan"), 10 + n, RunType.SCAN).folder
         for n in range(3)
     ]
     assert workspace.clean_runs(keep=1, run_type=TO_ARM) == beams[1::-1]

@@ -77,8 +77,9 @@ from mcdgs.diagnostics.powder_intensities import (
     plot_integrated_intensities,
     ratio_summary,
 )
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
-from mcdgs.mcstas import Run, Simulation, Workspace
+from mcdgs.mcstas import Run, Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import al2o3
 
@@ -169,9 +170,10 @@ def reduce_runs(
         :func:`.normalized_events`, the patterns of :func:`.powder_patterns`, from every
         pixel, and the detector views of :func:`.detector_views`.
     """
-    workspace = Workspace.find(instrument=CSPEC.name)
-    to_sample = Path(to_sample or workspace.run_folder(crystal.TO_SAMPLE))
-    from_sample = Path(from_sample or workspace.run_folder(FROM_SAMPLE))
+    instrument = define_instrument()
+    to_sample, from_sample = run_folders(
+        instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE, to_sample, from_sample
+    )
     # the beam is that of diffraction, which its instrument ran: the incident energy and the
     # time at the sample of each sub-pulse
     pulses = runs.subpulse_timing_of_run(to_sample, crystal.define_instrument())
@@ -207,13 +209,13 @@ def bragg_intensities(
     :
         The lines of :func:`.integrated_intensities`, with their expected intensity.
     """
-    to_sample = Path(
-        to_sample or Workspace.find(instrument=CSPEC.name).run_folder(crystal.TO_SAMPLE)
-    )
+    instrument = define_instrument()
+    if to_sample is None:
+        to_sample, _ = run_folders(instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE)
     beam_file = Run.load(to_sample).beam_file
     if beam_file is None:
         raise ValueError(f"{to_sample} is not a run to the sample: it has no beam file")
-    powder = define_instrument().sample
+    powder = instrument.sample
     if not isinstance(powder, PowderN):
         raise TypeError("the sample of the instrument is not a PowderN powder")
     return bragg_lines(powder, beam_file, pulses, patterns)

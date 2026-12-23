@@ -25,6 +25,7 @@ from mcdgs.instruments.let import layout as let_layout
 from mcdgs.instruments.trex.model import Params as TRexParams
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import (
+    OutdatedRunError,
     Run,
     RunType,
     Simulation,
@@ -234,6 +235,37 @@ def test_a_beam_is_reused_only_when_it_is_the_same_beam(sim, tmp_path):
     assert (
         changed_sim.same_beam(changed.sample_pos, "beam", 1e4, 2) is None
     )  # without its beam file
+
+
+def test_a_run_is_current_until_its_instrument_or_its_beam_changes(sim, tmp_path):
+    arm = sim.instrument.sample_pos
+    sim.run_to_arm(arm, "beam", ncount=1e4, seed=1, mpi=None)
+    run = sim.run_from_arm(arm, "from_arm", seed=2, mpi=None, width=0.05)
+    assert sim.current_run("from_arm", width=0.05) == run
+    with pytest.raises(OutdatedRunError, match="parameters"):
+        sim.current_run("from_arm")
+    with pytest.raises(FileNotFoundError, match="--simulate"):
+        sim.current_run("other")
+
+    # a workspace may move, though the .instr has the path of the beam
+    workspace = Workspace(sim.workspace.root.parent.rename(tmp_path.with_name("moved")))
+    moved = Simulation(_Small(), workspace)
+    assert moved.current_run("from_arm", width=0.05).instr_digest == run.instr_digest
+
+    changed = _Small()  # after the arm: the beam stays current
+    changed.detector = replace(changed.detector, yheight=0.2)
+    with pytest.raises(OutdatedRunError, match="out of date"):
+        Simulation(changed, workspace).current_run("from_arm", width=0.05)
+    assert moved.current_run("beam").run_type is RunType.RUN_TO_ARM
+
+    # a run that fails leaves the earlier one, and its own log
+    with pytest.raises(RuntimeError, match="mcrun failed"):
+        moved.run("from_arm", ncount=1e4, custom_flags="--no-such-flag")
+    assert moved.current_run("from_arm", width=0.05).started == run.started
+
+    moved.run_to_arm(arm=moved.instrument.sample_pos, folder_name="beam", ncount=1e4, mpi=None)
+    with pytest.raises(OutdatedRunError, match="a file it reads"):  # the beam was made again
+        moved.current_run("from_arm", width=0.05)
 
 
 def _detected(instrument, tmp_path, seed=1, ncount=1e5):

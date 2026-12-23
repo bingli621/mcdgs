@@ -13,6 +13,8 @@ McStas makes it once:
   ``source_masked``, ``MASKED``, is the same for every beam, so a name leaves it out.
 - :func:`run_beam` gives the beam, and runs McStas only if its folder does not hold that beam
   already, as :meth:`.Simulation.same_beam` decides.
+- :func:`run_folders` gives the folders of the two parts of an earlier run, to reduce them again,
+  if they simulated the instrument as it is now.
 
 The ``sample_runs`` module of each instrument says which parameters act on the sample alone, how
 its beams are named, and how many rays each takes.
@@ -20,6 +22,7 @@ its beams are named, and how many rays each takes.
 
 from collections.abc import Iterable
 from dataclasses import fields, replace
+from pathlib import Path
 from typing import Any
 
 from mcdgs.core import Instrument
@@ -148,3 +151,48 @@ def run_beam(
     return Simulation(instrument).run_to_arm(
         arm, folder_name=name, ncount=ncount, seed=seed, mpi=mpi, reuse=True
     )
+
+
+def run_folders(
+    instrument: Instrument,
+    beam_instrument: Instrument,
+    from_name: str,
+    to_sample: str | Path | None = None,
+    from_sample: str | Path | None = None,
+) -> tuple[Path, Path]:
+    """Return the folders of the two parts of an earlier run, to reduce it without McStas.
+
+    Those not given are looked up in the workspace: the second part by its name, and the first as
+    the beam it started from. Both must have simulated their instrument as it is now, as
+    :meth:`.Simulation.current_run` decides. A folder given is taken as it is.
+
+    Parameters
+    ----------
+    instrument:
+        The instrument of the second part.
+    beam_instrument:
+        The instrument the beam is made with.
+    from_name:
+        The run folder of the second part, a run or a scan from the arm.
+    to_sample, from_sample:
+        The folders of the first and the second part, if they are known.
+
+    Returns
+    -------
+    :
+        The folders of the first and the second part.
+
+    Raises
+    ------
+    FileNotFoundError
+        If there is no such run.
+    OutdatedRunError
+        If either part simulated something else.
+    """
+    if to_sample is None or from_sample is None:
+        run = Simulation(instrument).current_run(from_name)
+        if run.beam_run is None:
+            raise ValueError(f"{from_name} is not a run from an arm: it has no beam")
+        beam = Simulation(beam_instrument).current_run(run.beam_run)
+        to_sample, from_sample = to_sample or beam.folder, from_sample or run.folder
+    return Path(to_sample), Path(from_sample)

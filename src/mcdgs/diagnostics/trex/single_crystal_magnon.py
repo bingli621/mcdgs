@@ -62,12 +62,13 @@ from mcdgs.core.components import SpinWave_BCO
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction_scan import crystal_frame
 from mcdgs.diagnostics.elastic_resolution import scattered_fractions, scattered_pixels
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import MIN_TWO_THETA
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
-from mcdgs.mcstas import Simulation, Workspace, numeric_parameters
+from mcdgs.mcstas import Simulation, numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
 from mcdgs.reduction.mdnorm import cut_coverage, plane_coverage
@@ -298,11 +299,11 @@ def reduce_scan(
     ValueError
         If the scan has no angles.
     """
-    workspace = Workspace.find(instrument=TRex.name)
-    scan = Path(scan or workspace.run_folder(SCAN))
-    to_sample = Path(to_sample or workspace.run_folder(BEAM_RUN))
+    instrument = define_instrument()
+    beam_instrument = runs.beam_instrument(instrument.params)
+    to_sample, scan = run_folders(instrument, beam_instrument, SCAN, to_sample, scan)
     # the beam of the scan, as its instrument made it
-    pulses = runs.subpulse_timing_of_run(to_sample, runs.beam_instrument(Params(mode=BEAM_MODE)))
+    pulses = runs.subpulse_timing_of_run(to_sample, beam_instrument)
     n_pulses = pulses.sizes["subpulse"]
     energy = bin_edges("energy_transfer", *ENERGY_LIMITS, unit="meV")
     qx = bin_edges("Qx", *QX_LIMITS, unit="1/Å")

@@ -50,7 +50,7 @@ a sixth. The figures below are of FF, except in [FF and RR](#ff-and-rr) and
 The reduction is that of [1 Å](elastic-resolution-incoherent-short.md#the-reduction).
 `scattered_pixels` leaves out the pixels within 5° of the beam: they hold 14.2 million of the
 17.9 million neutrons in FF, the direct beam that passes the beamstop. The 38,760 pixels kept
-cover 2.11 sr, from 5.0° to 143.7° of $2\theta$, and hold 3,690,965 neutrons. Only 1,366 of them
+cover 2.11 sr, from 5.0° to 143.7° of $2\theta$, and hold 3,691,365 neutrons. Only 1,411 of them
 fall outside every arrival window. One setting of `elastic_resolution_incoherent_long` differs:
 
 | | 1 Å | 3 Å | Why |
@@ -94,12 +94,12 @@ to 0.8 Ei, with each bin a point with its error and the Gaussian fitted to it.
 
 `fit_elastic_lines` fits a Gaussian to the line of each sub-pulse against Ef, as at
 [1 Å](elastic-resolution-incoherent-short.md#the-gaussian-fits), over the bins of at least 20 %
-of the highest. $\chi^2$ per degree of freedom is 1.0 to 2.1 in FF, and 0.6 to 2.1 over the four
+of the highest. $\chi^2$ per degree of freedom is 0.9 to 2.1 in FF, and 0.6 to 2.1 over the four
 modes. `analyze` prints the table:
 
 --8<-- "docs/instruments/trex/figures/elastic-resolution-incoherent-long/trex_elastic_resolution_incoherent_long_ff_lines.txt"
 
-Every center lies 0.010 to 0.029 meV above its Ei in FF, 0.01 to 0.04 meV in every mode. So the
+Every center lies 0.010 to 0.030 meV above its Ei in FF, 0.01 to 0.04 meV in every mode. So the
 Ei of each sub-pulse and its time at the sample agree with what the detector sees.
 
 ## FF and RR

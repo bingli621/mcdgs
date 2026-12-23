@@ -21,7 +21,7 @@ mostly out of their reach: within the 0.8 Ei that their arrival windows reach, a
 `define_instrument` returns `TRexPowderMagnon` with `lambda0` = 3 Å, `bender_in` = True and the
 other control parameters at their defaults: FF, `rrm` = 18, the pulse-shaping choppers at 189 Hz
 and the monochromatic choppers at 252 Hz. The sample reads the S(|Q|, E) table of CSPEC,
-`cspec_powder_magnon.sqw`, written with the Bragg rings at E = 0 into the builds folder of T-Rex,
+`cspec_powder_magnon.sqw`, written with the Bragg rings at E = 0 into the inputs folder of T-Rex,
 and scatters incoherently with `sigma_inc` = 1 b. That magnon has the same cell as that of T-Rex, so the same zone
 centers in |Q|, with a gap of 1 meV, a top of 8 meV and a line of $\sigma$ = 0.01 meV, both sides
 of E, a Bose factor of 1 (see [The sample](../cspec/powder-magnon.md#the-sample) of CSPEC). The

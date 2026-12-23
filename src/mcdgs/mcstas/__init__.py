@@ -14,13 +14,14 @@ from .reader import (
     read_monitor_total,
     read_pixels,
 )
-from .runs import Run, RunType, monitor_file, recorded_instr_params
+from .runs import OutdatedRunError, Run, RunType, monitor_file, recorded_instr_params
 from .simulation import Simulation
 from .tested_instr import write_tested_instr
 from .workspace import Workspace
 
 __all__ = [
     "McStasScriptDiagnostics",
+    "OutdatedRunError",
     "Run",
     "RunType",
     "Simulation",

@@ -37,6 +37,7 @@ from mcdgs.diagnostics.elastic_resolution import (
     scattered_pixels,
     two_theta,
 )
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import elastic_resolution_model as model
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import (
@@ -60,7 +61,7 @@ from mcdgs.diagnostics.trex.elastic_resolution_incoherent_short import (
 )
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import Params, TRex
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 
 NAME = "trex_elastic_resolution_incoherent_middle"
@@ -177,12 +178,16 @@ def reduce_runs(
         :func:`.energy_spectra` and the maps of :func:`.q_e_maps`, from the pixels of
         :func:`.scattered_pixels`.
     """
-    workspace = Workspace.find(instrument=TRex.name)
-    to_name, from_name = run_names(mode)
-    to_sample = Path(to_sample or workspace.run_folder(to_name))
-    from_sample = Path(from_sample or workspace.run_folder(from_name))
+    instrument = define_instrument(mode)
+    to_sample, from_sample = run_folders(
+        instrument,
+        runs.beam_instrument(instrument.params),
+        run_names(mode)[1],
+        to_sample,
+        from_sample,
+    )
     # as simulate runs it
-    pulses = runs.subpulse_timing_of_run(to_sample, define_instrument(mode))
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)
     binned = scattered_pixels(runs.read_detector(from_sample), MIN_TWO_THETA)
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)

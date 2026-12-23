@@ -53,9 +53,10 @@ from mcdgs.core.components import Incoherent
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
 from mcdgs.diagnostics.let import sample_runs as runs
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
 from mcdgs.instruments.let.samples import vanadium_tube
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.reduction.binning import bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
 from mcdgs.reduction.mdnorm import momentum_transfer
@@ -295,10 +296,11 @@ def reduce_runs(from_sample: str | Path | None = None) -> Reduction:
         The sub-pulses, the spectra of :func:`subpulse_spectra` and the maps of
         :func:`subpulse_maps`.
     """
-    from_sample = Path(
-        from_sample or Workspace.find(instrument=LET.name).run_folder(run_names()[1])
+    instrument = define_instrument()
+    _, from_sample = run_folders(
+        instrument, runs.beam_instrument(instrument.params), run_names()[1], None, from_sample
     )
-    pulses = runs.subpulse_timing_of_run(from_sample, define_instrument())  # as simulate runs it
+    pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)

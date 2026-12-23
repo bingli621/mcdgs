@@ -42,6 +42,7 @@ from mcdgs.diagnostics.powder_magnon import (
     plot_magnon_maps,
     plot_time_distance,
 )
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.powder_magnon_middle import (
     INCOHERENT,
@@ -65,7 +66,7 @@ MAP_PERCENTILE = 98.0
 
 
 def sqw_path() -> Path:
-    """Return the S(|Q|, E) file of the powder: the table of CSPEC, in the builds of T-Rex.
+    """Return the S(|Q|, E) file of the powder: the table of CSPEC, in the inputs of T-Rex.
 
     It is :func:`.cspec.powder_magnon.sqw_path` in the workspace of T-Rex, so T-Rex writes and
     reads its own copy, never the one in the workspace of CSPEC.
@@ -171,11 +172,15 @@ def reduce_runs(
         :func:`.q_e_maps`, and the map of all the sub-pulses together of
         :func:`.combined_q_e_map`, from every pixel.
     """
-    workspace = Workspace.find(instrument=TRex.name)
-    to_name, from_name = run_names(mode)
-    to_sample = Path(to_sample or workspace.run_folder(to_name))
-    from_sample = Path(from_sample or workspace.run_folder(from_name))
-    pulses = runs.subpulse_timing_of_run(to_sample, define_instrument(mode))
+    instrument = define_instrument(mode)
+    to_sample, from_sample = run_folders(
+        instrument,
+        runs.beam_instrument(instrument.params),
+        run_names(mode)[1],
+        to_sample,
+        from_sample,
+    )
+    pulses = runs.subpulse_timing_of_run(to_sample, instrument)
     binned = runs.read_detector(from_sample)  # every pixel: the low |Q| is close to the beam
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)

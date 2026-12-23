@@ -12,6 +12,10 @@ without the instrument.
   them.
 - :func:`monitor_file` gives the file a run is normalized by.
 
+While it runs, a run writes into an unfinished folder beside its own (:func:`unfinished_folder`),
+which :meth:`Run.finish` puts in place of an earlier run of its name. So a run that fails leaves
+the earlier one as it was, and its own files, with ``mcrun.log``, in the unfinished folder.
+
 The :class:`.Workspace` picks the folder of a new run, finds the finished runs and removes older
 ones.
 
@@ -20,6 +24,7 @@ read from its record, never from the name of its folder.
 """
 
 import json
+import shutil
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass, fields, replace
 from datetime import datetime, timedelta
@@ -32,6 +37,24 @@ from mcdgs.core import InstrParam
 RUN_FILE = "run.json"  # the record of a run, in its folder
 DATA_FILE = "mccode.h5"  # the McStas NeXus file of a run
 BEAM_FILE = "beam.mcpl.gz"  # the beam a run to an arm dumps
+UNFINISHED = "_unfinished_"  # before the name of a run that has not finished; no run is named so
+REPLACED = "_replaced_"  # before that of an earlier run, while the new one takes its place
+OPTIONAL_FIELDS = {"mcstas_version"}  # of a record: those that older records lack
+
+
+class OutdatedRunError(RuntimeError):
+    """A run did not simulate what its instrument is now: see :meth:`.Simulation.current_run`."""
+
+
+def unfinished_folder(folder: Path) -> Path:
+    """Return the folder that a run writes into until it finishes, beside its own.
+
+    Examples
+    --------
+    >>> unfinished_folder(Path("runs/scan")).as_posix()
+    'runs/_unfinished_scan'
+    """
+    return folder.with_name(UNFINISHED + folder.name)
 
 
 class RunType(StrEnum):
@@ -93,6 +116,9 @@ class Run:
         ``.instr`` file, past its header. Two runs with the same digest ran the same instrument,
         cut at the same arms, with the same McStas. ``None`` for a run McStasScript starts
         itself.
+    mcstas_version:
+        The version of McStas that ran it. ``None`` for a run McStasScript starts itself, and in
+        an older record.
     """
 
     folder: Path
@@ -109,6 +135,7 @@ class Run:
     beam_run: str | None = None
     arm: str | None = None
     instr_digest: str | None = None
+    mcstas_version: str | None = None
 
     @property
     def name(self) -> str:
@@ -136,14 +163,27 @@ class Run:
     def finish(self) -> "Run":
         """Record that the run has finished now, and save the record into the run folder.
 
+        A run in its :func:`unfinished_folder` then moves into its own folder, and an earlier run
+        there is removed.
+
         Returns
         -------
         :
-            The run with the time now as ``finished``. This run is not changed.
+            The run with the time now as ``finished``, in its own folder. This run is not
+            changed.
         """
         finished = replace(self, finished=datetime.now().astimezone())
         finished.save()
-        return finished
+        if not self.name.startswith(UNFINISHED):
+            return finished
+        name = self.name.removeprefix(UNFINISHED)
+        folder, replaced = self.folder.with_name(name), self.folder.with_name(REPLACED + name)
+        shutil.rmtree(replaced, ignore_errors=True)
+        if folder.exists():
+            folder.rename(replaced)  # removed last: a rename is quick, removing a scan is not
+        self.folder.rename(folder)
+        shutil.rmtree(replaced, ignore_errors=True)
+        return replace(finished, folder=folder)
 
     def save(self) -> Path:
         """Write the record into the run folder, which must exist.
@@ -186,7 +226,9 @@ class Run:
         """
         folder = Path(folder)
         record = json.loads((folder / RUN_FILE).read_text())
-        missing = {field.name for field in fields(cls)} - {"folder"} - record.keys()
+        missing = (
+            {field.name for field in fields(cls)} - {"folder"} - OPTIONAL_FIELDS - record.keys()
+        )
         if missing:
             raise ValueError(f"the record of {folder} lacks {', '.join(sorted(missing))}")
         finished = record["finished"]

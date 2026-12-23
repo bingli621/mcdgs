@@ -108,7 +108,7 @@ from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_LAMBDA_RESOLUTION
 from mcdgs.instruments.cspec.sources import wavelength_band
-from mcdgs.mcstas import Run, Simulation, Workspace, read_mcstas_maps
+from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bin_edges, bins_title, monitor_bins
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
 from mcdgs.samples import vanadium as vanadium_cylinder
@@ -576,13 +576,18 @@ def run_folders(
     -------
     :
         The folder of the run of each of ``NOSES``, in the runs folder of :meth:`.Workspace.find`.
+
+    Raises
+    ------
+    OutdatedRunError
+        If a run simulated something else than its instrument is now.
     """
-    workspace = Workspace.find(instrument=CSPEC.name)
+    sim = Simulation(define_instrument(slit=slit, vanadium=vanadium, lambda0=lambda0))
     return {
-        nose: workspace.run_folder(
-            from_exchanger(nose, slit=slit, vanadium=vanadium, lambda0=lambda0)
-        )
-        for nose in NOSES
+        nose: sim.current_run(
+            from_exchanger(nose, slit=slit, vanadium=vanadium, lambda0=lambda0), focused=focused
+        ).folder
+        for nose, (focused, _) in NOSES.items()
     }
 
 
@@ -605,9 +610,10 @@ def subpulses(beam: str | Path | None = None, lambda0: float = LAMBDA0) -> sc.Da
     :
         The sub-pulses of :func:`.sample_runs.subpulse_timing`.
     """
-    workspace = Workspace.find(instrument=CSPEC.name)
-    beam = Path(beam or workspace.run_folder(to_exchanger(lambda0)))
-    return runs.subpulse_timing_of_run(beam, define_instrument(lambda0=lambda0))
+    instrument = define_instrument(lambda0=lambda0)
+    if beam is None:
+        beam = Simulation(instrument).current_run(to_exchanger(lambda0)).folder
+    return runs.subpulse_timing_of_run(beam, instrument)
 
 
 def read_runs(

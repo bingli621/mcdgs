@@ -55,7 +55,7 @@ scatters incoherently with `sigma_inc` = 1 b, elastic and the same in every dire
 of T-Rex. The cell is the same, so are the rings: at the zone centers, 1.57, 2.22, 2.72,
 3.14 Å⁻¹, ..., where the band comes down to the gap.
 
-`simulate` writes the table into the builds folder of the workspace, `sqw_path`, as
+`simulate` writes the table into the inputs folder of the workspace, `sqw_path`, as
 `let_powder_magnon.sqw`, apart from those of T-Rex and CSPEC, before it runs McStas.
 
 <!-- fmt:off -->

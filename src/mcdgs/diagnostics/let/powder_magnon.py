@@ -11,7 +11,7 @@ and CSPEC, the powder also scatters elastically: its table holds the Bragg rings
 E = 0, and it scatters incoherently with ``SIGMA_INC``. It scatters once, within ``d_phi`` of the horizontal plane, the height of the banana, and absorbs
 the neutrons it does not scatter: the banana runs through 0°, and LET has no beamstop.
 
-:func:`simulate` writes the S(|Q|, E) file of the powder into the builds folder of the workspace,
+:func:`simulate` writes the S(|Q|, E) file of the powder into the inputs folder of the workspace,
 :func:`sqw_path`, then runs in two parts, with :class:`.Simulation`, as
 :mod:`.diagnostics.let.diffraction` does: from the source to ``sample_pos``, then from the beam
 there through ``sample_monitor`` and the powder to the detector, into the folders of
@@ -55,6 +55,7 @@ from mcdgs.diagnostics.powder_magnon import (
     plot_magnon_maps,
     plot_time_distance,
 )
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.reduction.inelastic import normalized_events
@@ -62,7 +63,7 @@ from mcdgs.samples import powder_magnon, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
 
 NAME = "let_powder_magnon"
-SQW_NAME = "let_powder_magnon.sqw"  # in the builds folder of the workspace; not that of CSPEC
+SQW_NAME = "let_powder_magnon.sqw"  # in the inputs folder of the workspace; not that of CSPEC
 # the magnon: a gap of MAGNON_GAP at Q = 0, up to MAGNON_TOP at the corner of the zone, within
 # the 3 meV that the arrival window of the sub-pulse of ei, 3.7 meV, reaches
 MAGNON_GAP = 0.3  # meV
@@ -88,7 +89,7 @@ TIME_DISTANCE_MONITOR = "monitor6"
 
 
 def sqw_path(workspace: Workspace | None = None) -> Path:
-    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the builds folder.
+    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the inputs folder.
 
     McStas reads it from the folder it runs in, so the path is absolute.
 
@@ -98,7 +99,7 @@ def sqw_path(workspace: Workspace | None = None) -> Path:
         The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
     """
     workspace = Workspace.find(instrument=LET.name) if workspace is None else workspace
-    return (workspace.builds_folder / SQW_NAME).resolve()
+    return (workspace.inputs_folder / SQW_NAME).resolve()
 
 
 def write_sqw(path: str | Path) -> Path:
@@ -253,10 +254,11 @@ def reduce_runs(
         :func:`.q_e_maps`, and the map of all the sub-pulses together of
         :func:`.combined_q_e_map`.
     """
-    from_sample = Path(
-        from_sample or Workspace.find(instrument=LET.name).run_folder(run_names()[1])
+    instrument = define_instrument()
+    _, from_sample = run_folders(
+        instrument, runs.beam_instrument(instrument.params), run_names()[1], None, from_sample
     )
-    pulses = runs.subpulse_timing_of_run(from_sample, define_instrument())  # as simulate runs it
+    pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
     pixels = runs.pixel_solid_angle(binned)
     events = normalized_events(binned, pulses, pixels)

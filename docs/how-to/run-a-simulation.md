@@ -73,6 +73,7 @@ instrument, `TRex/` here:
 | Folder | Contents |
 | ------ | -------- |
 | `mcdgs_workspace/TRex/builds/<instrument name>/` | The generated `.instr` and `.c` files and the compiled instrument. |
+| `mcdgs_workspace/TRex/inputs/` | Files the runs read, such as the S(Q, E) table of a powder sample. |
 | `mcdgs_workspace/TRex/runs/<run name>/` | What McStas wrote in one run, the output of `mcrun`, `mcrun.log`, and the record of the run. |
 | `mcdgs_workspace/TRex/results/<name>/` | What is made from the runs, such as the figures of a diagnostics module. |
 
@@ -96,7 +97,11 @@ Each run writes a new folder in `runs/`, named after its start time and what it 
 !!! warning "A `folder_name` is replaced on every run"
 
     Giving a run a name, as in `simulation.run("bender_out", ...)`, makes the output easy to find
-    from a plotting script. An earlier run of that name is removed first.
+    from a plotting script. It replaces an earlier run of that name, once it has finished.
+
+A run writes into `runs/_unfinished_<run name>/`, and moves to its own folder when it has finished. So
+if it fails, the earlier run of that name is still there, and `mcrun.log` of the one that failed is in
+the unfinished folder.
 
 ## Find and clean up runs
 
@@ -116,17 +121,31 @@ scan.folder, scan.data_file  # where it is, and its mccode.h5
 scan.variable, scan.values, scan.instr_params  # what it simulated
 ```
 
-`clean_runs` removes all but the newest runs:
+`clean_runs` removes all but the newest of the runs named after their start time. It leaves those
+that were given a `folder_name`, as the diagnostics give theirs to read them again:
 
 ```python
 workspace.clean_runs(keep=5)  # all but the 5 newest
 workspace.clean_runs(keep=1, run_type=RunType.RUN_TO_ARM)  # all but the newest beam
+workspace.clean_runs(keep=5, named=True)  # the runs with a folder_name too
 ```
 
 - Without a `run_type`, it never removes a `run_to_arm` run, whose beam file the
   [split runs](#a-split-run-at-an-arm) start from.
 - With a `run_type`, it removes only runs of that type.
 - It never removes a folder without a `run.json`.
+
+`current_run` returns an earlier run by its name, only if it simulated the instrument as it is now:
+
+```python
+simulation.current_run("bender_out")
+```
+
+It raises an `OutdatedRunError` if an instrument parameter, a component or a file the run read has
+changed since, such as an S(Q, E) table or the beam it started from. The files are compared by their
+contents, so the workspace can be moved. Another version of McStas does not make a run out of date. The
+diagnostics with a sample check both parts of their runs this way before they reduce them again; if
+they are out of date, run the page with `--simulate`.
 
 The build folders only hold what every run makes anew, so `simulation.workspace.clean_builds()`
 removes them all.
@@ -195,9 +214,9 @@ and McStas does not run. `same_beam` decides, from the record of the run and the
   instrument parameters, and its beam file is there;
 - its `instr_digest` is that of the instrument cut at the arm now: the `.instr` file past its
   header, which holds the time it was written, with the McStas version. Any change to a component
-  up to the arm, or another McStas, gives another digest.
+  up to the arm, to a file it reads, or another McStas, gives another digest.
 
-Otherwise it runs, and replaces the folder. It needs a `folder_name` and a `seed`, to find the beam
+Otherwise it runs, and replaces that run. It needs a `folder_name` and a `seed`, to find the beam
 again:
 
 ```python

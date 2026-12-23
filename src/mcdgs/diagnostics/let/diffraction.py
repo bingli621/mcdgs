@@ -56,8 +56,9 @@ import scipp as sc
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction import plot_plane, plot_vertical_planes, print_subpulse_table
 from mcdgs.diagnostics.let import sample_runs as runs
+from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
-from mcdgs.mcstas import Simulation, Workspace
+from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import la2ni7
 
@@ -143,8 +144,11 @@ def reduce_runs(from_sample: str | Path | None = None) -> tuple[sc.DataArray, sc
         The sub-pulses of :func:`.sample_runs.subpulse_timing`, and the neutrons of
         :func:`.normalized_events`.
     """
-    from_sample = Path(from_sample or Workspace.find(instrument=LET.name).run_folder(FROM_SAMPLE))
-    pulses = runs.subpulse_timing_of_run(from_sample, define_instrument())  # as simulate runs it
+    instrument = define_instrument()
+    _, from_sample = run_folders(
+        instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE, None, from_sample
+    )
+    pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
     return pulses, normalized_events(binned, pulses, runs.pixel_solid_angle(binned))
 
