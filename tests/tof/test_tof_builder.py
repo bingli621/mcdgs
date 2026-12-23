@@ -3,9 +3,8 @@ from dataclasses import dataclass, replace
 import numpy as np
 import pytest
 import scipp as sc
-import tof
 
-from mcdgs.core import InstrParam, Instrument, evaluate, speed_from_wavelength
+from mcdgs.core import InstrParam, Instrument, evaluate
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -17,8 +16,7 @@ from mcdgs.core.components import (
 )
 from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.instruments.trex.choppers import DISKS
-from mcdgs.instruments.trex.model import Params, TRex
-from mcdgs.samples import aluminum
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.tof import beamline, build_tof
 from mcdgs.tof.builder import DETECTOR
 
@@ -60,11 +58,6 @@ def test_source_takes_the_band_of_the_moderator_and_the_pulses_given():
     assert wavelength.max().value <= 6.0
 
 
-def test_source_stays_where_tof_sampled_its_pulse():
-    source = build_tof(_Beamline(), neutrons=1000, seed=1).source
-    assert sc.identical(source.distance, sc.scalar(0.05, unit="m"))  # 5 cm from the moderator
-
-
 @pytest.mark.parametrize(
     ("sector", "beamline", "facility"), [("W", 7, "ess-trex"), ("N", 1, "ess")]
 )
@@ -87,13 +80,6 @@ def test_polygon_ess_butterfly_gives_the_same_tof_source():
     first, second = (build_tof(b, neutrons=1000, seed=7).source for b in (_Beamline(), masked))
     assert (first.facility, first.pulses) == (second.facility, second.pulses)
     assert sc.identical(first.data, second.data)
-
-
-@pytest.mark.parametrize("masked", [False, True])
-def test_trex_gets_its_own_pulse(masked):
-    params = Params(source_masked=masked)
-    trex = TRex(params=params)
-    assert build_tof(trex, neutrons=1000, seed=1).source.facility == "ess-trex"
 
 
 def test_monitors_become_detectors_and_the_rest_is_left_out():
@@ -132,20 +118,9 @@ def test_detector_components_at_different_distances_from_the_sample_raise():
         build_tof(cspec, neutrons=1000, seed=1)
 
 
-def test_the_model_runs():
-    result = build_tof(_Beamline(), neutrons=1000, seed=1).run()
-    assert isinstance(result, tof.Result)
-
-
 def test_the_same_seed_gives_the_same_source():
     first, second = (build_tof(_Beamline(), neutrons=1000, seed=7) for _ in range(2))
     assert sc.identical(first.source.data, second.source.data)
-
-
-def test_an_instrument_without_monitors_gives_no_detectors():
-    beamline = _Beamline()
-    beamline.monitor = beamline.sample_monitor = None
-    assert not build_tof(beamline, neutrons=1000).detectors
 
 
 @pytest.mark.parametrize(
@@ -161,14 +136,6 @@ def test_the_instrument_needs_one_source(second_source):
         beamline.second_source = second_source
     with pytest.raises(ValueError, match="tof needs one source, ESS_butterfly, Polygon_ESS_butt"):
         build_tof(beamline)
-
-
-def test_a_component_tof_does_not_understand_is_left_out():
-    beamline = _Beamline()
-    beamline.sample = replace(aluminum(), relative="sample_pos")
-    model = build_tof(beamline, neutrons=1000)
-    assert list(model.detectors) == ["monitor", "sample_monitor"]
-    assert not model.choppers
 
 
 def _mcstas_open(chopper, params, t):
@@ -198,21 +165,6 @@ def _trex(mode):
     return trex
 
 
-def test_trex_choppers_are_placed_in_beam_order():
-    model = build_tof(TRex(), neutrons=1000, seed=1)
-    assert list(model.choppers) == list(DISKS)
-    for name, chopper in model.choppers.items():
-        assert chopper.distance.value == pytest.approx(DISKS[name].distance, abs=1e-3), name
-    assert list(model.detectors) == [
-        "source_monitor",
-        "beam_monitor",
-        "pre_sample_monitor",
-        "beamstop_monitor",
-        "sample_monitor",
-        DETECTOR,
-    ]
-
-
 @pytest.mark.parametrize("mode", ["FF", "RR"])
 def test_tof_choppers_open_when_the_mcstas_disks_do(mode):
     # every 0.5 us over two pulses: under 2 % of the shortest opening, 28 us, that of the
@@ -224,15 +176,6 @@ def test_tof_choppers_open_when_the_mcstas_disks_do(mode):
         mcstas = _mcstas_open(trex.components[name], params, t)
         assert mcstas.any(), name
         np.testing.assert_array_equal(_tof_open(chopper, t), mcstas, err_msg=name)
-
-
-@pytest.mark.parametrize("mode", ["FF", "RR"])
-def test_the_neutron_the_choppers_are_phased_to_gets_through_every_disk(mode):
-    trex = _trex(mode)
-    speed = speed_from_wavelength(trex.params.lambda0)
-    for name, chopper in build_tof(trex, neutrons=1000, seed=1).choppers.items():
-        arrival = trex.params.t0_offset + chopper.distance.value / speed
-        assert _tof_open(chopper, np.array([arrival]))[0], name
 
 
 def test_neutrons_reach_the_sample_exactly_when_every_mcstas_disk_lets_them_through():

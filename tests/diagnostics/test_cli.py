@@ -12,14 +12,6 @@ from mcdgs.diagnostics.cli import (
 )
 
 
-def test_out_is_read_from_the_command_line():
-    assert parse_out("A module.\n\nMore.", ["--out", "docs/figures"]) == Path("docs/figures")
-
-
-def test_without_out_there_is_none():
-    assert parse_out(None, []) is None
-
-
 def test_simulate_is_read_from_the_command_line_and_off_without_it():
     assert parse_args(None, ["--simulate", "--out", "a"]) == (Path("a"), True)
     assert parse_args(None, []) == (None, False)

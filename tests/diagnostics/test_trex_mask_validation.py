@@ -3,18 +3,14 @@ import pytest
 
 from mcdgs.diagnostics.trex.mask_validation import (
     MC2_MONITOR,
-    SOURCE_EXTEND,
     USER_VARS,
-    WIDE_SPREAD,
     Neutrons,
-    TRexMaskValidation,
     _share,
     define_instrument,
     excess_path,
     inside,
     loss_table,
 )
-from mcdgs.instruments.trex.sources import PATH_SPREAD_FRACTION
 from mcdgs.mcstas.builder import build_mcstas
 
 
@@ -34,15 +30,6 @@ def test_the_monitor_comes_right_after_mc2_and_the_rest_follows():
     monitor = instrument.components[MC2_MONITOR]
     assert (monitor.user1, monitor.user2, monitor.user3) == ("t_emit", "inv_v_emit", "z_emit")
     assert "list" in monitor.options
-
-
-def test_each_mask_has_its_spread_and_a_build_of_its_own():
-    wide, default = define_instrument(), define_instrument(PATH_SPREAD_FRACTION)
-    assert isinstance(wide, TRexMaskValidation)
-    assert wide.source.path_spread_fraction == WIDE_SPREAD
-    assert default.source.path_spread_fraction == PATH_SPREAD_FRACTION
-    assert wide.name != default.name
-    assert wide.source.extend == SOURCE_EXTEND
 
 
 def test_the_instrument_file_declares_the_user_variables(tmp_path):

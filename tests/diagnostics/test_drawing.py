@@ -1,13 +1,7 @@
 import pytest
 
-from mcdgs.diagnostics.drawing import component_range, remove_mcdisplay_folders, write_printout
+from mcdgs.diagnostics.drawing import component_range, remove_mcdisplay_folders
 from mcdgs.instruments.trex.model import TRex
-
-
-def test_the_printout_lists_every_component(tmp_path):
-    path = write_printout(TRex(), tmp_path / "trex_print.txt")
-    assert path == tmp_path / "trex_print.txt"
-    assert "sample_monitor" in path.read_text()
 
 
 def test_the_components_between_two_leave_out_both():

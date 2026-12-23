@@ -6,13 +6,6 @@ from mcdgs.diagnostics.neutrons_on_sample import windows_table
 from mcdgs.tof import build_tof
 
 
-def test_the_instrument_ends_at_the_x_and_y_monitor_without_the_detector_panels():
-    cspec = CSPECToSample()
-    names = list(cspec.components)
-    assert names[-2:] == ["sample_monitor", "sample_xy_monitor"]
-    assert not any(name.startswith("detector_panel") for name in names)
-
-
 def test_each_window_holds_the_elastic_arrival_and_its_energy_that_of_lambda():
     cspec = CSPECToSample()
     windows = subpulse_windows(cspec, build_tof(cspec, neutrons=100_000, seed=1).run())

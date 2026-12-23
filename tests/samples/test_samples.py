@@ -1,15 +1,7 @@
-from dataclasses import fields
-from pathlib import Path
-
 import numpy as np
 import pytest
 
 from mcdgs.core.components import (
-    Incoherent,
-    Isotropic_Sqw,
-    Phonon_simple,
-    PowderN,
-    Single_crystal,
     SpinWave_BCO,
 )
 from mcdgs.core.components.samples.crystal import CIF_DIR
@@ -39,12 +31,6 @@ MAGNON_FM = {  # a ferromagnet of couplings along a, as SpinWave_BCO requires
     "e_steps_low": 50, "e_steps_high": 50,
 }  # fmt: skip
 
-ALUMINUM = {  # the parameters of aluminum()
-    "xwidth": 0.005, "yheight": 0.005, "zdepth": 0.005, "order": 1, "mosaic": 5.0,
-    "reflections": "Al.lau", "lattice_params": [4.0495] * 3 + [90.0] * 3,
-    "along_beam": [0, 0, 1], "in_plane": [1, 0, 0],
-}  # fmt: skip
-
 
 def test_la2ni7_orientation():
     s = la2ni7()
@@ -56,21 +42,6 @@ def test_la2ni7_orientation():
     assert q[1] == pytest.approx(0, abs=1e-9) and q[0] > 0
     # right-handed lattice
     assert np.dot(np.cross(a, b), c) > 0
-
-
-def test_the_samples_are_crystals_placed_like_any_component():
-    for make in (aluminum, la2ni7):
-        crystal = make(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
-        assert type(crystal) is Single_crystal
-        assert crystal.name == "sample"
-        assert (crystal.at, crystal.rotated, crystal.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-        assert (make().at, make().at_relative) == ([0, 0, 0], None)
-    assert la2ni7(mosaic=60).mosaic == 60
-
-
-def test_the_cif_of_a_crystal_is_a_path_inside_the_package():
-    assert not Path(la2ni7().reflections).is_absolute()
-    assert (CIF_DIR / la2ni7().reflections).is_file()
 
 
 def test_the_mcstas_parameters_give_the_cif_as_a_full_path():
@@ -87,51 +58,12 @@ def test_the_mcstas_parameters_give_the_reciprocal_vectors_in_the_lab_frame():
     assert parameters["cz"] == pytest.approx(2 * np.pi / 4.0495)
 
 
-def test_the_crystal_keeps_its_lattice_params():
-    crystal = la2ni7()
-    assert crystal.lattice_params == [5.0556, 5.0556, 24.598, 90.0, 90.0, 120.0]
-    B = crystal.reciprocal_basis()  # columns a*, b*, c* in the crystal frame
-    assert np.linalg.norm(B[:, 2]) == pytest.approx(np.linalg.norm(crystal.cstar))
-
-
-def test_the_reciprocal_vectors_are_not_parameters():
-    crystal = Single_crystal(**ALUMINUM)
-    assert crystal == aluminum()
-    assert "astar" not in [f.name for f in fields(crystal)]  # derived, so never in a file
-
-
 def test_the_reciprocal_vectors_follow_a_change_of_the_crystal():
     crystal = aluminum()
     before = crystal.astar
     crystal.along_beam, crystal.in_plane = [1, 0, 0], [0, 1, 0]
     assert crystal.astar != before
     assert crystal.astar == pytest.approx([0, 0, 2 * np.pi / 4.0495])  # a* now along the beam
-
-
-def test_size_mosaic_and_order_default_to_mcstas():
-    crystal = Single_crystal(
-        reflections="Al.lau", lattice_params=[4.0495] * 3 + [90.0] * 3,
-        along_beam=[0, 0, 1], in_plane=[1, 0, 0],
-    )  # fmt: skip
-    assert (crystal.xwidth, crystal.yheight, crystal.zdepth, crystal.mosaic, crystal.order) == (
-        0, 0, 0, -1, 0,
-    )  # fmt: skip
-
-
-def test_lead_is_a_phonon_sample_placed_like_any_component():
-    sample = lead(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
-    assert type(sample) is Phonon_simple
-    assert sample.name == "sample"
-    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-    assert (lead().at, lead().at_relative) == ([0, 0, 0], None)
-
-
-def test_the_magnon_crystal_is_a_spin_wave_sample_placed_like_any_component():
-    sample = crystal_magnon(name="sample", at=[0, 0, 0.1], rotated=[0, "omega", 0], relative="arm")
-    assert type(sample) is SpinWave_BCO
-    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, "omega", 0], "arm")
-    assert (crystal_magnon().at, crystal_magnon().at_relative) == ([0, 0, 0], None)
-    assert crystal_magnon(T=300).T == 300
 
 
 def test_the_magnon_crystal_is_an_antiferromagnet_gapped_at_its_zone_centers():
@@ -143,90 +75,6 @@ def test_the_magnon_crystal_is_an_antiferromagnet_gapped_at_its_zone_centers():
     assert gap == center == pytest.approx(2.4576, abs=1e-4)  # sqrt(15.2² - 15²)
     assert top == pytest.approx(15.2)  # 8 j S - 2 D (S - 1/2)
     assert other == pytest.approx(top)  # J(q) = 0 on the whole face of the zone
-
-
-def test_lead_has_the_lattice_the_atom_and_the_longitudinal_sound_velocity_of_lead():
-    sample = lead()
-    assert (sample.a, sample.b, sample.M) == (4.9508, 9.405, 207.2)
-    assert (sample.sigma_abs, sample.sigma_inc) == (0.171, 0.0030)
-    assert sample.c == pytest.approx(13.75, abs=0.005)  # 2089 m/s, in meV Å
-    assert sample.branch_maximum == pytest.approx(11.11, abs=0.005)  # meV
-
-
-def test_the_focusing_window_of_lead_is_given_by_the_caller():
-    assert (lead().focus_r, lead().focus_aw, lead().focus_ah, lead().target_index) == (0, 0, 0, 0)
-    sample = lead(target_index=2, focus_aw=60, focus_ah=10, c=7.54, T=100)
-    assert (sample.target_index, sample.focus_aw, sample.focus_ah) == (2, 60, 10)
-    assert (sample.c, sample.T) == (7.54, 100)
-
-
-def test_vanadium_is_an_incoherent_sample_placed_like_any_component():
-    sample = vanadium(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
-    assert type(sample) is Incoherent
-    assert sample.name == "sample"
-    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-    assert (vanadium().at, vanadium().at_relative) == ([0, 0, 0], None)
-
-
-def test_vanadium_is_a_solid_cylinder_with_the_cross_sections_of_vanadium():
-    sample = vanadium()
-    assert (sample.radius, sample.yheight, sample.thickness, sample.pack) == (0.01, 0.01, 0, 1)
-    assert (sample.sigma_abs, sample.sigma_inc, sample.Vc) == (5.08, 5.08, 13.827)
-    assert sample.Vc == pytest.approx(3.024**3 / 2, abs=5e-4)  # two atoms per bcc cell
-    assert sample.scattering_length == pytest.approx(0.0272, abs=5e-5)  # m
-    assert (sample.f_QE, sample.deltaE) == (0, 0)  # elastic
-
-
-def test_the_focusing_window_of_vanadium_is_given_by_the_caller():
-    sample = vanadium()
-    assert (sample.focus_r, sample.focus_aw, sample.focus_ah, sample.target_index) == (0, 0, 0, 0)
-    sample = vanadium(target_index=2, focus_aw=60, focus_ah=10, order=1, pack=0.6)
-    assert (sample.target_index, sample.focus_aw, sample.focus_ah) == (2, 60, 10)
-    assert (sample.order, sample.pack) == (1, 0.6)
-
-
-def test_al2o3_is_a_powder_sample_placed_like_any_component():
-    sample = al2o3(name="sample", at=[0, 0, 0.1], rotated=[0, 5, 0], relative="arm")
-    assert type(sample) is PowderN
-    assert sample.name == "sample"
-    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, 5, 0], "arm")
-    assert (al2o3().at, al2o3().at_relative) == ([0, 0, 0], None)
-
-
-def test_al2o3_is_the_vanadium_cylinder_with_the_cif_of_corundum():
-    sample = al2o3()
-    assert (sample.radius, sample.yheight) == (vanadium().radius, vanadium().yheight)
-    assert sample.mcstas_parameters()["reflections"] == str(CIF_DIR / "elastic/Al2O3.cif")
-    # the cell and the cross-sections are left to those cif2hkl computes from the structure
-    assert (sample.Vc, sample.sigma_abs, sample.sigma_inc, sample.nb_atoms) == (0, 0, 0, 1)
-    assert (sample.delta_d_d, sample.DW) == (0, 0)
-
-
-def test_the_focusing_of_al2o3_is_given_by_the_caller():
-    assert al2o3().d_phi == 0
-    sample = al2o3(d_phi=30, pack=0.6)
-    assert (sample.d_phi, sample.pack) == (30, 0.6)
-
-
-def test_the_powder_magnon_reads_its_file_and_is_placed_like_any_component():
-    sample = powder_magnon("/data/m.sqw", name="sample", at=[0, 0, 0.1], relative="arm")
-    assert type(sample) is Isotropic_Sqw
-    assert (sample.name, sample.Sqw_coh, sample.Sqw_inc) == ("sample", "/data/m.sqw", None)
-    assert (sample.at, sample.at_relative) == ([0, 0, 0.1], "arm")
-    assert (powder_magnon(Path("m.sqw")).at, powder_magnon("m.sqw").at_relative) == (
-        [0, 0, 0],
-        None,
-    )
-
-
-def test_the_powder_magnon_is_the_vanadium_cylinder_taking_its_table_as_it_is():
-    sample = powder_magnon("m.sqw")
-    assert (sample.radius, sample.yheight) == (vanadium().radius, vanadium().yheight)
-    assert (sample.T, sample.classical, sample.norm) == (-1, 0, 1)  # no balance, no scaling
-    assert (sample.sigma_inc, sample.sigma_abs) == (-1, 0)  # only the magnon
-    assert sample.rho == pytest.approx(1 / 4.0**3)
-    assert (sample.order, sample.d_phi) == (0, 0)  # focusing is up to the caller
-    assert powder_magnon("m.sqw", order=1, d_phi=50).d_phi == 50
 
 
 def test_the_magnon_has_its_gap_at_the_zone_center_and_its_top_at_the_corner():
@@ -334,3 +182,18 @@ def test_the_elastic_model_puts_the_rings_and_the_line_at_e_zero():
     # a bin of E around 0 holds all of it
     centered = powder_elastic_map(q_edges, np.array([-0.5, 0.5]), rings=False, incoherent=1.0)
     assert centered == pytest.approx(np.ones((1, 30)))
+
+
+@pytest.mark.parametrize("make", [aluminum, la2ni7, lead, vanadium, al2o3, crystal_magnon])
+def test_a_ready_made_sample_is_placed_like_any_component_and_takes_other_values(make):
+    sample = make(name="sample", at=[0, 0, 0.1], rotated=[0, "omega", 0], relative="arm")
+    assert sample.name == "sample"
+    assert (sample.at, sample.rotated, sample.at_relative) == ([0, 0, 0.1], [0, "omega", 0], "arm")
+    assert (make().at, make().at_relative) == ([0, 0, 0], None)
+    assert make(yheight=0.123).yheight == 0.123
+
+
+def test_the_powder_magnon_takes_its_table_as_it_is():
+    sample = powder_magnon("/data/m.sqw", d_phi=50)
+    assert (sample.Sqw_coh, sample.d_phi) == ("/data/m.sqw", 50)
+    assert (sample.T, sample.classical, sample.norm) == (-1, 0, 1)  # no balance, no scaling

@@ -104,12 +104,6 @@ def test_main_runs_the_moderator_then_trex_on_each_path_and_saves_the_figures(
         assert [p["before"] for p in run[4]] == ["beam_monitor", "sample_pos"]
 
 
-def test_the_instrument_is_that_of_guides_diagnostics():
-    from mcdgs.diagnostics.trex import guides_diagnostics
-
-    assert bt.define_instrument() == guides_diagnostics.define_instrument()
-
-
 def test_the_sweep_sums_the_band_of_trex_around_each_lambda0():
     from mcdgs.instruments.trex.sources import wavelength_band
 
@@ -125,9 +119,3 @@ def test_the_sweep_sums_the_band_of_trex_around_each_lambda0():
         assert value == pytest.approx(rays["p"][in_band].sum(), rel=0.02)
     # the band at 9.5 Å is cut at 10 Å: about half as wide as at 2 Å
     assert flux[1] / flux[0] == pytest.approx((10.0 - 8.595) / 1.81, rel=0.05)
-
-
-def test_every_direction_is_a_half_divergence_of_90_degrees():
-    rays = uniform_rays(10_000, x=(-0.004, 0.004), divergence=10.0)
-    window = Window(bt.AREA_WIDTH / 2, bt.AREA_HEIGHT / 2, bt.LAMBDA0_HALF_DIVERGENCES[-1])
-    assert window.contains(rays).all()

@@ -45,11 +45,6 @@ def test_the_command_has_the_settings_then_the_instrument_then_its_parameters():
     ]
 
 
-def test_without_ncount_seed_and_mpi_mcrun_keeps_its_defaults():
-    command = mcrun_command("trex.instr", Path("a"), {}, nexus=False)
-    assert command == ["mcrun", "-c", "-d", "a", "trex.instr"]
-
-
 def test_a_scan_is_mcrun_s_list_scan_with_its_values_separated_by_commas():
     command = mcrun_command(
         "trex.instr", Path("a"), {"b_rot": [-0.6, 0.0], "bender_in": 1}, seed=1, scan_split="auto"

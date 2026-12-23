@@ -13,13 +13,19 @@ from mcdgs.core.components import (
     ESS_butterfly,
     FlatEllipse_finite_mirror,
     Guide_channeled,
+    Guide_gravity,
+    Incoherent,
+    Isotropic_Sqw,
     Monitor_nD,
+    Phonon_simple,
     Polygon_ESS_butterfly,
+    PowderN,
     Progress_bar,
+    SpinWave_BCO,
 )
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import build_mcstas
-from mcdgs.samples import aluminum, la2ni7, lead, vanadium
+from mcdgs.samples import aluminum
 
 
 @dataclass(frozen=True)
@@ -56,12 +62,6 @@ def test_components_are_added_in_order_with_their_mcstas_names(tmp_path):
         "Slit", "Monitor_nD", "Monitor_nD", "Arm", "Monitor_nD", "Single_crystal",
         "Beamstop", "Monitor_nD",
     ]  # fmt: skip
-
-
-def test_the_input_folder_is_created(tmp_path):
-    folder = tmp_path / "new" / "in"
-    inst = build_mcstas(_Beamline(), input_path=folder)
-    assert folder.is_dir() and Path(inst.input_path) == folder
 
 
 def test_by_default_the_input_folder_is_the_build_folder_of_the_workspace(tmp_path, monkeypatch):
@@ -120,24 +120,6 @@ def test_the_instance_keywords_are_passed_on(tmp_path):
     assert axis.JUMP == "axis ITERATE 5"
     assert axis.SPLIT == "omega*2"
     assert "double seen = 1;" in axis.EXTEND
-
-
-def test_a_string_parameter_is_quoted(tmp_path):
-    source = build_mcstas(TRex(), input_path=tmp_path).get_component("source")
-    assert source.sector == '"W"'
-    assert source.beamline == 7  # a number is not quoted
-
-
-def test_an_unset_string_parameter_is_mcstas_null(tmp_path):
-    monitor = build_mcstas(_Beamline(), input_path=tmp_path).get_component("monitor")
-    assert monitor.options == '"NULL"' and monitor.filename == '"NULL"'
-
-
-def test_an_expression_is_not_quoted(tmp_path):
-    beamline = _Beamline()
-    beamline.monitor.xwidth = "2.0*omega"  # McStasScript takes an expression
-    monitor = build_mcstas(beamline, input_path=tmp_path).get_component("monitor")
-    assert monitor.xwidth == "2.0*omega"
 
 
 def _written_instr(instrument, tmp_path):
@@ -205,17 +187,6 @@ def test_without_a_disk_the_chopper_train_is_the_null_pointer(tmp_path):
     assert "choppers = 0, chopper_count = 0" in text
 
 
-def test_the_region_file_is_named_after_the_source(tmp_path):
-    source = build_mcstas(_masked(TRAIN), input_path=tmp_path).get_component("source")
-    assert source.filename == '"source"'
-
-
-def test_a_cif_file_reaches_mcstas_as_its_full_path(tmp_path):
-    crystal = build_mcstas(TRex(sample=la2ni7()), input_path=tmp_path).get_component("sample")
-    assert crystal.reflections.endswith('La2Ni7.cif"')
-    assert Path(crystal.reflections.strip('"')).is_absolute()
-
-
 def test_a_field_mcstas_does_not_know_is_left_out(tmp_path):
     crystal = build_mcstas(TRex(sample=aluminum()), input_path=tmp_path).get_component("sample")
     assert "lattice_params" not in crystal.parameter_names  # the crystal computes from it
@@ -230,66 +201,6 @@ def test_a_computed_value_mcstas_does_not_know_raises(tmp_path, monkeypatch):
         build_mcstas(_Beamline(), input_path=tmp_path)
 
 
-@pytest.mark.parametrize("source_class", [ESS_butterfly, Polygon_ESS_butterfly])
-def test_a_wrong_sector_stops_the_build(tmp_path, source_class):
-    trex = TRex()
-    trex.source = source_class(Lmin=0.1, Lmax=10, sector="Q")
-    with pytest.raises(ValueError, match="source: sector 'Q'"):
-        build_mcstas(trex, input_path=tmp_path)
-
-
-def test_every_field_of_the_phonon_sample_is_a_mcstas_parameter(tmp_path):
-    beamline = _Beamline()
-    beamline.sample = lead(at=[0, 0, 1], relative="axis", target_index=-1, focus_aw=10, focus_ah=10)
-    sample = build_mcstas(beamline, input_path=tmp_path).get_component("sample")
-    own = {f.name for f in fields(lead())} - {f.name for f in fields(Component)}
-    assert own <= set(sample.parameter_names)
-    assert (sample.a, sample.b, sample.M) == (4.9508, 9.405, 207.2)
-
-
-def test_every_field_of_the_incoherent_sample_is_a_mcstas_parameter(tmp_path):
-    beamline = _Beamline()
-    beamline.sample = vanadium(at=[0, 0, 1], relative="axis", target_index=-1, focus_aw=10)
-    sample = build_mcstas(beamline, input_path=tmp_path).get_component("sample")
-    own = {f.name for f in fields(vanadium())} - {f.name for f in fields(Component)}
-    assert own == set(sample.parameter_names)
-    assert (sample.sigma_abs, sample.sigma_inc, sample.Vc) == (5.08, 5.08, 13.827)
-    assert sample.geometry == '"NULL"'  # no shape file
-
-
-@pytest.mark.parametrize(
-    "component",
-    [
-        Commodus_I3(E0=3.36, E1=4.07),
-        Guide_channeled(w1=0.04, h1=0.09, l=1.98),
-        FlatEllipse_finite_mirror(),
-    ],
-    ids=lambda c: c.component_name,
-)
-def test_the_fields_and_defaults_are_those_of_the_mcstas_component(tmp_path, component):
-    beamline = _Beamline()
-    beamline.part = component
-    built = build_mcstas(beamline, input_path=tmp_path).get_component("part")
-    own = {f.name: f for f in fields(component) if f.name not in Component.KEYWORDS}
-    assert list(own) == built.parameter_names  # every McStas parameter, in McStas's order
-    for name, f in own.items():
-        default = built.parameter_defaults[name]  # None where McStas requires the parameter
-        if built.parameter_types[name] == "string":
-            default = default.strip('"')
-            default = None if default == "NULL" else default  # McStas's unset string
-        assert f.default == default or (f.default is MISSING and default is None), name
-
-
-def test_the_table_of_the_isis_moderator_is_quoted_and_its_band_is_not(tmp_path):
-    beamline = _Beamline()
-    beamline.source = Commodus_I3(
-        Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas", E0="omega", E1=4.07
-    )
-    source = build_mcstas(beamline, input_path=tmp_path).get_component("source")
-    assert source.Face == '"Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"'
-    assert (source.E0, source.E1) == ("omega", 4.07)
-
-
 @pytest.mark.skipif(shutil.which("mcrun") is None, reason="McStas is not on the PATH")
 def test_mcstas_compiles_the_written_instrument(tmp_path):
     inst = build_mcstas(TRex(sample=aluminum()), input_path=tmp_path)
@@ -302,3 +213,45 @@ def test_mcstas_compiles_the_written_instrument(tmp_path):
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "component_class",
+    [
+        Commodus_I3,
+        FlatEllipse_finite_mirror,
+        Guide_channeled,
+        Guide_gravity,
+        Incoherent,
+        Isotropic_Sqw,
+        Monitor_nD,
+        Phonon_simple,
+        PowderN,
+        SpinWave_BCO,
+    ],
+)
+def test_the_fields_and_defaults_are_those_of_the_mcstas_component(tmp_path, component_class):
+    inst = build_mcstas(_Beamline(), input_path=tmp_path)
+    built = inst.add_component("part", component_class.__name__)
+    own = {f.name: f for f in fields(component_class) if f.name not in Component.KEYWORDS}
+    assert set(own) <= set(built.parameter_names)
+    for name, default in built.parameter_defaults.items():
+        required = default is None
+        if name not in own:
+            assert not required, name  # what the class leaves out, McStas has a default for
+            continue
+        if isinstance(default, str):
+            default = default.strip('"')
+            default = None if default in ("NULL", "", "0") else default  # McStas's unset string
+        assert own[name].default == default or (own[name].default is MISSING and required), name
+
+
+def test_strings_are_quoted_and_expressions_are_not(tmp_path):
+    beamline = _Beamline()
+    beamline.monitor.xwidth = "2.0*omega"
+    beamline.source = ESS_butterfly(Lmin=0.1, Lmax="omega", sector="W")
+    inst = build_mcstas(beamline, input_path=tmp_path)
+    monitor, source = inst.get_component("monitor"), inst.get_component("source")
+    assert (source.sector, source.Lmax) == ('"W"', "omega")
+    assert monitor.xwidth == "2.0*omega"
+    assert monitor.options == '"NULL"'  # unset

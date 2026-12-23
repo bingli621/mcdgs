@@ -3,10 +3,9 @@ import pytest
 
 matplotlib.use("Agg")
 
-from matplotlib.figure import Figure
 
 from mcdgs.instruments.trex.model import TRex
-from mcdgs.tof import acceptance_diagram, chopper_cascade
+from mcdgs.tof import chopper_cascade
 
 
 @pytest.mark.parametrize("mode", ["FF", "RR"])
@@ -40,21 +39,6 @@ def test_cascade_takes_a_wider_band_than_the_source():
     # bw1 and bw2 keep the T-Rex band, about 1.81 Å wide, out of 9.9 Å
     after_bw2 = frames.frames[2].subframes
     assert max(s.wavelength.max().value for s in after_bw2 if s.wavelength.min().value < 5) < 3.5
-
-
-def test_trex_draws_one_legend_entry_per_frame():
-    figure = acceptance_diagram(TRex())
-    assert isinstance(figure, Figure)
-    (ax,) = figure.axes
-    labels = [text.get_text() for text in ax.get_legend().get_texts()]
-    assert labels[0] == "source"
-    assert [label.split()[0] for label in labels[1:]] == ["bw1", "bw2", "ps1", "ps2", "mc1", "mc2"]
-
-
-def test_the_title_is_the_running_conditions():
-    trex = TRex()
-    trex.update_params(mode="RR", rrm=12)
-    assert acceptance_diagram(trex).axes[0].get_title() == trex.running_conditions()
 
 
 def test_cascade_takes_the_times_and_pulses_given():

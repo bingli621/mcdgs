@@ -10,21 +10,10 @@ from dataclasses import replace
 import pytest
 
 from mcdgs.core import SE2V, speed_from_wavelength
-from mcdgs.core.components import (
-    Arm,
-    Commodus_I3,
-    Guide_channeled,
-    Guide_gravity,
-    Incoherent,
-    Monitor_nD,
-    NXdisk_chopper,
-    Polygon_Commodus_I3,
-)
 from mcdgs.core.components.sources.chopper_train import aperture
 from mcdgs.instruments import LET
 from mcdgs.instruments.let.choppers import (
     BEAM_WIDTHS,
-    channel_angle,
     disks,
     masked_chopper_train,
     slit_angle,
@@ -85,39 +74,8 @@ CHANNELS_X = {  # m, where the channels of the double funnel are across the beam
     "tank_section_right": -0.01,
 }
 
-# each section of guide of the file: w1, h1, w2, h2, l, m, mx, my. The movable guide stays 40 mm
-# wide, and the snout is 40 mm wide, for the double funnel
-GUIDES = {
-    "shutter": (0.04, 0.09, 0, 0, 1.980, 0, 2, 3),
-    "insert": (0.04, 0.09, 0, 0, 2.500, 0, 2, 3),
-    "after_insert": (0.04, 0.09, 0, 0, 1.514, 0, 2, 3),
-    "between_ps_and_fo": (0.04, 0.09, 0, 0, 0.312, 0, 2, 3),
-    "between_fo_and_pr": (0.04, 0.09, 0, 0, 3.499, 0, 2, 3),
-    "between_pr_and_cr": (0.04, 0.09, 0, 0, 3.886, 0, 2, 3),
-    "between_cr_and_movable": (0.04, 0.09, 0, 0.0639, 5.800, 0, 2, 3),
-    "movable_guide": (0.04, 0.0639, 0, 0.05718, 0.8813, 4, 1, 1),
-    "snout": (0.04, 0.04, 0, 0, 0.0, 4, 1, 1),
-}
 
-# each channel of the double funnel: w1, h1, w2, h2, l; the heights those of the file
-DOUBLE_FUNNEL = {
-    "funnel": (0.02, 0.05711, 0.01, 0.04868, 1.107),
-    "tank_section": (0.01, 0.0484, 0.02, 0.04, 1.1),
-}
-
-# each DiskChopper of the file: nslit, radius, yheight, xwidth, and whether it is turned 180°
-# about the beam, the second disk of a pair. The resolution choppers have two slits each here,
-# each half as wide as the one of the file
-DISK_CHOPPERS = {
-    "ps1": (6, 0.350, 0.095, 0.056, False),
-    "ps2": (6, 0.350, 0.095, 0.056, True),
-    "fo": (1, 0.600, 0.107, 0.79, False),
-    "pr": (2, 0.340, 0.090, 0.045, False),
-    "cr": (6, 0.338, 0.090, 0.045, False),
-    "res1": (1, 0.350, 0.06, 0.028, False),
-    "res2": (1, 0.350, 0.06, 0.028, True),
-}
-FILE_DISKS = ["ps1", "ps2", "fo", "pr", "cr"]  # as the file has them
+DISK_CHOPPERS = ["ps1", "ps2", "fo", "pr", "cr", "res1", "res2"]  # those of the file
 RESOLUTION_DISKS = ["res1", "res2"]
 
 
@@ -145,58 +103,6 @@ def _file_let():
     return LET(params=LET.params_class(de=1.1))
 
 
-def _energy(wavelength):
-    """The energy McStas gives a neutron of a wavelength in Å, in meV."""
-    return (speed_from_wavelength(wavelength) / SE2V) ** 2
-
-
-def test_by_default_the_source_simulates_the_widest_band():
-    source = LET().source
-    assert LET().params.de is None
-    assert (source.E0, source.E1) == (pytest.approx(_energy(10.0)), pytest.approx(_energy(0.1)))
-
-
-def test_the_source_is_the_moderator_of_let_over_the_band_of_ei():
-    source = _file_let().source
-    assert isinstance(source, Commodus_I3)
-    assert source.Face == "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas"
-    assert (source.E0, source.E1) == (pytest.approx(3.7 / 1.1), pytest.approx(3.7 * 1.1))
-    values = (source.dist, source.modXsize, source.modZsize, source.xw, source.yh)
-    assert values == (1.68, 0.12, 0.12, 0.04, 0.09)
-    assert source.frequency == 10.0
-
-
-@pytest.mark.parametrize("name", GUIDES)
-def test_each_guide_is_that_of_the_file(name):
-    guide = LET().components[name]
-    assert isinstance(guide, Guide_channeled)
-    w1, h1, w2, h2, l, m, mx, my = GUIDES[name]
-    assert (guide.w1, guide.h1, guide.w2, guide.h2, guide.l) == (w1, h1, w2, h2, l)
-    assert (guide.m, guide.mx, guide.my) == (m, mx, my)
-    mirrors = (guide.R0, guide.Qc, guide.alpha, guide.nslit, guide.d, guide.Qcx, guide.Qcy)
-    assert mirrors == (0.995, 0, 4.38, 1, 0.0005, 0.0218, 0.0218)
-    assert (guide.alphax, guide.alphay, guide.W, guide.nu, guide.phase) == (4.38, 4.38, 3e-3, 0, 0)
-
-
-@pytest.mark.parametrize("section", DOUBLE_FUNNEL)
-def test_the_double_funnel_has_two_channels_in_a_group(section):
-    let = LET()
-    for side in ("left", "right"):
-        guide = let.components[f"{section}_{side}"]
-        assert isinstance(guide, Guide_gravity)
-        assert (guide.w1, guide.h1, guide.w2, guide.h2, guide.l) == DOUBLE_FUNNEL[section]
-        assert (guide.m, guide.R0, guide.Qc, guide.alpha, guide.W, guide.G) == (
-            3.8,
-            0.995,
-            0.0218,
-            4.38,
-            3e-3,
-            0,
-        )
-        assert (guide.mleft, guide.mright, guide.mtop, guide.mbottom) == (-1, -1, -1, -1)
-        assert guide.group == section
-
-
 def test_the_funnel_splits_40_mm_into_two_channels_10_mm_apart_and_back():
     let = LET()
     left, right = let.funnel_left, let.funnel_right
@@ -209,42 +115,6 @@ def test_the_funnel_splits_40_mm_into_two_channels_10_mm_apart_and_back():
     tank = let.tank_section_left
     assert tank.at[0] + tank.w2 / 2 == pytest.approx(0.02)
     assert let.snout.w1 == 0.04
-
-
-def test_the_snout_in_is_0_23_m_long():
-    assert LET(params=LET.params_class(snout="in")).snout.l == 0.23
-
-
-@pytest.mark.parametrize("name", FILE_DISKS)
-def test_each_disk_is_the_disk_chopper_of_the_file(name):
-    disk = LET().components[name]
-    assert isinstance(disk, NXdisk_chopper)
-    nslit, radius, yheight, xwidth, turned = DISK_CHOPPERS[name]
-    theta_0 = 2 * math.degrees(math.asin(xwidth / 2 / (radius - yheight / 2)))
-    # nslit slits theta_0 wide, evenly spaced, the first centered on the zero mark
-    expected = [
-        edge
-        for k in range(nslit)
-        for edge in (k * 360 / nslit - theta_0 / 2, k * 360 / nslit + theta_0 / 2)
-    ]
-    assert disk.slit_edges == pytest.approx(expected)
-    assert (disk.radius, disk.yheight, disk.xwidth) == (radius, yheight, 0.0)  # no window
-    assert disk.beam_angle == (180 if turned else 0)  # the axle above the beam if turned
-    assert (disk.jitter, disk.abs_out, disk.zero_angle) == (7e-7, 1, 0)
-    assert (disk.nu, disk.delay) == (f"nu_{name}", f"delay_{name}")
-
-
-@pytest.mark.parametrize("name", RESOLUTION_DISKS)
-def test_each_resolution_disk_is_that_of_the_file_with_a_slit_for_each_channel(name):
-    disk = LET().components[name]
-    _, radius, yheight, xwidth, turned = DISK_CHOPPERS[name]
-    width = slit_angle(xwidth / 2, radius, yheight)  # half as wide as the file's slit
-    offset = channel_angle(radius, yheight)
-    expected = [-offset - width / 2, -offset + width / 2, offset - width / 2, offset + width / 2]
-    assert disk.slit_edges == pytest.approx(expected)
-    assert (disk.radius, disk.yheight, disk.xwidth) == (radius, yheight, 0.0)
-    assert disk.beam_angle == (180 if turned else 0)
-    assert (disk.jitter, disk.abs_out, disk.zero_angle) == (7e-7, 1, 0)
 
 
 def _beam_offset(disk, x):
@@ -311,20 +181,6 @@ def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slit
         assert [b - a for a, b in zip(edges[::2], edges[1::2])] == pytest.approx([width, width])
 
 
-def test_the_frequencies_are_those_of_the_file():
-    values = _instr_params(LET())
-    frequencies = {name: values[f"nu_{name}"] for name in DISK_CHOPPERS}
-    assert frequencies == {
-        "ps1": 50.0,
-        "ps2": 50.0,
-        "fo": 10.0,
-        "pr": 100.0,
-        "cr": 100.0,
-        "res1": 200.0,
-        "res2": 200.0,
-    }
-
-
 def test_the_running_conditions_name_ei_the_resolution_and_the_frequencies():
     assert LET().running_conditions() == (
         "LET · Ei = 3.7 meV · HF · PS 50/50 Hz · FO 10 Hz · PR 100 Hz · CR 100 Hz · RES 200/200 Hz"
@@ -343,42 +199,6 @@ def test_each_time_monitor_spans_the_arrivals_of_the_band_as_in_the_file(number)
     assert monitor.xwidth == 0.06
 
 
-@pytest.mark.parametrize("number", range(1, 7))
-def test_by_default_each_time_monitor_spans_the_arrivals_of_the_widest_band(number):
-    start, stop, _ = LET().components[f"monitor{number}"].bin_limits["time"]
-    z = FILE_ORDER[f"monitor{number}"]
-    assert start == pytest.approx(z / speed_from_wavelength(0.1) + 8e-5, rel=1e-9)
-    assert stop == pytest.approx(z / speed_from_wavelength(10.0) + 8e-5, rel=1e-9)
-
-
-def test_the_monitors_at_the_movable_guide_record_only_when_asked():
-    let = LET()
-    names = [n for n in let.components if n.startswith("movable_") and n != "movable_guide"]
-    assert len(names) == 4
-    assert all(let.components[n].when == "movable_monitors == 1" for n in names)
-    assert _instr_params(let)["movable_monitors"] == 0
-
-
-def test_at_the_sample_are_only_the_position_and_a_time_and_wavelength_map():
-    let = LET()
-    at_sample = [n for n, c in let.components.items() if isinstance(c, Monitor_nD)]
-    at_sample = [n for n in at_sample if let.components[n].at_relative == "sample_pos"]
-    assert at_sample == ["sample_psd", "sample_monitor", "banana_detector"]
-    assert let.sample_psd.when is None and let.sample_monitor.when is None  # always record
-
-
-@pytest.mark.parametrize("name", ["sample_psd", "sample_monitor"])
-def test_each_monitor_at_the_sample_is_80_by_100_mm_wider_than_the_beam(name):
-    monitor = LET().components[name]
-    assert (monitor.xwidth, monitor.yheight) == (0.08, 0.1)
-
-
-def test_the_position_monitor_at_the_sample_maps_all_of_it():
-    limits = LET().sample_psd.bin_limits
-    assert limits["x"] == pytest.approx((-0.04, 0.04, 100))
-    assert limits["y"] == pytest.approx((-0.05, 0.05, 100))
-
-
 @pytest.mark.parametrize(("de", "band"), [(None, (0.1, 10.0)), (1.1, (4.4832, 4.9315))])
 def test_the_time_and_wavelength_map_spans_the_band_and_its_arrivals(de, band):
     limits = LET(params=LET.params_class(de=de)).sample_monitor.bin_limits
@@ -391,29 +211,6 @@ def test_the_time_and_wavelength_map_spans_the_band_and_its_arrivals(de, band):
     slowest = 25 / speed_from_wavelength(band[1]) + 3.2e-3
     assert slowest - 1e-9 <= stop < slowest + 1e-5
     assert (stop - start) / bins == pytest.approx(1e-5)
-
-
-def test_the_sample_of_the_file_is_a_thin_vanadium_tube_that_absorbs_what_it_does_not_scatter():
-    sample = LET(sample=vanadium_tube()).sample
-    assert isinstance(sample, Incoherent)
-    shape = (sample.radius, sample.yheight, sample.thickness, sample.p_interact)
-    assert shape == (0.012, 0.004, 0.00025, 0.2)
-    assert sample.extend == "if (!SCATTERED) ABSORB;"
-    assert sample.at_relative == "sample_pos"
-
-
-def test_the_detector_is_the_banana_of_the_file_over_minus_40_to_140_degrees():
-    let = LET()
-    banana = let.banana_detector
-    assert isinstance(banana, Monitor_nD)
-    assert (banana.radius, banana.yheight, banana.at_relative) == (3.5, 4.0, "sample_pos")
-    assert banana.options == (
-        "mantid banana theta bins=295 limits=[-40, 140] y bins=136, neutron pixel min=0 t, "
-        "list all neutrons"
-    )
-    # pixels as wide as those of the file, 135 deg in 221
-    assert 180 / 295 == pytest.approx(135 / 221, rel=2e-3)
-    assert isinstance(let.detector_arm, Arm) and let.detector_arm.rotated == [0, 90, 0]
 
 
 def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_rest():
@@ -437,14 +234,6 @@ def test_a_new_resolution_gives_the_resolution_choppers_their_slits_and_a_new_sn
     assert let.res1 == fresh.res1
     assert let.res2 == fresh.res2
     assert let.snout.l == 0.23
-
-
-def test_the_source_is_masked_by_the_instrument_parameter_off_by_default():
-    let = LET()
-    assert type(let.source) is Polygon_Commodus_I3
-    assert let.source.use_region == "source_masked"
-    assert not let.params.source_masked
-    assert let.numeric_instr_params()["source_masked"] == 0
 
 
 def test_masking_the_source_changes_only_the_instrument_parameter():

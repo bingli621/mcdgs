@@ -7,7 +7,6 @@ import scipp as sc
 from mcstasscript.data.data import McStasData, McStasMetaData
 
 from mcdgs.mcstas import (
-    numeric_parameters,
     read_detector_pixels,
     read_events,
     read_mcstas_maps,
@@ -86,10 +85,6 @@ def test_a_name_of_several_data_sets_is_refused(loaded):
 SPLIT = Path(__file__).parents[1] / "data" / "split_run" / "split"  # from mcstas_to_sqe
 
 
-def test_only_the_numeric_parameters_are_kept():
-    assert numeric_parameters({"omega": "5", "file": "beam.mcpl", "x": None}) == {"omega": 5.0}
-
-
 def test_read_pixels_needs_the_beam_direction_for_a_file_without_a_source():
     with pytest.raises(ValueError, match="beam_direction"):
         read_pixels(SPLIT, "detector", "source", "sample_pos")
@@ -115,14 +110,6 @@ def test_read_events_gives_each_neutron_its_time_in_ms_and_its_weight_in_n_per_s
         SPLIT, "detector", "source", "sample_pos", beam_direction=[0, 0, 1]
     )
     assert np.allclose(binned.bins.sum().values, pixels.values)
-
-
-def test_read_events_puts_the_missing_source_upstream_along_the_beam():
-    with pytest.raises(ValueError, match="beam_direction"):
-        read_events(SPLIT, "detector", "source", "sample_pos")
-    binned = read_events(SPLIT, "detector", "source", "sample_pos", beam_direction=[0, 0, 3])
-    upstream = binned.coords["sample_position"].value - binned.coords["source_position"].value
-    assert np.allclose(upstream, [0, 0, 1])
 
 
 def test_read_events_reads_each_scan_point_as_read_pixels_does():

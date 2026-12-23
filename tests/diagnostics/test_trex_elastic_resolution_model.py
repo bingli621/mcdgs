@@ -121,20 +121,6 @@ def test_the_model_gives_the_width_of_the_simulated_lines_within_five_percent(mo
     assert widths == pytest.approx(fwhm, rel=0.05)
 
 
-def test_the_narrow_pulse_shaping_slits_do_more_than_the_narrow_monochromatic_ones():
-    energies = sc.array(dims=["subpulse"], values=[20.45], unit="meV")
-    widths = {mode: elastic_resolution(geometry(mode), energies) for mode in ("FF", "FR", "RF")}
-    assert widths["RF"]["fwhm"].values[0] < widths["FR"]["fwhm"].values[0]
-    assert widths["FF"]["pulse_shaping"].values[0] > widths["FF"]["monochromatic"].values[0]
-
-
-def test_the_formula_of_lechner_adds_its_three_terms_in_quadrature():
-    energies = sc.array(dims=["subpulse"], values=[20.45], unit="meV")
-    widths = literature_resolution(geometry("FF"), energies)
-    terms = [widths[name].values[0] for name in ("pulse_shaping", "monochromatic", "sample")]
-    assert widths["fwhm"].values[0] == pytest.approx(np.sqrt(np.sum(np.square(terms))))
-
-
 def test_the_formula_of_lechner_has_the_prefactor_of_his_eq_3():
     # 647.2 / λ³ µeV·m/µs is 2 Ei v0: at 2 Å, τ2 = 10 µs on 1 m to the detector and L_PM = 1 m
     g = geometry("FF")

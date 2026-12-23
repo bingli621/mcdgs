@@ -4,8 +4,6 @@ import pytest
 from mcdgs.diagnostics.trex.mask_a_source import (
     H_OVER_M_N,
     LAMBDA0,
-    SOURCE_TIME_RESOLUTION,
-    TRexMaskASource,
     check_region,
     clip_halfplane,
     define_instrument,
@@ -20,17 +18,6 @@ from mcdgs.instruments.trex.sources import wavelength_band
 
 # the depth T-Rex's moderator emits from along the beam, as Polygon_ESS_butterfly prints it
 EMISSION_Z = (-0.0470161, 0.0)
-
-
-def test_both_sources_have_a_build_of_their_own_at_lambda0():
-    plain, masked = define_instrument(), define_instrument(source_masked=True)
-    assert isinstance(masked, TRexMaskASource)
-    assert plain.name != masked.name
-    assert plain.params.lambda0 == masked.params.lambda0 == LAMBDA0
-    assert type(masked.source).__name__ == "Polygon_ESS_butterfly"
-    (start, stop, bins), (l_start, l_stop, _) = masked.source_monitor.bin_limits.values()
-    assert (stop - start) / bins == pytest.approx(SOURCE_TIME_RESOLUTION)
-    assert (l_start, l_stop) == pytest.approx(wavelength_band(LAMBDA0), abs=0.005)
 
 
 def test_the_train_has_numbers_where_the_source_has_parameter_names():

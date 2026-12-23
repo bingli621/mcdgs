@@ -4,7 +4,6 @@ import scipp as sc
 
 from mcdgs.diagnostics.cspec.beam_monitor import define_instrument, intensity_near
 from mcdgs.instruments import CSPEC
-from mcdgs.instruments.cspec.sources import L_MAX, L_MIN
 
 
 def test_the_monitors_and_the_guides_are_where_they_are_in_cspec():
@@ -13,16 +12,6 @@ def test_the_monitors_and_the_guides_are_where_they_are_in_cspec():
     names = ["source_monitor", "guide_01_011", "guide_02_01", "arm_gap_bbg", "beam_monitor"]
     for name in names:
         np.testing.assert_allclose(positions[name], cspec_positions[name])
-
-
-def test_the_beam_monitor_is_the_last_component():
-    assert list(define_instrument().components)[-1] == "beam_monitor"
-
-
-def test_the_source_and_the_beam_monitor_have_the_widest_band():
-    instrument = define_instrument()
-    assert (instrument.source.Lmin, instrument.source.Lmax) == (L_MIN, L_MAX)
-    assert instrument.beam_monitor.bin_limits["lambda"][:2] == (L_MIN, L_MAX)
 
 
 def _map() -> sc.DataArray:

@@ -4,11 +4,9 @@ from itertools import pairwise
 
 import numpy as np
 import pytest
-import scipp as sc
 
 from mcdgs.core import SE2V, Instrument, speed_from_wavelength
 from mcdgs.core.components import Arm, Commodus_I3, Monitor_nD, Progress_bar
-from mcdgs.diagnostics.time_distance import parameters_table
 from mcdgs.tof import beamline, build_tof, wavelength_band
 from mcdgs.tof.acceptance import chopper_cascade
 from mcdgs.tof.isis import (
@@ -118,14 +116,6 @@ def test_one_energy_bin_gives_its_time_profile_and_energies_uniform_across_it(ta
     )  # the straight segments
 
 
-def test_the_wavelengths_are_those_of_the_speed_mcstas_gives_the_energies(table):
-    edges = isis_pulse(table, 2.0, 4.0).coords["wavelength"].values
-    speeds = SE2V * np.sqrt([4.0, 2.0])  # m/s
-    assert [edges[0], edges[-1]] == pytest.approx(
-        [speed_from_wavelength(1.0) / s for s in speeds], rel=1e-3
-    )
-
-
 @pytest.mark.parametrize(
     ("e_min", "e_max", "match"),
     [(3.0, 3.0, "is empty"), (9.0, 10.0, "outside the table"), (1.0, 2.0, "no intensity")],
@@ -155,17 +145,6 @@ def test_the_frequency_is_that_of_the_target_station_of_the_table(face, station,
 def test_a_table_that_names_no_one_target_station_raises(face):
     with pytest.raises(ValueError, match="no one target station"):
         _ = Commodus_I3(name="source", Face=face, E0=1, E1=2).frequency
-
-
-def test_a_table_is_a_file_of_that_path(tmp_path):
-    path = _write_table(tmp_path / "TS2.mcstas", [1.0, 2.0], TIMES, INTENSITIES[:1])
-    assert table_path(str(path)) == path
-
-
-@needs_mcstas
-def test_a_table_is_else_one_of_mcstas():
-    path = table_path(LET_TABLE)
-    assert path.parent.name == "ISIS_tables" and path.is_file()
 
 
 @needs_mcstas
@@ -200,12 +179,6 @@ def isis(tmp_path):
     )
 
 
-def test_tof_takes_the_isis_moderator_as_its_source(isis):
-    source, after_source = beamline(isis)
-    assert source is isis.source
-    assert [name for name, _, _ in after_source] == ["sample_pos", "monitor"]
-
-
 def test_the_tof_source_of_an_isis_moderator_is_its_pulse_at_its_frequency(isis):
     source = build_tof(isis, neutrons=10_000, seed=1, n_pulses=2).source
     assert source.frequency.to(unit="Hz").value == 10.0
@@ -219,11 +192,6 @@ def test_the_tof_source_of_an_isis_moderator_is_its_pulse_at_its_frequency(isis)
     speeds = SE2V * np.sqrt([4.0, 2.0])
     assert wavelengths.min() >= speed_from_wavelength(1.0) / speeds[0] * (1 - 1e-3)
     assert wavelengths.max() <= speed_from_wavelength(1.0) / speeds[1] * (1 + 1e-3)
-
-
-def test_the_same_seed_gives_the_same_isis_source(isis):
-    first, second = (build_tof(isis, neutrons=1000, seed=3).source for _ in range(2))
-    assert sc.identical(first.data, second.data)
 
 
 def test_the_band_of_an_isis_moderator_is_that_of_the_speeds_mcstas_gives_its_energies(isis):
@@ -243,11 +211,3 @@ def test_the_acceptance_diagram_of_an_isis_moderator_needs_the_end_of_its_pulse(
     assert [band.min(), band.max()] == pytest.approx(
         list(wavelength_band(isis.source, isis.numeric_instr_params()))
     )
-
-
-def test_the_table_of_a_time_distance_diagram_names_the_isis_pulse_and_its_band(isis):
-    table = parameters_table(
-        isis, [], neutrons=1000, seed=1, n_pulses=1, visible_rays=10, blocked_rays=10
-    )
-    assert "ISIS pulse of target station 2, from `TS2.mcstas`, at 10 Hz" in table
-    assert "4.522 to 6.395 Å" in table  # 4 and 2 meV

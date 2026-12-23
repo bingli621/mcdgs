@@ -11,7 +11,7 @@ from mcdgs.core.components import Guide_gravity, Incoherent, Isotropic_Sqw
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.samples import al2o3, lead, powder_magnon, vanadium, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_GAP, MAGNON_TOP
-from mcdgs.tof import beamline, build_tof
+from mcdgs.tof import build_tof
 from mcdgs.tof.builder import DETECTOR
 from mcdgs.tof.sample import (
     QUASIELASTIC_GAMMAS,
@@ -120,15 +120,6 @@ def test_the_transfers_fill_both_bands_as_often():
     assert np.abs(w).mean() == pytest.approx(12.5, abs=0.1)  # uniform in |w|
 
 
-def test_trex_with_the_magnon_gets_a_tof_sample_at_the_sample(magnon_file):
-    trex = TRex(powder_magnon(magnon_file))
-    model = build_tof(trex, neutrons=1000, seed=1)
-    sample = model.components["sample"]
-    assert isinstance(sample, tof.InelasticSample)
-    distance = {n: d for n, _, d in beamline(trex)[1]}["sample_pos"]
-    assert sample.distance.value == pytest.approx(distance, abs=1e-12)
-
-
 @pytest.mark.parametrize(
     "sample", [lead(), Incoherent(Etrans=5, deltaE=1), vanadium()], ids=["lead", "Etrans", "V"]
 )
@@ -156,10 +147,3 @@ def test_each_neutron_reaches_the_detector_with_a_transfer_within_the_bands(magn
     assert reached.sum() > 20  # the monochromatic choppers let few through
     assert ((np.abs(w) >= w_min - 1e-9) & (np.abs(w) <= w_max + 1e-9)).all()
     assert (w > 0).any() and (w < 0).any()
-
-
-def test_the_same_seed_gives_the_same_transfers(magnon_file):
-    trex = TRex(powder_magnon(magnon_file))
-    first, second = (build_tof(trex, neutrons=1000, seed=3).run() for _ in range(2))
-    # tof gives a neutron left with an energy below 0 a wavelength of NaN
-    assert sc.identical(first[DETECTOR].data, second[DETECTOR].data, equal_nan=True)

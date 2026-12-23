@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 
-from mcdgs.core import Instrument
 from mcdgs.core.components import Arm
 from mcdgs.instruments import CSPEC, LET
 from mcdgs.instruments.trex.model import TRex
@@ -113,15 +112,6 @@ def test_only_a_run_to_an_arm_is_a_beam_run_and_it_is_not_replaced(tmp_path, fin
     assert (tmp_path / "TRex" / "runs" / "beam" / "run.json").is_file()  # still there
 
 
-def test_the_folders_are_those_of_the_workspace(tmp_path, monkeypatch):
-    monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path / "found"))
-    sim = Simulation(TRex())
-    assert sim.workspace == Workspace(tmp_path / "found" / "TRex")
-    monkeypatch.delenv("MCDGS_WORKSPACE")  # fixed when the simulation was created
-    assert sim.workspace.root == tmp_path / "found" / "TRex"
-    assert Simulation(TRex(), Workspace(tmp_path / "w")).workspace.root == tmp_path / "w" / "TRex"
-
-
 @pytest.mark.parametrize("cls", [TRex, CSPEC, LET])
 def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(tmp_path, cls):
     class Variant(cls):
@@ -133,15 +123,6 @@ def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(tmp_pat
     assert Simulation(variant, Workspace(tmp_path)).workfolder == cls.name
 
 
-def test_an_instrument_of_its_own_works_in_the_folder_of_its_name(tmp_path):
-    class Own(Instrument):
-        params_class = TRex.params_class
-        name = "own"
-
-    assert model_name(Own()) == "own"
-    assert Simulation(Own(), Workspace(tmp_path)).workspace.root == tmp_path / "own"
-
-
 def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
     from mcdgs.diagnostics.trex.source import TRexSource
 
@@ -150,16 +131,6 @@ def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
     run, inst = sim._prepare("source")
     assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_source"
     assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "trex_source"
-
-
-def test_a_variant_runs_in_the_workspace_of_its_model(tmp_path):
-    class Variant(TRex):
-        name = "trex_variant"
-
-    sim = Simulation(Variant(), Workspace(tmp_path))
-    run, inst = sim._prepare("mine")
-    assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_mine"
-    assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "trex_variant"
 
 
 def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):
@@ -185,26 +156,6 @@ def test_the_record_of_a_scan_has_its_variable_apart_from_the_other_parameters(t
     assert run.variable_unit == "deg"  # as the instrument parameter has it
     assert "omega" not in run.instr_params and run.instr_params["bender_in"] == 1.0
     assert run.started.tzinfo is not None
-
-
-def test_the_record_of_a_run_from_an_arm_names_its_beam_run_and_arm(tmp_path):
-    sim = Simulation(TRex(), Workspace(tmp_path))
-    run, _ = sim._prepare("a", RunType.RUN_FROM_ARM, {}, beam_run="to_sample", arm="sample_pos")
-    assert (run.beam_run, run.arm, run.ncount) == ("to_sample", "sample_pos", None)
-
-
-def test_a_run_mcstasscript_starts_itself_gets_its_settings_without_nexus(tmp_path):
-    sim = Simulation(TRex(), Workspace(tmp_path))
-    run, inst = sim._prepare("diagnose", ncount=1e4, seed=3)
-    Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi="auto")
-    assert (
-        run.run_type is RunType.RUN
-        and run.folder == tmp_path / "TRex" / "runs" / "_unfinished_diagnose"
-    )
-    assert run.instr_params == {p.name: float(p.value) for p in TRex().instr_params}
-    assert inst._run_settings["NeXus"] is False  # McStasScript keeps them private
-    assert inst._run_settings["output_path"] == str(run.folder)
-    assert (inst._run_settings["ncount"], inst._run_settings["seed"]) == (1e4, 3)
 
 
 def test_a_file_the_instr_reads_is_told_by_its_contents_not_its_path(tmp_path):

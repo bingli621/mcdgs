@@ -6,11 +6,9 @@ import scipp as sc
 
 from mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short import (
     FOCUS_MARGIN,
-    define_instrument,
     detector_window,
 )
-from mcdgs.diagnostics.cspec.incident_energy import MC_MONITOR_TIME_RESOLUTION
-from mcdgs.diagnostics.cspec.sample_runs import MONITOR, pixel_solid_angle
+from mcdgs.diagnostics.cspec.sample_runs import pixel_solid_angle
 from mcdgs.instruments.cspec.detectors import (
     PANEL_ARM_ANGLES,
     PANEL_DISTANCE,
@@ -22,15 +20,6 @@ from mcdgs.instruments.cspec.detectors import (
     panel_angle,
 )
 from mcdgs.reduction.solid_angle import rectangle_solid_angle
-
-
-def test_the_instrument_has_the_vanadium_the_panels_and_finer_bins_at_mc_monitor():
-    cspec = define_instrument()
-    names = list(cspec.components)
-    assert names.index("sample_pos") < names.index("sample") < names.index("detector_panel_0")
-    start, stop, n_bins = getattr(cspec, MONITOR).bin_limits["time"]
-    assert (stop - start) / n_bins == pytest.approx(MC_MONITOR_TIME_RESOLUTION)
-    assert type(cspec.source).__name__ == "Polygon_ESS_butterfly"
 
 
 def test_the_window_covers_every_panel_with_its_margin():

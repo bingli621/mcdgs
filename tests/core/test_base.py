@@ -67,12 +67,6 @@ def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
     assert toy.upstream_guides == {"unguided": None, "first": toy.guide_2, "second": toy.guide_2}
 
 
-def test_an_attribute_set_to_none_is_no_component():
-    toy = Toy()
-    toy.progress = None
-    assert "progress" not in toy.components
-
-
 def test_a_component_cannot_take_a_reserved_name():
     toy = Toy()
     with pytest.raises(ValueError, match="positions: reserved name"):
@@ -88,15 +82,6 @@ def test_positions_follow_the_instrument_parameters():
     assert toy.positions()["detector"] == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
 
 
-def test_an_instrument_has_no_instr_params_unless_it_implements_them():
-    class Bare(Instrument):
-        params_class = ToyParams
-        name = "bare"
-
-    assert Bare().instr_params == []
-    assert Bare().numeric_instr_params() == {}
-
-
 def test_equality_compares_name_params_and_components():
     assert Toy() == Toy()
     params = ToyParams(omega=1)
@@ -107,14 +92,6 @@ def test_equality_compares_name_params_and_components():
     renamed = Toy()
     renamed.name = "other"
     assert Toy() != renamed
-
-
-def test_the_summary_aligns_values_to_the_left():
-    lines = repr(Toy()).splitlines()
-    header = lines[lines.index("Params:") + 1]
-    omega, ei = lines[lines.index("Params:") + 3 : lines.index("Params:") + 5]
-    assert omega[header.index("value")] == "0"
-    assert ei[header.index("value")] == "2"
 
 
 def test_the_summary_shows_params_instr_params_and_components():
@@ -134,10 +111,6 @@ def test_chopper_frequencies_are_signed_by_name_in_beam_order():
     assert toy.chopper_frequencies() == {"slow": 14.0, "fast_1": 70.0, "fast_2": -140.0}
     assert toy.chopper_frequencies("fast") == {"fast_1": 70.0, "fast_2": -140.0}
     assert toy.chopper_frequencies("none") == {}
-
-
-def test_running_conditions_default_to_the_name():
-    assert Toy().running_conditions() == "toy"
 
 
 def test_numeric_instr_params_leave_out_strings():

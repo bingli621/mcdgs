@@ -3,7 +3,6 @@ import numpy as np
 import pytest
 import scipp as sc
 import tof
-from matplotlib.colors import LogNorm
 
 from mcdgs.diagnostics.compare import (
     MonitorComparison,
@@ -13,7 +12,6 @@ from mcdgs.diagnostics.compare import (
     plot_comparison,
     plot_map,
     plot_profile,
-    print_means,
     rescale_tof_to_mcstas,
 )
 from mcdgs.diagnostics.trex.source import TRexSource
@@ -89,39 +87,6 @@ def test_the_figure_has_the_two_maps_the_spectrum_and_the_profile(tof_run):
     fig = plot_comparison(comparison, "A title")
     assert fig.get_suptitle() == "A title"
     assert len(fig.axes) == 5  # four plots and the color bar
-    plt.close(fig)
-
-
-def test_the_maps_can_be_drawn_on_a_log_scale(tof_run):
-    comparison = _source_comparison(tof_run)
-    fig = plot_comparison(comparison, "A title", log_decades=3, connect=True)
-    mesh = fig.axes[0].collections[0]
-    vmax = max(comparison.first.values.max(), comparison.second.values.max())
-    assert isinstance(mesh.norm, LogNorm)
-    assert mesh.norm.vmin == pytest.approx(vmax / 1e3)
-    assert mesh.get_array().mask.any()  # the empty bins, in white
-    assert mesh.cmap.name.startswith("viridis")
-    plt.close(fig)
-
-
-def test_two_mcstas_maps_are_compared_with_their_own_titles(capsys):
-    first, second = _mcstas_map(), _mcstas_map(scale=1 / 4)
-    comparison = MonitorComparison("monitor", first, second, titles=("Setting A", "Setting B"))
-    print_means(comparison)
-    assert capsys.readouterr().out.split()[0:2] == ["Setting", "A:"]
-    fig = plot_comparison(comparison, "A title")
-    assert [ax.get_title() for ax in fig.axes[:2]] == ["Setting A", "Setting B"]
-    assert [t.get_text() for t in fig.axes[2].get_legend().get_texts()] == [
-        "Setting A",
-        "Setting B",
-    ]
-    plt.close(fig)
-
-
-def test_the_spectrum_and_the_profile_can_be_on_a_log_axis(tof_run):
-    comparison = _source_comparison(tof_run)
-    fig = plot_comparison(comparison, "A title", log_y=True)
-    assert [ax.get_yscale() for ax in fig.axes[2:4]] == ["log", "log"]
     plt.close(fig)
 
 

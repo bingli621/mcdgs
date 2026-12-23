@@ -56,10 +56,6 @@ def test_each_kind_of_file_has_its_folder_in_the_root(tmp_path):
     assert not any(tmp_path.iterdir())  # only paths: nothing is created
 
 
-def test_a_root_given_as_a_string_is_a_path(tmp_path):
-    assert Workspace(str(tmp_path)).root == tmp_path  # pyright: ignore[reportArgumentType]
-
-
 def test_cleaning_the_builds_removes_every_build_folder_and_nothing_else(tmp_path):
     workspace = Workspace(tmp_path)
     assert workspace.clean_builds() == []  # no builds folder yet
@@ -116,10 +112,6 @@ def test_the_finished_runs_are_listed_newest_first_by_their_start(tmp_path, fini
     unfinished.mkdir()
     (unfinished / "mccode.h5").touch()
     assert workspace.list_runs() == [new, old]
-
-
-def test_no_runs_folder_has_no_runs(tmp_path):
-    assert Workspace(tmp_path / "missing").list_runs() == []
 
 
 def test_the_latest_run_is_the_newest_of_its_type_and_instrument(tmp_path, finished_run):

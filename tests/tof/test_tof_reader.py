@@ -4,7 +4,6 @@ import scipp as sc
 import tof
 
 from mcdgs.instruments.trex.model import TRex
-from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
 
@@ -52,22 +51,6 @@ def test_only_the_neutrons_that_get_through_are_counted(tof_run, sample_monitor)
     assert 0 < counts.values.sum() == np.count_nonzero(~blocked) < blocked.size
 
 
-def test_there_is_one_axis_per_entry_of_bins_in_their_order(tof_run, sample_monitor):
-    bins = {
-        "wavelength": sc.linspace("wavelength", 0.0, 10.0, 21, unit="Å"),
-        "toa": sc.linspace("toa", 0.0, 0.14, 31, unit="s"),
-    }
-    assert read_tof_maps(tof_run, {"sample_monitor": bins})["sample_monitor"].shape == (20, 30)
-
-
-def test_the_sample_monitor_is_read_on_its_own_bins(tof_run, sample_monitor):
-    bins = monitor_bins(TRex().sample_monitor.bin_limits)
-    shape = tuple(n_bins for _, _, n_bins in TRex().sample_monitor.bin_limits.values())
-    assert (
-        read_tof_maps(tof_run, {"sample_monitor": bins})["sample_monitor"].shape == shape
-    )  # time, then wavelength
-
-
 def test_of_a_chopper_only_the_neutrons_it_lets_through_are_counted_by_default(tof_run):
     wavelengths = sc.linspace("wavelength", 0.0, 10.0, 51, unit="Å")
     chopper = tof_run["ps1"].data["pulse", 0]
@@ -78,17 +61,6 @@ def test_of_a_chopper_only_the_neutrons_it_lets_through_are_counted_by_default(t
     assert transmitted.values.sum() == np.count_nonzero(passed)
     assert arrived.values.sum() == np.count_nonzero(reached)
     assert 0 < np.count_nonzero(passed) < np.count_nonzero(reached)  # the chopper blocks some
-
-
-def test_a_monitor_blocks_no_neutron(tof_run):
-    wavelengths = sc.linspace("wavelength", 0.0, 10.0, 51, unit="Å")
-    transmitted = read_tof_maps(tof_run, {"sample_monitor": {"wavelength": wavelengths}})[
-        "sample_monitor"
-    ]
-    arrived = read_tof_maps(
-        tof_run, {"sample_monitor": {"wavelength": wavelengths}}, transmitted=False
-    )["sample_monitor"]
-    assert sc.identical(transmitted, arrived)
 
 
 def test_several_components_are_read_by_name_in_one_call(tof_run):

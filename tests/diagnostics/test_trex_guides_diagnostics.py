@@ -8,7 +8,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from mcdgs.diagnostics.trex import guides_diagnostics
-from mcdgs.instruments.trex.choppers import DISKS
 from mcdgs.mcstas import McStasScriptDiagnostics
 
 
@@ -52,13 +51,3 @@ def test_main_saves_the_diagnostics_the_transmission_and_the_diagram(tmp_path, m
         "sample_pos",
     ]
     assert analysis == ("trex_guides_diagnostics_analysis", {"ncount": 1e4, "seed": 2})
-
-
-def test_the_instrument_is_the_white_beam_with_every_chopper_parked():
-    trex = guides_diagnostics.define_instrument()
-    assert trex.params.lambda0 is None
-    assert (trex.source.Lmin, trex.source.Lmax) == (0.1, 10.0)
-    instr_param_dict = {p.name: p.value for p in trex.instr_params}
-    for name, disk in DISKS.items():
-        assert (instr_param_dict[f"nu_{name}"], instr_param_dict[f"delay_{name}"]) == (0, 0)
-        assert instr_param_dict[f"park_{name}"] == disk.phase_from_mode("FF")

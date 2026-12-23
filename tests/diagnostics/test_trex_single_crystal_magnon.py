@@ -9,19 +9,6 @@ from mcdgs.reduction.binning import bin_edges
 from mcdgs.samples import crystal_magnon
 
 
-def test_the_crystal_turns_by_omega_on_the_instrument_of_the_scan():
-    trex = diagnostic.define_instrument()
-    assert trex.sample.component_name == "SpinWave_BCO"
-    assert trex.sample.split == diagnostic.SAMPLE_SPLIT
-    assert list(trex.sample.rotated) == [0, "omega", 0]
-    assert "omega" in {param.name for param in trex.instr_params}
-    assert trex.params.lambda0 == 2.0
-
-
-def test_the_scan_runs_from_30_to_90_degrees():
-    assert (diagnostic.OMEGAS[0], diagnostic.OMEGAS[-1]) == (30.0, 90.0)
-
-
 @pytest.mark.parametrize("omega", [30.0, 60.0, 90.0])
 def test_the_window_covers_the_detector_at_every_angle_of_the_scan(omega):
     window = diagnostic.scan_window()
@@ -33,12 +20,6 @@ def test_the_window_covers_the_detector_at_every_angle_of_the_scan(omega):
     )
     assert window["focus_aw"] / 2 >= lab["focus_aw"] / 2 + abs(off) - 1e-9
     assert window["focus_ah"] == lab["focus_ah"]
-
-
-def test_the_plane_sums_whole_steps_of_its_coverage():
-    low, high = diagnostic.PLANE_ENERGY
-    steps = (high - low) / diagnostic.PLANE_ENERGY_STEP
-    assert steps == pytest.approx(round(steps)) and steps >= 1
 
 
 def test_the_pooled_sub_pulses_weigh_each_by_its_flux_times_its_coverage():

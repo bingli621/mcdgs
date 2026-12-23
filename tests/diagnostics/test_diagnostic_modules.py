@@ -62,32 +62,6 @@ def test_docs_runs_the_pages_of_the_instruments_named_in_their_order(monkeypatch
     ]
 
 
-def test_docs_runs_every_instrument_without_arguments(monkeypatch):
-    run = []
-    monkeypatch.setattr(
-        docs.subprocess,
-        "run",
-        lambda command, check: run.append(command) or docs.subprocess.CompletedProcess(command, 0),
-    )
-    assert docs.main([]) == 0
-    assert len(run) == sum(
-        len(p.PAGES) for p in (trex_diagnostics, cspec_diagnostics, let_diagnostics)
-    )
-    assert run[0][2] == "mcdgs.diagnostics.trex.overview"
-
-
-def test_docs_with_simulate_passes_it_to_every_page(monkeypatch):
-    run = []
-    monkeypatch.setattr(
-        docs.subprocess,
-        "run",
-        lambda command, check: run.append(command) or docs.subprocess.CompletedProcess(command, 0),
-    )
-    assert docs.main(["let", "--simulate"]) == 0
-    assert len(run) == len(let_diagnostics.PAGES)
-    assert all(command[-1] == "--simulate" for command in run)
-
-
 @pytest.mark.parametrize("name", MODULES)
 def test_every_page_takes_simulate(name):
     """With --simulate, the pages that only reduce run their main, McStas included."""

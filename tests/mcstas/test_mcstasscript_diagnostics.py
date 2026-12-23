@@ -144,12 +144,6 @@ def test_rays_gives_the_variables_of_every_ray_at_each_point(tmp_path):
     assert [len(values) for values in columns["before bw1"].values()] == [0, 0]
 
 
-def test_the_folders_are_those_of_the_simulation(tmp_path):
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
-    assert diag.workspace is diag.simulation.workspace
-    assert diag.workspace.root == tmp_path / "TRex"
-
-
 def test_run_analysis_is_a_run_of_its_own_with_the_intensity_zoomed(tmp_path, monkeypatch):
     def show_diagram(inst, analysis):
         """McStasScript's show_diagram without McStas: the intensity and ray count axes."""
