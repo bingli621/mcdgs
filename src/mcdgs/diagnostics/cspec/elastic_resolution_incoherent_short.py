@@ -36,8 +36,4 @@ page = ElasticResolutionPage(NAME, define_instrument)
 
 
 if __name__ == "__main__":
-    args = cli.parse_args(__doc__)
-    if args.simulate:
-        page.main(out=args.out)  # McStas, then the reduction
-    else:
-        page.analyze(out=args.out)  # the reduction of the runs already there, without McStas
+    cli.run_page(__doc__, page.analyze, page.main)

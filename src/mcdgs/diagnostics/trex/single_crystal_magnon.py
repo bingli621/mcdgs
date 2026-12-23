@@ -8,7 +8,7 @@ that reaches it once, from one magnon, into the window of :func:`scan_window`, s
 ``SAMPLE_SPLIT`` times.
 
 :func:`simulate` runs only the part from ``sample_pos`` to the detector, once per angle of
-``OMEGAS``, 30° to 90°, from the beam ``BEAM_RUN`` the diagnostics share, of
+``OMEGAS``, 30° to 90°, from the beam the diagnostics share, of
 :func:`.sample_runs.beam_run`, at the default ``lambda0`` of :class:`.Params`, 2 Å, in FF, the one
 :mod:`.diagnostics.trex.powder_magnon_middle` reads too: the beam before the sample does not
 depend on the sample.
@@ -66,7 +66,6 @@ from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution import MIN_TWO_THETA
 from mcdgs.diagnostics.trex.solid_angles import detector_window
-from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
 from mcdgs.mcstas import Simulation, numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
@@ -76,8 +75,6 @@ from mcdgs.samples import crystal_magnon
 
 NAME = "trex_single_crystal_magnon"
 SCAN = f"{NAME}_omega_from_sample"  # the run folder of the scan, sample_pos -> detector
-BEAM_MODE: Mode = "FF"  # the mode of the beam file, and of the scan
-BEAM_RUN = runs.beam_name(Params(mode=BEAM_MODE))  # the shared beam: 2 Å, FF
 OMEGAS = np.arange(30.0, 91.0, 1.0)  # deg, the angles of the scan
 # McStas SPLIT on the crystal, at each angle: the scan holds some 50 GB of neutrons per split
 SAMPLE_SPLIT = 2
@@ -183,7 +180,7 @@ def define_instrument() -> TRexWithRotatingMagnonCrystal:
 def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
     """Run the scan from ``sample_pos`` to the detector, once per angle, from the shared beam.
 
-    The beam is ``BEAM_RUN``, that of :func:`.sample_runs.beam_run` in ``BEAM_MODE``, which
+    The beam is that of :func:`.sample_runs.beam_run` for :func:`define_instrument`, which
     :mod:`.diagnostics.trex.powder_magnon_middle` reads too, made only if it is not there yet.
     Every neutron of it runs at every angle.
 
@@ -279,7 +276,7 @@ def reduce_scan(
         The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder of
         :meth:`.Workspace.find`.
     to_sample:
-        The run to the sample the scan started from. If ``None``, ``BEAM_RUN`` there.
+        The run to the sample the scan started from. If ``None``, the one of its record.
     q_half_width:
         Half the width of the cut in Qy and in Qz, and of the plane in Qy, in the crystal's
         frame, in 1/Å.
@@ -976,8 +973,4 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
 
 
 if __name__ == "__main__":
-    args = cli.parse_args(__doc__)
-    if args.simulate:
-        main(out=args.out)  # McStas, then the reduction
-    else:
-        analyze(out=args.out)  # the reduction of the runs already there, without McStas
+    cli.run_page(__doc__, analyze, main)

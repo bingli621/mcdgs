@@ -1,17 +1,17 @@
 """The command line of the diagnostics modules, and the files they write.
 
 Each module with a ``main`` runs as ``python -m <module> [--out FOLDER] [--simulate]``
-(:func:`parse_args`). Without ``--out``, its files go into a folder of its own in the results
+(:func:`parse_args`, :func:`parse_out`). Without ``--out``, its files go into a folder of its own in the results
 folder of the workspace of its instrument (:func:`output_folder`), apart from the McStas runs
 they are made from. A module that runs McStas in its ``main`` but, run as a module, only reduces
-the runs already there, runs ``main`` with ``--simulate``; the others take the option and run as
-they always do.
+the runs already there, runs ``main`` with ``--simulate`` (:func:`run_page`); the others take the
+option and run as they always do.
 :func:`save_figure` and :func:`save_text` write a file and say where, and
 :func:`markdown_table` lays out the tables the documentation includes.
 """
 
 import argparse
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
@@ -73,6 +73,34 @@ def parse_out(description: str | None, argv: Sequence[str] | None = None) -> Pat
         The folder given with ``--out``, or ``None``.
     """
     return parse_args(description, argv).out
+
+
+def run_page(
+    description: str | None,
+    analyze: Callable[..., list[Path]],
+    main: Callable[..., list[Path]],
+    argv: Sequence[str] | None = None,
+) -> list[Path]:
+    """Run a page whose McStas runs are reduced again without McStas, unless ``--simulate``.
+
+    Parameters
+    ----------
+    description:
+        What the module does, for ``--help``: its docstring.
+    analyze:
+        Reduces the runs already there. It takes the folder of the files as ``out``.
+    main:
+        Runs McStas, then reduces the runs, for ``--simulate``. It takes ``out`` too.
+    argv:
+        The arguments. If ``None``, those of the command line.
+
+    Returns
+    -------
+    :
+        The files written.
+    """
+    args = parse_args(description, argv)
+    return main(out=args.out) if args.simulate else analyze(out=args.out)
 
 
 def output_folder(out: Path | None, name: str, workfolder: str) -> Path:

@@ -48,17 +48,16 @@ import scipp as sc
 
 from mcdgs.core.components import Isotropic_Sqw
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics import elastic_resolution as resolution
 from mcdgs.diagnostics.let import sample_runs as runs
 from mcdgs.diagnostics.powder_magnon import (
     plot_combined_magnon_map,
     plot_magnon_maps,
     plot_time_distance,
+    reduce_magnon,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
 from mcdgs.mcstas import Simulation, Workspace
-from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import powder_magnon, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
 
@@ -260,23 +259,10 @@ def reduce_runs(
     )
     pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
-    pixels = runs.pixel_solid_angle(binned)
-    events = normalized_events(binned, pulses, pixels)
-    maps = resolution.q_e_maps(
-        events,
+    maps, combined = reduce_magnon(
+        binned,
         pulses,
-        resolution.two_theta(binned),
-        pixels,
-        energy_step=ENERGY_STEP,
-        q_step=Q_STEP,
-        energy_limit=ENERGY_LIMIT,
-        q_limit=Q_LIMIT,
-    )
-    combined = resolution.combined_q_e_map(
-        events,
-        pulses,
-        resolution.two_theta(binned),
-        pixels,
+        runs.pixel_solid_angle(binned),
         energy_step=ENERGY_STEP,
         q_step=Q_STEP,
         energy_limit=ENERGY_LIMIT,
@@ -364,8 +350,4 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
 
 
 if __name__ == "__main__":
-    args = cli.parse_args(__doc__)
-    if args.simulate:
-        main(out=args.out)  # McStas, then the reduction
-    else:
-        analyze(out=args.out)  # the reduction of the runs already there, without McStas
+    cli.run_page(__doc__, analyze, main)

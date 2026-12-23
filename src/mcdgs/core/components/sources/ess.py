@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+from ...utils import speed_from_wavelength
 from ..base import Component
 
 ESS_SOURCE_FREQUENCY = 14  # Hz, the pulse frequency
@@ -10,6 +11,53 @@ ESS_SOURCE_LENGTH = 3.5e-3  # s, the pulse length
 # the widest band the source simulates: the band is clipped to it
 L_MIN = 0.1  # Å
 L_MAX = 10.0  # Å
+
+
+def ess_wavelength_band(
+    lambda0: float | None, path: float, l_min: float = L_MIN, l_max: float = L_MAX
+) -> tuple[float, float]:
+    """Return the wavelength band an ESS source simulates around ``lambda0``.
+
+    The band is the wavelengths that reach the sample in one source period plus the pulse
+    length, centered on ``lambda0`` and clipped to ``l_min`` and ``l_max``.
+
+    Parameters
+    ----------
+    lambda0:
+        Central wavelength, in Å, or ``None`` for the white beam, the whole of ``l_min`` to
+        ``l_max``.
+    path:
+        The flight path from the source to the sample, in m.
+    l_min, l_max:
+        The widest band, in Å.
+
+    Returns
+    -------
+    :
+        ``Lmin`` and ``Lmax`` of the source, in Å.
+
+    Raises
+    ------
+    ValueError
+        If the clipped band is empty: ``lambda0`` is half the band or more outside ``l_min`` to
+        ``l_max``.
+
+    Examples
+    --------
+    >>> [round(wavelength, 3) for wavelength in ess_wavelength_band(2.0, 163.8)]
+    [1.095, 2.905]
+    """
+    if lambda0 is None:
+        return (l_min, l_max)
+    # h / m_n = 3956.034 m·Å/s, Planck's constant over the neutron mass: a neutron of
+    # wavelength λ in Å flies at h / (m_n λ) m/s, so the one of 1 Å at 3956.034 m/s
+    h_over_m_n = speed_from_wavelength(1.0)  # m·Å/s
+    # t = L λ m_n / h, so Δλ = (h / m_n) (1 / f + pulse length) / L
+    half_band = 0.5 * h_over_m_n * (1 / ESS_SOURCE_FREQUENCY + ESS_SOURCE_LENGTH) / path  # Å
+    start, stop = max(l_min, lambda0 - half_band), min(l_max, lambda0 + half_band)
+    if start >= stop:
+        raise ValueError(f"lambda0 = {lambda0} Å leaves no band between {l_min} and {l_max} Å")
+    return (start, stop)
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's

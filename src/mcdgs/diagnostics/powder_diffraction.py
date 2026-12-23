@@ -6,6 +6,7 @@ transfer with :func:`.normalized_events`, as :mod:`.diagnostics.diffraction` doe
 A powder scatters the same way about the beam, so its pattern depends on |Q| alone. This module
 does the rest:
 
+- :func:`reduce_powder` does the whole reduction, from the detector to the patterns and the views.
 - :func:`powder_patterns` reduces the neutrons of each sub-pulse to its intensity in the elastic
   |Q| of their pixel, per incident neutron and per steradian, over the solid angle of the pixels
   that see each bin.
@@ -26,8 +27,9 @@ from matplotlib.colors import LogNorm
 from matplotlib.figure import Figure
 
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
+from mcdgs.diagnostics.elastic_resolution import two_theta as pixel_two_theta
 from mcdgs.reduction.binning import bin_edges, bins_title
-from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
 
 PATTERN_Q_STEP = 0.01  # 1/Å, the bin width in |Q| of the patterns
 HEADROOM = 1.05  # the intensity axis reaches this much above the highest bin past the direct beam
@@ -42,6 +44,34 @@ DIRECT_BEAM_THETA = 5.0  # deg: the color scale of the detector views leaves out
 VIEW_LOG_DECADES = 6
 DETECTOR_COLUMNS = 2  # the detector views of the sub-pulses are drawn this many to a row
 DETECTOR_PANEL_WIDTH = 9.0  # inches, of each detector view
+
+
+def reduce_powder(
+    binned: sc.DataArray, pulses: sc.DataArray, solid_angle: sc.Variable
+) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
+    """Reduce the detector to the patterns and the detector views of the sub-pulses.
+
+    Parameters
+    ----------
+    binned:
+        The neutrons by pixel, as :func:`.read_events` reads them.
+    pulses:
+        The sub-pulses, with their flux, incident energy and time at the sample.
+    solid_angle:
+        The solid angle of each pixel.
+
+    Returns
+    -------
+    :
+        The neutrons of :func:`.normalized_events`, the patterns of :func:`powder_patterns`, from
+        every pixel, and the views of :func:`detector_views`.
+    """
+    angles = pixel_two_theta(binned)
+    binned.bins.coords["two_theta"] = sc.bins_like(binned, angles)  # each neutron, its pixel's
+    events = normalized_events(binned, pulses, solid_angle)
+    patterns = powder_patterns(events, pulses, angles, solid_angle)
+    positions = (binned.coords["position"], binned.coords["sample_position"])
+    return events, patterns, detector_views(events, pulses, *positions, solid_angle)
 
 
 def powder_patterns(

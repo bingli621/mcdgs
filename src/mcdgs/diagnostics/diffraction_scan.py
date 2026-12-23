@@ -11,7 +11,8 @@ diffraction diagnostic. This module does the rest:
   ``|Qy| < QY_HALF_WIDTH``, in one (Qx, Qz) map per angle.
 - :func:`crop` cuts the maps to the bins with neutrons.
 - :func:`plot_scan` draws the whole scan, the sum of the maps, and :func:`animate` saves it as a
-  GIF that adds one angle per frame, both on the log color scale of :func:`.draw_plane`.
+  GIF that adds one angle per frame, both on the log color scale of :func:`.draw_plane`;
+  :func:`save_scan` does both.
 """
 
 from collections.abc import Callable
@@ -26,6 +27,7 @@ from matplotlib.artist import Artist
 from matplotlib.figure import Figure
 
 from mcdgs.core import rotation
+from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import diffraction as pattern
 from mcdgs.mcstas import numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
@@ -272,3 +274,38 @@ def animate(
     animation.save(path, writer=PillowWriter(fps=fps), dpi=100)
     plt.close(fig)
     return path
+
+
+def save_scan(
+    maps: sc.DataArray, folder: Path, name: str, label: str, conditions: str
+) -> list[Path]:
+    """Save a scan of the La2Ni7 crystal as a GIF and as a figure, cut to the bins with neutrons.
+
+    Parameters
+    ----------
+    maps:
+        The maps of :func:`reduce_scan`.
+    folder:
+        The folder of the files.
+    name:
+        The start of the file names.
+    label:
+        The name of the instrument, in the title.
+    conditions:
+        The second line of the title, such as :meth:`.Instrument.running_conditions`.
+
+    Returns
+    -------
+    :
+        The paths of ``<name>.gif``, from :func:`animate`, and ``<name>.png``, from
+        :func:`plot_scan`.
+    """
+    maps = crop(maps)
+    hkl = " ".join(str(i) for i in IN_PLANE)
+    title = (
+        f"{label}, La2Ni7 ({hkl}) in plane\n{conditions}\n"
+        "Q in the frame of the crystal at omega = 0"
+    )
+    gif = animate(maps, folder / f"{name}.gif", title)
+    print(f"Saved {gif}")
+    return [gif, cli.save_figure(plot_scan(maps, title), folder / f"{name}.png")]

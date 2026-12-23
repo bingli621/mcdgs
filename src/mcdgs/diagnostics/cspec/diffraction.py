@@ -54,7 +54,7 @@ import scipp as sc
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
-from mcdgs.diagnostics.diffraction import plot_plane, plot_vertical_planes, print_subpulse_table
+from mcdgs.diagnostics.diffraction import save_crystal_figures
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
 from mcdgs.mcstas import Simulation
@@ -185,25 +185,15 @@ def analyze(
         The paths of the (Qx, Qz) plane and of the (Qy, Qz) maps.
     """
     pulses, events = reduce_runs(to_sample, from_sample)
-    print_subpulse_table(pulses, events)
-
-    conditions = define_instrument().running_conditions()
-    n = pulses.sizes["subpulse"]
-    folder = cli.output_folder(out, NAME, CSPEC.name)
-    plane = plot_plane(
-        events,
-        f"CSPEC, La2Ni7: (Qx, Qz) of {n} sub-pulses\n{conditions}",
-        log_decades=LOG_DECADES,
-    )
-    maps = plot_vertical_planes(
-        events,
+    return save_crystal_figures(
         pulses,
-        f"CSPEC, La2Ni7: (Qy, Qz) of each of {n} sub-pulses\n{conditions}",
+        events,
+        cli.output_folder(out, NAME, CSPEC.name),
+        NAME,
+        "CSPEC",
+        define_instrument().running_conditions(),
+        LOG_DECADES,
     )
-    return [
-        cli.save_figure(plane, folder / f"{NAME}.png"),
-        cli.save_figure(maps, folder / f"{NAME}_qy_qz.png"),
-    ]
 
 
 def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
@@ -226,8 +216,4 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
 
 
 if __name__ == "__main__":
-    args = cli.parse_args(__doc__)
-    if args.simulate:
-        main(out=args.out)  # McStas, then the reduction
-    else:
-        analyze(out=args.out)  # the reduction of the runs already there, without McStas
+    cli.run_page(__doc__, analyze, main)

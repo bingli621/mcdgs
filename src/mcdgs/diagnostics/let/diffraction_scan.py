@@ -204,17 +204,13 @@ def analyze(
     :
         The paths of the GIF and of the figure.
     """
-    maps = rotation_scan.crop(reduce_angles(scan, from_sample))
-    hkl = " ".join(str(i) for i in IN_PLANE)
-    title = (
-        f"LET, La2Ni7 ({hkl}) in plane\n{define_instrument().running_conditions()}\n"
-        "Q in the frame of the crystal at omega = 0"
+    return rotation_scan.save_scan(
+        reduce_angles(scan, from_sample),
+        cli.output_folder(out, NAME, LET.name),
+        NAME,
+        "LET",
+        define_instrument().running_conditions(),
     )
-    folder = cli.output_folder(out, NAME, LET.name)
-    gif = rotation_scan.animate(maps, folder / f"{NAME}.gif", title)
-    print(f"Saved {gif}")
-    figure = rotation_scan.plot_scan(maps, title)
-    return [gif, cli.save_figure(figure, folder / f"{NAME}.png")]
 
 
 def main(out: Path | None = None) -> list[Path]:

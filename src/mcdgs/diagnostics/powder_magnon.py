@@ -5,6 +5,7 @@ The powder-magnon diagnostic of each instrument writes the S(|Q|, E) of its powd
 with :func:`.q_e_maps`, as for vanadium. Each chooses a magnon in reach of its sub-pulses. This
 module does the rest:
 
+- :func:`reduce_magnon` reduces the detector to those maps, and to one of all the sub-pulses.
 - :func:`plot_magnon_maps` draws the maps of :func:`.plot_q_e_maps` over the whole arrival
   windows, energy gain and energy loss, with the edges of the band of the model,
   :func:`.magnon_band`, over them: how far the intensity spreads past them is the resolution of
@@ -38,11 +39,15 @@ from mcdgs.diagnostics.elastic_resolution import (
     FONT_SIZE,
     MAP_COLUMNS,
     MAP_PERCENTILE,
+    combined_q_e_map,
     map_color_scale,
     masked_map,
     plot_q_e_maps,
+    q_e_maps,
+    two_theta,
 )
 from mcdgs.reduction.binning import bins_title
+from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples.inelastic.powder import (
     MAGNON_A,
     magnon_band,
@@ -69,6 +74,50 @@ TIME_DISTANCE_END_PERCENTILE = 99.0
 # Å above the longest incident wavelength at the top of its color scale, so that the rays the
 # powder slows down keep colors of their own after the sample
 TIME_DISTANCE_COLOR_HEADROOM = 3.0
+
+
+def reduce_magnon(
+    binned: sc.DataArray,
+    pulses: sc.DataArray,
+    solid_angle: sc.Variable,
+    energy_step: float,
+    q_step: float,
+    energy_limit: float | None = None,
+    q_limit: float | None = None,
+) -> tuple[sc.DataArray, sc.DataArray]:
+    """Reduce the detector to S(Q, E), of each sub-pulse and of all of them together.
+
+    Parameters
+    ----------
+    binned:
+        The neutrons by pixel, as :func:`.read_events` reads them.
+    pulses:
+        The sub-pulses, with their flux, incident energy and time at the sample.
+    solid_angle:
+        The solid angle of each pixel.
+    energy_step, q_step, energy_limit, q_limit:
+        The bins, as :func:`.q_e_maps` takes them.
+
+    Returns
+    -------
+    :
+        The maps of :func:`.q_e_maps`, and the map of :func:`.combined_q_e_map`.
+    """
+    events = normalized_events(binned, pulses, solid_angle)
+    maps, combined = (
+        reduce(
+            events,
+            pulses,
+            two_theta(binned),
+            solid_angle,
+            energy_step=energy_step,
+            q_step=q_step,
+            energy_limit=energy_limit,
+            q_limit=q_limit,
+        )
+        for reduce in (q_e_maps, combined_q_e_map)
+    )
+    return maps, combined
 
 
 def plot_magnon_maps(

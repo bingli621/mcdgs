@@ -26,8 +26,8 @@ highest Ei, so that they can be compared.
 
 :func:`.fit_elastic_lines` fits a Gaussian to the core of each line, as on CSPEC.
 :func:`plot_lines` draws each line on its own panel, around its center, with the Gaussian over it,
-:func:`plot_maps` the S(Q, E) map of each sub-pulse, and :func:`plot_resolution` the FWHM and the
-flux of each sub-pulse against Ei.
+:func:`plot_maps` the S(Q, E) map of each sub-pulse, and
+:func:`.elastic_resolution.plot_resolution` the FWHM and the flux of each sub-pulse against Ei.
 
 :func:`main` is :func:`simulate`, which runs McStas, then :func:`analyze`, which reduces and
 draws. Run it to do both::
@@ -440,59 +440,6 @@ def plot_maps(maps: list[sc.DataArray], title: str, percentile: float = MAP_PERC
     return fig
 
 
-def plot_resolution(lines: sc.Dataset, pulses: sc.DataArray, title: str) -> Figure:
-    """Draw the FWHM of the elastic line and the flux of each sub-pulse against Ei.
-
-    Three panels, as :func:`.cspec.elastic_resolution.plot_resolution`: the
-    FWHM of the Gaussian, the FWHM as a fraction of Ei, and the flux at ``sample_monitor``. The
-    Ei span a factor of 50, so the Ei axis is logarithmic, as is that of the FWHM.
-
-    Parameters
-    ----------
-    lines:
-        The fits of :func:`.fit_elastic_lines`.
-    pulses:
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, with their flux.
-    title:
-        The title of the figure.
-
-    Returns
-    -------
-    :
-        The figure.
-    """
-    ei = lines.coords["incident_energy"].to(unit="meV").values
-    fwhm = lines["fwhm"]
-    error = np.sqrt(fwhm.variances)
-    style = {"color": "C0", "fmt": "o", "ms": 7, "capsize": 3}
-    with plt.rc_context({"font.size": resolution.FONT_SIZE}):
-        fig, axes = plt.subplots(1, 3, figsize=(21, 6), sharex=True, layout="constrained")
-        fig.suptitle(title)
-        absolute, relative, flux_panel = axes
-        absolute.errorbar(ei, fwhm.values, yerr=error, **style)
-        relative.errorbar(ei, 100 * fwhm.values / ei, yerr=100 * error / ei, **style)
-        flux_panel.plot(
-            pulses.coords["incident_energy"].to(unit="meV").values,
-            pulses.to(unit="1/s").values / 1e6,
-            linestyle="none",
-            marker="o",
-            ms=7,
-            color="C0",
-        )
-        absolute.set(ylabel="FWHM [meV]", title="The width of the elastic line", yscale="log")
-        relative.set(ylabel="FWHM / Ei [%]", title="As a fraction of Ei")
-        relative.set_ylim(bottom=0)
-        flux_panel.set(
-            ylabel="Neutrons through the whole monitor [$10^6$ n/s]",
-            title=f"The flux at {runs.MONITOR}",
-        )
-        flux_panel.set_ylim(bottom=0)
-        for ax in axes:
-            ax.set(xlabel="Ei [meV]", xscale="log")
-            ax.grid(True, which="both", alpha=0.3)
-    return fig
-
-
 def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> list[Path]:
     """Reduce the run, and save the lines, their fits, the S(Q, E) maps and the resolution.
 
@@ -500,7 +447,7 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     files are ``let_elastic_resolution.png``, from :func:`plot_lines`,
     ``let_elastic_resolution_lines.txt``, the table of :func:`.lines_table`,
     ``let_elastic_resolution_sqe.png``, from :func:`plot_maps`, and
-    ``let_elastic_resolution_resolution.png``, from :func:`plot_resolution`.
+    ``let_elastic_resolution_resolution.png``, from :func:`.elastic_resolution.plot_resolution`.
 
     Parameters
     ----------
@@ -532,10 +479,12 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
         f"{NAME}_sqe.png": plot_maps(
             maps, f"LET, vanadium: S(Q, E) of each sub-pulse\n{conditions}"
         ),
-        f"{NAME}_resolution.png": plot_resolution(
+        f"{NAME}_resolution.png": resolution.plot_resolution(
             lines,
             pulses,
             f"LET, vanadium: the resolution and the flux of each sub-pulse\n{conditions}",
+            runs.MONITOR,
+            log=True,  # Ei spans a factor of 50
         ),
     }
     for file_name, fig in figures.items():
@@ -564,8 +513,4 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
 
 
 if __name__ == "__main__":
-    args = cli.parse_args(__doc__)
-    if args.simulate:
-        main(out=args.out)  # McStas, then the reduction
-    else:
-        analyze(out=args.out)  # the reduction of the runs already there, without McStas
+    cli.run_page(__doc__, analyze, main)

@@ -39,25 +39,21 @@ from pathlib import Path
 import scipp as sc
 import tof
 
-from mcdgs.diagnostics import cli, compare
+from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.neutrons_on_sample import (
     elastic_arrival,
-    plot_patches,
-    plot_xy_map,
-    read_xy_map,
+    run_models,
     sample_xy_monitor,
-    windows_table,
+    save_figures,
 )
 from mcdgs.instruments.trex.detectors import BANANA_RADIUS
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
 from mcdgs.instruments.trex.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
-from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, arrival_window, time_at_sample
 from mcdgs.reduction.patches import find_patches, subpulse_flight
-from mcdgs.tof import build_tof, read_tof_maps
+from mcdgs.tof import read_tof_maps
 
-LOG_DECADES = 3  # the log color scale of the maps spans this many decades below the highest bin
 MONITORS = ("pre_sample_monitor", "beamstop_monitor")  # give the incident energy, in beam order
 
 
@@ -192,72 +188,16 @@ def main(
     """
     instrument = define_instrument()
     name = "trex_neutrons_on_sample"
-
-    # run McStas
-    sim = Simulation(instrument)
-    mcstas_run = sim.run(folder_name=name, ncount=ncount, seed=seed)
-
-    # run tof, then read the monitors of both on the bins of the McStas maps: time, wavelength
-    tof_model = build_tof(instrument, neutrons=neutrons, seed=seed)
-    tof_run = tof_model.run()
-    # tof's counts are scaled to the total of McStas at the source monitor, in n/s; at the
-    # sample monitor, the same scale, and the transmission on top of it
-    bins = {
-        name: monitor_bins(getattr(instrument, name).bin_limits)
-        for name in ("source_monitor", "sample_monitor")
-    }
-    mcstas_maps = read_mcstas_maps(mcstas_run, bins)
-    tof_maps = read_tof_maps(tof_run, bins)
-    mcstas_source, tof_source = mcstas_maps["source_monitor"], tof_maps["source_monitor"]
-    scale = compare.rescale_tof_to_mcstas(tof_source, mcstas_source)
-    at_source = compare.mcstas_vs_tof(
-        "source_monitor", mcstas_source, tof_source, ncount, neutrons, scale
+    models = run_models(instrument, name, ncount, neutrons, seed, transmission)
+    return save_figures(
+        models,
+        subpulse_windows(instrument, models.tof_run),
+        instrument.sample_xy_monitor,
+        cli.output_folder(out, name, TRex.name),
+        name,
+        "T-Rex",
+        instrument.running_conditions(),
     )
-    mcstas_sample, tof_sample = mcstas_maps["sample_monitor"], tof_maps["sample_monitor"]
-    if transmission is None:  # tuned: the transmission that gives tof the total of McStas
-        transmission = compare.rescale_tof_to_mcstas(tof_sample, mcstas_sample) / scale
-    comparison = compare.mcstas_vs_tof(
-        "sample_monitor", mcstas_sample, tof_sample, ncount, neutrons, scale, transmission
-    )
-
-    # print the totals, and the scale and transmission of tof
-    mcstas_total = comparison.first.values.sum()
-    tof_counts = comparison.second.values.sum() / scale / transmission
-    print(
-        f"McStas total {mcstas_total:.4g} n/s, "
-        f"{mcstas_total / at_source.first.values.sum():.4g} of that at the source; "
-        f"tof {tof_counts:.0f} of {neutrons:,} neutrons, "
-        f"{scale:.4g} n/s each, transmission {transmission:.4g}"
-    )
-
-    folder = cli.output_folder(out, name, TRex.name)
-    conditions = instrument.running_conditions()
-    files = [
-        cli.save_figure(
-            compare.plot_comparison(
-                comparison,
-                f"T-Rex flux at the sample monitor\n{conditions}",
-                log_decades=log_decades,
-                connect=True,
-                log_y=log_y,
-            ),
-            folder / f"{name}{suffix}.png",
-        )
-        for suffix, log_decades, log_y in (("", None, False), ("_log", LOG_DECADES, True))
-    ]
-
-    windows = subpulse_windows(instrument, tof_run)
-    fig = plot_patches(comparison, f"Center of mass of each patch\n{conditions}", windows=windows)
-    files.append(cli.save_figure(fig, folder / f"{name}_patches.png"))
-
-    table = windows_table(windows)
-    print(table, end="")
-    files.append(cli.save_text(table, folder / f"{name}_windows.txt"))
-
-    xy_map = read_xy_map(instrument.sample_xy_monitor, mcstas_run)
-    fig = plot_xy_map(xy_map, f"T-Rex beam at the sample position, McStas\n{conditions}")
-    files.append(cli.save_figure(fig, folder / f"{name}_xy.png"))
-    return files
 
 
 if __name__ == "__main__":

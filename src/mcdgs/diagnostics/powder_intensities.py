@@ -13,7 +13,7 @@ structure of the powder and the beam on it give, for every sub-pulse:
   incident neutron and per steradian, integrated over |Q|, from those neutrons.
 - :func:`integrated_intensities` integrates the lines of the patterns, over the same windows.
 - :func:`bragg_lines` does all of it for a ``PowderN`` cylinder and the beam file of a run to
-  the sample, and :func:`ratio_summary` writes how the two agree.
+  the sample (:func:`bragg_lines_of_run` for the run itself), and :func:`ratio_summary` writes how the two agree.
 - :func:`plot_integrated_intensities` draws the reduced intensity of each line against the
   expected one, and their ratio along |Q|, for every sub-pulse.
 
@@ -39,9 +39,11 @@ import scipp as sc
 from matplotlib.figure import Figure
 
 from mcdgs.core.components import PowderN
+from mcdgs.core.components.base import Component
 from mcdgs.core.components.samples.crystal import CIF_DIR
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
 from mcdgs.diagnostics.powder_diffraction import HEADROOM
+from mcdgs.mcstas import Run
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
 
@@ -569,6 +571,40 @@ def bragg_lines(
         reflections, beam, pulses, powder.radius, powder.yheight, powder.d_phi, powder.pack
     )
     return integrated_intensities(patterns, reflections, expected)
+
+
+def bragg_lines_of_run(
+    sample: Component | None, to_sample: str | Path, pulses: sc.DataArray, patterns: sc.DataArray
+) -> sc.DataArray:
+    """Integrate the Bragg lines as :func:`bragg_lines`, from the run to the sample.
+
+    Parameters
+    ----------
+    sample:
+        The sample of the instrument, a ``PowderN`` cylinder.
+    to_sample:
+        The folder of the run to the sample, with its beam file.
+    pulses, patterns:
+        The sub-pulses, and their patterns from :func:`.powder_patterns`.
+
+    Returns
+    -------
+    :
+        The lines of :func:`bragg_lines`.
+
+    Raises
+    ------
+    TypeError
+        If the sample is not a ``PowderN`` powder.
+    ValueError
+        If the run has no beam file.
+    """
+    if not isinstance(sample, PowderN):
+        raise TypeError("the sample of the instrument is not a PowderN powder")
+    beam_file = Run.load(to_sample).beam_file
+    if beam_file is None:
+        raise ValueError(f"{to_sample} is not a run to the sample: it has no beam file")
+    return bragg_lines(sample, beam_file, pulses, patterns)
 
 
 def ratio_summary(lines: sc.DataArray) -> str:

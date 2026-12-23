@@ -5,13 +5,19 @@ against y; :func:`read_xy_map` reads that map from a McStas run and :func:`plot_
 with its profile along each axis. :func:`plot_patches` draws the center of mass of each patch at
 the sample monitor, in McStas and tof, with the arrival window of each sub-pulse at the detector,
 :func:`elastic_arrival` gives when the neutrons of a sub-pulse that keep their speed reach the
-detector, and :func:`windows_table` lists the windows. The neutrons on sample diagnostic of each
-instrument finds its sub-pulses and their windows.
+detector, and :func:`windows_table` lists the windows.
+
+The neutrons on sample diagnostic of each instrument runs McStas and tof with :func:`run_models`,
+finds its sub-pulses and their windows, and draws them all with :func:`save_figures`.
 """
+
+from pathlib import Path
+from typing import NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
 import scipp as sc
+import tof
 from matplotlib.artist import Artist
 from matplotlib.colors import LogNorm
 from matplotlib.figure import Figure
@@ -19,12 +25,15 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from scippneutron.conversion import tof as tof_kernels
 
-from mcdgs.core import bins_from_limits
+from mcdgs.core import Instrument, bins_from_limits
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli, compare
-from mcdgs.mcstas import Run, read_mcstas_maps
+from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
+from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.patches import find_patches
+from mcdgs.tof import build_tof, read_tof_maps
 
+LOG_DECADES = 3  # the log color scale of the maps spans this many decades below the highest bin
 SAMPLE_XY_MONITOR_RESOLUTION = 0.002  # m, the width of a bin of x and of y, 2 mm
 
 
@@ -401,3 +410,141 @@ def elastic_arrival(
     """
     flight = tof_kernels.tof_from_wavelength(wavelength=incident_wavelength, Ltotal=L2)
     return time_at_sample + flight.to(unit=time_at_sample.unit)
+
+
+class ModelRuns(NamedTuple):
+    """One run of McStas and one of tof, and both at the sample monitor."""
+
+    mcstas_run: Run
+    tof_run: tof.Result
+    comparison: compare.MonitorComparison
+    """The maps of ``sample_monitor``, tof scaled to McStas."""
+
+
+def run_models(
+    instrument: Instrument,
+    name: str,
+    ncount: float,
+    neutrons: int,
+    seed: int,
+    transmission: float | None = None,
+) -> ModelRuns:
+    """Run McStas and tof, compare them at the sample monitor, and print the transmission.
+
+    Parameters
+    ----------
+    instrument:
+        The instrument, with a ``source_monitor`` and a ``sample_monitor`` in time and
+        wavelength.
+    name:
+        The name of the McStas run folder.
+    ncount:
+        Number of McStas neutrons.
+    neutrons:
+        Number of tof neutrons.
+    seed:
+        Seed of the random numbers of both models.
+    transmission:
+        The factor on tof at the sample monitor, on top of the scale of the source monitor: the
+        fraction of the beam the guides let through, which tof does not model. If ``None``,
+        tuned so that tof has the total of McStas at the sample monitor.
+
+    Returns
+    -------
+    :
+        Both runs, and their maps at the sample monitor.
+    """
+    mcstas_run = Simulation(instrument).run(folder_name=name, ncount=ncount, seed=seed)
+    tof_run = build_tof(instrument, neutrons=neutrons, seed=seed).run()
+
+    # read the monitors of both on the bins of the McStas maps: time, wavelength. The counts of
+    # tof are scaled to the total of McStas at the source monitor, in n/s; at the sample monitor,
+    # the same scale, and the transmission on top of it
+    bins = {
+        monitor: monitor_bins(getattr(instrument, monitor).bin_limits)
+        for monitor in ("source_monitor", "sample_monitor")
+    }
+    mcstas_maps = read_mcstas_maps(mcstas_run, bins)
+    tof_maps = read_tof_maps(tof_run, bins)
+    scale = compare.rescale_tof_to_mcstas(tof_maps["source_monitor"], mcstas_maps["source_monitor"])
+    mcstas_sample, tof_sample = mcstas_maps["sample_monitor"], tof_maps["sample_monitor"]
+    if transmission is None:  # tuned: the transmission that gives tof the total of McStas
+        transmission = compare.rescale_tof_to_mcstas(tof_sample, mcstas_sample) / scale
+    comparison = compare.mcstas_vs_tof(
+        "sample_monitor", mcstas_sample, tof_sample, ncount, neutrons, scale, transmission
+    )
+
+    mcstas_total = mcstas_sample.values.sum()
+    print(
+        f"McStas total {mcstas_total:.4g} n/s, "
+        f"{mcstas_total / mcstas_maps['source_monitor'].values.sum():.4g} of that at the source; "
+        f"tof {tof_sample.values.sum():.0f} of {neutrons:,} neutrons, "
+        f"{scale:.4g} n/s each, transmission {transmission:.4g}"
+    )
+    return ModelRuns(mcstas_run, tof_run, comparison)
+
+
+def save_figures(
+    models: ModelRuns,
+    windows: sc.DataArray,
+    xy_monitor: Monitor_nD | None,
+    folder: Path,
+    name: str,
+    label: str,
+    conditions: str,
+) -> list[Path]:
+    """Save the figures of both models at the sample, and the table of the arrival windows.
+
+    Parameters
+    ----------
+    models:
+        Both runs, from :func:`run_models`.
+    windows:
+        The arrival window of each sub-pulse of tof, as :func:`windows_table` takes them.
+    xy_monitor:
+        The monitor of the x and y map of McStas, for :func:`read_xy_map`. ``None`` leaves out its
+        figure.
+    folder:
+        The folder of the files.
+    name:
+        The start of the file names.
+    label:
+        The name of the instrument, in the titles.
+    conditions:
+        The second line of the titles, such as :meth:`.Instrument.running_conditions`.
+
+    Returns
+    -------
+    :
+        The paths of ``<name>.png``, on linear scales, and ``<name>_log.png``, on log scales, from
+        :func:`.plot_comparison`; ``<name>_patches.png``, from :func:`plot_patches`;
+        ``<name>_windows.txt``, from :func:`windows_table`; and ``<name>_xy.png``, from
+        :func:`plot_xy_map`.
+    """
+    files = [
+        cli.save_figure(
+            compare.plot_comparison(
+                models.comparison,
+                f"{label} flux at the sample monitor\n{conditions}",
+                log_decades=log_decades,
+                connect=True,
+                log_y=log_y,
+            ),
+            folder / f"{name}{suffix}.png",
+        )
+        for suffix, log_decades, log_y in (("", None, False), ("_log", LOG_DECADES, True))
+    ]
+    fig = plot_patches(
+        models.comparison, f"Center of mass of each patch\n{conditions}", windows=windows
+    )
+    files.append(cli.save_figure(fig, folder / f"{name}_patches.png"))
+
+    table = windows_table(windows)
+    print(table, end="")
+    files.append(cli.save_text(table, folder / f"{name}_windows.txt"))
+
+    if xy_monitor is not None:
+        xy_map = read_xy_map(xy_monitor, models.mcstas_run)
+        fig = plot_xy_map(xy_map, f"{label} beam at the sample position, McStas\n{conditions}")
+        files.append(cli.save_figure(fig, folder / f"{name}_xy.png"))
+    return files

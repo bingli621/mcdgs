@@ -8,10 +8,9 @@ instrument parameter ``source_masked`` switches on or off: off, every ray is tha
 
 from typing import Any, overload
 
-from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import ESS_butterfly, Polygon_ESS_butterfly
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
-from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ESS_SOURCE_LENGTH
+from mcdgs.core.components.sources.ess import ess_wavelength_band
 
 from .guides.bender import (
     GUIDE_01_011_IN_HEIGHT,
@@ -51,20 +50,7 @@ def wavelength_band(lambda0: float | None) -> tuple[float, float]:
         If the clipped band is empty: ``lambda0`` is half the band or more outside ``L_MIN``
         to ``L_MAX``.
     """
-    if lambda0 is None:
-        return (L_MIN, L_MAX)
-    # h / m_n = 3956.034 m·Å/s, Planck's constant over the neutron mass: a neutron of
-    # wavelength λ in Å flies at h / (m_n λ) m/s, so the one of 1 Å at 3956.034 m/s
-    h_over_m_n = speed_from_wavelength(1.0)  # m·Å/s
-    # t = L λ m_n / h, so Δλ = (h / m_n) (1 / f + pulse length) / L. With L = 160.004 m that
-    # is 1.853 Å, so 0.927 Å on each side of lambda0
-    half_band = 0.5 * h_over_m_n * (1 / ESS_SOURCE_FREQUENCY + ESS_SOURCE_LENGTH) / SAMPLE_PATH
-
-    l_min = max(L_MIN, lambda0 - half_band)
-    l_max = min(L_MAX, lambda0 + half_band)
-    if l_min >= l_max:
-        raise ValueError(f"lambda0 = {lambda0} Å leaves no band between {L_MIN} and {L_MAX} Å")
-    return (l_min, l_max)
+    return ess_wavelength_band(lambda0, SAMPLE_PATH, L_MIN, L_MAX)
 
 
 # extra flight path a neutron may have, as a fraction of each disk's path: the guides are not a

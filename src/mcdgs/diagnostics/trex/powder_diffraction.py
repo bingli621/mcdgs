@@ -60,18 +60,15 @@ from pathlib import Path
 
 import scipp as sc
 
-from mcdgs.core.components import PowderN
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction import plot_plane, print_subpulse_table
-from mcdgs.diagnostics.elastic_resolution import two_theta
 from mcdgs.diagnostics.powder_diffraction import (
-    detector_views,
     plot_detector_views,
     plot_powder_patterns,
-    powder_patterns,
+    reduce_powder,
 )
 from mcdgs.diagnostics.powder_intensities import (
-    bragg_lines,
+    bragg_lines_of_run,
     plot_integrated_intensities,
     ratio_summary,
 )
@@ -79,8 +76,7 @@ from mcdgs.diagnostics.sample_beams import run_beam, run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
-from mcdgs.mcstas import Run, Simulation
-from mcdgs.reduction.inelastic import normalized_events
+from mcdgs.mcstas import Simulation
 from mcdgs.samples import al2o3
 
 NAME = "trex_powder_diffraction"
@@ -182,14 +178,7 @@ def reduce_runs(
     # the first part: the incident energy and the time at the sample of each sub-pulse
     pulses = runs.subpulse_timing_of_run(to_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)
-    pixels, angles = runs.pixel_solid_angle(binned), two_theta(binned)
-    binned.bins.coords["two_theta"] = sc.bins_like(binned, angles)  # each neutron, its pixel's
-    events = normalized_events(binned, pulses, pixels)
-    patterns = powder_patterns(events, pulses, angles, pixels)
-    views = detector_views(
-        events, pulses, binned.coords["position"], binned.coords["sample_position"], pixels
-    )
-    return pulses, events, patterns, views
+    return pulses, *reduce_powder(binned, pulses, runs.pixel_solid_angle(binned))
 
 
 def bragg_intensities(
@@ -216,13 +205,7 @@ def bragg_intensities(
     instrument = define_instrument()
     if to_sample is None:
         to_sample, _ = run_folders(instrument, instrument, FROM_SAMPLE)
-    beam_file = Run.load(to_sample).beam_file
-    if beam_file is None:
-        raise ValueError(f"{to_sample} is not a run to the sample: it has no beam file")
-    powder = instrument.sample
-    if not isinstance(powder, PowderN):
-        raise TypeError("the sample of the instrument is not a PowderN powder")
-    return bragg_lines(powder, beam_file, pulses, patterns)
+    return bragg_lines_of_run(instrument.sample, to_sample, pulses, patterns)
 
 
 def analyze(
@@ -314,8 +297,4 @@ def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
 
 
 if __name__ == "__main__":
-    args = cli.parse_args(__doc__)
-    if args.simulate:
-        main(out=args.out)  # McStas, then the reduction
-    else:
-        analyze(out=args.out)  # the reduction of the runs already there, without McStas
+    cli.run_page(__doc__, analyze, main)

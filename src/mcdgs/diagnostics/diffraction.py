@@ -15,10 +15,13 @@ This module does the rest:
   the origin, where the detector covers it.
 - :func:`plot_vertical_planes` draws the intensity in (Qy, Qz) of each sub-pulse on its own
   panel, summed over ``|Qx| < QX_HALF_WIDTH``, on one log color scale for all.
+- :func:`save_crystal_figures` does all three for the La2Ni7 crystal.
 
 The frame is that of ``sample_pos``, the beam frame of a run from the sample: the origin is the
 sample, z along the beam, y up and x to the left of the beam.
 """
+
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -27,6 +30,7 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import LogNorm
 from matplotlib.figure import Figure
 
+from mcdgs.diagnostics import cli
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
 
@@ -381,3 +385,51 @@ def draw_plane(
         extend="max",
     )
     return fig
+
+
+def save_crystal_figures(
+    pulses: sc.DataArray,
+    events: sc.DataArray,
+    folder: Path,
+    name: str,
+    label: str,
+    conditions: str,
+    log_decades: float = LOG_DECADES,
+) -> list[Path]:
+    """Print the sub-pulses of a run with the La2Ni7 crystal, and save their Q maps.
+
+    Parameters
+    ----------
+    pulses, events:
+        The sub-pulses, and their neutrons from :func:`.normalized_events`.
+    folder:
+        The folder of the figures.
+    name:
+        The start of the file names.
+    label:
+        The name of the instrument, in the titles.
+    conditions:
+        The second line of the titles, such as :meth:`.Instrument.running_conditions`.
+    log_decades:
+        The depth of the color scale of the (Qx, Qz) plane, as :func:`plot_plane`.
+
+    Returns
+    -------
+    :
+        The paths of ``<name>.png``, from :func:`plot_plane`, and ``<name>_qy_qz.png``, from
+        :func:`plot_vertical_planes`.
+    """
+    print_subpulse_table(pulses, events)
+    n = pulses.sizes["subpulse"]
+    plane = plot_plane(
+        events,
+        f"{label}, La2Ni7: (Qx, Qz) of {n} sub-pulses\n{conditions}",
+        log_decades=log_decades,
+    )
+    maps = plot_vertical_planes(
+        events, pulses, f"{label}, La2Ni7: (Qy, Qz) of each of {n} sub-pulses\n{conditions}"
+    )
+    return [
+        cli.save_figure(plane, folder / f"{name}.png"),
+        cli.save_figure(maps, folder / f"{name}_qy_qz.png"),
+    ]

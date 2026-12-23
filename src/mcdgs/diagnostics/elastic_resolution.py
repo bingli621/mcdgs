@@ -15,7 +15,8 @@ does the rest:
 - :func:`fit_elastic_lines` fits a Gaussian to the elastic line of each sub-pulse, against the
   final energy Ef, and gives its FWHM, ``FWHM_PER_SIGMA`` times its standard deviation σ;
   :func:`lines_table` lists them, and :func:`plot_spectra` draws the spectra with their errors and
-  their Gaussians, against E.
+  their Gaussians, against E. :func:`plot_resolution` draws the FWHM and the flux of each
+  sub-pulse against Ei.
 - :func:`q_e_maps` histograms the neutrons of each sub-pulse in |Q| and E as well, divided by
   their kf/ki, into S(Q, E), and :func:`plot_q_e_maps` draws the maps of all of them in one
   figure.
@@ -493,6 +494,70 @@ def _map_edges(
         q_limit = float(np.ceil(momentum_transfer(highest, window[0] * highest, largest)))
     q = bin_edges("Q", 0.0, q_limit, q_step, unit="1/Å")
     return energy, q
+
+
+def plot_resolution(
+    lines: sc.Dataset, pulses: sc.DataArray, title: str, monitor: str, log: bool = False
+) -> Figure:
+    """Draw the FWHM of the elastic line and the flux of each sub-pulse against Ei.
+
+    Three panels on one Ei axis, each with one y axis, as the first three of
+    :func:`.trex.elastic_resolution_modes.plot_resolutions`: the FWHM, the FWHM as a
+    fraction of Ei, and the flux at the monitor. Each sub-pulse is a point, not joined. The
+    FWHM has the error of the fit of :func:`fit_elastic_lines`; the flux has none:
+    :func:`.find_patches` sums the intensity of the monitor without its errors, which are small
+    from 1e9 rays.
+
+    Parameters
+    ----------
+    lines:
+        The fits of :func:`fit_elastic_lines`.
+    pulses:
+        The sub-pulses, with their flux.
+    title:
+        The title of the figure.
+    monitor:
+        The name of the monitor that gives the flux.
+    log:
+        True for logarithmic axes of Ei and of the FWHM, for Ei over orders of magnitude.
+
+    Returns
+    -------
+    :
+        The figure.
+    """
+    ei = lines.coords["incident_energy"].to(unit="meV").values
+    fwhm = lines["fwhm"]
+    error = np.sqrt(fwhm.variances)
+    style = {"color": "C0", "fmt": "o", "ms": 7, "capsize": 3}
+    with plt.rc_context({"font.size": FONT_SIZE}):
+        fig, axes = plt.subplots(1, 3, figsize=(21, 6), sharex=True, layout="constrained")
+        fig.suptitle(title)
+        absolute, relative, flux_panel = axes
+        absolute.errorbar(ei, fwhm.values, yerr=error, **style)
+        relative.errorbar(ei, 100 * fwhm.values / ei, yerr=100 * error / ei, **style)
+        flux_panel.plot(
+            pulses.coords["incident_energy"].to(unit="meV").values,
+            pulses.to(unit="1/s").values / 1e6,
+            linestyle="none",
+            marker="o",
+            ms=7,
+            color="C0",
+        )
+        absolute.set(ylabel="FWHM [meV]", title="The width of the elastic line")
+        relative.set(ylabel="FWHM / Ei [%]", title="As a fraction of Ei")
+        flux_panel.set(
+            ylabel="Neutrons through the whole monitor [$10^6$ n/s]",
+            title=f"The flux at {monitor}",
+        )
+        if log:
+            absolute.set(xscale="log", yscale="log")  # the panels share the Ei axis
+        for ax in axes:
+            ax.set(xlabel="Ei [meV]")
+            ax.grid(True, which="both" if log else "major", alpha=0.3)
+            if ax.get_yscale() == "linear":
+                ax.set_ylim(bottom=0)
+    return fig
 
 
 def combined_q_e_map(

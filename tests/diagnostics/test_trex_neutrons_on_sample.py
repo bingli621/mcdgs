@@ -1,11 +1,8 @@
 import numpy as np
 import pytest
 
-from mcdgs.diagnostics.trex.neutrons_on_sample import (
-    TRexToSample,
-    subpulse_windows,
-    windows_table,
-)
+from mcdgs.diagnostics.neutrons_on_sample import windows_table
+from mcdgs.diagnostics.trex.neutrons_on_sample import TRexToSample, subpulse_windows
 from mcdgs.tof import build_tof
 
 
