@@ -1,6 +1,6 @@
 import pytest
 
-from mcdgs.diagnostics.drawing import component_range, remove_mcdisplay_folders
+from mcdgs.diagnostics.drawing import component_range
 from mcdgs.instruments.trex.model import TRex
 
 
@@ -16,16 +16,3 @@ def test_the_components_between_two_leave_out_both():
 def test_a_component_range_of_an_unknown_component_raises():
     with pytest.raises(ValueError, match="detector"):
         component_range(TRex(), after="source", before="detector")
-
-
-def test_the_mcdisplay_folders_of_a_build_folder_are_removed(tmp_path):
-    left = [tmp_path / name for name in ("TRex_mcdisplay", "TRex_mcdisplay_0", "TRex_mcdisplay_12")]
-    for folder in left:
-        (folder / "mccode").mkdir(parents=True)
-    kept = [tmp_path / "TRex.instr", tmp_path / "TRex_mcdisplay.txt", tmp_path / "TRex_db"]
-    kept[0].touch()
-    kept[1].touch()  # a file, not a folder of mcdisplay
-    kept[2].mkdir()
-    assert remove_mcdisplay_folders(tmp_path) == left
-    assert sorted(tmp_path.iterdir()) == sorted(kept)
-    assert remove_mcdisplay_folders(str(tmp_path)) == []

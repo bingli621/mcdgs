@@ -103,6 +103,10 @@ A run writes into `runs/_unfinished_<run name>/`, and moves to its own folder wh
 if it fails, the earlier run of that name is still there, and `mcrun.log` of the one that failed is in
 the unfinished folder.
 
+Only one run at a time goes on in the folder of an instrument, since two could write the same files. If
+another program, such as a second diagnostics page, starts one there, it says that it is waiting, and
+starts when the first has finished. If both need the same beam, the second uses that of the first.
+
 ## Find and clean up runs
 
 A run that finished leaves its record, `run.json`, in its folder: the instrument, the type of the
@@ -149,6 +153,20 @@ they are out of date, run the page with `--simulate`.
 
 The build folders only hold what every run makes anew, so `simulation.workspace.clean_builds()`
 removes them all.
+
+### Free disk space
+
+A scan keeps the events of every value, so the scans take most of the disk. This command lists them with
+their sizes, and the folders of failed or stopped runs, and asks before it deletes anything:
+
+```bash
+pixi run clean-scans       # every instrument
+pixi run clean-scans trex  # T-Rex only
+```
+
+It keeps the beams the scans start from, and the figures made from them. A diagnostics page whose scan
+is deleted needs `--simulate` to be drawn again, and `pixi run docs-diagnostics` without it
+stops at that page.
 
 ## A split run at an arm
 

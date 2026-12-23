@@ -31,7 +31,7 @@ from mcdgs.core.components import (
     Progress_bar,
 )
 from mcdgs.diagnostics import cli, compare
-from mcdgs.diagnostics.drawing import draw_instrument
+from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument
 from mcdgs.instruments.trex.guides.bispectral import (
     BENDER_ROTATION,
     arm_guide_4,
@@ -45,8 +45,6 @@ from mcdgs.instruments.trex.monitors import beam_monitor, source_monitor
 from mcdgs.instruments.trex.sources import source
 from mcdgs.mcstas import (
     McStasScriptDiagnostics,
-    Workspace,
-    build_mcstas,
     read_mcstas_maps,
 )
 from mcdgs.reduction.binning import monitor_bins
@@ -202,17 +200,16 @@ def main(
     # from above: z along the beam, x across it, 16 x 4 in, within TOP_VIEW_LIMITS; mcdisplay
     # draws every component, whatever its WHEN
     above = define_instrument()
-    # a part of T-Rex: built in the folder of T-Rex
-    build = Workspace.find(instrument=TRex.name).build_folder(above.name)
-    top = draw_instrument(
-        build_mcstas(above, input_path=build),
-        figure_folder / "trex_extraction_top.png",
-        equal_aspect=False,
-        projection="zx",
-        limits=list(TOP_VIEW_LIMITS),
-        width=1600,
-        height=400,
-    )
+    with built_to_draw(above) as mcstas_instr:
+        top = draw_instrument(
+            mcstas_instr,
+            figure_folder / "trex_extraction_top.png",
+            equal_aspect=False,
+            projection="zx",
+            limits=list(TOP_VIEW_LIMITS),
+            width=1600,
+            height=400,
+        )
     figures = [top]
     # --8<-- [start:paths]
     # each path through guide 4, with the same McStas and tof runs on its own instrument: first

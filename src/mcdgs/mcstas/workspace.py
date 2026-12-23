@@ -16,28 +16,34 @@ workspace found (:meth:`Workspace.find`, :meth:`Workspace.for_instrument`)::
 It gives the paths, and looks after what is in them:
 
 - :meth:`Workspace.new_run_folder` picks the folder a run writes into until it finishes, when it
-  takes the place of an earlier run of its name (:meth:`.Run.finish`). By default the folder is named after the start time and what the run does, e.g.
-  ``20261022-143005_scan_omega``.
+  takes the place of an earlier run of its name (:meth:`.Run.finish`). By default the folder is
+  named after the start time and what the run does, e.g. ``20261022-143005_scan_omega``.
+- :meth:`Workspace.lock` lets one program at a time run McStas in the workspace of an instrument.
 - :meth:`Workspace.list_runs` and :meth:`Workspace.latest_run` find the finished runs, by their
   records (:class:`.Run`).
-- :meth:`Workspace.clean_runs` removes older runs, not those given a name, and :meth:`Workspace.clean_builds` the builds.
+- :meth:`Workspace.clean_runs` removes older runs, not those given a name, and
+  :meth:`Workspace.clean_builds` the builds. :mod:`.clean_scans` removes the scans, the largest runs.
 
 Nothing here knows McStas or an instrument, and no folder is created before something is written
 into it.
 """
 
+import fcntl
 import os
 import re
 import shutil
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from mcdgs.mcstas.runs import RUN_FILE, UNFINISHED, Run, RunType, unfinished_folder
+from mcdgs.mcstas.runs import REPLACED, RUN_FILE, UNFINISHED, Run, RunType, unfinished_folder
 
 ROOT_VARIABLE = "MCDGS_WORKSPACE"  # the environment variable naming the root
 ROOT_NAME = "mcdgs_workspace"  # the root next to the repo, without the variable
+LOCK_FILE = ".lock"  # in the root, locked while McStas runs there
 TIME_NAME = re.compile(r"\d{8}-\d{6}_")  # how the name of a run that was given none starts
 PACKAGE = Path(__file__).resolve().parents[1]  # src/mcdgs in a clone of the repo
 
@@ -165,6 +171,37 @@ class Workspace:
         """
         _check_name(workfolder)
         return Workspace(self.root / workfolder)
+
+    @contextmanager
+    def lock(self, wait: bool = True) -> Iterator[None]:
+        """Hold the workspace, so that no other program runs McStas in it at the same time.
+
+        Two runs may write the same files: the build of an instrument, a beam they share or a run
+        of the same name. So every run of a :class:`.Simulation` holds the lock from its build
+        until it has finished, and the next one waits. A run uses all the cores anyway. The
+        system releases the lock when the program ends, even if it is stopped. It is not
+        reentrant: do not start a run while holding it.
+
+        Parameters
+        ----------
+        wait:
+            True waits for a program that holds the lock, and says so. False raises.
+
+        Raises
+        ------
+        BlockingIOError
+            If another program holds the lock, without ``wait``.
+        """
+        self.root.mkdir(parents=True, exist_ok=True)
+        with (self.root / LOCK_FILE).open("w") as file:  # closing it releases the lock
+            try:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                if not wait:
+                    raise
+                print(f"Waiting for another run in {self.root} to finish", flush=True)
+                fcntl.flock(file, fcntl.LOCK_EX)
+            yield
 
     @property
     def builds_folder(self) -> Path:
@@ -295,6 +332,31 @@ class Workspace:
         ]
         return sorted(runs, key=lambda run: run.started, reverse=True)
 
+    def leftover_folders(self) -> list[Path]:
+        """List the folders that runs which failed or were stopped left in ``runs_folder``.
+
+        They are the unfinished folders, and an earlier run that was not removed after a new one
+        had taken its place. A run going on has an unfinished folder too: hold the :meth:`lock`
+        to tell them apart.
+
+        Returns
+        -------
+        :
+            The folders, by name. Empty if there is no ``runs_folder``.
+        """
+        if not self.runs_folder.is_dir():
+            return []
+        return sorted(
+            path
+            for path in self.runs_folder.iterdir()
+            if path.name.startswith(UNFINISHED)
+            # without the new run, the earlier one is the only one left
+            or (
+                path.name.startswith(REPLACED)
+                and self.run_folder(path.name.removeprefix(REPLACED)).is_dir()
+            )
+        )
+
     def latest_run(self, run_type: RunType | None = None, instrument: str | None = None) -> Run:
         """Return the newest finished run of a type and of an instrument.
 
@@ -362,8 +424,10 @@ class Workspace:
             old = [run for run in runs[keep:] if run.run_type is not RunType.RUN_TO_ARM]
         else:
             old = [run for run in runs if run.run_type is run_type][keep:]
-        for run in old:
-            shutil.rmtree(run.folder)
+        if old:
+            with self.lock():  # a run may be reading its beam from one of them
+                for run in old:
+                    shutil.rmtree(run.folder)
         return [run.folder for run in old]
 
     def clean_builds(self) -> list[Path]:
@@ -378,7 +442,8 @@ class Workspace:
         """
         if not self.builds_folder.is_dir():
             return []
-        builds = sorted(path for path in self.builds_folder.iterdir() if path.is_dir())
-        for build in builds:
-            shutil.rmtree(build)
+        with self.lock():  # no run is using them
+            builds = sorted(path for path in self.builds_folder.iterdir() if path.is_dir())
+            for build in builds:
+                shutil.rmtree(build)
         return builds

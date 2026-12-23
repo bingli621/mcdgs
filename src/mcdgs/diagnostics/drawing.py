@@ -2,20 +2,23 @@
 
 - :func:`write_printout` writes ``print(instrument)``: its parameters and the position of every
   component.
-- :func:`write_instr_file` writes the McStas instrument file into its build folder, and copies
-  it to where the other files go.
+- :func:`built_to_draw` builds the McStasScript instrument that the next ones take, in a temporary
+  folder.
+- :func:`write_instr_file` writes the McStas instrument file to where the other files go.
 - :func:`draw_instrument` draws the instrument with McStasScript's ``show_instrument``, which runs
   mcdisplay, in any projection, and :func:`component_range` gives the components a view draws.
 - :func:`draw_diagram` draws McStasScript's diagram of how the components are placed; the same
   with the intensity before each component is :meth:`.McStasScriptDiagnostics.run_analysis`,
   as it runs McStas.
-- :func:`remove_mcdisplay_folders` clears what mcdisplay leaves in the build folder.
 
 McStasScript's drawings end in ``plt.show()`` and return None, so they are drawn with
 ``plt.show`` held back, and the figures they would show are saved instead.
 """
 
 import shutil
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -25,6 +28,7 @@ from mcstasscript.interface.instr import McStas_instr
 
 from mcdgs.core import Instrument
 from mcdgs.diagnostics import cli
+from mcdgs.mcstas import build_mcstas
 
 
 def write_printout(instrument: Instrument, path: Path) -> Path:
@@ -45,13 +49,34 @@ def write_printout(instrument: Instrument, path: Path) -> Path:
     return cli.save_text(f"{instrument}\n", path)
 
 
+@contextmanager
+def built_to_draw(instrument: Instrument) -> Iterator[McStas_instr]:
+    """Build an instrument in a temporary folder, to write its instrument file and draw it.
+
+    The folder is removed at the end, with all that mcdisplay leaves in it. The build folder of the
+    workspace is left alone, as a run may be using it.
+
+    Parameters
+    ----------
+    instrument:
+        The instrument.
+
+    Yields
+    ------
+    :
+        The McStasScript instrument.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        yield build_mcstas(instrument, input_path=folder)
+
+
 def write_instr_file(mcstas_instr: McStas_instr, folder: Path) -> Path:
-    """Write the McStas instrument file into the build folder, and copy it to ``folder``.
+    """Write the McStas instrument file, and copy it to ``folder``.
 
     Parameters
     ----------
     mcstas_instr:
-        The McStasScript instrument, as :func:`.build_mcstas` builds it.
+        The McStasScript instrument, as :func:`built_to_draw` builds it.
     folder:
         The folder of the copy.
 
@@ -60,7 +85,7 @@ def write_instr_file(mcstas_instr: McStas_instr, folder: Path) -> Path:
     :
         The copy, ``folder/<instrument name>.instr``.
     """
-    mcstas_instr.write_full_instrument()  # into its input_path, the build folder
+    mcstas_instr.write_full_instrument()  # into its input_path
     written = Path(mcstas_instr.input_path) / f"{mcstas_instr.name}.instr"
     copy = Path(shutil.copyfile(written, folder / written.name))
     print(f"Saved {copy}")
@@ -109,8 +134,7 @@ def draw_instrument(
 ) -> Path:
     """Draw the instrument with McStasScript's ``show_instrument``, and save the figure.
 
-    mcdisplay draws every component, whatever its ``WHEN``. The folder it leaves in the build
-    folder is removed once the view is drawn.
+    mcdisplay draws every component, whatever its ``WHEN``.
 
     Parameters
     ----------
@@ -135,7 +159,6 @@ def draw_instrument(
     """
     with patch.object(plt, "show"):
         mcstas_instr.show_instrument(backend="matplotlib_2d", **view)
-    remove_mcdisplay_folders(mcstas_instr.input_path)  # not needed once drawn
     if equal_aspect:
         plt.gca().set_aspect("equal")
     return cli.save_figure(plt.gcf(), path, dpi=dpi)
@@ -174,26 +197,3 @@ def draw_diagram(mcstas_instr: McStas_instr, legend_path: Path, diagram_path: Pa
         print(f"Saved {path}")
     plt.close("all")
     return paths
-
-
-def remove_mcdisplay_folders(build_folder: str | Path) -> list[Path]:
-    """Remove the folders mcdisplay left in the build folder of an instrument.
-
-    McStasScript's ``show_instrument`` runs mcdisplay, which writes a new folder
-    ``<instrument>_mcdisplay``, ``<instrument>_mcdisplay_0``, ... beside the instrument file at
-    every call. They are not needed once the instrument is drawn.
-
-    Parameters
-    ----------
-    build_folder:
-        The build folder of the instrument, McStasScript's ``input_path``.
-
-    Returns
-    -------
-    :
-        The removed folders.
-    """
-    folders = sorted(p for p in Path(build_folder).glob("*_mcdisplay*") if p.is_dir())
-    for folder in folders:
-        shutil.rmtree(folder)
-    return folders

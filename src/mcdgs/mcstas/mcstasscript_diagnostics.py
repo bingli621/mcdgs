@@ -146,22 +146,23 @@ class McStasScriptDiagnostics:
         """
         if not self._points or not self._views:
             raise ValueError("add a point and a view before the run")
-        run, inst = self.simulation._prepare(
-            folder_name,
-            RunType.DIAGNOSE,
-            instr_params,
-            ncount=ncount,
-            seed=seed,
-        )
-        Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi=mpi)
-        diagnostics = ms.Diagnostics(inst)  # runs a copy of inst, with its settings
-        for point in self._points:
-            diagnostics.add_point(**point)
-        for axis1, axis2, kwargs in self._views:
-            diagnostics.add_view(axis1, axis2, **kwargs)
-        diagnostics.run()  # compiles in its build folder
-        self.diagnostics = diagnostics
-        return run.finish()
+        with self.workspace.lock():
+            run, inst = self.simulation._prepare(
+                folder_name,
+                RunType.DIAGNOSE,
+                instr_params,
+                ncount=ncount,
+                seed=seed,
+            )
+            Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi=mpi)
+            diagnostics = ms.Diagnostics(inst)  # runs a copy of inst, with its settings
+            for point in self._points:
+                diagnostics.add_point(**point)
+            for axis1, axis2, kwargs in self._views:
+                diagnostics.add_view(axis1, axis2, **kwargs)
+            diagnostics.run()  # compiles in its build folder
+            self.diagnostics = diagnostics
+            return run.finish()
 
     def plot(self) -> Figure:
         """Draw the last run, a row per point and a column per view, on a new figure.
@@ -294,16 +295,18 @@ class McStasScriptDiagnostics:
         :
             The run, and the figure of the diagram.
         """
-        run, inst = self.simulation._prepare(
-            folder_name,
-            RunType.ANALYSIS,
-            instr_params,
-            ncount=ncount,
-            seed=seed,
-        )
-        Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi=mpi)
-        with patch.object(plt, "show"):  # McStasScript shows the figure and returns None
-            inst.show_diagram(analysis=True)
+        with self.workspace.lock():
+            run, inst = self.simulation._prepare(
+                folder_name,
+                RunType.ANALYSIS,
+                instr_params,
+                ncount=ncount,
+                seed=seed,
+            )
+            Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi=mpi)
+            with patch.object(plt, "show"):  # McStasScript shows the figure and returns None
+                inst.show_diagram(analysis=True)
+            run = run.finish()
         diagram = plt.gcf()
         if intensity_limits is not None:  # the ray count zoomed with it, keeping its ratio
             intensity_ax = next(ax for ax in diagram.axes if ax.get_xlabel() == "Intensity [n/s]")
@@ -312,4 +315,4 @@ class McStasScriptDiagnostics:
             low, high = intensity_limits
             intensity_ax.set_xlim(low, high)
             rays_ax.set_xlim(low * rays_per_intensity, high * rays_per_intensity)
-        return run.finish(), diagram
+        return run, diagram

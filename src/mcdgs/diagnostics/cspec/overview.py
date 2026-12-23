@@ -6,7 +6,7 @@ draws it with McStasScript's ``show_instrument``, which runs mcdisplay. Each is 
 :mod:`.diagnostics.drawing`, for any instrument:
 
 - ``cspec_print.txt``: ``print(cspec)``, the parameters and the position of every component;
-- ``CSPEC.instr``: the instrument file, copied from the build folder of CSPEC;
+- ``CSPEC.instr``: the McStas instrument file;
 - ``cspec_diagram_legend.png`` and ``cspec_diagram.png``: McStasScript's ``show_diagram()``, its
   legend and which component each one is placed and rotated relative to;
 - ``overview_top_equal.png``: the instrument seen from above, from the source to the sample, z
@@ -42,6 +42,7 @@ from pathlib import Path
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.drawing import (
+    built_to_draw,
     component_range,
     draw_diagram,
     draw_instrument,
@@ -49,7 +50,7 @@ from mcdgs.diagnostics.drawing import (
     write_printout,
 )
 from mcdgs.instruments.cspec.model import CSPEC, Params
-from mcdgs.mcstas import build_mcstas, write_tested_instr
+from mcdgs.mcstas import write_tested_instr
 
 
 # --8<-- [start:instrument]
@@ -78,67 +79,67 @@ def main(out: Path | None = None) -> list[Path]:
         the four views.
     """
     cspec = define_instrument()
-    mcstas_instr = build_mcstas(cspec)  # in the build folder of CSPEC in the workspace
     folder = cli.output_folder(out, "cspec_overview", CSPEC.name)
     # seen along the beam, the source is a wide disk that covers the guides and the choppers
     first, last = component_range(cspec, after="source", before="sample_pos")
-    return [
-        write_printout(cspec, folder / "cspec_print.txt"),
-        write_instr_file(mcstas_instr, folder),
-        *draw_diagram(
-            mcstas_instr, folder / "cspec_diagram_legend.png", folder / "cspec_diagram.png"
-        ),
-        # from above, from the source to the sample, at the same scale on both axes: the guide
-        # segments keep their shape, but the guide is a thin line; 10 m before the source and from
-        # -10 to 8 m across, for the whole of the drawing of the source
-        draw_instrument(
-            mcstas_instr,
-            folder / "overview_top_equal.png",
-            dpi=800,  # 12800 px wide: the guide is a thin line, to zoom in on
-            projection="zx",
-            limits=[-10.0, 165.0, -10.0, 8.0],  # along, then across
-            width=1600,
-            height=250,
-        ),
-        # from above: z along the beam, x across it, 16 x 4 in; 6400 px wide, to zoom in on in
-        # the documentation. x stretched, or the 0.35 m the curve takes the beam across would
-        # not show; a stretch of x alone turns the tilted rectangles of the guide segments into
-        # parallelograms
-        draw_instrument(
-            mcstas_instr,
-            folder / "overview_top.png",
-            dpi=400,
-            equal_aspect=False,
-            projection="zx",
-            limits=[-5.0, 165.0, -0.2, 0.45],  # along, then across
-            width=1600,
-            height=400,
-        ),
-        # from the side: z along the beam, y up, likewise; y stretched, or the drop of 0.42 m
-        # over 160 m would not show; the guide segments of the S-bender look like parallelograms
-        draw_instrument(
-            mcstas_instr,
-            folder / "overview_side.png",
-            dpi=400,
-            equal_aspect=False,
-            projection="zy",
-            limits=[-5.0, 165.0, -0.6, 0.2],  # along, then up
-            width=1600,
-            height=400,
-        ),
-        # from the sample to the source; limits in m: [min, max] across, then up
-        draw_instrument(
-            mcstas_instr,
-            folder / "overview_along_beam.png",
-            dpi=150,
-            projection="xy",
-            index_min=first,
-            index_max=last,
-            limits=[-0.6, 1.0, -1.3, 0.8],
-            width=600,
-            height=600,
-        ),
-    ]
+    with built_to_draw(cspec) as mcstas_instr:
+        return [
+            write_printout(cspec, folder / "cspec_print.txt"),
+            write_instr_file(mcstas_instr, folder),
+            *draw_diagram(
+                mcstas_instr, folder / "cspec_diagram_legend.png", folder / "cspec_diagram.png"
+            ),
+            # from above, from the source to the sample, at the same scale on both axes: the guide
+            # segments keep their shape, but the guide is a thin line; 10 m before the source and from
+            # -10 to 8 m across, for the whole of the drawing of the source
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_top_equal.png",
+                dpi=800,  # 12800 px wide: the guide is a thin line, to zoom in on
+                projection="zx",
+                limits=[-10.0, 165.0, -10.0, 8.0],  # along, then across
+                width=1600,
+                height=250,
+            ),
+            # from above: z along the beam, x across it, 16 x 4 in; 6400 px wide, to zoom in on in
+            # the documentation. x stretched, or the 0.35 m the curve takes the beam across would
+            # not show; a stretch of x alone turns the tilted rectangles of the guide segments into
+            # parallelograms
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_top.png",
+                dpi=400,
+                equal_aspect=False,
+                projection="zx",
+                limits=[-5.0, 165.0, -0.2, 0.45],  # along, then across
+                width=1600,
+                height=400,
+            ),
+            # from the side: z along the beam, y up, likewise; y stretched, or the drop of 0.42 m
+            # over 160 m would not show; the guide segments of the S-bender look like parallelograms
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_side.png",
+                dpi=400,
+                equal_aspect=False,
+                projection="zy",
+                limits=[-5.0, 165.0, -0.6, 0.2],  # along, then up
+                width=1600,
+                height=400,
+            ),
+            # from the sample to the source; limits in m: [min, max] across, then up
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_along_beam.png",
+                dpi=150,
+                projection="xy",
+                index_min=first,
+                index_max=last,
+                limits=[-0.6, 1.0, -1.3, 0.8],
+                width=600,
+                height=600,
+            ),
+        ]
 
 
 def write_repository_instr(folder: Path) -> Path:

@@ -11,6 +11,7 @@ total of a monitor with :func:`.read_monitor_total`, adds it as the test with Mc
 """
 
 import shutil
+import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -75,9 +76,10 @@ def write_tested_instr(
         **parameters,
     )
     total = float(f"{read_monitor_total(run, monitor):.{SIGNIFICANT_DIGITS}g}")
-    mcstas_instr = build_mcstas(instrument)  # in its build folder
-    mcstas_instr.add_test(monitor, intensity=total, parameters=parameters)
-    mcstas_instr.write_full_instrument()
     folder.mkdir(parents=True, exist_ok=True)
-    written = Path(mcstas_instr.input_path) / f"{instrument.name}.instr"
-    return Path(shutil.copyfile(written, folder / written.name))
+    with tempfile.TemporaryDirectory() as build:  # a run may be using the build folder
+        mcstas_instr = build_mcstas(instrument, input_path=build)
+        mcstas_instr.add_test(monitor, intensity=total, parameters=parameters)
+        mcstas_instr.write_full_instrument()
+        name = f"{instrument.name}.instr"
+        return Path(shutil.copyfile(Path(build) / name, folder / name))

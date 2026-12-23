@@ -70,6 +70,7 @@ mkdocstrings-python = ">=2.0.12,<3"
 # .cspec and .let): run by hand when the instrument changes, for every instrument or those named, as in
 # `pixi run docs-diagnostics trex`, then commit docs/instruments/<instrument>/figures/
 docs-diagnostics = { cmd = "python -m mcdgs.diagnostics.docs", env = { MPLBACKEND = "Agg" } }
+clean-scans = "python -m mcdgs.mcstas.clean_scans"  # lists the scans, the largest runs, and asks
 lab = "jupyter lab --notebook-dir=$PIXI_PROJECT_ROOT"  # JupyterLab at the root of the repo
 
 [tool.pixi.environments]

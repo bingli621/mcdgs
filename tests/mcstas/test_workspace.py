@@ -1,4 +1,5 @@
 import re
+import threading
 from pathlib import Path
 
 import pytest
@@ -189,3 +190,33 @@ def test_each_instrument_has_a_workspace_of_its_own(tmp_path, monkeypatch):
 def test_the_workspace_of_an_instrument_is_a_folder_of_the_workspace(tmp_path, workfolder):
     with pytest.raises(ValueError, match="one folder name"):
         Workspace(tmp_path).for_instrument(workfolder)
+
+
+def test_one_program_at_a_time_holds_a_workspace(tmp_path, capsys):
+    workspace = Workspace(tmp_path / "TRex")
+    order = []
+
+    def hold():
+        with workspace.lock():
+            order.append("second")
+
+    with workspace.lock():
+        with pytest.raises(BlockingIOError), workspace.lock(wait=False):
+            pass
+        with Workspace(tmp_path / "LET").lock(wait=False):  # another instrument is free
+            pass
+        second = threading.Thread(target=hold)
+        second.start()
+        second.join(0.2)
+        order.append("first")
+    second.join(5)
+    assert order == ["first", "second"]
+    assert "Waiting for another run" in capsys.readouterr().out
+
+
+def test_an_earlier_run_is_left_over_only_once_the_new_one_is_in_its_place(tmp_path):
+    workspace = Workspace(tmp_path)
+    assert workspace.leftover_folders() == []
+    for name in ("_replaced_a", "a", "_replaced_only_copy", "_unfinished_b", "c"):
+        workspace.run_folder(name).mkdir(parents=True)
+    assert [path.name for path in workspace.leftover_folders()] == ["_replaced_a", "_unfinished_b"]

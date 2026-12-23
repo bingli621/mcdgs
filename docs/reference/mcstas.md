@@ -17,6 +17,8 @@ what it writes.
 
 ::: mcdgs.mcstas.workspace
 
+::: mcdgs.mcstas.clean_scans
+
 ::: mcdgs.mcstas.runs
 
 ::: mcdgs.mcstas.reader

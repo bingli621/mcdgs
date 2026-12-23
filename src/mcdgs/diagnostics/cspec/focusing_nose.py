@@ -22,10 +22,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.drawing import draw_instrument
+from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument
 from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.model import CSPEC, Params
-from mcdgs.mcstas import build_mcstas
 
 NAME = "cspec_focusing_nose"
 # the figure of each end, by focused
@@ -98,9 +97,11 @@ def draw_end(focused: bool, path: Path) -> Path:
     :
         The path of the figure.
     """
-    mcstas_instr = build_mcstas(define_instrument(focused))  # in the build folder of CSPEC
     fig, axes = plt.subplots(1, 2, figsize=(16, 6.5))  # 4:3 views, with their titles
-    with tempfile.TemporaryDirectory() as views_folder:  # each view, before they are joined
+    with (
+        built_to_draw(define_instrument(focused)) as mcstas_instr,
+        tempfile.TemporaryDirectory() as views_folder,  # each view, before they are joined
+    ):
         for ax, (projection, (title, across)) in zip(axes, VIEWS.items(), strict=True):
             view = draw_instrument(
                 mcstas_instr,

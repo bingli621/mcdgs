@@ -22,11 +22,15 @@ now.
 record, which the caller finishes once McStas has run. :class:`.McStasScriptDiagnostics` starts
 with it too, for the runs that McStasScript starts itself, and gives them their McStasScript
 settings with ``_set_mcstasscript_settings``.
+
+A run holds the :meth:`.Workspace.lock` from there until it has finished, so runs started by
+several programs in the workspace of an instrument follow one another.
 """
 
 import hashlib
 import re
 import shlex
+import tempfile
 from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime
@@ -162,8 +166,12 @@ class Simulation:
     ``<time>_run``, ``<time>_scan_<variable>``, ``<time>_run_to_arm``,
     ``<time>_run_from_arm`` and ``<time>_scan_<variable>_from_arm``, with ``<time>`` e.g.
     ``20261022-143005``. A ``folder_name`` names the folder instead, and an earlier run of that
-    name is then replaced, once the new one has finished. :meth:`.Workspace.list_runs` and :meth:`.Workspace.latest_run` find finished
-    runs, and :meth:`.Workspace.clean_runs` removes older ones.
+    name is then replaced, once the new one has finished. :meth:`.Workspace.list_runs` and
+    :meth:`.Workspace.latest_run` find finished runs, and :meth:`.Workspace.clean_runs` removes
+    older ones.
+
+    Runs in the same workspace follow one another, also those of other programs: a run waits for
+    the one going on (:meth:`.Workspace.lock`).
 
     The ``instr_params`` of a run are its instrument parameters by McStas name
     (``Instrument.instr_params``). Those not given keep the instrument's values.
@@ -202,7 +210,8 @@ class Simulation:
 
         Every method of the simulation starts with it, and so does every run of
         :class:`.McStasScriptDiagnostics`, which McStasScript starts itself. The caller runs
-        ``inst``, then saves the record with ``run.finish()``.
+        ``inst``, then saves the record with ``run.finish()``, all while it holds the lock of
+        the workspace.
 
         Parameters
         ----------
@@ -265,23 +274,20 @@ class Simulation:
 
     def _prepare_from_arm(
         self,
-        arm: Arm,
+        beam: Run,
         folder_name: str | None,
         run_type: RunType,
         instr_params: Mapping[str, float],
-        beam_run: str | None,
         **prepare: Any,
     ) -> tuple[Run, McStas_instr]:
         """Prepare a run from an arm: as :meth:`_prepare`, cut to start from a beam file.
 
         Parameters
         ----------
-        arm:
-            The arm of the instrument to start at: the one the beam was cut at.
+        beam:
+            The run to the arm to start from, as :meth:`_find_beam_at` gives it.
         folder_name, run_type, instr_params:
             As in :meth:`_prepare`.
-        beam_run:
-            Name of the run to the arm whose beam to start from. If ``None``, :attr:`beam_run`.
         **prepare:
             The other keywords of :meth:`_prepare`.
 
@@ -289,7 +295,29 @@ class Simulation:
         -------
         :
             The record of the run, not saved yet, and the McStasScript instrument starting at
-            ``arm`` from the beam file.
+            the arm from the beam file.
+        """
+        assert beam.arm is not None  # it is a run to an arm
+        run, inst = self._prepare(
+            folder_name, run_type, instr_params, beam_run=beam.name, arm=beam.arm, **prepare
+        )
+        _start_at(inst, beam.arm, beam.folder)
+        return run, inst
+
+    def _find_beam_at(self, arm: Arm, beam_run: str | None, folder_name: str | None) -> Run:
+        """Return the run to ``arm`` that a run from it starts from, before anything runs.
+
+        Parameters
+        ----------
+        arm:
+            The arm of the instrument to start at: the one the beam was cut at.
+        beam_run, folder_name:
+            As in :meth:`find_beam_run`.
+
+        Returns
+        -------
+        :
+            The run to the arm.
 
         Raises
         ------
@@ -305,11 +333,7 @@ class Simulation:
         beam = self.find_beam_run(beam_run, folder_name)
         if beam.arm != name:
             raise ValueError(f"{beam.name!r} cut the beam at {beam.arm!r}, not at {name!r}")
-        run, inst = self._prepare(
-            folder_name, run_type, instr_params, beam_run=beam.name, arm=name, **prepare
-        )
-        _start_at(inst, name, beam.folder)
-        return run, inst
+        return beam
 
     @staticmethod
     def _set_mcstasscript_settings(
@@ -472,17 +496,17 @@ class Simulation:
     ) -> str:
         """Return the digest a run would have now: of this instrument, cut as the run was.
 
-        Nothing runs. The ``.instr`` is written into the build folder, to sum it up.
+        Nothing runs. The ``.instr`` is written into a temporary folder, to sum it up, as a run
+        may be using the build folder.
         """
-        inst = build_mcstas(
-            self.instrument, input_path=self.workspace.build_folder(self.instrument.name)
-        )
-        inst.set_parameters(**instr_params)
-        if run.run_type is RunType.RUN_TO_ARM and run.arm and run.ncount:
-            _cut_to(inst, run.arm, run.ncount)
-        elif run.beam_run and run.arm:
-            _start_at(inst, run.arm, self.workspace.run_folder(run.beam_run))
-        return write_instr(inst, version)
+        with tempfile.TemporaryDirectory() as folder:
+            inst = build_mcstas(self.instrument, input_path=folder)
+            inst.set_parameters(**instr_params)
+            if run.run_type is RunType.RUN_TO_ARM and run.arm and run.ncount:
+                _cut_to(inst, run.arm, run.ncount)
+            elif run.beam_run and run.arm:
+                _start_at(inst, run.arm, self.workspace.run_folder(run.beam_run))
+            return write_instr(inst, version)
 
     def current_run(self, folder_name: str, **instr_params: float) -> Run:
         """Return the run in ``folder_name``, if it simulated the instrument as it is now.
@@ -591,8 +615,11 @@ class Simulation:
         :
             The run, with its file ``data_file``, ``<runs folder>/<folder>/mccode.h5``.
         """
-        run, inst = self._prepare(folder_name, RunType.RUN, instr_params, ncount=ncount, seed=seed)
-        return self._run_mcrun(run, inst, mpi, custom_flags)
+        with self.workspace.lock():
+            run, inst = self._prepare(
+                folder_name, RunType.RUN, instr_params, ncount=ncount, seed=seed
+            )
+            return self._run_mcrun(run, inst, mpi, custom_flags)
 
     def scan(
         self,
@@ -645,17 +672,18 @@ class Simulation:
             If mcrun fails, or skips a value.
         """
         points = self.get_scan_points(variable, values, instr_params)  # checked before anything
-        run, inst = self._prepare(
-            folder_name,
-            RunType.SCAN,
-            instr_params,
-            ncount=ncount,
-            seed=random_seed() if seed is None else seed,  # picked here, to record it
-            variable=variable,
-            values=[point[variable] for point in points],
-        )
-        # no MPI: the values run in parallel instead
-        return self._run_mcrun(run, inst, custom_flags=custom_flags, n_jobs=n_jobs)
+        with self.workspace.lock():
+            run, inst = self._prepare(
+                folder_name,
+                RunType.SCAN,
+                instr_params,
+                ncount=ncount,
+                seed=random_seed() if seed is None else seed,  # picked here, to record it
+                variable=variable,
+                values=[point[variable] for point in points],
+            )
+            # no MPI: the values run in parallel instead
+            return self._run_mcrun(run, inst, custom_flags=custom_flags, n_jobs=n_jobs)
 
     def run_to_arm(
         self,
@@ -710,18 +738,19 @@ class Simulation:
             a ``seed``, before anything runs.
         """
         name = self._check_arm(arm)  # before anything
-        if reuse:
-            if folder_name is None or seed is None:
-                raise ValueError("reuse needs a folder_name and a seed, to find the same beam")
-            earlier = self.same_beam(arm, folder_name, ncount, seed, **instr_params)
-            if earlier is not None:
-                self.beam_run = earlier.name
-                return earlier
-        run, inst = self._prepare(
-            folder_name, RunType.RUN_TO_ARM, instr_params, ncount=ncount, seed=seed, arm=name
-        )
-        _cut_to(inst, name, ncount)
-        run = self._run_mcrun(run, inst, mpi)
+        if reuse and (folder_name is None or seed is None):
+            raise ValueError("reuse needs a folder_name and a seed, to find the same beam")
+        with self.workspace.lock():  # before looking: another program may be making this beam
+            if reuse and folder_name is not None and seed is not None:
+                earlier = self.same_beam(arm, folder_name, ncount, seed, **instr_params)
+                if earlier is not None:
+                    self.beam_run = earlier.name
+                    return earlier
+            run, inst = self._prepare(
+                folder_name, RunType.RUN_TO_ARM, instr_params, ncount=ncount, seed=seed, arm=name
+            )
+            _cut_to(inst, name, ncount)
+            run = self._run_mcrun(run, inst, mpi)
         self.beam_run = run.name
         return run
 
@@ -733,8 +762,7 @@ class Simulation:
         It did if its record is that of a finished :meth:`run_to_arm` at ``arm``, with
         ``ncount``, ``seed`` and these instrument parameters, its beam file is there, and its
         ``instr_digest`` is that of the instrument cut at ``arm`` now: the same components up
-        to ``arm``, with the same McStas. Nothing runs, and the run folder is left as it is; the
-        ``.instr`` is written into the build folder, to compare it.
+        to ``arm``, with the same McStas. Nothing runs, and the run folder is left as it is.
 
         Parameters
         ----------
@@ -826,10 +854,12 @@ class Simulation:
         FileNotFoundError
             If there is no run to the arm to start from, before anything runs.
         """
-        run, inst = self._prepare_from_arm(
-            arm, folder_name, RunType.RUN_FROM_ARM, instr_params, beam_run, seed=seed
-        )
-        return self._run_mcrun(run, inst, mpi)
+        beam = self._find_beam_at(arm, beam_run, folder_name)  # before anything
+        with self.workspace.lock():
+            run, inst = self._prepare_from_arm(
+                beam, folder_name, RunType.RUN_FROM_ARM, instr_params, seed=seed
+            )
+            return self._run_mcrun(run, inst, mpi)
 
     def scan_from_arm(
         self,
@@ -891,15 +921,16 @@ class Simulation:
             If mcrun fails, or skips a value.
         """
         points = self.get_scan_points(variable, values, instr_params)  # checked before anything
-        run, inst = self._prepare_from_arm(
-            arm,
-            folder_name,
-            RunType.SCAN_FROM_ARM,
-            instr_params,
-            beam_run,
-            seed=random_seed() if seed is None else seed,  # picked here, to record it
-            variable=variable,
-            values=[point[variable] for point in points],
-        )
-        # no MPI: the values run in parallel instead
-        return self._run_mcrun(run, inst, n_jobs=n_jobs)
+        beam = self._find_beam_at(arm, beam_run, folder_name)
+        with self.workspace.lock():
+            run, inst = self._prepare_from_arm(
+                beam,
+                folder_name,
+                RunType.SCAN_FROM_ARM,
+                instr_params,
+                seed=random_seed() if seed is None else seed,  # picked here, to record it
+                variable=variable,
+                values=[point[variable] for point in points],
+            )
+            # no MPI: the values run in parallel instead
+            return self._run_mcrun(run, inst, n_jobs=n_jobs)

@@ -18,6 +18,7 @@ pixi run pre-commit install     # once: ruff check, ruff format and mypy on ever
 pixi run docs                   # preview the documentation site
 pixi run docs-diagnostics       # remake the files of the site, then commit them
 pixi run docs-diagnostics trex  # the same, for T-Rex only
+pixi run clean-scans            # free disk space: lists the scans, and asks before deleting
 ```
 
 The files the site includes, such as the table of the chopper modes, the McStas drawings of
