@@ -14,71 +14,14 @@ Dependencies point inwards, so an instrument never depends on how it is simulate
 | `mcstas` | An adapter that works with any instrument: builds it with McStasScript, runs it with `mcrun`, reads the output. |
 | `tof` | An adapter that works with any instrument: builds its chopper cascade as a tof model, gives its disks as scippneutron disk choppers, draws its chopper acceptance and time-distance diagrams, and counts the neutrons of a run on the bins of a McStas monitor. |
 | `io` | An adapter that saves any instrument to a YAML parameters file, a record for reading only. |
-| `reduction` | Data reduction with the kernels of scippneutron: the incident energy of a straight flight, the patches of a time and wavelength map, the energy and momentum transfer of each neutron, the sub-pulse it belongs to, the coverage of each bin of (|Q|, E) that normalizes S(Q, E), the solid angle of the pixels and bin edges. It imports only `core` from `mcdgs`. |
+| `reduction` | Data reduction with the kernels of scippneutron: the incident energy of a straight flight, the patches of a time and wavelength map, the energy and momentum transfer of each neutron, the sub-pulse it belongs to, the coverage of each bin of (\|Q\|, E) that normalizes S(Q, E), the solid angle of the pixels and bin edges. It imports only `core` from `mcdgs`. |
 | `diagnostics` | Setups that study one part of an instrument, such as T-Rex up to guide 4, and what reads their McStas and tof results. One module per setup, in a package per instrument, such as `trex.source`, built on all the other packages but `io`; nothing else imports it. The modules share `compare`, which puts two time and wavelength maps of a monitor side by side and draws them, `drawing`, which describes and draws any instrument, `phase_space`, which reads the rays of a point in a window of position and divergence, and `cli`, their command line and the files they write. The diagnostics with a sample also share the `sample_runs` of their instrument, such as `trex.sample_runs`, which reduces the two parts of a run split at the sample, and `elastic_resolution`, `diffraction`, `diffraction_scan`, `powder_diffraction` and `powder_magnon`, which reduce and draw what the instruments measure with vanadium, with a crystal, with a crystal turned through a scan, with a powder and with a powder magnon. |
 
-Each box is a package, with the main things it offers, and each dashed arrow points to a package it
-imports from:
+Each large box is a package, and the boxes in it are its main classes and functions. The work goes
+from top to bottom: describe an instrument, simulate it, reduce the data, study it. Read an arrow
+as a sentence, such as "`Simulation` returns a `Run`"; dashed arrows carry data. Of the
+packages, `diagnostics` imports all the others but `io`, and those import only `core`.
 
-```mermaid
-classDiagram
-    direction BT
-    class core {
-        <<package>>
-        Instrument
-        Component
-        InstrParam
-    }
-    class instruments {
-        <<package>>
-        TRex
-        CSPEC
-        LET
-    }
-    class samples {
-        <<package>>
-        aluminum()
-    }
-    class mcstas {
-        <<package>>
-        build_mcstas()
-        Simulation
-        read_mcstas_maps()
-        read_pixels()
-    }
-    class tof {
-        <<package>>
-        build_tof()
-        read_tof_maps()
-        acceptance_diagram()
-        time_distance_diagram()
-    }
-    class io {
-        <<package>>
-        save()
-    }
-    class reduction {
-        <<package>>
-        EI_GRAPH
-        incident_flight()
-    }
-    class diagnostics {
-        <<package>>
-        compare
-        trex
-        cspec
-        let
-    }
-    instruments ..> core
-    samples ..> core
-    mcstas ..> core
-    tof ..> core
-    io ..> core
-    reduction ..> core
-    diagnostics ..> core
-    diagnostics ..> instruments
-    diagnostics ..> samples
-    diagnostics ..> mcstas
-    diagnostics ..> tof
-    diagnostics ..> reduction
-```
+<div>
+--8<-- "docs/figures/code-layout.svg"
+</div>
