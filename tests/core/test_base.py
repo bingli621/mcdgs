@@ -67,6 +67,24 @@ def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
     assert toy.upstream_guides == {"unguided": None, "first": toy.guide_2, "second": toy.guide_2}
 
 
+def test_components_removed_can_be_set_again_after_a_new_one():
+    toy = Toy(ToyCtrlParams())
+    after = toy.remove_components("sample", "detector")
+    assert list(toy.components) == ["progress", "origin"]
+    toy.slit = Arm()
+    toy.add_components(after)
+    assert list(toy.components) == ["progress", "origin", "slit", "sample", "detector"]
+    assert toy.sample is after["sample"]
+
+
+def test_removing_what_is_not_a_component_removes_none():
+    toy = Toy(ToyCtrlParams())
+    for wrong in ("missing", "name", "positions"):
+        with pytest.raises(KeyError, match=wrong):
+            toy.remove_components("sample", wrong)
+    assert toy == Toy(ToyCtrlParams())
+
+
 def test_a_component_cannot_take_a_reserved_name():
     toy = Toy(ToyCtrlParams())
     with pytest.raises(ValueError, match="positions: reserved name"):

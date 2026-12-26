@@ -51,8 +51,7 @@ class CSPECToSample(CSPEC):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
-        for name in detector_panels():
-            delattr(self, name)
+        self.remove_components(*detector_panels())
         self.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
 
 

@@ -53,8 +53,7 @@ class TRexBenderScan(TRex):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
-        del self.beamstop
-        del self.banana_detector
+        self.remove_components("beamstop", "banana_detector")
         self.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
 
     def update_ctrl_params(self, **values: Any) -> None:

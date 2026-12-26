@@ -9,7 +9,8 @@ An instrument is two things:
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
-(``repr``). ``add_components`` sets several components at once, in order.
+(``repr``). ``add_components`` sets several components at once, in order, and
+``remove_components`` takes several out.
 ``running_conditions`` and ``chopper_frequencies`` describe the settings of a run in one line,
 such as the title of a figure. ``choppers`` gives the disk choppers, and ``upstream_guides`` the
 guide in front of each.
@@ -134,6 +135,33 @@ class Instrument:
         """
         for name, component in components.items():
             setattr(self, name, component)
+
+    def remove_components(self, *names: str) -> dict[str, Component]:
+        """Remove components, and return them.
+
+        To put a component between two others, remove those that come after it, set it, and give
+        what this returns to :meth:`add_components`.
+
+        Parameters
+        ----------
+        *names:
+            Names of the components, e.g. ``remove_components("beamstop", "banana_detector")``.
+
+        Returns
+        -------
+        :
+            The components removed, by name, in the order of ``names``.
+
+        Raises
+        ------
+        KeyError
+            If a name is not that of a component; none is then removed.
+        """
+        components = self.components
+        removed = {name: components[name] for name in names}
+        for name in removed:
+            delattr(self, name)
+        return removed
 
     def positions(self) -> dict[str, list[float]]:
         """Compute the position of every component in the lab frame.

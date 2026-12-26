@@ -328,9 +328,7 @@ class CSPECNoseComparison(CSPEC):
         # in the same place, but hanging off the guide exchanger, where the beam is cut
         self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
         # the monitors go before the powder: the powder and the panels are set again after them
-        after = {name: getattr(self, name) for name in ("sample", *detector_panels())}
-        for name in after:
-            delattr(self, name)
+        after = self.remove_components("sample", *detector_panels())
         band = wavelength_band(self.ctrl_params.lambda0)
         self.sample_divergence_monitor = sample_divergence_monitor()
         self.sample_lambda_monitor = sample_lambda_monitor(band)
@@ -344,10 +342,7 @@ class CSPECNoseComparison(CSPEC):
             self.sample = replace(powder, radius=SLIT_WIDTH / 2, yheight=SLIT_HEIGHT)
             # the slit goes after the guide: what follows it is set again after it
             names = list(self.components)
-            downstream = names[names.index("nose_horizontal") + 1 :]
-            after = {name: getattr(self, name) for name in downstream}
-            for name in after:
-                delattr(self, name)
+            after = self.remove_components(*names[names.index("nose_horizontal") + 1 :])
             self.guide_exit_slit = guide_exit_slit()
             self.add_components(after)
         if vanadium:  # in the place of the powder, of its size

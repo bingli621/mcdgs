@@ -54,8 +54,7 @@ class CSPECToSampleMonitor(CSPEC):
     ) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
-        for name in detector_panels():
-            delattr(self, name)
+        self.remove_components(*detector_panels())
         self.sample_monitor = sample_monitor(  # in its place, with finer bins
             lambda_limits=wavelength_band(ctrl_params.lambda0),
             lambda_resolution=lambda_resolution,

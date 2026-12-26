@@ -55,15 +55,16 @@ class CSPECToMcMonitor(CSPEC):
             time_resolution=MC_MONITOR_TIME_RESOLUTION,
         )
         # after mc_monitor: it is the last monitor that counts
-        del self.guide_09_02
-        del self.arm_guide_exchanger
-        del self.guide_10_01
-        del self.nose_vertical
-        del self.nose_horizontal
-        del self.sample_pos
-        del self.sample_monitor
-        for name in detector_panels():
-            delattr(self, name)
+        self.remove_components(
+            "guide_09_02",
+            "arm_guide_exchanger",
+            "guide_10_01",
+            "nose_vertical",
+            "nose_horizontal",
+            "sample_pos",
+            "sample_monitor",
+            *detector_panels(),
+        )
 
 
 def define_instrument() -> CSPECToMcMonitor:

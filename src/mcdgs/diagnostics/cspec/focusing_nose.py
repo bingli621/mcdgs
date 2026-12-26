@@ -46,12 +46,10 @@ def define_instrument(focused: bool = True) -> CSPEC:
     ctrl_params = CtrlParams(focused=focused)  # the end in the guide exchanger
     cspec = CSPEC(ctrl_params=ctrl_params)
     if focused:  # the other end, drawn whatever focused is
-        del cspec.guide_10_01
+        cspec.remove_components("guide_10_01")
     else:
-        del cspec.nose_vertical
-        del cspec.nose_horizontal
-    for name in detector_panels():  # they would cover the end of the guide
-        delattr(cspec, name)
+        cspec.remove_components("nose_vertical", "nose_horizontal")
+    cspec.remove_components(*detector_panels())  # they would cover the end of the guide
     return cspec
 
 

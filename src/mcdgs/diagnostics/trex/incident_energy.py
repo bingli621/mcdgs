@@ -59,8 +59,7 @@ class TRexToBeamstopMonitor(TRex):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(sample=la2ni7(name="sample"), ctrl_params=ctrl_params)
         # after the sample: the beamstop monitor is the last one that counts
-        del self.beamstop
-        del self.banana_detector
+        self.remove_components("beamstop", "banana_detector")
 
 
 def define_instrument() -> TRexToBeamstopMonitor:

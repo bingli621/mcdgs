@@ -50,8 +50,7 @@ class TRexToSample(TRex):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
-        del self.beamstop
-        del self.banana_detector
+        self.remove_components("beamstop", "banana_detector")
         self.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
 
 

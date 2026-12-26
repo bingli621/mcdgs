@@ -35,8 +35,7 @@ class LETToSampleMonitor(LET):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
-        del self.detector_arm
-        del self.banana_detector
+        self.remove_components("detector_arm", "banana_detector")
 
 
 def define_instrument(source_masked: bool = False) -> LETToSampleMonitor:

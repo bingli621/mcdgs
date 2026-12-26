@@ -89,9 +89,7 @@ class TRexMaskValidation(TRexToSampleMonitor):
         )
         # the monitor goes right after mc2: take the components after it out, and put them back
         names = list(self.components)
-        after = {name: self.components[name] for name in names[names.index("mc2") + 1 :]}
-        for name in after:
-            delattr(self, name)
+        after = self.remove_components(*names[names.index("mc2") + 1 :])
         self.mc2_monitor = Monitor_nD(
             xwidth=0.3,  # wider and higher than the beam: it records every neutron
             yheight=0.3,

@@ -58,14 +58,11 @@ class LETToSample(LET):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample
-        del self.detector_arm
-        del self.banana_detector
+        self.remove_components("detector_arm", "banana_detector")
         # the source monitor goes right after the source: set the rest again after it
-        after_source = list(self.components.items())[2:]  # after origin and source
-        for name, _ in after_source:
-            delattr(self, name)
+        after = self.remove_components(*list(self.components)[2:])  # after origin and source
         self.source_monitor = shutter_monitor(self.ctrl_params.ei, self.ctrl_params.de)
-        self.add_components(dict(after_source))
+        self.add_components(after)
 
     def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters as :class:`.LET` does, and the source monitor with the band."""
