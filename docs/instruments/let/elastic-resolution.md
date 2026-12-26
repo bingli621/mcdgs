@@ -57,8 +57,8 @@ sub-pulse 0, with 1,206.
    [Neutrons on sample](neutrons-on-sample.md). Together they bring 6.4 × 10⁴ n/s to
    `sample_monitor`.
 2. **The pixels.** `read_detector` reads the neutrons of the banana, by pixel. Every pixel is
-   kept: the tube absorbs the direct beam. `pixel_solid_angle` gives the solid angle of each;
-   the pixels hit cover 1.40 sr.
+   kept, also those no neutron reached: the tube absorbs the direct beam. `pixel_solid_angle`
+   gives the solid angle of each; the 40,120 pixels cover 3.12 sr.
 3. **The windows.** `events_to_q_and_energy` gives each pixel and sub-pulse the arrival window
    of `arrival_window`, from −0.8 Ei to 0.8 Ei. A neutron inside the window of a sub-pulse takes
    its Ei and its time at the sample, and `QE_GRAPH` gives its energy transfer.

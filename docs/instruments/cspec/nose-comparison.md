@@ -17,12 +17,12 @@ and on vanadium.
 In short, the nose spreads the beam out to about ±2° both ways, and squeezes it into a spot about
 6 mm wide and 14 mm high. On the central 1 × 1 cm it gives 2.6 times the flux of the unfocused
 guide. With the slit and the 10 mm powder, the Bragg lines are about 2 times stronger, with the
-same position and width. On vanadium, the elastic line is 1.6 to 2.0 times stronger, and 4 to 11 %
+same position and width. On vanadium, the elastic line is 1.7 to 2.1 times stronger, and 4 to 11 %
 wider: the nose trades a little energy resolution for intensity.
 
 At [longer wavelengths](#longer-wavelengths), 5, 8 and 10 Å, the nose gains less, but no longer
 widens the elastic line. Through the slit, the central 1 × 1 cm gains about 1.5 times. The
-elastic line of vanadium is 1.5 times stronger at 5 Å, 1.3 times at 8 Å and 1.25 times at 10 Å.
+elastic line of vanadium is 1.7 times stronger at 5 Å, 1.55 times at 8 Å and 1.5 times at 10 Å.
 It is 1 to 8 % wider at 5 Å, and as wide as with the unfocused guide at 8 and 10 Å, within the
 errors.
 
@@ -332,20 +332,20 @@ gain of the nose: the ratio of the intensity of the two lines, each summed over 
 
 | Sub-pulse | Ei | FWHM, unfocused | FWHM, nose | Wider by | Gain |
 | --------- | -- | --------------- | ---------- | -------- | ---- |
-| 0 | 15.05 meV | 0.557 ± 0.010 meV | 0.616 ± 0.008 meV | 11 % | 2.00 |
-| 3 | 11.51 meV | 0.387 ± 0.005 meV | 0.412 ± 0.004 meV | 6 % | 1.89 |
-| 6 | 9.09 meV | 0.279 ± 0.004 meV | 0.299 ± 0.003 meV | 7 % | 1.84 |
-| 9 | 7.36 meV | 0.206 ± 0.003 meV | 0.215 ± 0.002 meV | 4 % | 1.75 |
-| 12 | 6.08 meV | 0.151 ± 0.003 meV | 0.159 ± 0.002 meV | 5 % | 1.75 |
-| 13 | 5.73 meV | 0.104 ± 0.004 meV | 0.110 ± 0.003 meV | 6 % | 1.63 |
+| 0 | 15.05 meV | 0.557 ± 0.010 meV | 0.616 ± 0.008 meV | 11 % | 2.13 |
+| 3 | 11.51 meV | 0.387 ± 0.005 meV | 0.412 ± 0.004 meV | 6 % | 2.01 |
+| 6 | 9.09 meV | 0.279 ± 0.004 meV | 0.299 ± 0.003 meV | 7 % | 1.96 |
+| 9 | 7.36 meV | 0.206 ± 0.003 meV | 0.215 ± 0.002 meV | 4 % | 1.86 |
+| 12 | 6.08 meV | 0.151 ± 0.003 meV | 0.159 ± 0.002 meV | 5 % | 1.85 |
+| 13 | 5.73 meV | 0.104 ± 0.004 meV | 0.110 ± 0.003 meV | 6 % | 1.73 |
 
 - **The line is centered at E = 0** with both ends, within 0.04 meV, so the nose does not shift
   the incident energy.
 - **It is 4 to 11 % wider with the nose**, the most at the highest Ei. Likely, the wider
   divergence of the nose spreads the flight paths to the sample and the angles at which the
   neutrons cross it, which spreads their times of flight.
-- **It is 1.6 to 2.0 times stronger**, more at high Ei, about as the powder gains. Most of the gain
-  in intensity is kept: per unit of FWHM, the nose still gains 1.5 to 1.8 times.
+- **It is 1.7 to 2.1 times stronger**, more at high Ei, about as the powder gains. Most of the gain
+  in intensity is kept: per unit of FWHM, the nose still gains 1.6 to 2.0 times.
 
 The fits of each sub-pulse, as `lines_table` lists them:
 
@@ -390,21 +390,22 @@ of the ranges below, as is sub-pulse 14 at 10 Å from the widths.
 
 | `lambda0` | Gain on 1 × 1 cm, slit | Gain in the elastic line | FWHM, nose / unfocused |
 | --------- | ---------------------- | ------------------------ | ---------------------- |
-| 3 Å | 1.70 to 2.01 | 1.63 to 2.00 | 1.04 to 1.11 |
-| 5 Å | 1.52 to 1.62 | 1.46 to 1.56 | 1.01 to 1.08 |
-| 8 Å | 1.48 to 1.56 | 1.30 to 1.34 | 0.99 to 1.04 |
-| 10 Å | 1.46 to 1.62 | 1.19 to 1.27, then down to 0.88 | 0.96 to 1.03 |
+| 3 Å | 1.70 to 2.01 | 1.73 to 2.13 | 1.04 to 1.11 |
+| 5 Å | 1.52 to 1.62 | 1.62 to 1.73 | 1.01 to 1.08 |
+| 8 Å | 1.48 to 1.56 | 1.52 to 1.57 | 0.99 to 1.04 |
+| 10 Å | 1.46 to 1.62 | 1.44 to 1.53, then down to 1.06 | 0.96 to 1.03 |
 
 - **The flux gain falls from 3 to 5 Å, then holds**: about 1.5 on the central 1 × 1 cm, at 5, 8
   and 10 Å alike.
-- **The elastic line gains less than the 1 × 1 cm** at long wavelengths: 1.3 at 8 Å, 1.25 at
-  10 Å. The vanadium, 10 mm across, takes the whole beam through the slit, not only its center,
-  and the whole beam gains little or nothing at long wavelengths (below).
+- **The elastic line gains about as much as the 1 × 1 cm**: a little more at 3 and 5 Å, as the
+  powder does, and the same at 8 and 10 Å. The vanadium is 10 mm across and 10 mm high, so it
+  takes the center of the beam, not the whole beam, which gains little or nothing at long
+  wavelengths (below).
 - **The line is no wider with the nose** at 8 and 10 Å, within the errors of the fits, about
   2 %, and 1 to 8 % wider at 5 Å, against 4 to 11 % at 3 Å. The widening is largest where Ei is
   highest.
-- At 10 Å, the gain in the elastic line falls in the last four sub-pulses, from 1.12 at
-  10.45 Å to 0.88 ± 0.07 at 10.78 Å, while the gain on 1 × 1 cm does not: the line of the
+- At 10 Å, the gain in the elastic line falls in the last four sub-pulses, from 1.35 at
+  10.45 Å to 1.06 ± 0.08 at 10.78 Å, while the gain on 1 × 1 cm does not: the line of the
   unfocused guide grows stronger there, that of the nose less. Why is not yet understood (FIXME).
 
 ### The beam at the sample position
@@ -471,9 +472,9 @@ centered at E = 0 with both ends. At the middle sub-pulse of each:
 
 | `lambda0` | Ei | FWHM, unfocused | FWHM, nose | Wider by | Gain |
 | --------- | -- | --------------- | ---------- | -------- | ---- |
-| 5 Å | 3.27 meV | 0.0620 ± 0.0008 meV | 0.0647 ± 0.0006 meV | 4 % | 1.51 |
-| 8 Å | 1.28 meV | 0.0153 ± 0.0002 meV | 0.0158 ± 0.0002 meV | 3 % | 1.33 |
-| 10 Å | 0.818 meV | 0.0084 ± 0.0002 meV | 0.0084 ± 0.0001 meV | 0 % | 1.25 |
+| 5 Å | 3.27 meV | 0.0620 ± 0.0008 meV | 0.0647 ± 0.0006 meV | 4 % | 1.67 |
+| 8 Å | 1.28 meV | 0.0153 ± 0.0002 meV | 0.0158 ± 0.0002 meV | 3 % | 1.56 |
+| 10 Å | 0.818 meV | 0.0084 ± 0.0002 meV | 0.0084 ± 0.0001 meV | 0 % | 1.50 |
 
 The FWHM is about 2 % of Ei at 5 Å, 1.2 % at 8 Å and 1.0 % at 10 Å, with either end.
 
