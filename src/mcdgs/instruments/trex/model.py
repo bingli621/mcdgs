@@ -129,7 +129,7 @@ class TRex(Instrument):
     name = "TRex"  # the McStas instrument name
     summary = "the bispectral chopper spectrometer at ESS"
 
-    if TYPE_CHECKING:  # the arms and the guides are set by name: see add_components
+    if TYPE_CHECKING:  # the arms and the guides are set by name: see append_components
 
         def __getattr__(self, name: str) -> Arm | Guide_gravity:
             """Type the attributes that ``__init__`` sets by name."""
@@ -153,7 +153,7 @@ class TRex(Instrument):
         # which it gets at the end
         self.source = source(*band, choppers=[], mask="source_masked")
         self.source_monitor = source_monitor()  # the entrance of guide 1, the widest band
-        self.add_components(guides_extraction())
+        self.append_components(guides_extraction())
         # bispectral switch: guide 4a (thermal) or bender and guide 4b (cold)
         self.arm_guide_4 = arm_guide_4()
         self.guide_4a = guide_4a(when="bender_in==0")
@@ -161,19 +161,19 @@ class TRex(Instrument):
         self.guide_4b = guide_4b(when="bender_in==1")
         self.beam_monitor = beam_monitor(lambda_limits=band)
         # curved guides
-        self.add_components(to_bwc1)
+        self.append_components(to_bwc1)
         self.bw1 = NXdisk_chopper()
-        self.add_components(to_bwc2)
+        self.append_components(to_bwc2)
         self.bw2 = NXdisk_chopper()
-        self.add_components(to_end_of_curve)
+        self.append_components(to_end_of_curve)
         # straight guides
-        self.add_components(to_psc)
+        self.append_components(to_psc)
         self.ps1 = NXdisk_chopper()
         self.ps2 = NXdisk_chopper()
-        self.add_components(to_mc)
+        self.append_components(to_mc)
         self.mc1 = NXdisk_chopper()
         self.mc2 = NXdisk_chopper()
-        self.add_components(to_slit)
+        self.append_components(to_slit)
         self.slit_mc = slit_mc()
         self.pre_sample_monitor = pre_sample_monitor(lambda_limits=band)
         # before the sample in order, 3 m after it in space: it counts the beam as if there were

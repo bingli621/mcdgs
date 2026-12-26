@@ -9,9 +9,9 @@ An instrument is two things:
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
-(``repr``). ``add_components`` sets several components at once, in order,
-``remove_components`` takes several out, and ``get_components`` gives those of a stretch of the
-beam.
+(``repr``). ``append_components`` sets several components at once at the end
+of the beam, ``insert_components_after`` after another component, ``remove_components`` takes
+several out, and ``get_components`` gives those of a stretch of the beam.
 ``running_conditions`` and ``chopper_frequencies`` describe the settings of a run in one line,
 such as the title of a figure. ``choppers`` gives the disk choppers, and ``upstream_guides`` the
 guide in front of each.
@@ -159,44 +159,64 @@ class Instrument:
         stop = None if before is None else names.index(before)
         return {name: components[name] for name in names[start:stop]}
 
-    def add_components(self, components: Mapping[str, Component]) -> None:
-        """Set components as attributes under their names, keeping their order.
+    def append_components(self, components: Mapping[str, Component]) -> None:
+        """Set components as attributes under their names, after those there are, in their order.
 
         Parameters
         ----------
         components:
             Components by name, in beam order, such as the pieces of a guide.
+
+        Raises
+        ------
+        ValueError
+            If a name is already that of a component; none is then set. To replace a component, in
+            its place, set its attribute.
         """
+        if taken := [name for name in components if name in self.components]:
+            raise ValueError(f"{self.name} already has the components {taken}")
         for name, component in components.items():
             setattr(self, name, component)
 
-    def remove_components(self, *names: str) -> dict[str, Component]:
-        """Remove components, and return them.
+    def insert_components_after(self, name: str, components: Mapping[str, Component]) -> None:
+        """Set components as attributes under their names, right after another component.
 
-        To put a component between two others, remove those that come after it, which
-        :meth:`get_components` gives, set it, and give what this returns to
-        :meth:`add_components`.
+        Parameters
+        ----------
+        name:
+            Name of the component they follow.
+        components:
+            Components by name, in beam order.
+
+        Raises
+        ------
+        ValueError
+            If the instrument has no component ``name``, or already has one of ``components``;
+            none is then set.
+        """
+        downstream = self.get_components(after=name)
+        self.append_components(components)
+        # what followed goes back to the end, after them
+        self.remove_components(*downstream)
+        self.append_components(downstream)
+
+    def remove_components(self, *names: str) -> None:
+        """Remove components.
 
         Parameters
         ----------
         *names:
             Names of the components, e.g. ``remove_components("beamstop", "banana_detector")``.
 
-        Returns
-        -------
-        :
-            The components removed, by name, in the order of ``names``.
-
         Raises
         ------
-        KeyError
+        ValueError
             If a name is not that of a component; none is then removed.
         """
-        components = self.components
-        removed = {name: components[name] for name in names}
-        for name in removed:
+        if missing := [name for name in names if name not in self.components]:
+            raise ValueError(f"{self.name} has no components {missing}")
+        for name in names:
             delattr(self, name)
-        return removed
 
     def positions(self) -> dict[str, list[float]]:
         """Compute the position of every component in the lab frame.

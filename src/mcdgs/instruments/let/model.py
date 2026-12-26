@@ -152,7 +152,7 @@ class LET(Instrument):
     summary = "the cold multi-chopper spectrometer at ISIS"
     facility = "ISIS"
 
-    if TYPE_CHECKING:  # the guides and the monitors are set by name: see add_components
+    if TYPE_CHECKING:  # the guides and the monitors are set by name: see append_components
 
         def __getattr__(self, name: str) -> Guide_channeled | Guide_gravity | Monitor_nD:
             """Type the attributes that ``__init__`` sets by name."""
@@ -171,7 +171,7 @@ class LET(Instrument):
         # the masked source, its mask switched by source_masked; without its chopper train yet,
         # which it gets at the end, from the disks
         self.source: Polygon_Commodus_I3 = source(e_min, e_max, choppers=[], mask="source_masked")
-        self.add_components(guides_to_ps())
+        self.append_components(guides_to_ps())
         self.monitor1 = time_monitor("monitor1", e_min, e_max, p.pha_offset)
         self.ps1 = chopper("ps1", p.res)
         self.ps2 = chopper("ps2", p.res)
@@ -186,18 +186,18 @@ class LET(Instrument):
         self.cr = chopper("cr", p.res)
         self.monitor5 = time_monitor("monitor5", e_min, e_max, p.pha_offset)
         self.between_cr_and_movable = guide_cr_to_movable()
-        self.add_components(movable["front"])
+        self.append_components(movable["front"])
         self.movable_guide = movable_guide()
-        self.add_components(movable["back"])
-        self.add_components(funnel())
+        self.append_components(movable["back"])
+        self.append_components(funnel())
         self.res1 = chopper("res1", p.res)
         self.res2 = chopper("res2", p.res)
         self.monitor6 = time_monitor("monitor6", e_min, e_max, p.pha_offset)
-        self.add_components(tank_section())
+        self.append_components(tank_section())
         self.snout = snout(p.snout)
         # the sample position, the beam reaching it, the sample and the detector
         self.sample_pos: Arm = sample_pos()
-        self.add_components(sample_monitors(p.ei, p.de))
+        self.append_components(sample_monitors(p.ei, p.de))
         self.sample = (
             None
             if sample is None

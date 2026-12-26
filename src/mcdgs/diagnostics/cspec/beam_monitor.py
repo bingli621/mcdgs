@@ -75,7 +75,7 @@ class CSPECBeamMonitor(Instrument):
         self.arm_iscs = arm_iscs()  # the frame of the sheet, which every guide hangs off
         self.source_monitor = source_monitor()
         # W03-01-011 to the BBG, and the arm at the start of the gap after it
-        self.add_components(to_gap_bbg)
+        self.append_components(to_gap_bbg)
         self.beam_monitor = beam_monitor()
 
 

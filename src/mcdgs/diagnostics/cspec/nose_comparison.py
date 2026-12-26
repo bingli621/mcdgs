@@ -50,7 +50,6 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     sample_xy_monitor,
 )
 from mcdgs.diagnostics.powder_diffraction import powder_patterns
-from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
 from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_LAMBDA_RESOLUTION
@@ -312,6 +311,10 @@ class CSPECNoseComparison(CSPEC):
 
     name = "cspec_nose_comparison"  # the McStas instrument name
 
+    sample_divergence_monitor: Monitor_nD
+    sample_lambda_monitor: Monitor_nD
+    sample_xy_monitor: Monitor_nD
+
     def __init__(
         self,
         ctrl_params: CtrlParams,
@@ -327,23 +330,21 @@ class CSPECNoseComparison(CSPEC):
         self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
         # in the same place, but hanging off the guide exchanger, where the beam is cut
         self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
-        # the monitors go before the powder: the powder and the panels are set again after them
-        after = self.remove_components("sample", *detector_panels())
         band = wavelength_band(self.ctrl_params.lambda0)
-        self.sample_divergence_monitor = sample_divergence_monitor()
-        self.sample_lambda_monitor = sample_lambda_monitor(band)
-        self.sample_xy_monitor = sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION)
-        self.add_components(subpulse_monitors(band))
-        self.add_components(after)
+        monitors = {
+            "sample_divergence_monitor": sample_divergence_monitor(),
+            "sample_lambda_monitor": sample_lambda_monitor(band),
+            "sample_xy_monitor": sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION),
+            **subpulse_monitors(band),
+        }
+        self.insert_components_after("sample_monitor", monitors)  # before the powder
         if slit:
             powder = self.sample
             if not isinstance(powder, PowderN):
                 raise TypeError("the sample is not a PowderN powder")
             self.sample = replace(powder, radius=SLIT_WIDTH / 2, yheight=SLIT_HEIGHT)
-            # the slit goes after the guide: what follows it is set again after it
-            after = self.remove_components(*self.get_components(after="nose_horizontal"))
-            self.guide_exit_slit = guide_exit_slit()
-            self.add_components(after)
+            # at the end of the guide
+            self.insert_components_after("nose_horizontal", {"guide_exit_slit": guide_exit_slit()})
         if vanadium:  # in the place of the powder, of its size
             powder = self.sample
             if not isinstance(powder, PowderN):

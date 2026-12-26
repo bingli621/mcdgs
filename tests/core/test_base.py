@@ -79,22 +79,37 @@ def test_get_components_gives_those_between_two_in_beam_order():
             toy.get_components(**wrong)
 
 
-def test_components_removed_can_be_set_again_after_a_new_one():
+def test_components_are_appended_at_the_end_and_inserted_after_another():
     toy = Toy(ToyCtrlParams())
-    after = toy.remove_components(*toy.get_components(after="origin"))
-    assert list(toy.components) == ["progress", "origin"]
-    toy.slit = Arm()
-    toy.add_components(after)
-    assert list(toy.components) == ["progress", "origin", "slit", "sample", "detector"]
-    assert toy.sample is after["sample"]
+    toy.append_components({"last_1": Arm(), "last_2": Arm()})
+    toy.insert_components_after("origin", {"slit_1": Arm(), "slit_2": Arm()})
+    assert list(toy.components) == (
+        ["progress", "origin", "slit_1", "slit_2", "sample", "detector", "last_1", "last_2"]
+    )
+    assert toy.slit_1.name == "slit_1"
+
+
+def test_appending_or_inserting_a_component_already_there_changes_nothing():
+    toy = Toy(ToyCtrlParams())
+    components = {"slit": Arm(), "sample": Arm()}
+    with pytest.raises(ValueError, match="already has .*sample"):
+        toy.append_components(components)
+    with pytest.raises(ValueError, match="already has .*sample"):
+        toy.insert_components_after("origin", components)
+    with pytest.raises(ValueError, match="no component 'missing'"):
+        toy.insert_components_after("missing", {"slit": Arm()})
+    assert toy == Toy(ToyCtrlParams())
+    assert list(toy.components) == ["progress", "origin", "sample", "detector"]
 
 
 def test_removing_what_is_not_a_component_removes_none():
     toy = Toy(ToyCtrlParams())
     for wrong in ("missing", "name", "positions"):
-        with pytest.raises(KeyError, match=wrong):
+        with pytest.raises(ValueError, match=wrong):
             toy.remove_components("sample", wrong)
     assert toy == Toy(ToyCtrlParams())
+    toy.remove_components("origin", "detector")
+    assert list(toy.components) == ["progress", "sample"]
 
 
 def test_a_component_cannot_take_a_reserved_name():

@@ -118,7 +118,7 @@ class CSPEC(Instrument):
     name = "CSPEC"  # the McStas instrument name
     summary = "the cold chopper spectrometer at ESS"
 
-    if TYPE_CHECKING:  # the arms and the guides are set by name: see add_components
+    if TYPE_CHECKING:  # the arms and the guides are set by name: see append_components
 
         def __getattr__(self, name: str) -> Arm | Guide_gravity | FlatEllipse_finite_mirror:
             """Type the attributes that ``__init__`` sets by name."""
@@ -145,28 +145,28 @@ class CSPEC(Instrument):
         self.arm_iscs = arm_iscs()
         self.source_monitor = source_monitor()  # the entrance of W03-01-011, the widest band
         # the S-bender
-        self.add_components(to_gap_bbg)
+        self.append_components(to_gap_bbg)
         self.beam_monitor = beam_monitor(lambda_limits=band)
-        self.add_components(to_bwc1)
+        self.append_components(to_bwc1)
         self.bw1 = NXdisk_chopper()
-        self.add_components(to_bwc2)
+        self.append_components(to_bwc2)
         self.bw2 = NXdisk_chopper()
-        self.add_components(to_gap_bwfa)
+        self.append_components(to_gap_bwfa)
         self.bwfa_monitor = bwfa_monitor(lambda_limits=band)
-        self.add_components(to_end_of_bender)
+        self.append_components(to_end_of_bender)
         # the straight guides
-        self.add_components(to_bwc3)
+        self.append_components(to_bwc3)
         self.bw3 = NXdisk_chopper()
-        self.add_components(to_psc)
+        self.append_components(to_psc)
         self.ps1 = NXdisk_chopper()
         self.ps2 = NXdisk_chopper()
         self.psc_monitor = psc_monitor(lambda_limits=band)
-        self.add_components(to_mc)
+        self.append_components(to_mc)
         self.rrm = NXdisk_chopper()
         self.mc1 = NXdisk_chopper()
         self.mc2 = NXdisk_chopper()
         self.mc_monitor = mc_monitor(lambda_limits=band)
-        self.add_components(to_guide_exchanger)
+        self.append_components(to_guide_exchanger)
         # the guide exchanger: the unfocused guide or the focusing nose
         self.arm_guide_exchanger = arm_guide_exchanger()
         self.guide_10_01 = guide_10_01(when="focused==0")
@@ -181,7 +181,7 @@ class CSPEC(Instrument):
             else replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
         )
         # detectors: the direct beam passes between the two panels closest to it
-        self.add_components(detector_panels())
+        self.append_components(detector_panels())
 
         # each chopper with its flight path, in its place; the masked source is masked by these
         # same choppers

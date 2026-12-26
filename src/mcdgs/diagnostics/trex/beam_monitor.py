@@ -63,7 +63,7 @@ class TRexBeamMonitor(Instrument):
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source()  # the widest band, as the beam monitor's default limits
         self.source_monitor = source_monitor()
-        self.add_components(guides_extraction())
+        self.append_components(guides_extraction())
         # the bender out: guide 4a, the thermal guide, always on the beam
         self.arm_guide_4 = arm_guide_4()
         self.guide_4a = guide_4a()
