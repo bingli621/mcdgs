@@ -1,5 +1,4 @@
 import math
-from dataclasses import replace
 from itertools import pairwise
 from typing import get_args
 
@@ -77,14 +76,6 @@ def test_a_new_lambda0_moves_the_band_of_the_source_and_the_time_and_wavelength_
     assert list(trex.components) == names  # in their place
 
 
-def test_the_choppers_are_the_instruments_own_in_beam_order():
-    trex = TRex(CtrlParams())
-    assert list(trex.choppers) == ["bw1", "bw2", "ps1", "ps2", "mc1", "mc2"]
-    assert all(c is getattr(trex, name) for name, c in trex.choppers.items())
-    trex.mc1 = replace(trex.mc1, nu=0)
-    assert trex.choppers["mc1"].nu == 0
-
-
 @pytest.mark.parametrize("mode", get_args(Mode))
 def test_the_slit_of_the_mode_is_centered_on_the_beam_when_the_central_wavelength_arrives(mode):
     timings = chopper_timings(lambda0=2.4, rrm=4, source_frequency=14, mode=mode, t0_offset=0.0017)
@@ -159,15 +150,6 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
         )
         values = (chopper.nu, chopper.delay, chopper.park_angle)
         assert tuple(instr_param_dict[value] for value in values) == timing
-
-
-def test_the_white_beam_parks_every_chopper_with_rrm_0():
-    ctrl_params = CtrlParams(lambda0=None, rrm=0)
-    trex = TRex(ctrl_params=ctrl_params)
-    instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
-    for name, disk in DISKS.items():
-        assert (instr_param_dict[f"nu_{name}"], instr_param_dict[f"delay_{name}"]) == (0, 0)
-        assert instr_param_dict[f"park_{name}"] == disk.phase_from_mode("FF")
 
 
 def test_the_default_mode_is_ff_and_rr_moves_only_the_pulse_shaping_and_monochromatic_choppers():

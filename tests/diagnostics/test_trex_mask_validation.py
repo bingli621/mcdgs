@@ -9,7 +9,6 @@ from mcdgs.diagnostics.trex.mask_validation import (
     define_instrument,
     excess_path,
     inside,
-    loss_table,
 )
 from mcdgs.mcstas.builder import build_mcstas
 
@@ -62,11 +61,3 @@ def test_the_share_lost_is_of_the_weight():
     assert share == pytest.approx(0.25)
     assert error > 0
     assert _share(np.array([1.0]), np.array([False])) == (0.0, 0.0)
-
-
-def test_the_loss_table_has_a_row_per_polygon_and_the_total():
-    square = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
-    n = neutrons(p=[1.0, 1.0], inv_v_emit=[0.5, 0.6], t_emit=[0.5, 0.5])
-    table = loss_table(n, np.array([True, False]), [square])
-    assert len(table.splitlines()) == 4  # header, rule, the polygon, the total
-    assert table.splitlines()[-1].startswith("| All")

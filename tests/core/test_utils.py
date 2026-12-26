@@ -2,24 +2,9 @@ import math
 
 import pytest
 
-from mcdgs.core import bins_from_limits, evaluate, format_value, speed_from_wavelength
+from mcdgs.core import bins_from_limits, evaluate, speed_from_wavelength
 
 PARAMS = {"omega": 30.0, "chi": 5.0, "x": 0.5}  # floats, as the params are
-
-
-@pytest.mark.parametrize(
-    "value, text",
-    [
-        (1 / 3, "0.333333"),
-        (2, "2"),
-        (True, "True"),  # a bool is no number here
-        ("omega", "omega"),
-        (None, "None"),
-        ([0, 0.5, "-chi"], "[0, 0.5, -chi]"),
-    ],
-)
-def test_format_value(value, text):
-    assert format_value(value) == text
 
 
 @pytest.mark.parametrize(

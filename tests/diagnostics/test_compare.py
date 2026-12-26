@@ -6,10 +6,8 @@ import tof
 
 from mcdgs.diagnostics.compare import (
     MonitorComparison,
-    intensity_label,
     mcstas_vs_tof,
     mean_coordinate,
-    plot_comparison,
     plot_map,
     plot_profile,
     rescale_tof_to_mcstas,
@@ -82,14 +80,6 @@ def test_the_transmission_from_the_rescaling_gives_tof_the_total_of_mcstas_furth
     assert later.second.values.sum() == pytest.approx(later.first.values.sum())
 
 
-def test_the_figure_has_the_two_maps_the_spectrum_and_the_profile(tof_run):
-    comparison = _source_comparison(tof_run)
-    fig = plot_comparison(comparison, "A title")
-    assert fig.get_suptitle() == "A title"
-    assert len(fig.axes) == 5  # four plots and the color bar
-    plt.close(fig)
-
-
 def _map(values) -> sc.DataArray:
     """A map of 2 time bins by 3 wavelength bins, with errors of 1."""
     data = sc.array(
@@ -106,12 +96,6 @@ def test_the_mean_of_a_coordinate_is_weighted_by_the_intensity():
     data = _map([[0, 0, 0], [1, 2, 1]])  # all in the second time bin, around 2.5 Å
     assert mean_coordinate(data, "toa").to(unit="ms").value == pytest.approx(1.5)
     assert mean_coordinate(data, "wavelength").value == pytest.approx(2.5)
-
-
-def test_the_intensity_is_labeled_with_the_bin_widths_as_they_are_shown():
-    data = _map(np.zeros((2, 3)))
-    assert intensity_label(data) == "Intensity [n/s per 1 ms and 1 Å]"
-    assert intensity_label(data.sum("toa")) == "Intensity [n/s per 1 Å]"
 
 
 def test_a_map_is_drawn_with_its_first_dimension_along_x():

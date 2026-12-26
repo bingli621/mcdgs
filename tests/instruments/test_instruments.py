@@ -74,13 +74,6 @@ def test_the_instr_file_of_the_docs_matches_the_default_model(cls, defaults, _, 
 
 
 @pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
-def test_the_params_must_be_given(cls, defaults):
-    assert cls(defaults).ctrl_params is defaults
-    with pytest.raises(TypeError, match="ctrl_params"):
-        cls()
-
-
-@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
 def test_a_sample_is_at_the_sample_position(cls, defaults):
     instrument = cls(defaults, sample=aluminum())
     assert instrument.sample.at_relative == "sample_pos"

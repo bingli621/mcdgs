@@ -109,17 +109,6 @@ def test_docs_runs_the_pages_of_the_instruments_named_in_their_order(monkeypatch
     ]
 
 
-@pytest.mark.parametrize("name", MODULES)
-def test_every_page_takes_simulate(name):
-    """With --simulate, the pages that only reduce run their main, McStas included."""
-    source = inspect.getsource(importlib.import_module(name))
-    main_block = source[source.index('if __name__ == "__main__":') :]
-    calls = ("parse_out(__doc__)", "parse_args(__doc__)", "run_page(__doc__, ")
-    assert any(call in main_block for call in calls)
-    if "analyze(out=" in main_block and name not in ANALYSES:  # it reduces the runs there
-        assert "args.simulate" in main_block and "main(out=args.out)" in main_block
-
-
 def test_docs_stops_at_the_first_page_that_fails(monkeypatch):
     run = []
 

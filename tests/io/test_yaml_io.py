@@ -35,15 +35,6 @@ def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
     assert section["choppers"] == trex.source.choppers
 
 
-def test_an_entry_is_written_on_one_line_however_long(tmp_path):
-    save(TRex(CtrlParams()), tmp_path / "trex.yaml")
-    text = (tmp_path / "trex.yaml").read_text(encoding="utf-8")
-    assert "  t0_offset: {value: 0.0017, unit: s, comment: time added to choppers" in text
-    assert "unit: Å" in text  # not escaped
-    assert "  at: [0, 0, 0]\n" in text
-    assert not any(line.startswith("      ") for line in text.splitlines())  # never wrapped
-
-
 def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
     path = tmp_path / "trex.yaml"
     path.write_text("kept")

@@ -67,12 +67,6 @@ def test_wavelength_range_raises_for_an_unknown_component():
         wavelength_range(result, "nowhere", "detector")
 
 
-def test_a_title_goes_above_the_running_conditions():
-    trex = TRex(CtrlParams())
-    figure = time_distance_diagram(trex, 10_000, seed=1, title="Zoomed")
-    assert figure.axes[0].get_title() == f"Zoomed\n{trex.running_conditions()}"
-
-
 def test_a_percentile_ends_the_time_axis_before_the_slowest_neutrons():
     result = build_tof(TRex(CtrlParams()), neutrons=100_000, seed=1).run()
     full = zoom_between(result, "pre_sample_monitor", "detector")

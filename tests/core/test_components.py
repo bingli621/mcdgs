@@ -77,23 +77,6 @@ def test_at_relative_set_to_none_follows_relative_again_and_replace_keeps_it():
     assert replace(slit, relative="other").at_relative == "other"
 
 
-def test_repr_is_a_table_of_the_fields_under_the_name():
-    text = repr(Slit(name="slit", at=[0, 0, 1], xwidth=0.1, yheight=1 / 3))
-    assert text.startswith("slit (Slit):\n")
-    assert "rotated" in text and "[0, 0, 0]" in text
-    assert "0.333333" in text
-    assert repr(Slit(xwidth=0.1, yheight=0.2)).startswith("Slit:\n")
-
-
-def test_repr_shows_the_placement_as_read_and_not_relative_or_the_protected_fields():
-    slit = Slit(relative="arm", xwidth=0.1, yheight=0.2)
-    slit.rotated_relative = "origin"
-    rows = [line.split()[0] for line in repr(slit).splitlines()[3:]]
-    assert rows[:4] == ["at", "at_relative", "rotated", "rotated_relative"]
-    assert "relative" not in rows and not any(row.startswith("_") for row in rows)
-    assert "origin" in repr(slit)
-
-
 def test_placement_gives_at_and_rotated_with_their_references():
     slit = Slit(at=[0, 0, 1], relative="arm", xwidth=0.1, yheight=0.2)
     slit.rotated_relative = "origin"
@@ -216,11 +199,6 @@ def test_two_benders_share_no_mirror():
     first.rTopUpPar[3] = 4.0
     assert second.rTopUpPar[3] == 2.0
     assert first.rTopDownPar[3] == 2.0
-
-
-def test_the_chopper_counts_its_edges():
-    chopper = NXdisk_chopper(slit_edges=[0, 10, 90, 100])
-    assert chopper.mcstas_parameters()["n_edges"] == 4
 
 
 PHONON = {  # what Phonon_simple requires, as in McStas

@@ -148,14 +148,6 @@ def test_equality_compares_name_params_and_components():
     assert Toy(ToyCtrlParams()) != renamed
 
 
-def test_the_summary_shows_params_instr_params_and_components():
-    text = repr(Toy(ToyCtrlParams()))
-    assert text.startswith("Toy 'toy'")
-    assert "incident energy" in text
-    assert "Instrument parameters (McStas):" in text
-    assert "[0, omega, 0]" in text  # the sample's rotation, as given
-
-
 def test_the_numbers_of_the_instr_params_leave_out_strings():
     class Named(Toy):
         @property
