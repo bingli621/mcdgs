@@ -167,8 +167,6 @@ def main(
         instrument.update_ctrl_params(de=de)  # the choppers as they were
     models = run_models(instrument, name, ncount, neutrons, seed)
     conditions = instrument.running_conditions()
-    if de is not None:
-        conditions = f"de = {de:g} · {conditions}"
     return save_figures(
         models,
         subpulse_windows(instrument, models.tof_run),

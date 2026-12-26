@@ -53,8 +53,8 @@ choppers in the same way:
 - The monochromatic choppers `mc1` and `mc2`, at 162 m, keep one short piece of each stripe.
   These are the sub-pulses that reach the sample, each of its own wavelength, about 4 ms apart.
 
-The title is `trex.running_conditions()`: the mode, `lambda0`, `rrm` (RRM), and the signed
-frequencies of the pulse-shaping (PS) and monochromatic (MC) choppers. tof draws the time in µs.
+The title is `trex.running_conditions()`: the control parameters with their
+values. tof draws the time in µs.
 
 ## Other settings
 

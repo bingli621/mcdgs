@@ -163,7 +163,7 @@ def analyze(
         cli.output_folder(out, NAME, CSPEC.name),
         NAME,
         "CSPEC",
-        define_instrument().running_conditions(),
+        define_instrument().running_conditions("omega"),
     )
 
 

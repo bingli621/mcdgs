@@ -305,22 +305,3 @@ def test_two_instruments_share_no_component():
     assert first.bw1 is not second.bw1
     first.guide_1.w1 = 0.1
     assert second.guide_1.w1 == pytest.approx(0.089955)
-
-
-def test_running_conditions_give_the_settings_and_the_chopper_frequencies():
-    trex = TRex(CtrlParams())
-    assert trex.running_conditions() == (
-        "TRex · FF · λ0 = 2 Å · RRM = 18 · PS 189/-189 Hz · MC 252/252 Hz"
-    )
-    trex.update_ctrl_params(mode="RR", lambda0=4.0, rrm=12)
-    assert trex.running_conditions() == (
-        "TRex · RR · λ0 = 4 Å · RRM = 12 · PS 126/-126 Hz · MC 168/168 Hz"
-    )
-
-
-def test_running_conditions_say_the_choppers_are_parked_with_rrm_0():
-    ctrl_params = CtrlParams(lambda0=None, rrm=0)
-    trex = TRex(ctrl_params=ctrl_params)
-    assert trex.running_conditions() == "TRex · FF · white beam · choppers parked"
-    trex.update_ctrl_params(lambda0=2.0)
-    assert trex.running_conditions() == "TRex · FF · λ0 = 2 Å · choppers parked"

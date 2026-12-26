@@ -114,7 +114,6 @@ class CtrlParams:
 
 BAND_PARAMS = {"ei", "de"}  # change the band of the source and the axes of sample_monitor
 TIME_PARAMS = {"ei", "de", "pha_offset"}  # change the limits of monitor1 to monitor6
-CHOPPER_GROUPS = ("ps", "fo", "pr", "cr", "res")  # the start of the disk names, in beam order
 
 
 class LET(Instrument):
@@ -241,25 +240,6 @@ class LET(Instrument):
             self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
         if "snout" in values:
             self.snout = replace(self.snout, l=SNOUT_LENGTHS[p.snout])
-
-    def running_conditions(self) -> str:
-        """Describe the settings of LET in one line, such as the title of a figure.
-
-        The name, ``ei``, ``res``, and the frequencies of the choppers in beam order: the
-        pulse-shaping (PS), frame-overlap (FO), pulse-removal (PR), contaminant-removal (CR) and
-        resolution (RES) choppers, those of the two disks of a pair joined by a slash.
-
-        Returns
-        -------
-        :
-            Such as ``"LET · Ei = 3.7 meV · HF · PS 50/50 Hz · FO 10 Hz · PR 100 Hz · CR 100 Hz
-            · RES 200/200 Hz"``.
-        """
-        parts = [self.name, f"Ei = {self.ctrl_params.ei:g} meV", self.ctrl_params.res]
-        for group in CHOPPER_GROUPS:
-            frequencies = "/".join(f"{nu:g}" for nu in self.chopper_frequencies(group).values())
-            parts.append(f"{group.upper()} {frequencies} Hz")
-        return " · ".join(parts)
 
     @property
     def instr_params(self) -> list[InstrParam]:

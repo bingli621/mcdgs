@@ -11,19 +11,22 @@ The io/ and mcstas/ layers rely only on what this base class provides: ``name``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, equality and the
 summary (``repr``). ``append_components`` sets several components at once at the end of the beam,
 ``insert_components_after`` after another component, ``remove_components`` takes several out, and
-``get_components`` gives those of a stretch of the beam. ``running_conditions`` and
-``chopper_frequencies`` describe the settings of a run in one line, such as the title of a figure.
+``get_components`` gives those of a stretch of the beam. ``running_conditions`` describes the
+control parameters of a run, such as for the title of a figure.
 ``choppers`` gives the disk choppers, and ``get_upstream_guide_of`` the guide in front of one.
 """
 
 from collections.abc import Mapping
 from dataclasses import asdict, fields, replace
+from textwrap import fill
 from typing import Any
 
 from .components import Component, Guide_gravity, NXdisk_chopper
 from .geometry import place_absolute
 from .params import InstrParam
-from .utils import evaluate, format_value
+from .utils import format_value
+
+TITLE_WIDTH = 80  # characters in a line of running_conditions: a figure is about 90 wide
 
 
 class Instrument:
@@ -286,39 +289,31 @@ class Instrument:
         guides = [c for c in upstream if isinstance(c, Guide_gravity)]
         return guides[-1] if guides else None
 
-    def chopper_frequencies(self, prefix: str = "") -> dict[str, float]:
-        """Return the signed frequency of the disk choppers whose names start with ``prefix``.
+    def running_conditions(self, *leave_out: str) -> str:
+        """Describe the settings of the instrument, such as for the title of a figure.
 
         Parameters
         ----------
-        prefix:
-            Start of the chopper names, such as ``"ps"``. ``""`` takes every disk chopper.
+        *leave_out:
+            Names of control parameters to leave out, such as those a figure compares or scans.
 
         Returns
         -------
         :
-            ``nu`` in Hz by chopper name, in beam order, at the current parameters: the sign is
-            the sense of rotation, as in McStas.
+            The instrument's name and its control parameters, each with its value and unit, such as
+            ``"TRex · t0_offset = 0.0017 s · lambda0 = 2 Å · rrm = 18"``, in lines of at most
+            ``TITLE_WIDTH`` characters.
         """
-        params = self.numeric_instr_params()
-        return {
-            name: float(evaluate(chopper.nu, params))
-            for name, chopper in self.choppers.items()
-            if name.startswith(prefix)
-        }
-
-    def running_conditions(self) -> str:
-        """Describe the settings of the instrument in one line, such as the title of a figure.
-
-        The instrument's name. A subclass adds what sets its run, such as its control
-        parameters and the frequencies of its choppers (:meth:`chopper_frequencies`).
-
-        Returns
-        -------
-        :
-            The description, its parts joined by ``" · "``.
-        """
-        return self.name
+        parts = [self.name]
+        for field in fields(self._ctrl_params):
+            if field.name in leave_out:
+                continue
+            value = getattr(self._ctrl_params, field.name)
+            unit = "" if value is None else field.metadata["unit"]
+            parts.append(f"{field.name} = {format_value(value)} {unit}".rstrip())
+        # a line breaks between two parameters, never inside one: its spaces are non-breaking
+        text = " · ".join(part.replace(" ", "\N{NO-BREAK SPACE}") for part in parts)
+        return fill(text, TITLE_WIDTH).replace("\N{NO-BREAK SPACE}", " ")
 
     def numeric_instr_params(self) -> dict[str, float]:
         """Return the McStas instrument parameters that are numbers, by name.

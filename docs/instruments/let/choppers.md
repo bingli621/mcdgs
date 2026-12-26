@@ -199,9 +199,8 @@ The same choppers with `de` = 1.1, as ISIS_LET.instr has it: 3.364 to 4.07 meV, 
 The next sub-pulses are 1.684 Å away, outside this band: at `de` = 1.1 the source simulates one
 incident energy only.
 
-The title is `let.running_conditions()`: `ei`, `res` and the frequencies of the choppers in beam
-order, PS, FO, PR, CR and RES, those of the two disks of a pair joined by a slash. Unlike [tof](../../how-to/simulate-the-choppers-with-tof.md),
-the diagram follows no neutrons: it is exact and fast, but the pulse is a rectangle, not the shape
+The title is `let.running_conditions()`: the control parameters with their values. Unlike
+[tof](../../how-to/simulate-the-choppers-with-tof.md), the diagram follows no neutrons: it is exact and fast, but the pulse is a rectangle, not the shape
 of the pulse of the moderator.
 
 [`mcdgs.diagnostics.let.choppers`](../../reference/diagnostics.md) makes the pictures and the

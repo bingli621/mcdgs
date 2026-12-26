@@ -169,8 +169,7 @@ it, in turbo from the source to the last chopper:
   rows again 8.93 ms later, from about 10 to 12 ms: two openings of the monochromatic choppers,
   and three of the pulse-shaping choppers. By then `bw1` and `bw2` have closed.
 
-The title is `cspec.running_conditions()`: `lambda0` and the signed frequencies of the
-pulse-shaping (PS), RRM and monochromatic (MC) choppers. The band, the times and the number of
+The title is `cspec.running_conditions()`: the control parameters with their values. The band, the times and the number of
 pulses can be changed, all in Å and s:
 
 ```python

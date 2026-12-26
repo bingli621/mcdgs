@@ -819,7 +819,7 @@ def analyze(
         As :func:`reduce_scan`.
     """
     reduced = reduce_scan(scan, to_sample)
-    conditions = define_instrument().running_conditions()
+    conditions = define_instrument().running_conditions("omega")
     sample = crystal()
     folder = cli.output_folder(out, NAME, TRex.name)
     n = reduced.cuts.sizes["subpulse"]

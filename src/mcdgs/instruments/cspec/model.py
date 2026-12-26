@@ -231,29 +231,6 @@ class CSPEC(Instrument):
             self.mc_monitor = mc_monitor(lambda_limits=band)
             self.sample_monitor = sample_monitor(lambda_limits=band)
 
-    def running_conditions(self) -> str:
-        """Describe the settings of CSPEC in one line, such as the title of a figure.
-
-        The name and ``lambda0`` or the white beam, then the signed frequencies of the
-        pulse-shaping (PS), RRM and monochromatic (MC) choppers, in beam order, or that the
-        choppers are parked, with ``nu_mc`` 0.
-
-        Returns
-        -------
-        :
-            Such as ``"CSPEC · λ0 = 3 Å · PS 112/112 Hz · RRM 224 Hz · MC 224/224 Hz"``, or
-            ``"CSPEC · white beam · choppers parked"``.
-        """
-        lambda0 = self.ctrl_params.lambda0
-        parts = [self.name, "white beam" if lambda0 is None else f"λ0 = {lambda0:g} Å"]
-        if self.ctrl_params.nu_mc == 0:
-            parts.append("choppers parked")
-            return " · ".join(parts)
-        for group in ("ps", "rrm", "mc"):
-            frequencies = "/".join(f"{nu:g}" for nu in self.chopper_frequencies(group).values())
-            parts.append(f"{group.upper()} {frequencies} Hz")
-        return " · ".join(parts)
-
     @property
     def instr_params(self) -> list[InstrParam]:
         """McStas instrument parameters.

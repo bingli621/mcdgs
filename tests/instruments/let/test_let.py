@@ -148,12 +148,6 @@ def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slit
         assert [b - a for a, b in zip(edges[::2], edges[1::2])] == pytest.approx([width])
 
 
-def test_the_running_conditions_name_ei_the_resolution_and_the_frequencies():
-    assert LET(CtrlParams()).running_conditions() == (
-        "LET · Ei = 3.7 meV · HF · PS 50/50 Hz · FO 10 Hz · PR 100 Hz · CR 100 Hz · RES 200/200 Hz"
-    )
-
-
 @pytest.mark.parametrize("number", range(1, 7))
 def test_each_time_monitor_spans_the_arrivals_of_the_band_as_in_the_file(number):
     monitor = _file_let().components[f"monitor{number}"]

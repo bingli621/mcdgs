@@ -173,11 +173,3 @@ def test_the_white_beam_with_the_choppers_parked_runs():
     values = {p.name: p.value for p in cspec.instr_params}
     assert {values[f"nu_{name}"] for name in DISKS} == {0}
     assert (cspec.source.Lmin, cspec.source.Lmax) == (L_MIN, L_MAX)
-    assert cspec.running_conditions() == "CSPEC · white beam · choppers parked"
-
-
-def test_the_running_conditions_name_the_frequencies():
-    cspec = CSPEC(ctrl_params=CtrlParams(nu_mc=168.0, n=3))
-    assert cspec.running_conditions() == (
-        "CSPEC · λ0 = 3 Å · PS 84/84 Hz · RRM 56 Hz · MC 168/168 Hz"
-    )

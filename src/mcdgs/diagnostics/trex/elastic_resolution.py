@@ -258,7 +258,7 @@ class ElasticResolutionPage:
             table = resolution_table(lines, fluxes)
             print(table, end="")
             files.append(cli.save_text(table, folder / f"{self.name}_modes.txt"))
-            conditions = self.define_instrument().running_conditions().replace(f" · {modes[0]}", "")
+            conditions = self.define_instrument().running_conditions("mode")
             fig = plot_resolutions(
                 lines,
                 fluxes,
@@ -292,7 +292,7 @@ class ElasticResolutionPage:
         table = terms_table(ei, terms)
         print(table, end="")
         files.append(cli.save_text(table, folder / f"{self.name}_literature_terms.txt"))
-        conditions = self.define_instrument().running_conditions().replace(f" · {modes[0]}", "")
+        conditions = self.define_instrument().running_conditions("mode")
         fig = plot_model_terms(
             ei,
             geometries,

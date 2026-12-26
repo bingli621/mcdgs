@@ -127,7 +127,9 @@ def main(
     folder = cli.output_folder(out, "cspec_masked_source", CSPEC.name)
 
     peaks = find_peaks(masked)
-    conditions = f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions()}"
+    conditions = (
+        f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions('source_masked')}"
+    )
     files = [
         cli.save_figure(
             plot_sources(

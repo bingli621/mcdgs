@@ -66,9 +66,8 @@ choppers in the same way:
   wavelength, one every 1/`nu_mc` = 1/224 s, about 4.5 ms, apart.
 
 The labels of choppers close together, `bw3`, `ps1` and `ps2`, and `rrm`, `mc1` and `mc2`,
-overlap. The title is `cspec.running_conditions()`: the instrument name, `lambda0`, and the
-signed frequencies of the pulse-shaping (PS), RRM and monochromatic (MC) choppers. tof draws the
-time in µs.
+overlap. The title is `cspec.running_conditions()`: the instrument name and the
+control parameters with their values. tof draws the time in µs.
 
 ## Other settings
 

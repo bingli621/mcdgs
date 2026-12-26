@@ -546,7 +546,7 @@ def main(out: Path | None = None, ncounts: Sequence[float] = NCOUNTS, seed: int 
     print(region_table, table, sep="\n", end="")
 
     folder = cli.output_folder(out, "trex_mask_a_source", TRex.name)
-    conditions = masked_instrument.running_conditions()
+    conditions = masked_instrument.running_conditions("source_masked")
     rays_ncount = RAYS_NCOUNT if RAYS_NCOUNT in source_maps else max(ncounts)
     plain_map, masked_map = source_maps[rays_ncount]
     return [

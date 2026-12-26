@@ -86,7 +86,7 @@ energy `ei`. The other sub-pulses of the choppers are 1.684 Å away, outside the
 
 The labels of components close together overlap: `ps1`, `ps2` and `fo`, `res1`, `res2` and
 `monitor6`, and the monitors at the movable guide and at the sample.
-The title is `let.running_conditions()`, under `de` for the second diagram. tof draws the time in
+The title is `let.running_conditions()`, the control parameters with their values, under `de` for the second diagram. tof draws the time in
 µs.
 
 ## Other settings

@@ -94,7 +94,9 @@ def main(
     folder = cli.output_folder(out, "trex_masked_source", TRex.name)
 
     peaks = find_peaks(masked)
-    conditions = f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions()}"
+    conditions = (
+        f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions('source_masked')}"
+    )
     files = [
         cli.save_figure(
             plot_sources(

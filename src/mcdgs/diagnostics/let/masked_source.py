@@ -85,7 +85,9 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
     folder = cli.output_folder(out, name, LET.name)
 
     peaks = find_peaks(masked)
-    conditions = f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions()}"
+    conditions = (
+        f"ncount = {int(ncount):,} each\n{plain_instrument.running_conditions('source_masked')}"
+    )
     files = [
         cli.save_figure(
             plot_sources(

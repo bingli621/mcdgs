@@ -162,11 +162,8 @@ def analyze(out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Pa
     """
     folder = cli.output_folder(out, NAME, TRex.name)
     reduced = reduce_wavelengths(modes)
-    # the conditions shared by every lambda0 and mode: those after lambda0
-    conditions = short.define_instrument().running_conditions().split(" · ")
-    shared = " · ".join(
-        part for part in conditions[1:] if part not in modes and not part.startswith("λ0")
-    )
+    # the conditions shared by every lambda0 and mode: the bender is in for the longest
+    shared = short.define_instrument().running_conditions("lambda0", "mode", "bender_in")
     *rest, last = (f"{lambda0:g}" for lambda0 in reduced)
     wavelengths = f"{', '.join(rest)} and {last}" if rest else last
     fig = plot_wavelengths(

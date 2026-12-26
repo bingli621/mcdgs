@@ -169,7 +169,7 @@ def analyze(
         cli.output_folder(out, NAME, LET.name),
         NAME,
         "LET",
-        define_instrument().running_conditions(),
+        define_instrument().running_conditions("omega"),
     )
 
 

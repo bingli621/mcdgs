@@ -155,15 +155,12 @@ def test_the_summary_shows_params_instr_params_and_components():
     assert "[0, omega, 0]" in text  # the sample's rotation, as given
 
 
-def test_chopper_frequencies_are_signed_by_name_in_beam_order():
-    toy = Toy(ToyCtrlParams())
-    toy.slow = NXdisk_chopper(slit_edges=[0, 10], nu=14, at=[0, 0, 3])
-    toy.fast_1 = NXdisk_chopper(slit_edges=[0, 10], nu="omega", at=[0, 0, 4])
-    toy.fast_2 = NXdisk_chopper(slit_edges=[0, 10], nu="-2*omega", at=[0, 0, 5])
-    toy.update_ctrl_params(omega=70)
-    assert toy.chopper_frequencies() == {"slow": 14.0, "fast_1": 70.0, "fast_2": -140.0}
-    assert toy.chopper_frequencies("fast") == {"fast_1": 70.0, "fast_2": -140.0}
-    assert toy.chopper_frequencies("none") == {}
+def test_running_conditions_are_the_name_and_the_ctrl_params_with_their_units():
+    toy = Toy(ToyCtrlParams(omega=1 / 3))
+    assert toy.running_conditions() == "toy · omega = 0.333333 deg · ei = 25 meV"
+    assert toy.running_conditions("omega") == "toy · ei = 25 meV"
+    toy.update_ctrl_params(ei=None)
+    assert toy.running_conditions() == "toy · omega = 0.333333 deg · ei = None"
 
 
 def test_numeric_instr_params_leave_out_strings():

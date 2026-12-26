@@ -173,8 +173,8 @@ it, in turbo from the source to the last chopper:
   with both disks from about 9 ms and `mc1` alone from about 13 ms, find hardly any neutrons
   to pass.
 
-The title is `trex.running_conditions()`: the mode, `lambda0`, `rrm` (RRM) and the signed
-frequencies of the pulse-shaping (PS) and monochromatic (MC) choppers.
+The title is `trex.running_conditions()`: the control parameters with their
+values.
 The band, the times and the number of pulses can be changed, all in Å and s:
 
 ```python

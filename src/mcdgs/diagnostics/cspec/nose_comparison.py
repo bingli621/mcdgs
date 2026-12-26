@@ -1266,7 +1266,7 @@ def analyze(
     _print_gains(open_monitors, pulses, open_gain, None, "open")
     _print_gains(slit_monitors, pulses, slit_gain, gain, "with the 10 × 10 mm slit")
 
-    conditions = define_instrument().running_conditions()
+    conditions = define_instrument().running_conditions("focused")
     slit = (
         f"{SLIT_WIDTH * 1e3:g} × {SLIT_HEIGHT * 1e3:g} mm slit at the end of the guide,"
         f" powder {SLIT_WIDTH * 1e3:g} mm across and {SLIT_HEIGHT * 1e3:g} mm high"
@@ -1417,7 +1417,7 @@ def analyze_wavelengths(out: Path | None = None) -> list[Path]:
             continue
         open_monitors = read_runs(run_folders(lambda0=lambda0), lambda0=lambda0)
         _print_gains(slit_monitors, pulses, gains[lambda0], None, f"λ0 = {lambda0:g} Å, slit")
-        conditions = define_instrument(lambda0=lambda0).running_conditions()
+        conditions = define_instrument(lambda0=lambda0).running_conditions("focused")
         n = pulses.sizes["subpulse"]
         name = f"{NAME}{wavelength_suffix(lambda0)}"
         figures = {

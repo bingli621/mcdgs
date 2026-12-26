@@ -161,7 +161,7 @@ def analyze(
         cli.output_folder(out, NAME, TRex.name),
         NAME,
         "T-Rex",
-        define_instrument().running_conditions(),
+        define_instrument().running_conditions("omega"),
     )
 
 

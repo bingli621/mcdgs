@@ -239,34 +239,6 @@ class TRex(Instrument):
             self.beamstop_monitor = beamstop_monitor(lambda_limits=band)
             self.sample_monitor = sample_monitor(lambda_limits=band)
 
-    def running_conditions(self) -> str:
-        """Describe the settings of T-Rex in one line, such as the title of a figure.
-
-        The name, the mode, ``lambda0`` or the white beam, then ``rrm`` and the signed
-        frequencies of the pulse-shaping (PS) and monochromatic (MC) choppers, in beam order,
-        or that the choppers are parked, with ``rrm`` 0.
-
-        Returns
-        -------
-        :
-            Such as ``"TRex · FF · λ0 = 2 Å · RRM = 18 · PS 189/-189 Hz · MC 252/252 Hz"``, or
-            ``"TRex · RR · white beam · choppers parked"``.
-        """
-        lambda0 = self.ctrl_params.lambda0
-        parts = [
-            self.name,
-            self.ctrl_params.mode,
-            "white beam" if lambda0 is None else f"λ0 = {lambda0:g} Å",
-        ]
-        if self.ctrl_params.rrm == 0:
-            parts.append("choppers parked")
-            return " · ".join(parts)
-        parts.append(f"RRM = {self.ctrl_params.rrm}")
-        for group in ("ps", "mc"):
-            frequencies = "/".join(f"{nu:g}" for nu in self.chopper_frequencies(group).values())
-            parts.append(f"{group.upper()} {frequencies} Hz")
-        return " · ".join(parts)
-
     @property
     def instr_params(self) -> list[InstrParam]:
         """McStas instrument parameters.
