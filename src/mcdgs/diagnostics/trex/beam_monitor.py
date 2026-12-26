@@ -32,7 +32,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class TRexBeamMonitorParams:
+class TRexBeamMonitorCtrlParams:
     """Control parameters of :class:`TRexBeamMonitor`: there are none."""
 
 
@@ -58,7 +58,7 @@ class TRexBeamMonitor(Instrument):
     guide_4a: Guide_gravity
     beam_monitor: Monitor_nD
 
-    def __init__(self, ctrl_params: TRexBeamMonitorParams) -> None:
+    def __init__(self, ctrl_params: TRexBeamMonitorCtrlParams) -> None:
         super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source()  # the widest band, as the beam monitor's default limits
@@ -72,7 +72,7 @@ class TRexBeamMonitor(Instrument):
 
 def define_instrument() -> TRexBeamMonitor:
     """Return the instrument of this diagnostic: :class:`TRexBeamMonitor`."""
-    ctrl_params = TRexBeamMonitorParams()  # the default control parameters: there are none
+    ctrl_params = TRexBeamMonitorCtrlParams()  # the default control parameters: there are none
     return TRexBeamMonitor(ctrl_params)
 
 

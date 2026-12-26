@@ -24,7 +24,7 @@ from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
 from mcdgs.diagnostics.let import diffraction as plane
 from mcdgs.diagnostics.let import sample_runs as runs
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.let.model import LET, Params
+from mcdgs.instruments.let.model import LET, CtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import la2ni7
 
@@ -46,7 +46,7 @@ class LETWithRotatingLa2Ni7(LET):
 
     name = "let_la2ni7_scan"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(sample=crystal(), ctrl_params=ctrl_params)
 
 
@@ -76,7 +76,7 @@ def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
 
 def define_instrument() -> LETWithRotatingLa2Ni7:
     """Return the instrument of this diagnostic: :class:`LETWithRotatingLa2Ni7` at its defaults."""
-    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
     return LETWithRotatingLa2Ni7(ctrl_params=ctrl_params)
 
 

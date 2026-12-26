@@ -8,10 +8,10 @@ A [`Simulation`](../reference/mcstas.md) holds an instrument and the
 ```python
 import numpy as np
 
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Simulation
 
-ctrl_params = Params()  # the default control parameters
+ctrl_params = CtrlParams()  # the default control parameters
 trex = TRex(ctrl_params)
 simulation = Simulation(trex)
 ```
@@ -179,10 +179,10 @@ needs a detector after it for the second part, as T-Rex has. For a scan from the
 monitors after it must be a histogram, as `sample_monitor` of T-Rex is: see [A scan](#a-scan).
 
 ```python
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.samples import aluminum
 
-ctrl_params = Params()
+ctrl_params = CtrlParams()
 trex = TRex(ctrl_params, sample=aluminum())
 simulation = Simulation(trex)
 to_sample = simulation.run_to_arm(trex.sample_pos, "to_sample", ncount=1e8)  # once, many neutrons
@@ -196,7 +196,7 @@ A later session names the run to the arm whose beam it starts from, which must b
 workspace:
 
 ```python
-ctrl_params = Params()
+ctrl_params = CtrlParams()
 trex = TRex(ctrl_params, sample=aluminum())
 simulation = Simulation(trex)
 simulation.scan_from_arm(trex.sample_pos, "omega", [0, 10, 20], beam_run="to_sample")

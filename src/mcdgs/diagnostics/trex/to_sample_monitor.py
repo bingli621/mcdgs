@@ -5,7 +5,7 @@
 """
 
 from mcdgs.diagnostics.masked_source import LAMBDA_RESOLUTION, TIME_RESOLUTION
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 
@@ -29,7 +29,7 @@ class TRexToSampleMonitor(TRex):
 
     def __init__(
         self,
-        ctrl_params: Params,
+        ctrl_params: CtrlParams,
         lambda_resolution: float = LAMBDA_RESOLUTION,
         time_resolution: float = TIME_RESOLUTION,
     ) -> None:

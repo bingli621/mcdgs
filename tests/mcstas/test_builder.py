@@ -23,13 +23,13 @@ from mcdgs.core.components import (
     Progress_bar,
     SpinWave_BCO,
 )
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import build_mcstas
 from mcdgs.samples import aluminum
 
 
 @dataclass(frozen=True)
-class _NoParams:
+class _NoCtrlParams:
     pass
 
 
@@ -50,7 +50,7 @@ class _Beamline(Instrument):
 
 
 def test_components_are_added_in_order_with_their_mcstas_names(tmp_path):
-    trex = TRex(Params(), sample=aluminum())
+    trex = TRex(CtrlParams(), sample=aluminum())
     inst = build_mcstas(trex, input_path=tmp_path)
     assert [c.name for c in inst.component_list] == list(trex.components)
     assert [c.component_name for c in inst.component_list][:13] == [
@@ -65,12 +65,12 @@ def test_components_are_added_in_order_with_their_mcstas_names(tmp_path):
 
 def test_by_default_the_input_folder_is_the_build_folder_of_the_workspace(tmp_path, monkeypatch):
     monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path))
-    inst = build_mcstas(_Beamline(_NoParams()))
+    inst = build_mcstas(_Beamline(_NoCtrlParams()))
     assert Path(inst.input_path) == tmp_path / "beamline" / "builds" / "beamline"
 
 
 def test_the_instrument_parameters_follow_the_params(tmp_path):
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     trex.update_ctrl_params(bender_in=True, omega=30.0)
     params = {p.name: p.value for p in build_mcstas(trex, input_path=tmp_path).parameters}
     assert params == {p.name: p.value for p in trex.instr_params}
@@ -81,12 +81,12 @@ def test_a_string_instrument_parameter_is_declared_as_a_string(tmp_path, monkeyp
     monkeypatch.setattr(
         _Beamline, "instr_params", [InstrParam("mode", "HF", "", "resolution setting")]
     )
-    inst = build_mcstas(_Beamline(_NoParams()), input_path=tmp_path)
+    inst = build_mcstas(_Beamline(_NoCtrlParams()), input_path=tmp_path)
     assert (inst.parameters["mode"].type, inst.parameters["mode"].value) == ("string", '"HF"')
 
 
 def test_the_placement_is_as_given(tmp_path):
-    beamline = _Beamline(_NoParams())
+    beamline = _Beamline(_NoCtrlParams())
     inst = build_mcstas(beamline, input_path=tmp_path)
     origin, axis = inst.get_component("origin"), inst.get_component("axis")
     assert origin.AT_reference is None and origin.ROTATED_reference is None  # ABSOLUTE
@@ -96,7 +96,7 @@ def test_the_placement_is_as_given(tmp_path):
 
 
 def test_at_relative_and_rotated_relative_override_relative(tmp_path):
-    beamline = _Beamline(_NoParams())
+    beamline = _Beamline(_NoCtrlParams())
     beamline.monitor.rotated_relative = "origin"  # at stays relative to the axis
     monitor = build_mcstas(beamline, input_path=tmp_path).get_component("monitor")
     assert monitor.AT_reference == "axis" and monitor.ROTATED_reference == "origin"
@@ -107,7 +107,7 @@ def test_at_relative_and_rotated_relative_override_relative(tmp_path):
 
 
 def test_the_instance_keywords_are_passed_on(tmp_path):
-    beamline = _Beamline(_NoParams())
+    beamline = _Beamline(_NoCtrlParams())
     beamline.axis.when = "omega>0"
     beamline.axis.group = "axes"
     beamline.axis.jump = "axis ITERATE 5"
@@ -128,14 +128,14 @@ def _written_instr(instrument, tmp_path):
 
 
 def test_a_vector_parameter_is_declared_and_passed_by_name(tmp_path):
-    text = _written_instr(TRex(Params()), tmp_path)
+    text = _written_instr(TRex(CtrlParams()), tmp_path)
     assert "double bender_rTopUpPar[5] = {0.99,0.0219,3.02,4.0,0.003};" in text
     assert "rTopUpPar = bender_rTopUpPar" in text
 
 
 def test_each_chopper_has_an_array_of_its_own_size(tmp_path):
     # McStas 3.10.2 sizes a vector written in place by its first instance: bw1's 2 edges
-    text = _written_instr(TRex(Params()), tmp_path)
+    text = _written_instr(TRex(CtrlParams()), tmp_path)
     for name, n_edges in [("bw1", 2), ("ps1", 8), ("mc1", 4)]:
         assert f"double {name}_slit_edges[{n_edges}] = {{" in text
         assert f"slit_edges = {name}_slit_edges, n_edges = {n_edges}" in text
@@ -144,7 +144,7 @@ def test_each_chopper_has_an_array_of_its_own_size(tmp_path):
 
 def _masked(choppers):
     """_Beamline with a Polygon_ESS_butterfly of ``choppers`` as its source."""
-    beamline = _Beamline(_NoParams())
+    beamline = _Beamline(_NoCtrlParams())
     beamline.source = Polygon_ESS_butterfly(Lmin=1, Lmax=3, choppers=choppers)
     return beamline
 
@@ -187,9 +187,9 @@ def test_without_a_disk_the_chopper_train_is_the_null_pointer(tmp_path):
 
 
 def test_a_field_mcstas_does_not_know_is_left_out(tmp_path):
-    crystal = build_mcstas(TRex(Params(), sample=aluminum()), input_path=tmp_path).get_component(
-        "sample"
-    )
+    crystal = build_mcstas(
+        TRex(CtrlParams(), sample=aluminum()), input_path=tmp_path
+    ).get_component("sample")
     assert "lattice_params" not in crystal.parameter_names  # the crystal computes from it
     assert crystal.recip_cell == 1 and crystal.cz == pytest.approx(1.5516, abs=1e-4)
 
@@ -199,12 +199,12 @@ def test_a_computed_value_mcstas_does_not_know_raises(tmp_path, monkeypatch):
     with pytest.raises(
         ValueError, match=r"monitor \(Monitor_nD\): no McStas parameter \['bogus'\]"
     ):
-        build_mcstas(_Beamline(_NoParams()), input_path=tmp_path)
+        build_mcstas(_Beamline(_NoCtrlParams()), input_path=tmp_path)
 
 
 @pytest.mark.skipif(shutil.which("mcrun") is None, reason="McStas is not on the PATH")
 def test_mcstas_compiles_the_written_instrument(tmp_path):
-    inst = build_mcstas(TRex(Params(), sample=aluminum()), input_path=tmp_path)
+    inst = build_mcstas(TRex(CtrlParams(), sample=aluminum()), input_path=tmp_path)
     inst.write_full_instrument()
     result = subprocess.run(  # compiled, not only translated: McStas lets a bad vector through
         ["mcrun", "-c", "-n", "0", "--no-output-files", "TRex.instr"],
@@ -232,7 +232,7 @@ def test_mcstas_compiles_the_written_instrument(tmp_path):
     ],
 )
 def test_the_fields_and_defaults_are_those_of_the_mcstas_component(tmp_path, component_class):
-    inst = build_mcstas(_Beamline(_NoParams()), input_path=tmp_path)
+    inst = build_mcstas(_Beamline(_NoCtrlParams()), input_path=tmp_path)
     built = inst.add_component("part", component_class.__name__)
     own = {f.name: f for f in fields(component_class) if f.name not in Component.KEYWORDS}
     assert set(own) <= set(built.parameter_names)
@@ -248,7 +248,7 @@ def test_the_fields_and_defaults_are_those_of_the_mcstas_component(tmp_path, com
 
 
 def test_strings_are_quoted_and_expressions_are_not(tmp_path):
-    beamline = _Beamline(_NoParams())
+    beamline = _Beamline(_NoCtrlParams())
     beamline.monitor.xwidth = "2.0*omega"
     beamline.source = ESS_butterfly(Lmin=0.1, Lmax="omega", sector="W")
     inst = build_mcstas(beamline, input_path=tmp_path)

@@ -10,9 +10,9 @@ import yaml
 
 from mcdgs.core.components import Polygon_ESS_butterfly
 from mcdgs.instruments import CSPEC, LET, TRex, cspec, let, trex
-from mcdgs.instruments.cspec.model import Params as CSPECParams
-from mcdgs.instruments.let.model import Params as LETParams
-from mcdgs.instruments.trex.model import Params as TRexParams
+from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
+from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
+from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
 from mcdgs.io.dict_io import to_dict
 from mcdgs.mcstas import build_mcstas
 from mcdgs.samples import aluminum
@@ -21,20 +21,20 @@ DOCS = Path(__file__).resolve().parents[2] / "docs" / "instruments"
 
 # each instrument with its default parameters, its parameters file and the folder of its pages
 CASES = [
-    pytest.param(TRex, TRexParams(), trex.PARAMS_FILE, "trex", id="TRex"),
-    pytest.param(CSPEC, CSPECParams(), cspec.PARAMS_FILE, "cspec", id="CSPEC"),
-    pytest.param(LET, LETParams(), let.PARAMS_FILE, "let", id="LET"),
+    pytest.param(TRex, TRexCtrlParams(), trex.PARAMS_FILE, "trex", id="TRex"),
+    pytest.param(CSPEC, CSPECCtrlParams(), cspec.PARAMS_FILE, "cspec", id="CSPEC"),
+    pytest.param(LET, LETCtrlParams(), let.PARAMS_FILE, "let", id="LET"),
 ]
 INSTRUMENT_CLASSES = [
-    pytest.param(TRex, TRexParams(), id="TRex"),
-    pytest.param(CSPEC, CSPECParams(), id="CSPEC"),
-    pytest.param(LET, LETParams(), id="LET"),
+    pytest.param(TRex, TRexCtrlParams(), id="TRex"),
+    pytest.param(CSPEC, CSPECCtrlParams(), id="CSPEC"),
+    pytest.param(LET, LETCtrlParams(), id="LET"),
 ]
 # the instruments of ESS: a source that the choppers can mask, a central wavelength lambda0, and
 # pairs of disks ps1 and ps2, and mc1 and mc2
 ESS_INSTRUMENT_CLASSES = [
-    pytest.param(TRex, TRexParams(), id="TRex"),
-    pytest.param(CSPEC, CSPECParams(), id="CSPEC"),
+    pytest.param(TRex, TRexCtrlParams(), id="TRex"),
+    pytest.param(CSPEC, CSPECCtrlParams(), id="CSPEC"),
 ]
 
 
@@ -169,8 +169,8 @@ def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(cls, d
 @pytest.mark.parametrize(
     ("cls", "defaults", "parked"),
     [
-        pytest.param(TRex, TRexParams(), {"rrm": 0}, id="TRex"),
-        pytest.param(CSPEC, CSPECParams(), {"nu_mc": 0.0}, id="CSPEC"),
+        pytest.param(TRex, TRexCtrlParams(), {"rrm": 0}, id="TRex"),
+        pytest.param(CSPEC, CSPECCtrlParams(), {"nu_mc": 0.0}, id="CSPEC"),
     ],
 )
 def test_the_masked_source_needs_the_choppers_turning(cls, defaults, parked):

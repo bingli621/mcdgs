@@ -17,7 +17,7 @@ from mcdgs.instruments.trex.choppers import (
     chopper_timings,
 )
 from mcdgs.instruments.trex.guides.sections import split_after
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.sources import (
     source,
     wavelength_band,
@@ -29,7 +29,7 @@ HALF_BAND = 0.5 * 3956.034006 * (1 / 14 + 3.5e-3) / 163.8  # Å
 
 
 def test_the_source_focuses_on_the_whole_entrance_of_guide_1():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     source, guide_1, arm = trex.source, trex.guide_1, trex.components["arm_nboa"]
     x, _, z = arm.at
     assert source.dist == z  # the plane of the entrance
@@ -42,7 +42,7 @@ def test_the_source_focuses_on_the_whole_entrance_of_guide_1():
 
 
 def test_the_chopper_train_is_the_choppers_of_trex():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     train = trex.source.choppers
     assert [disk["path"] for disk in train] == [disk.distance for disk in DISKS.values()]
     for disk, name in zip(train, DISKS, strict=True):
@@ -54,8 +54,8 @@ def test_the_chopper_train_is_the_choppers_of_trex():
 
 
 def test_masking_the_source_changes_only_the_instrument_parameter():
-    ctrl_params = Params(source_masked=True)
-    plain, masked = TRex(Params()), TRex(ctrl_params=ctrl_params)
+    ctrl_params = CtrlParams(source_masked=True)
+    plain, masked = TRex(CtrlParams()), TRex(ctrl_params=ctrl_params)
     train = chopper_train([(getattr(plain, name), disk.distance) for name, disk in DISKS.items()])
     mask = source(*wavelength_band(2.0), choppers=train, mask="source_masked")
     assert masked.source == plain.source == mask
@@ -66,7 +66,7 @@ def test_masking_the_source_changes_only_the_instrument_parameter():
 
 
 def test_a_new_lambda0_moves_the_band_of_the_source_and_the_time_and_wavelength_monitors():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     names = list(trex.components)
     trex.update_ctrl_params(lambda0=4.0)
     assert (trex.source.Lmin, trex.source.Lmax) == pytest.approx((4.0 - HALF_BAND, 4.0 + HALF_BAND))
@@ -78,7 +78,7 @@ def test_a_new_lambda0_moves_the_band_of_the_source_and_the_time_and_wavelength_
 
 
 def test_the_choppers_are_the_instruments_own_in_beam_order():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     assert list(trex.choppers) == ["bw1", "bw2", "ps1", "ps2", "mc1", "mc2"]
     assert all(c is getattr(trex, name) for name, c in trex.choppers.items())
     trex.mc1 = replace(trex.mc1, nu=0)
@@ -141,7 +141,7 @@ def test_an_unknown_mode_raises():
 
 
 def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     instr_param_dict = {p.name: p.value for p in trex.instr_params}
     timings = chopper_timings(
         trex.ctrl_params.lambda0,
@@ -162,7 +162,7 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
 
 
 def test_the_white_beam_parks_every_chopper_with_rrm_0():
-    ctrl_params = Params(lambda0=None, rrm=0)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0)
     trex = TRex(ctrl_params=ctrl_params)
     instr_param_dict = {p.name: p.value for p in trex.instr_params}
     for name, disk in DISKS.items():
@@ -171,7 +171,7 @@ def test_the_white_beam_parks_every_chopper_with_rrm_0():
 
 
 def test_the_default_mode_is_ff_and_rr_moves_only_the_pulse_shaping_and_monochromatic_choppers():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     assert trex.ctrl_params.mode == "FF"
     ff = {p.name: p.value for p in trex.instr_params}
     trex.update_ctrl_params(mode="RR")
@@ -187,7 +187,7 @@ def test_a_cut_keeps_every_component_in_order():
 
 
 def test_the_guides_start_at_the_lab_z_of_the_sheet():
-    positions = TRex(Params()).positions()
+    positions = TRex(CtrlParams()).positions()
     assert positions["guide_1"][2] == pytest.approx(1.895927, abs=1e-9)
     assert positions["guide_2"][2] == pytest.approx(2.896327, abs=1e-9)
     assert positions["guide_3"][2] == pytest.approx(3.896727, abs=1e-9)
@@ -197,7 +197,7 @@ def test_the_guides_start_at_the_lab_z_of_the_sheet():
 
 
 def test_the_center_line_tilts_toward_minus_x():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     instr_param_dict = {p.name: p.value for p in trex.instr_params}
     (position, rot) = place_absolute(trex.components, instr_param_dict)["guide_1"]
     axis = rot[2]  # the guide's z axis in the lab frame
@@ -208,7 +208,7 @@ def test_the_center_line_tilts_toward_minus_x():
 
 @pytest.mark.parametrize("name", ["guide_4a", "guide_4b"])
 def test_the_minus_x_wall_of_guide_4_is_the_fixed_wall(name):
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     instr_param_dict = {p.name: p.value for p in trex.instr_params}
     (position, rot) = place_absolute(trex.components, instr_param_dict)[name]
     guide = getattr(trex, name)
@@ -220,7 +220,7 @@ def test_the_minus_x_wall_of_guide_4_is_the_fixed_wall(name):
 
 
 def test_guides_4a_and_4b_share_their_exit():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     assert (trex.guide_4a.w2, trex.guide_4a.h2) == (trex.guide_4b.w2, trex.guide_4b.h2)
     guide_4a_exit = trex.positions()["guide_4a"][2] + trex.guide_4a.l
     guide_4b_exit = trex.positions()["guide_4b"][2] + trex.guide_4b.l
@@ -238,7 +238,7 @@ def bearing(rot: np.ndarray) -> float:
 
 
 def test_the_length_along_the_axis_is_that_of_the_sheet():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     positions = lab_placement(trex)
     names = [n for n in trex.components if n != "beamstop_monitor"]  # 3 m past the sample
     path = sum(
@@ -251,7 +251,7 @@ def test_the_length_along_the_axis_is_that_of_the_sheet():
 
 
 def test_the_axis_leaves_the_curve_on_its_tangent():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     placement = lab_placement(trex)
     end_of_curve = 95.99955 - 5.916  # cell C106 minus cell B32
     assert bearing(placement["arm_end_of_curve"][1]) == pytest.approx(
@@ -266,7 +266,7 @@ def test_the_axis_leaves_the_curve_on_its_tangent():
 
 
 def test_each_guide_on_the_curve_lies_at_the_angle_of_the_arc_at_its_midpoint():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     placement = lab_placement(trex)
     midpoint = 37.94924 + 1.9908 / 2  # guide 15a, row 72
     assert bearing(placement["guide_15a"][1]) == pytest.approx(
@@ -276,14 +276,14 @@ def test_each_guide_on_the_curve_lies_at_the_angle_of_the_arc_at_its_midpoint():
 
 def test_the_sample_position_agrees_with_the_design_model():
     # the estimate from trex_guide_anyshape.ipynb of mctrex, its z is lab z and not on the axis
-    position, rot = lab_placement(TRex(Params()))["sample_pos"]
+    position, rot = lab_placement(TRex(CtrlParams()))["sample_pos"]
     offset = rot @ (np.array([0.8301227276790154, 0, 163.8]) - position)
     assert offset[0] == pytest.approx(0, abs=1e-4)
     assert bearing(rot) == pytest.approx(0.430122381481144, abs=1e-5)
 
 
 def test_the_banana_detector_is_around_the_sample_and_lists_its_pixels():
-    trex = TRex(Params(), sample=aluminum())
+    trex = TRex(CtrlParams(), sample=aluminum())
     banana = trex.banana_detector
     positions = trex.positions()
     x, y, z = np.subtract(positions["banana_detector"], positions["sample"])
@@ -299,7 +299,7 @@ def test_the_banana_detector_is_around_the_sample_and_lists_its_pixels():
 
 
 def test_two_instruments_share_no_component():
-    first, second = TRex(Params()), TRex(Params())
+    first, second = TRex(CtrlParams()), TRex(CtrlParams())
     assert first == second
     assert first.guide_1 is not second.guide_1
     assert first.bw1 is not second.bw1
@@ -308,7 +308,7 @@ def test_two_instruments_share_no_component():
 
 
 def test_running_conditions_give_the_settings_and_the_chopper_frequencies():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     assert trex.running_conditions() == (
         "TRex · FF · λ0 = 2 Å · RRM = 18 · PS 189/-189 Hz · MC 252/252 Hz"
     )
@@ -319,7 +319,7 @@ def test_running_conditions_give_the_settings_and_the_chopper_frequencies():
 
 
 def test_running_conditions_say_the_choppers_are_parked_with_rrm_0():
-    ctrl_params = Params(lambda0=None, rrm=0)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0)
     trex = TRex(ctrl_params=ctrl_params)
     assert trex.running_conditions() == "TRex · FF · white beam · choppers parked"
     trex.update_ctrl_params(lambda0=2.0)

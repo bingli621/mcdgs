@@ -46,7 +46,7 @@ from mcdgs.diagnostics.trex.source_region import (
     transmit_train,
 )
 from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.sources import PATH_SPREAD_FRACTION
 
 LAMBDA0 = 2.0  # Å, the central wavelength, that of the example of the how-to page
@@ -82,7 +82,7 @@ class TRexMaskValidation(TRexToSampleMonitor):
     name = "trex_mask_validation"  # the McStas instrument name
     user_vars = tuple((c_type, name) for c_type, name, _ in USER_VARS)
 
-    def __init__(self, ctrl_params: Params, path_spread_fraction: float = WIDE_SPREAD) -> None:
+    def __init__(self, ctrl_params: CtrlParams, path_spread_fraction: float = WIDE_SPREAD) -> None:
         super().__init__(ctrl_params=replace(ctrl_params, source_masked=True))
         self.source = replace(
             self.source, path_spread_fraction=path_spread_fraction, extend=SOURCE_EXTEND
@@ -125,7 +125,7 @@ def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> TRexMaskVali
     :
         The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
     """
-    ctrl_params = Params(lambda0=LAMBDA0)
+    ctrl_params = CtrlParams(lambda0=LAMBDA0)
     instrument = TRexMaskValidation(ctrl_params, path_spread_fraction)
     if path_spread_fraction != WIDE_SPREAD:
         instrument.name = "trex_mask_validation_default"

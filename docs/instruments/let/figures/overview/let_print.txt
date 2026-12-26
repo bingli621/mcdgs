@@ -1,6 +1,6 @@
 LET 'LET'
 
-Params:
+Control parameters:
 param             value    unit    comment
 ----------------  -------  ------  --------------------------------------------------------------------------
 ei                3.7      meV     incident energy the choppers are phased to

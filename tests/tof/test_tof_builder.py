@@ -15,16 +15,16 @@ from mcdgs.core.components import (
     Progress_bar,
 )
 from mcdgs.instruments.cspec.model import CSPEC
-from mcdgs.instruments.cspec.model import Params as CSPECParams
+from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
 from mcdgs.instruments.trex.choppers import DISKS
-from mcdgs.instruments.trex.model import Params as TRexParams
+from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.tof import beamline, build_tof
 from mcdgs.tof.builder import DETECTOR
 
 
 @dataclass(frozen=True)
-class _NoParams:
+class _NoCtrlParams:
     pass
 
 
@@ -50,9 +50,9 @@ class _Beamline(Instrument):
 
 def test_source_takes_the_band_of_the_moderator_and_the_pulses_given():
     assert (
-        build_tof(_Beamline(_NoParams()), neutrons=1000, seed=1).source.pulses == 1
+        build_tof(_Beamline(_NoCtrlParams()), neutrons=1000, seed=1).source.pulses == 1
     )  # not the source's 2
-    model = build_tof(_Beamline(_NoParams()), neutrons=1000, seed=1, n_pulses=2)
+    model = build_tof(_Beamline(_NoCtrlParams()), neutrons=1000, seed=1, n_pulses=2)
     source = model.source
     assert source.pulses == 2
     assert source.neutrons == 1000
@@ -65,13 +65,13 @@ def test_source_takes_the_band_of_the_moderator_and_the_pulses_given():
     ("sector", "beamline", "facility"), [("W", 7, "ess-trex"), ("N", 1, "ess")]
 )
 def test_source_is_the_pulse_of_the_beam_port(sector, beamline, facility):
-    instrument = _Beamline(_NoParams())
+    instrument = _Beamline(_NoCtrlParams())
     instrument.source = replace(instrument.source, sector=sector, beamline=beamline)
     assert build_tof(instrument, neutrons=1000, seed=1).source.facility == facility
 
 
 def test_polygon_ess_butterfly_gives_the_same_tof_source():
-    masked = _Beamline(_NoParams())
+    masked = _Beamline(_NoCtrlParams())
     masked.source = Polygon_ESS_butterfly(
         Lmin="lmin",
         Lmax=6.0,
@@ -81,14 +81,14 @@ def test_polygon_ess_butterfly_gives_the_same_tof_source():
         ],
     )
     first, second = (
-        build_tof(b, neutrons=1000, seed=7).source for b in (_Beamline(_NoParams()), masked)
+        build_tof(b, neutrons=1000, seed=7).source for b in (_Beamline(_NoCtrlParams()), masked)
     )
     assert (first.facility, first.pulses) == (second.facility, second.pulses)
     assert sc.identical(first.data, second.data)
 
 
 def test_monitors_become_detectors_and_the_rest_is_left_out():
-    model = build_tof(_Beamline(_NoParams()), neutrons=1000, seed=1)
+    model = build_tof(_Beamline(_NoCtrlParams()), neutrons=1000, seed=1)
     assert list(model.components) == ["monitor", "sample_monitor"]
     for name, after_arm in (("monitor", 3), ("sample_monitor", 4)):
         # the arm, 12 m on, turns the beam by 10 deg: the straight line from the source
@@ -97,7 +97,7 @@ def test_monitors_become_detectors_and_the_rest_is_left_out():
 
 
 def test_the_banana_detector_is_one_detector_its_radius_beyond_the_sample():
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     model = build_tof(trex, neutrons=1000, seed=1)
     sample = {n: d for n, _, d in beamline(trex)[1]}["sample_pos"]
     detector = model.detectors[DETECTOR].distance.value
@@ -107,7 +107,7 @@ def test_the_banana_detector_is_one_detector_its_radius_beyond_the_sample():
 
 
 def test_the_detector_panels_of_cspec_are_one_detector_as_far_beyond_the_sample():
-    cspec = CSPEC(CSPECParams())
+    cspec = CSPEC(CSPECCtrlParams())
     model = build_tof(cspec, neutrons=1000, seed=1)
     sample = {n: d for n, _, d in beamline(cspec)[1]}["sample_pos"]
     assert [n for n in model.detectors if "detector" in n] == [DETECTOR]
@@ -116,7 +116,7 @@ def test_the_detector_panels_of_cspec_are_one_detector_as_far_beyond_the_sample(
 
 
 def test_detector_components_at_different_distances_from_the_sample_raise():
-    cspec = CSPEC(CSPECParams())
+    cspec = CSPEC(CSPECCtrlParams())
     panel = cspec.detector_panel_11
     cspec.detector_panel_11 = replace(panel, at=[2 * v for v in panel.at])
     with pytest.raises(ValueError, match="detector_panel_11"):
@@ -124,7 +124,7 @@ def test_detector_components_at_different_distances_from_the_sample_raise():
 
 
 def test_the_same_seed_gives_the_same_source():
-    first, second = (build_tof(_Beamline(_NoParams()), neutrons=1000, seed=7) for _ in range(2))
+    first, second = (build_tof(_Beamline(_NoCtrlParams()), neutrons=1000, seed=7) for _ in range(2))
     assert sc.identical(first.source.data, second.source.data)
 
 
@@ -134,7 +134,7 @@ def test_the_same_seed_gives_the_same_source():
     ids=["none", "ESS_butterfly", "Commodus_I3"],
 )
 def test_the_instrument_needs_one_source(second_source):
-    beamline = _Beamline(_NoParams())
+    beamline = _Beamline(_NoCtrlParams())
     if second_source is None:
         beamline.source = None
     else:
@@ -165,7 +165,7 @@ def _tof_open(chopper, t):
 
 
 def _trex(mode):
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     trex.update_ctrl_params(mode=mode)
     return trex
 
@@ -184,7 +184,7 @@ def test_tof_choppers_open_when_the_mcstas_disks_do(mode):
 
 
 def test_neutrons_reach_the_sample_exactly_when_every_mcstas_disk_lets_them_through():
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     params = trex.numeric_instr_params()
     model = build_tof(trex, neutrons=200_000, seed=1)
     neutrons = model.run()["sample_monitor"].data["pulse", 0]
@@ -201,14 +201,14 @@ def test_neutrons_reach_the_sample_exactly_when_every_mcstas_disk_lets_them_thro
 
 
 def test_a_parked_disk_raises():
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     trex.bw1 = replace(trex.bw1, nu=0)
     with pytest.raises(ValueError, match="bw1: a parked disk"):
         build_tof(trex, neutrons=1000)
 
 
 def test_trex_disks_lie_within_1_mm_of_the_distances_the_choppers_are_phased_to():
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     positions = trex.positions()
     source = np.array(positions["source"])
     for name, disk in DISKS.items():

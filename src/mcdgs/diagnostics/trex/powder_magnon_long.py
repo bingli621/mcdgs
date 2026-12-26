@@ -16,7 +16,7 @@ from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import magnon
 from mcdgs.diagnostics.trex.powder_magnon import PowderMagnonPage, TRexPowderMagnon
 from mcdgs.instruments.trex.choppers import Mode
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Workspace
 
 NAME = "trex_powder_magnon_long"
@@ -59,7 +59,7 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
     True
     """
     # the defaults otherwise, in the mode
-    ctrl_params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
+    ctrl_params = CtrlParams(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
     return TRexPowderMagnon(ctrl_params, sqw_path())
 
 

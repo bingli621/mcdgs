@@ -7,7 +7,7 @@ from mcdgs.core import speed_from_wavelength
 from mcdgs.instruments import CSPEC
 from mcdgs.instruments.cspec import detectors, monitors
 from mcdgs.instruments.cspec.choppers import DISKS, chopper_timings
-from mcdgs.instruments.cspec.model import Params
+from mcdgs.instruments.cspec.model import CtrlParams
 from mcdgs.instruments.cspec.sources import L_MAX, L_MIN, wavelength_band
 from mcdgs.tof import beamline
 
@@ -44,7 +44,7 @@ GAP_MONITORS = {
 @pytest.mark.parametrize("name", GAP_MONITORS)
 def test_each_gap_monitor_is_between_its_neighbors_in_order_and_in_space(name):
     before, after, path = GAP_MONITORS[name]
-    cspec = CSPEC(Params())
+    cspec = CSPEC(CtrlParams())
     names = list(cspec.components)
     assert names.index(before) < names.index(name) < names.index(after)
     _, after_source = beamline(cspec)
@@ -57,7 +57,7 @@ def test_each_gap_monitor_is_between_its_neighbors_in_order_and_in_space(name):
 
 @pytest.mark.parametrize("index", range(12))
 def test_each_detector_panel_faces_the_sample_at_its_angle_in_the_horizontal_plane(index):
-    cspec = CSPEC(Params())
+    cspec = CSPEC(CtrlParams())
     panel = cspec.components[f"detector_panel_{index}"]
     angle = detectors.PANEL_ARM_ANGLES[index] + 90  # the module is on +x of its arm
     phi = math.radians(angle)
@@ -91,7 +91,7 @@ def test_the_detector_panels_are_those_of_drcspec_and_leave_the_direct_beam_out(
 
 @pytest.mark.parametrize("index", range(12))
 def test_each_detector_panel_lists_its_own_pixels(index):
-    panel = CSPEC(Params()).components[f"detector_panel_{index}"]
+    panel = CSPEC(CtrlParams()).components[f"detector_panel_{index}"]
     assert panel.filename == f"detector_panel_{index}"
     assert panel.restore_neutron == 1
     assert "mantid square" in panel.options
@@ -109,7 +109,7 @@ def _covers_the_band(monitor, lambda0):
 
 @pytest.mark.parametrize("name", MONITORS[1:])
 def test_the_monitors_span_the_band_of_lambda0_also_after_an_update(name):
-    cspec = CSPEC(Params())
+    cspec = CSPEC(CtrlParams())
     assert _covers_the_band(cspec.components[name], 3.0)
     order = list(cspec.components)
     cspec.update_ctrl_params(lambda0=4.0)
@@ -128,7 +128,7 @@ def test_the_first_slit_is_on_the_beam_when_the_central_wavelength_arrives(name)
 
 
 def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
-    cspec = CSPEC(Params())
+    cspec = CSPEC(CtrlParams())
     values = {p.name: p.value for p in cspec.instr_params}
     for name, timing in chopper_timings(3.0, 224.0, 1, 14, 0.0017).items():
         assert cspec.components[name].nu == f"nu_{name}"
@@ -140,7 +140,7 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
 
 def test_bw3_delay_delays_bw3_alone_by_as_much():
     timings = chopper_timings(3.0, 224.0, 1, 14, 0.0017)
-    cspec = CSPEC(ctrl_params=Params(bw3_delay=0.0025))
+    cspec = CSPEC(ctrl_params=CtrlParams(bw3_delay=0.0025))
     values = {p.name: p.value for p in cspec.instr_params}
     for name, timing in timings.items():
         shift = 0.0025 if name == "bw3" else 0.0
@@ -148,7 +148,7 @@ def test_bw3_delay_delays_bw3_alone_by_as_much():
 
 
 def test_without_lambda0_turning_choppers_have_no_timing():
-    cspec = CSPEC(ctrl_params=Params(lambda0=None))
+    cspec = CSPEC(ctrl_params=CtrlParams(lambda0=None))
     with pytest.raises(ValueError, match="lambda0"):
         _ = cspec.instr_params
 
@@ -169,7 +169,7 @@ def test_a_negative_nu_mc_is_refused():
 
 
 def test_the_white_beam_with_the_choppers_parked_runs():
-    cspec = CSPEC(ctrl_params=Params(lambda0=None, nu_mc=0.0))
+    cspec = CSPEC(ctrl_params=CtrlParams(lambda0=None, nu_mc=0.0))
     values = {p.name: p.value for p in cspec.instr_params}
     assert {values[f"nu_{name}"] for name in DISKS} == {0}
     assert (cspec.source.Lmin, cspec.source.Lmax) == (L_MIN, L_MAX)
@@ -177,7 +177,7 @@ def test_the_white_beam_with_the_choppers_parked_runs():
 
 
 def test_the_running_conditions_name_the_frequencies():
-    cspec = CSPEC(ctrl_params=Params(nu_mc=168.0, n=3))
+    cspec = CSPEC(ctrl_params=CtrlParams(nu_mc=168.0, n=3))
     assert cspec.running_conditions() == (
         "CSPEC · λ0 = 3 Å · PS 84/84 Hz · RRM 56 Hz · MC 168/168 Hz"
     )

@@ -22,7 +22,7 @@ from mcdgs.diagnostics.masked_source import (
     summary_table,
 )
 from mcdgs.instruments.cspec.detectors import detector_panels
-from mcdgs.instruments.cspec.model import CSPEC, Params
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import sample_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 
@@ -48,7 +48,7 @@ class CSPECToSampleMonitor(CSPEC):
 
     def __init__(
         self,
-        ctrl_params: Params,
+        ctrl_params: CtrlParams,
         lambda_resolution: float = LAMBDA_RESOLUTION,
         time_resolution: float = TIME_RESOLUTION,
     ) -> None:
@@ -79,7 +79,7 @@ def define_instrument(
     lambda_resolution, time_resolution:
         As in :class:`CSPECToSampleMonitor`.
     """
-    ctrl_params = Params(source_masked=source_masked)  # the defaults otherwise
+    ctrl_params = CtrlParams(source_masked=source_masked)  # the defaults otherwise
     instrument = CSPECToSampleMonitor(
         ctrl_params=ctrl_params,
         lambda_resolution=lambda_resolution,

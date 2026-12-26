@@ -48,7 +48,7 @@ from mcdgs.diagnostics.trex.source_region import (
     transmit_train,
 )
 from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.monitors import SOURCE_MONITOR_Z
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import read_mcstas_maps
@@ -84,7 +84,7 @@ class TRexMaskASource(TRexToSampleMonitor):
 
     name = "trex_mask_a_source"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         band = wavelength_band(ctrl_params.lambda0)
         slowest = band[1] / H_OVER_M_N  # s/m
@@ -120,7 +120,7 @@ def define_instrument(source_masked: bool = False) -> TRexMaskASource:
     :
         The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
     """
-    ctrl_params = Params(lambda0=LAMBDA0, source_masked=source_masked)
+    ctrl_params = CtrlParams(lambda0=LAMBDA0, source_masked=source_masked)
     return TRexMaskASource(ctrl_params)
 
 

@@ -60,9 +60,9 @@ def param(default: Any, unit: str, comment: str) -> Any:
     --------
     >>> from dataclasses import dataclass, fields
     >>> @dataclass(frozen=True)
-    ... class Params:
+    ... class CtrlParams:
     ...     ei: float = param(25.0, "meV", "incident energy")
-    >>> fields(Params)[0].metadata["unit"]
+    >>> fields(CtrlParams)[0].metadata["unit"]
     'meV'
     """
     return field(default=default, metadata={"unit": unit, "comment": comment})

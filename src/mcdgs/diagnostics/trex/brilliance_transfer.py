@@ -38,7 +38,7 @@ from mcdgs.diagnostics.phase_space import (
     brilliance_transfer,
     window_intensity,
 )
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.sources import source, wavelength_band
 from mcdgs.mcstas import McStasScriptDiagnostics
 
@@ -192,7 +192,7 @@ def lambda0_flux(
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class ModeratorViewParams:
+class ModeratorViewCtrlParams:
     """Control parameters of :class:`ModeratorView`: there are none."""
 
 
@@ -214,7 +214,7 @@ class ModeratorView(Instrument):
     source: ESS_butterfly
     plane: Arm
 
-    def __init__(self, ctrl_params: ModeratorViewParams) -> None:
+    def __init__(self, ctrl_params: ModeratorViewCtrlParams) -> None:
         super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = replace(
@@ -225,7 +225,7 @@ class ModeratorView(Instrument):
 
 def define_moderator_view() -> ModeratorView:
     """Return the instrument of the reference: :class:`ModeratorView`."""
-    ctrl_params = ModeratorViewParams()  # the default control parameters: there are none
+    ctrl_params = ModeratorViewCtrlParams()  # the default control parameters: there are none
     return ModeratorView(ctrl_params)
 
 
@@ -233,7 +233,7 @@ def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: T-Rex in the white beam, its choppers parked."""
     # the white beam, 0.1 to 10 Å, every chopper parked on its wide slit (FF), the bender out;
     # the rest as default, as in guides_diagnostics
-    ctrl_params = Params(lambda0=None, rrm=0)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0)
     return TRex(ctrl_params=ctrl_params)
 
 

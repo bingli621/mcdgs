@@ -59,7 +59,7 @@
 <text class="code mid" x="682" y="112">LET</text>
 <text class="note mid" x="682" y="125">from source to detector</text>
 <rect class="in" x="618" y="156" width="128" height="34" rx="5"/>
-<text class="code mid" x="682" y="170">Params</text>
+<text class="code mid" x="682" y="170">CtrlParams</text>
 <text class="note mid" x="682" y="183">mode, wavelength, ...</text>
 <path class="arrow" d="M130 93H204" marker-end="url(#layout-head)"/>
 <text class="note mid" x="170" y="87">make a</text>

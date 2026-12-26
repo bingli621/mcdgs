@@ -144,7 +144,7 @@ def describe(d: Drawing, top: float) -> None:
     width = LEFT + WIDTH - instruments
     d.start("instruments", instruments, top, width, height, "one folder for each")
     d.box(instruments + 10, top + 66, width - 20, "TRex CSPEC LET", "from source to detector")
-    d.box(instruments + 10, top + 152, width - 20, "Params", "mode, wavelength, ...")
+    d.box(instruments + 10, top + 152, width - 20, "CtrlParams", "mode, wavelength, ...")
 
     d.across(LEFT + 126, core + 12, line, "make a")
     d.arrow(f"M{LEFT + 126} {top + 155}H{LEFT + 160}V{line}", head=False)  # the inelastic ones

@@ -29,10 +29,10 @@ switches its mask on (1) or off (0, the default). Off, every ray is that of the 
 The control parameter `source_masked` sets it:
 
 ```python
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Simulation
 
-ctrl_params = Params(lambda0=2.0, source_masked=True)
+ctrl_params = CtrlParams(lambda0=2.0, source_masked=True)
 trex = TRex(ctrl_params=ctrl_params)
 run = Simulation(trex).run(ncount=1e7, seed=1)
 ```

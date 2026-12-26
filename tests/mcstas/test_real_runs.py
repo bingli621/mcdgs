@@ -22,8 +22,8 @@ from mcdgs.core.components import (
 )
 from mcdgs.instruments import LET
 from mcdgs.instruments.let import layout as let_layout
-from mcdgs.instruments.let.model import Params as LETParams
-from mcdgs.instruments.trex.model import Params as TRexParams
+from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
+from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import (
     OutdatedRunError,
@@ -45,7 +45,7 @@ DETECTOR_AT = 1.0  # m from sample_pos
 
 
 @dataclass(frozen=True)
-class _Params:
+class _CtrlParams:
     width: float = param(0.1, "m", "width of the detector")
 
 
@@ -82,7 +82,7 @@ class _Small(Instrument):
 
 @pytest.fixture
 def sim(tmp_path):
-    return Simulation(_Small(_Params()), Workspace(tmp_path))
+    return Simulation(_Small(_CtrlParams()), Workspace(tmp_path))
 
 
 def test_a_run_of_mcstas_writes_the_file_it_returns(sim):
@@ -140,7 +140,7 @@ def test_the_total_of_a_monitor_is_the_sum_of_its_map(sim):
 
 def test_a_tested_instr_carries_the_total_of_its_monitor_at_the_defaults(tmp_path, monkeypatch):
     monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path / "workspace"))
-    small = _Small(_Params())
+    small = _Small(_CtrlParams())
     small.name = "small_main"  # the file of a repository
     path = write_tested_instr(small, tmp_path / "instr", "monitor", ncount=1e4, mpi=None)
     assert path == tmp_path / "instr" / "small_main.instr"
@@ -155,7 +155,7 @@ def test_a_tested_instr_carries_the_total_of_its_monitor_at_the_defaults(tmp_pat
 
 def test_a_tested_instr_runs_its_test_with_the_parameters_of_the_test(tmp_path, monkeypatch):
     monkeypatch.setenv("MCDGS_WORKSPACE", str(tmp_path / "workspace"))
-    small = _Small(_Params())
+    small = _Small(_CtrlParams())
     small.name = "small_main"
     path = write_tested_instr(
         small, tmp_path / "instr", "monitor", ncount=1e4, mpi=None, parameters={"width": 0.05}
@@ -218,7 +218,7 @@ def test_a_beam_is_reused_only_when_it_is_the_same_beam(sim, tmp_path):
     assert other_seed.instr_digest == beam.instr_digest  # the same instrument
 
     # another source: another instrument up to the arm, so another beam, even of the same name
-    changed = _Small(_Params())
+    changed = _Small(_CtrlParams())
     changed.source = replace(changed.source, Lmin=3)
     changed_sim = Simulation(changed, Workspace(tmp_path))
     assert changed_sim.same_beam(changed.sample_pos, "beam", 1e4, 2) is None
@@ -249,10 +249,10 @@ def test_a_run_is_current_until_its_instrument_or_its_beam_changes(sim, tmp_path
 
     # a workspace may move, though the .instr has the path of the beam
     workspace = Workspace(sim.workspace.root.parent.rename(tmp_path.with_name("moved")))
-    moved = Simulation(_Small(_Params()), workspace)
+    moved = Simulation(_Small(_CtrlParams()), workspace)
     assert moved.current_run("from_arm", width=0.05).instr_digest == run.instr_digest
 
-    changed = _Small(_Params())  # after the arm: the beam stays current
+    changed = _Small(_CtrlParams())  # after the arm: the beam stays current
     changed.detector = replace(changed.detector, yheight=0.2)
     with pytest.raises(OutdatedRunError, match="out of date"):
         Simulation(changed, workspace).current_run("from_arm", width=0.05)
@@ -275,8 +275,8 @@ def _detected(instrument, tmp_path, seed=1, ncount=1e5):
 
 
 def test_polygon_ess_butterfly_without_a_disk_is_ess_butterfly(tmp_path):
-    plain = _Small(_Params())
-    masked = _Small(_Params())
+    plain = _Small(_CtrlParams())
+    masked = _Small(_CtrlParams())
     masked.source = Polygon_ESS_butterfly(
         Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05, save_polygons=0
     )
@@ -288,7 +288,7 @@ def test_polygon_ess_butterfly_without_a_disk_is_ess_butterfly(tmp_path):
 
 def _chopped(source):
     """_Small with ``source`` and, 1 m from it, a disk turning at 14 Hz, open around 6 ms."""
-    small = _Small(_Params())
+    small = _Small(_CtrlParams())
     small.source = source
     # a 3 Å neutron leaving at 2 ms flies 1 m in 0.758 ms, so the slit is centered on it
     small.chopper = NXdisk_chopper(
@@ -319,7 +319,7 @@ def test_polygon_ess_butterfly_gives_the_intensity_of_the_choppers_alone(tmp_pat
 def test_trex_with_the_masked_source_gives_the_intensity_on_the_sample(tmp_path):
     # the masked source gives the sample all the intensity of the plain one, from fewer rays:
     # at the defaults, 2.64e7 +- 5 % from 2e5 rays, and 2.72e7 +- 17 % from 2e6
-    ctrl_params = TRexParams(source_masked=True)
+    ctrl_params = TRexCtrlParams(source_masked=True)
     masked = TRex(ctrl_params=ctrl_params)
     run = Simulation(masked, Workspace(tmp_path)).run(ncount=2e5, seed=1, mpi=None)
     region = json.loads((run.folder / "source.json").read_text())
@@ -332,7 +332,7 @@ def test_trex_with_the_masked_source_gives_the_intensity_on_the_sample(tmp_path)
 
 def test_a_split_run_compiles_with_the_masked_source(tmp_path):
     # the run from the sample leaves out the source, and the type of its chopper train with it
-    small = _Small(_Params())
+    small = _Small(_CtrlParams())
     disk = {"speed": 14, "delay": 0.002758, "beam": 0, "edges": [-10, 10], "path": 1.0, "aperture": 9}  # fmt: skip
     small.source = Polygon_ESS_butterfly(
         Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05, choppers=[disk]
@@ -345,14 +345,14 @@ def test_a_split_run_compiles_with_the_masked_source(tmp_path):
 @pytest.mark.parametrize("mode", ["FF", "RR"])
 def test_trex_runs_through_with_its_choppers_turning(tmp_path, mode):
     # compiling alone let through an abort at INITIALIZE: the slit edges of the choppers
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     trex.update_ctrl_params(mode=mode)
     run = Simulation(trex, Workspace(tmp_path)).run(ncount=1e3, seed=1, mpi=None)
     assert run.data_file.is_file()
 
 
 @dataclass(frozen=True)
-class _NoParams:
+class _NoCtrlParams:
     pass
 
 
@@ -392,7 +392,7 @@ class _Let(Instrument):
 
 
 def test_the_tof_pulse_of_an_isis_moderator_is_the_one_mcstas_draws(tmp_path):
-    let = _Let(_NoParams())
+    let = _Let(_NoCtrlParams())
     run = Simulation(let, Workspace(tmp_path)).run(ncount=1e6, seed=2, mpi=None)
     tof_run = build_tof(let, neutrons=1_000_000, seed=2).run()
     for name in ("wavelength_monitor", "time_monitor"):
@@ -418,7 +418,7 @@ def _let_on_the_axis():
     """
     # the band of LET_vanad.instr: the widest band, the default, adds the epithermal neutrons of
     # the first µs of the pulse, which test the table, not the choppers
-    let = LET(ctrl_params=LETParams(de=1.1))
+    let = LET(ctrl_params=LETCtrlParams(de=1.1))
     let.source = replace(
         let.source,
         modXsize=1e-4,

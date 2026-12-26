@@ -274,7 +274,7 @@ class Instrument:
             [
                 f"{type(self).__name__} {self.name!r}",
                 "",
-                "Params:",
+                "Control parameters:",
                 tabulate(params, ("param", "value", "unit", "comment"), disable_numparse=True),
                 "",
                 "Instrument parameters (McStas):",

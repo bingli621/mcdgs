@@ -42,13 +42,13 @@ the path beyond the guide axis, and none is lost. Other `lambda0` are not tested
 `TRex` masks its source with `source_masked=True`:
 
 ```python
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 
-ctrl_params = Params(source_masked=True)
+ctrl_params = CtrlParams(source_masked=True)
 trex = TRex(ctrl_params=ctrl_params)
 ```
 
-It does not take `rrm` 0, which parks the choppers: `TRex(ctrl_params=Params(rrm=0,
+It does not take `rrm` 0, which parks the choppers: `TRex(ctrl_params=CtrlParams(rrm=0,
 source_masked=True))` and `update_ctrl_params(rrm=0)` raise a `ValueError`. With the masked source,
 the source monitor and the beam monitor, before the choppers, see only the neutrons the choppers
 will let through.

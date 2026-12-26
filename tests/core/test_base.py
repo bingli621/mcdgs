@@ -7,7 +7,7 @@ from mcdgs.core.components import Arm, Guide_gravity, NXdisk_chopper, Progress_b
 
 
 @dataclass(frozen=True)
-class ToyParams:
+class ToyCtrlParams:
     omega: float = param(0.0, "deg", "sample rotation")
     ei: float = param(25.0, "meV", "incident energy")
 
@@ -15,7 +15,7 @@ class ToyParams:
 class Toy(Instrument):
     name = "toy"
 
-    def __init__(self, ctrl_params: ToyParams) -> None:
+    def __init__(self, ctrl_params: ToyCtrlParams) -> None:
         super().__init__(ctrl_params)
         self.progress = Progress_bar()
         self.origin = Arm()
@@ -28,28 +28,28 @@ class Toy(Instrument):
 
 
 def test_the_params_are_those_given():
-    ctrl_params = ToyParams(omega=5)
+    ctrl_params = ToyCtrlParams(omega=5)
     assert Toy(ctrl_params).ctrl_params is ctrl_params
     with pytest.raises(TypeError, match="ctrl_params"):
         Toy()
 
 
 def test_update_ctrl_params_replaces_the_frozen_ctrl_params():
-    toy = Toy(ToyParams())
+    toy = Toy(ToyCtrlParams())
     toy.update_ctrl_params(omega=30)
-    assert toy.ctrl_params == ToyParams(omega=30)
+    assert toy.ctrl_params == ToyCtrlParams(omega=30)
     with pytest.raises(TypeError):
         toy.update_ctrl_params(psi=1)
 
 
 def test_components_are_named_after_their_attribute_in_beam_order():
-    toy = Toy(ToyParams())
+    toy = Toy(ToyCtrlParams())
     assert list(toy.components) == ["progress", "origin", "sample", "detector"]
     assert toy.sample.name == "sample"
 
 
 def test_the_choppers_are_the_disk_choppers_in_beam_order():
-    toy = Toy(ToyParams())
+    toy = Toy(ToyCtrlParams())
     toy.first = NXdisk_chopper()
     toy.second = NXdisk_chopper()
     assert toy.choppers == {"first": toy.first, "second": toy.second}
@@ -57,7 +57,7 @@ def test_the_choppers_are_the_disk_choppers_in_beam_order():
 
 
 def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
-    toy = Toy(ToyParams())
+    toy = Toy(ToyCtrlParams())
     toy.unguided = NXdisk_chopper()
     toy.guide_1 = Guide_gravity(w1=0.03, h1=0.1, l=1)
     toy.guide_2 = Guide_gravity(w1=0.03, h1=0.1, l=1)
@@ -68,7 +68,7 @@ def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
 
 
 def test_a_component_cannot_take_a_reserved_name():
-    toy = Toy(ToyParams())
+    toy = Toy(ToyCtrlParams())
     with pytest.raises(ValueError, match="positions: reserved name"):
         toy.positions = Arm()
     with pytest.raises(ValueError, match="_ctrl_params: reserved name"):
@@ -76,26 +76,26 @@ def test_a_component_cannot_take_a_reserved_name():
 
 
 def test_positions_follow_the_instrument_parameters():
-    toy = Toy(ToyParams())
+    toy = Toy(ToyCtrlParams())
     assert toy.positions()["detector"] == [0.0, 0.0, 3.0]
     toy.update_ctrl_params(omega=90)
     assert toy.positions()["detector"] == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
 
 
 def test_equality_compares_name_params_and_components():
-    assert Toy(ToyParams()) == Toy(ToyParams())
-    ctrl_params = ToyParams(omega=1)
-    assert Toy(ToyParams()) != Toy(ctrl_params=ctrl_params)
-    other = Toy(ToyParams())
+    assert Toy(ToyCtrlParams()) == Toy(ToyCtrlParams())
+    ctrl_params = ToyCtrlParams(omega=1)
+    assert Toy(ToyCtrlParams()) != Toy(ctrl_params=ctrl_params)
+    other = Toy(ToyCtrlParams())
     other.detector = Arm(at=[0, 0, 4], relative="sample")
-    assert Toy(ToyParams()) != other
-    renamed = Toy(ToyParams())
+    assert Toy(ToyCtrlParams()) != other
+    renamed = Toy(ToyCtrlParams())
     renamed.name = "other"
-    assert Toy(ToyParams()) != renamed
+    assert Toy(ToyCtrlParams()) != renamed
 
 
 def test_the_summary_shows_params_instr_params_and_components():
-    text = repr(Toy(ToyParams()))
+    text = repr(Toy(ToyCtrlParams()))
     assert text.startswith("Toy 'toy'")
     assert "incident energy" in text
     assert "Instrument parameters (McStas):" in text
@@ -103,7 +103,7 @@ def test_the_summary_shows_params_instr_params_and_components():
 
 
 def test_chopper_frequencies_are_signed_by_name_in_beam_order():
-    toy = Toy(ToyParams())
+    toy = Toy(ToyCtrlParams())
     toy.slow = NXdisk_chopper(slit_edges=[0, 10], nu=14, at=[0, 0, 3])
     toy.fast_1 = NXdisk_chopper(slit_edges=[0, 10], nu="omega", at=[0, 0, 4])
     toy.fast_2 = NXdisk_chopper(slit_edges=[0, 10], nu="-2*omega", at=[0, 0, 5])
@@ -119,5 +119,5 @@ def test_numeric_instr_params_leave_out_strings():
         def instr_params(self) -> list[InstrParam]:
             return [*super().instr_params, InstrParam("label", "a", "", "a string")]
 
-    ctrl_params = ToyParams(omega=5)
+    ctrl_params = ToyCtrlParams(omega=5)
     assert Named(ctrl_params=ctrl_params).numeric_instr_params() == {"omega": 5}

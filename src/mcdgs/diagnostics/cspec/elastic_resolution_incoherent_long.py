@@ -16,7 +16,7 @@ from mcdgs.diagnostics.cspec.elastic_resolution import (
     CSPECElasticResolution,
     ElasticResolutionPage,
 )
-from mcdgs.instruments.cspec.model import Params
+from mcdgs.instruments.cspec.model import CtrlParams
 
 NAME = "cspec_elastic_resolution_incoherent_long"
 LAMBDA0 = 8.0  # Å, the central wavelength
@@ -34,7 +34,7 @@ def define_instrument() -> CSPECElasticResolution:
     >>> define_instrument().ctrl_params.lambda0
     8.0
     """
-    ctrl_params = Params(lambda0=LAMBDA0, source_masked=True)  # the defaults otherwise
+    ctrl_params = CtrlParams(lambda0=LAMBDA0, source_masked=True)  # the defaults otherwise
     return CSPECElasticResolution(ctrl_params=ctrl_params)
 
 

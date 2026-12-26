@@ -27,9 +27,9 @@ An instrument is a Python object, and creating one does not start McStas. Printi
 parameters and its components in beam order:
 
 ```python
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 
-ctrl_params = Params()  # the default control parameters
+ctrl_params = CtrlParams()  # the default control parameters
 trex = TRex(ctrl_params)
 print(trex)
 ```
@@ -62,11 +62,11 @@ runs T-Rex with the bender in and prints the spectrum that monitor records, summ
 of the monitor. Save the script as `first_run.py` and run it with `pixi run python first_run.py`.
 
 ```python
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 
-ctrl_params = Params()  # the default control parameters
+ctrl_params = CtrlParams()  # the default control parameters
 trex = TRex(ctrl_params)
 simulation = Simulation(trex)
 run = simulation.run(ncount=1e7, bender_in=1)

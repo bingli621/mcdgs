@@ -6,7 +6,7 @@ import yaml
 from mcdgs.core import InstrParam, Instrument, param
 from mcdgs.core.components import Progress_bar, Slit
 from mcdgs.instruments import TRex
-from mcdgs.instruments.trex.model import Params
+from mcdgs.instruments.trex.model import CtrlParams
 from mcdgs.io import save
 from mcdgs.io.dict_io import to_dict
 from mcdgs.samples import la2ni7
@@ -17,7 +17,7 @@ def _read(path):
 
 
 def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
-    trex = TRex(Params(), sample=la2ni7(mosaic=60))
+    trex = TRex(CtrlParams(), sample=la2ni7(mosaic=60))
     trex.update_ctrl_params(lambda0=4.0, bender_in=True, mode="RR")
     save(trex, tmp_path / "trex.yaml")
     data = _read(tmp_path / "trex.yaml")
@@ -26,7 +26,7 @@ def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
 
 
 def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
-    ctrl_params = Params(source_masked=True)
+    ctrl_params = CtrlParams(source_masked=True)
     trex = TRex(ctrl_params=ctrl_params)
     save(trex, tmp_path / "trex.yaml")
     section = _read(tmp_path / "trex.yaml")["source"]
@@ -35,7 +35,7 @@ def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
 
 
 def test_an_entry_is_written_on_one_line_however_long(tmp_path):
-    save(TRex(Params()), tmp_path / "trex.yaml")
+    save(TRex(CtrlParams()), tmp_path / "trex.yaml")
     text = (tmp_path / "trex.yaml").read_text(encoding="utf-8")
     assert "  t0_offset: {value: 0.0017, unit: s, comment: time added to choppers" in text
     assert "unit: Å" in text  # not escaped
@@ -46,7 +46,7 @@ def test_an_entry_is_written_on_one_line_however_long(tmp_path):
 def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
     path = tmp_path / "trex.yaml"
     path.write_text("kept")
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     trex.instrument = trex.origin
     with pytest.raises(ValueError, match="reserved name in a file"):
         save(trex, path)
@@ -54,7 +54,7 @@ def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
 
 
 @dataclass(frozen=True)
-class _TinyParams:
+class _TinyCtrlParams:
     gap: float = param(0.01, "m", "slit opening")
 
 
@@ -74,7 +74,7 @@ class _Tiny(Instrument):
 
 
 def test_another_instrument_goes_through_the_same_io(tmp_path):
-    ctrl_params = _TinyParams(gap=0.05)
+    ctrl_params = _TinyCtrlParams(gap=0.05)
     tiny = _Tiny(ctrl_params)
     save(tiny, tmp_path / "tiny.yaml")
     data = _read(tmp_path / "tiny.yaml")

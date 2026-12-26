@@ -4,13 +4,13 @@ import pytest
 matplotlib.use("Agg")
 
 
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.tof import chopper_cascade
 
 
 @pytest.mark.parametrize("mode", ["FF", "RR"])
 def test_trex_cascade_accepts_a_band_around_lambda0(mode):
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     trex.update_ctrl_params(mode=mode)
     frames, names = chopper_cascade(trex)
     assert names == ["source", "bw1", "bw2", "ps1", "ps2", "mc1", "mc2"]
@@ -20,7 +20,7 @@ def test_trex_cascade_accepts_a_band_around_lambda0(mode):
 
 
 def test_trex_cascade_splits_the_band_by_repetition_rate_multiplication():
-    trex = TRex(Params())
+    trex = TRex(CtrlParams())
     frames, _ = chopper_cascade(trex)
     # the pulse-shaping choppers turn at 13.5 times the source frequency: no whole multiple
     centers = sorted(
@@ -32,7 +32,7 @@ def test_trex_cascade_splits_the_band_by_repetition_rate_multiplication():
 
 
 def test_cascade_takes_a_wider_band_than_the_source():
-    frames, _ = chopper_cascade(TRex(Params()), wavelength_min=0.1, wavelength_max=10)
+    frames, _ = chopper_cascade(TRex(CtrlParams()), wavelength_min=0.1, wavelength_max=10)
     source = frames.frames[0].subframes[0]
     assert source.wavelength.min().value == pytest.approx(0.1)
     assert source.wavelength.max().value == pytest.approx(10.0)
@@ -42,7 +42,7 @@ def test_cascade_takes_a_wider_band_than_the_source():
 
 
 def test_cascade_takes_the_times_and_pulses_given():
-    frames, _ = chopper_cascade(TRex(Params()), time_min=-0.001, time_max=0.005, n_pulses=2)
+    frames, _ = chopper_cascade(TRex(CtrlParams()), time_min=-0.001, time_max=0.005, n_pulses=2)
     pulses = frames.frames[0].subframes
     assert len(pulses) == 2
     first, second = (s.time.to(unit="s").values for s in pulses)
@@ -54,4 +54,4 @@ def test_cascade_takes_the_times_and_pulses_given():
 
 def test_cascade_refuses_an_empty_pulse():
     with pytest.raises(ValueError):
-        chopper_cascade(TRex(Params()), time_min=0.002, time_max=0.001)
+        chopper_cascade(TRex(CtrlParams()), time_min=0.002, time_max=0.001)

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.time_distance import parameters_table
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.tof import time_distance_diagram
 
 N_PULSES = 2
@@ -29,7 +29,7 @@ BLOCKED_RAYS = 5000
 # --8<-- [start:instrument]
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: :class:`.TRex` at its default parameters."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return TRex(ctrl_params=ctrl_params)
 
 

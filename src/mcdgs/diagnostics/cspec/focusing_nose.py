@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument
 from mcdgs.instruments.cspec.detectors import detector_panels
-from mcdgs.instruments.cspec.model import CSPEC, Params
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 
 NAME = "cspec_focusing_nose"
 # the figure of each end, by focused
@@ -43,7 +43,7 @@ def define_instrument(focused: bool = True) -> CSPEC:
     focused:
         The focusing nose if ``True``, the unfocused guide W03-10-01 if ``False``.
     """
-    ctrl_params = Params(focused=focused)  # the end in the guide exchanger
+    ctrl_params = CtrlParams(focused=focused)  # the end in the guide exchanger
     cspec = CSPEC(ctrl_params=ctrl_params)
     if focused:  # the other end, drawn whatever focused is
         del cspec.guide_10_01

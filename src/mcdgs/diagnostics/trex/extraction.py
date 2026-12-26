@@ -62,7 +62,7 @@ TOP_VIEW_LIMITS = (0.0, 5.916, -0.15, 0.15)
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class ExtractionParams:
+class ExtractionCtrlParams:
     """Control parameters of the extraction section.
 
     Frozen: change them with ``Extraction.update_ctrl_params``. Each field's unit and comment are in
@@ -98,7 +98,7 @@ class Extraction(Instrument):
     guide_4b: Guide_gravity
     beam_monitor: Monitor_nD
 
-    def __init__(self, ctrl_params: ExtractionParams) -> None:
+    def __init__(self, ctrl_params: ExtractionCtrlParams) -> None:
         super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source()  # the widest band, as the beam monitor's default limits
@@ -134,7 +134,7 @@ def define_instrument(bender_in: bool = False) -> Extraction:
     :
         :class:`Extraction` on that path, at the nominal rotation of the bender.
     """
-    ctrl_params = ExtractionParams(bender_in=bender_in)
+    ctrl_params = ExtractionCtrlParams(bender_in=bender_in)
     return Extraction(ctrl_params)
 
 

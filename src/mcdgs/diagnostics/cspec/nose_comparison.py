@@ -52,7 +52,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
 from mcdgs.diagnostics.powder_diffraction import powder_patterns
 from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
-from mcdgs.instruments.cspec.model import CSPEC, Params
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_LAMBDA_RESOLUTION
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
@@ -63,7 +63,7 @@ from mcdgs.samples import vanadium as vanadium_cylinder
 
 NAME = "cspec_nose_comparison"
 SAMPLE_SPLIT = 10  # McStas SPLIT on the powder: each neutron reaching it is repeated this often
-LAMBDA0 = 3.0  # Å, the central wavelength of the whole comparison: that of Params
+LAMBDA0 = 3.0  # Å, the central wavelength of the whole comparison: that of CtrlParams
 # Å, the longer central wavelengths, each compared on the beam at the sample position, open and
 # with the slit, and on the elastic line of vanadium
 LONG_LAMBDA0S = (5.0, 8.0, 10.0)
@@ -314,7 +314,7 @@ class CSPECNoseComparison(CSPEC):
 
     def __init__(
         self,
-        ctrl_params: Params,
+        ctrl_params: CtrlParams,
         slit: bool = False,
         vanadium: bool = False,
     ) -> None:
@@ -377,7 +377,7 @@ def define_instrument(
         The central wavelength, in Å: the choppers are phased to it, and the source simulates
         its band.
     """
-    ctrl_params = Params(lambda0=lambda0, source_masked=True)  # each run sets focused
+    ctrl_params = CtrlParams(lambda0=lambda0, source_masked=True)  # each run sets focused
     return CSPECNoseComparison(ctrl_params=ctrl_params, slit=slit, vanadium=vanadium)
 
 

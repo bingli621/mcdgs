@@ -12,7 +12,7 @@ Reduce the runs already there, or with ``--simulate`` run McStas first::
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.trex.elastic_resolution import ElasticResolutionPage, TRexElasticResolution
 from mcdgs.instruments.trex.choppers import Mode
-from mcdgs.instruments.trex.model import Params
+from mcdgs.instruments.trex.model import CtrlParams
 
 NAME = "trex_elastic_resolution_incoherent_middle"
 LAMBDA0 = 2.0  # Å, the central wavelength
@@ -37,7 +37,7 @@ def define_instrument(mode: Mode = "FF") -> TRexElasticResolution:
     False
     """
     # the defaults otherwise, in the mode: the bender out, as at 1 Å
-    ctrl_params = Params(mode=mode, lambda0=LAMBDA0, source_masked=True)
+    ctrl_params = CtrlParams(mode=mode, lambda0=LAMBDA0, source_masked=True)
     return TRexElasticResolution(ctrl_params=ctrl_params)
 
 

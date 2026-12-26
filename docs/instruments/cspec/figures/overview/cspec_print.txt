@@ -1,6 +1,6 @@
 CSPEC 'CSPEC'
 
-Params:
+Control parameters:
 param          value    unit    comment
 -------------  -------  ------  -----------------------------------------------------------
 t0_offset      0.0017   s       time added to choppers shifting to middle of the long pulse

@@ -31,7 +31,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class TRexSourceParams:
+class TRexSourceCtrlParams:
     """Control parameters of :class:`TRexSource`.
 
     Parameters
@@ -63,7 +63,7 @@ class TRexSource(Instrument):
     source: ESS_butterfly
     source_monitor: Monitor_nD
 
-    def __init__(self, ctrl_params: TRexSourceParams) -> None:
+    def __init__(self, ctrl_params: TRexSourceCtrlParams) -> None:
         super().__init__(ctrl_params)
         lambda0 = self.ctrl_params.lambda0
         self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))
@@ -84,7 +84,7 @@ def define_instrument(lambda0: float | None = None) -> TRexSource:
     :
         :class:`TRexSource` with that band.
     """
-    source_params = TRexSourceParams(lambda0=lambda0)
+    source_params = TRexSourceCtrlParams(lambda0=lambda0)
     return TRexSource(source_params)
 
 

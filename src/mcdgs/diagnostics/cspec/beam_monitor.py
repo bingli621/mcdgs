@@ -40,7 +40,7 @@ MATCH_HALF_WIDTH = 0.05
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class CSPECBeamMonitorParams:
+class CSPECBeamMonitorCtrlParams:
     """Control parameters of :class:`CSPECBeamMonitor`: there are none."""
 
 
@@ -67,7 +67,7 @@ class CSPECBeamMonitor(Instrument):
     arm_gap_bbg: Arm
     beam_monitor: Monitor_nD
 
-    def __init__(self, ctrl_params: CSPECBeamMonitorParams) -> None:
+    def __init__(self, ctrl_params: CSPECBeamMonitorCtrlParams) -> None:
         super().__init__(ctrl_params)
         to_gap_bbg, *_ = guides_bender()
         self.origin = Progress_bar(at=[0, 0, 0])
@@ -81,7 +81,7 @@ class CSPECBeamMonitor(Instrument):
 
 def define_instrument() -> CSPECBeamMonitor:
     """Return the instrument of this diagnostic: :class:`CSPECBeamMonitor`."""
-    ctrl_params = CSPECBeamMonitorParams()  # the default control parameters: there are none
+    ctrl_params = CSPECBeamMonitorCtrlParams()  # the default control parameters: there are none
     return CSPECBeamMonitor(ctrl_params)
 
 

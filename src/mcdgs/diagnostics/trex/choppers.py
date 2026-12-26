@@ -14,14 +14,14 @@ It needs only mcdgs and scippneutron. Run the module for them::
 from pathlib import Path
 
 from mcdgs.diagnostics import cli
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.tof import acceptance_diagram, get_choppers
 
 
 # --8<-- [start:instrument]
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: :class:`.TRex` at its default parameters."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return TRex(ctrl_params=ctrl_params)
 
 

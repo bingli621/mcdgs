@@ -18,13 +18,13 @@ from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction import save_crystal_figures
 from mcdgs.diagnostics.let import sample_runs as runs
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.let.model import LET, Params
+from mcdgs.instruments.let.model import LET, CtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import la2ni7
 
 NAME = "let_diffraction"
-TO_SAMPLE = runs.beam_name(Params())  # the beam the diagnostics share: the first part
+TO_SAMPLE = runs.beam_name(CtrlParams())  # the beam the diagnostics share: the first part
 FROM_SAMPLE = f"{NAME}_run_from_sample"  # that of the second part, sample_pos -> detector
 SAMPLE_SPLIT = 10  # McStas SPLIT on the crystal: each neutron reaching it is repeated this often
 LOG_DECADES = 4  # the color scale of the plane spans this many decades below the highest bin
@@ -40,14 +40,14 @@ class LETWithLa2Ni7(LET):
 
     name = "let_la2ni7"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT, extend=runs.ABSORB_UNSCATTERED)
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 
 
 def define_instrument() -> LETWithLa2Ni7:
     """Return the instrument of this diagnostic: :class:`LETWithLa2Ni7` at its defaults."""
-    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
     return LETWithLa2Ni7(ctrl_params=ctrl_params)
 
 

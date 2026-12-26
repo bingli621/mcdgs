@@ -154,7 +154,7 @@ def test_a_table_that_is_nowhere_raises():
 
 
 @dataclass(frozen=True)
-class _NoParams:
+class _NoCtrlParams:
     pass
 
 
@@ -174,7 +174,7 @@ class _Isis(Instrument):
 @pytest.fixture
 def isis(tmp_path):
     face = _write_table(tmp_path / "TS2.mcstas", [1.0, 2.0, 4.0, 8.0], TIMES, INTENSITIES)
-    return _Isis(_NoParams(), str(face))
+    return _Isis(_NoCtrlParams(), str(face))
 
 
 def test_the_tof_source_of_an_isis_moderator_is_its_pulse_at_its_frequency(isis):

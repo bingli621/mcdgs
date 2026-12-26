@@ -13,7 +13,7 @@ Run it::
 from pathlib import Path
 
 from mcdgs.diagnostics import cli
-from mcdgs.instruments.let.model import LET, Params
+from mcdgs.instruments.let.model import LET, CtrlParams
 from mcdgs.instruments.let.sources import EMISSION_TIME, FILE_DE
 from mcdgs.tof import acceptance_diagram, get_choppers
 
@@ -21,7 +21,7 @@ from mcdgs.tof import acceptance_diagram, get_choppers
 # --8<-- [start:instrument]
 def define_instrument() -> LET:
     """Return the instrument of this diagnostic: :class:`.LET` at its default parameters."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return LET(ctrl_params=ctrl_params)
 
 

@@ -33,7 +33,7 @@ from mcdgs.instruments.let.detectors import (
     BANANA_THETA_LIMITS,
     BANANA_Y_BINS,
 )
-from mcdgs.instruments.let.model import LET, Params
+from mcdgs.instruments.let.model import LET, CtrlParams
 from mcdgs.instruments.let.samples import ABSORB_UNSCATTERED
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -71,7 +71,7 @@ BEAM_NCOUNT = 1e9  # McStas rays of every beam, from the masked source
 SAMPLE_PARAMS = ("omega",)
 
 
-def beam_instrument(ctrl_params: Params) -> LET:
+def beam_instrument(ctrl_params: CtrlParams) -> LET:
     """Return the instrument the beams at ``SAMPLE`` are made with: LET, masked, no sample.
 
     Every diagnostic with a sample has these components up to ``SAMPLE``, so its second part can
@@ -86,7 +86,7 @@ def beam_instrument(ctrl_params: Params) -> LET:
     return LET(ctrl_params=beam_params(ctrl_params, SAMPLE_PARAMS))
 
 
-def beam_name(ctrl_params: Params) -> str:
+def beam_name(ctrl_params: CtrlParams) -> str:
     """Return the run folder of the beam of ``ctrl_params``: its incident energy.
 
     The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
@@ -94,16 +94,16 @@ def beam_name(ctrl_params: Params) -> str:
 
     Examples
     --------
-    >>> beam_name(Params(omega=30.0))
+    >>> beam_name(CtrlParams(omega=30.0))
     'let_beam_3.7meV'
-    >>> beam_name(Params(ei=8.0, res="HR"))
+    >>> beam_name(CtrlParams(ei=8.0, res="HR"))
     'let_beam_8meV_res_HR'
     """
     ctrl_params = sample_free(ctrl_params, SAMPLE_PARAMS)
     return f"let_beam_{ctrl_params.ei:g}meV" + name_suffix(ctrl_params, ("ei",))
 
 
-def beam_run(ctrl_params: Params, mpi: int | str | None = "auto") -> Run:
+def beam_run(ctrl_params: CtrlParams, mpi: int | str | None = "auto") -> Run:
     """Return the beam at ``SAMPLE`` of ``ctrl_params``, and run McStas only if it is not there yet.
 
     The beam is that of :func:`beam_instrument`, with ``BEAM_NCOUNT`` rays and ``BEAM_SEED``, in

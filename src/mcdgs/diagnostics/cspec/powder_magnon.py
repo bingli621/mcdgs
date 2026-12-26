@@ -41,7 +41,7 @@ from mcdgs.diagnostics.powder_magnon import (
     reduce_magnon,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.cspec.model import CSPEC, Params
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import powder_magnon
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
@@ -102,7 +102,7 @@ class CSPECPowderMagnon(CSPEC):
 
     def __init__(
         self,
-        ctrl_params: Params,
+        ctrl_params: CtrlParams,
         sqw_file: str | Path | None = None,
     ) -> None:
         super().__init__(sample=sample(sqw_file), ctrl_params=ctrl_params)
@@ -111,7 +111,7 @@ class CSPECPowderMagnon(CSPEC):
 
 def define_instrument() -> CSPECPowderMagnon:
     """Return the instrument of this diagnostic: :class:`CSPECPowderMagnon` at its defaults."""
-    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
     return CSPECPowderMagnon(ctrl_params=ctrl_params)
 
 

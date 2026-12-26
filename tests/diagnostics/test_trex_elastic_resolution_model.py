@@ -24,14 +24,14 @@ from mcdgs.diagnostics.trex.elastic_resolution_model import (
     slit_opening,
 )
 from mcdgs.instruments.trex.detectors import BANANA_RADIUS, BANANA_THETA_LIMITS
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 
 TWO_THETA = ((BANANA_THETA_LIMITS[0], -MIN_TWO_THETA), (MIN_TWO_THETA, BANANA_THETA_LIMITS[1]))
 
 
 def geometry(mode):
     # at the default lambda0, 2 Å, of the McStas widths below, not the 1 Å of the diagnostic
-    ctrl_params = Params(mode=mode)
+    ctrl_params = CtrlParams(mode=mode)
     radius = float(sample().radius)
     return geometry_of(
         TRexElasticResolution(ctrl_params=ctrl_params), BANANA_RADIUS, radius, TWO_THETA
@@ -103,7 +103,7 @@ def test_the_pairs_of_the_mode_take_its_slits():
 
 
 def test_parked_choppers_have_no_resolution():
-    ctrl_params = Params(rrm=0)
+    ctrl_params = CtrlParams(rrm=0)
     with pytest.raises(ValueError, match="parked"):
         read_pair(TRex(ctrl_params=ctrl_params), ("ps1", "ps2"))
 

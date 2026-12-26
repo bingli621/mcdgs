@@ -8,7 +8,7 @@ import tof
 from scipp.constants import h, m_n
 
 from mcdgs.core.components import Guide_gravity, Incoherent, Isotropic_Sqw
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.samples import al2o3, lead, powder_magnon, vanadium, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_GAP, MAGNON_TOP
 from mcdgs.tof import build_tof
@@ -124,7 +124,7 @@ def test_the_transfers_fill_both_bands_as_often():
     "sample", [lead(), Incoherent(Etrans=5, deltaE=1), vanadium()], ids=["lead", "Etrans", "V"]
 )
 def test_trex_gets_a_tof_sample_for_an_inelastic_sample_only(sample):
-    model = build_tof(TRex(Params(), sample=sample), neutrons=1000, seed=1)
+    model = build_tof(TRex(CtrlParams(), sample=sample), neutrons=1000, seed=1)
     inelastic = energy_transfer_band(sample) is not None
     assert isinstance(model.components.get("sample"), tof.InelasticSample) is inelastic
 
@@ -134,7 +134,7 @@ def _energy(wavelength: sc.Variable) -> np.ndarray:
 
 
 def test_each_neutron_reaches_the_detector_with_a_transfer_within_the_bands(magnon_file):
-    trex = TRex(Params(), sample=powder_magnon(magnon_file))
+    trex = TRex(CtrlParams(), sample=powder_magnon(magnon_file))
     w_min, w_max = energy_transfer_band(trex.sample)
     result = build_tof(trex, neutrons=20_000, seed=1).run()
     before = result["sample_monitor"].data["pulse", 0]

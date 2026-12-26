@@ -21,7 +21,7 @@ from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles, save_graph
 from mcdgs.instruments.cspec.detectors import detector_panels
-from mcdgs.instruments.cspec.model import CSPEC, Params
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -48,7 +48,7 @@ class CSPECToMcMonitor(CSPEC):
 
     name = "cspec_to_mc_monitor"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         self.mc_monitor = mc_monitor(  # in its place, with finer time bins
             lambda_limits=wavelength_band(ctrl_params.lambda0),
@@ -68,7 +68,7 @@ class CSPECToMcMonitor(CSPEC):
 
 def define_instrument() -> CSPECToMcMonitor:
     """Return the instrument of this diagnostic: :class:`CSPECToMcMonitor` at its defaults."""
-    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
     return CSPECToMcMonitor(ctrl_params=ctrl_params)
 
 

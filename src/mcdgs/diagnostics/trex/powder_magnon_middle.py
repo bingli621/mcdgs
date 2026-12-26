@@ -1,8 +1,9 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of T-Rex: the resolution across the RRM.
 
-The page of :mod:`.diagnostics.trex.powder_magnon` at the default ``lambda0`` of :class:`.Params`,
-2 Å, in ``"FF"``, for high flux: 15 sub-pulses, each with its own incident energy. The magnon runs
-from its gap of :data:`.MAGNON_GAP` at small |Q| to the top of its band, :data:`.MAGNON_TOP`. At each
+The page of :mod:`.diagnostics.trex.powder_magnon` at the default ``lambda0`` of
+:class:`.CtrlParams`, 2 Å, in ``"FF"``, for high flux: 15 sub-pulses, each with its own incident
+energy. The magnon runs from its gap of :data:`.MAGNON_GAP` at small |Q| to the top of its band,
+:data:`.MAGNON_TOP`. At each
 |Q|, its S(|Q|, E) is a band between sharp edges, with a line far narrower than the resolution: how
 much each sub-pulse blurs those edges is its resolution, across E and |Q|.
 
@@ -16,7 +17,7 @@ from pathlib import Path
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.trex.powder_magnon import PowderMagnonPage, TRexPowderMagnon
 from mcdgs.instruments.trex.choppers import Mode
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Workspace
 from mcdgs.samples import write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_GAP, MAGNON_JS
@@ -60,7 +61,7 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
         The slits of the pulse-shaping and monochromatic choppers: ``"FF"``, the default, for
         high flux, ``"RR"`` for high resolution, or ``"RF"`` or ``"FR"`` between.
     """
-    ctrl_params = Params(mode=mode, source_masked=True)  # the defaults, in the mode, masked
+    ctrl_params = CtrlParams(mode=mode, source_masked=True)  # the defaults, in the mode, masked
     return TRexPowderMagnon(ctrl_params, sqw_path())
 
 

@@ -14,7 +14,7 @@ from mcdgs.diagnostics.compare import (
     plot_profile,
     rescale_tof_to_mcstas,
 )
-from mcdgs.diagnostics.trex.source import TRexSource, TRexSourceParams
+from mcdgs.diagnostics.trex.source import TRexSource, TRexSourceCtrlParams
 from mcdgs.mcstas.reader import map_on_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
@@ -27,7 +27,7 @@ NEUTRONS = 10_000
 
 @pytest.fixture(scope="module")
 def tof_run() -> tof.Result:
-    return build_tof(TRexSource(TRexSourceParams()), neutrons=NEUTRONS, seed=1).run()
+    return build_tof(TRexSource(TRexSourceCtrlParams()), neutrons=NEUTRONS, seed=1).run()
 
 
 def _mcstas_map(scale: float = 1.0) -> sc.DataArray:

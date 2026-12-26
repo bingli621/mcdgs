@@ -314,7 +314,7 @@ panels are one detector, `detector`, 3.5 m beyond the sample, where their neutro
 
 ## Parameters file
 
-This is the default CSPEC saved as a parameters file, `save(CSPEC(Params()), PARAMS_FILE)`, a
+This is the default CSPEC saved as a parameters file, `save(CSPEC(CtrlParams()), PARAMS_FILE)`, a
 record of the instrument for reading only. `PARAMS_FILE` is `src/mcdgs/instruments/cspec/params.yaml`,
 and a test checks that it stays the instrument the code makes.
 

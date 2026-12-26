@@ -10,7 +10,7 @@ from mcdgs.diagnostics.masked_source import read_acceptance, run_source
 
 
 @dataclass(frozen=True)
-class NoParams:
+class NoCtrlParams:
     """No control parameters."""
 
 
@@ -20,13 +20,13 @@ def test_run_source_needs_a_time_and_wavelength_monitor():
 
         name = "no_monitor"
 
-        def __init__(self, ctrl_params: NoParams) -> None:
+        def __init__(self, ctrl_params: NoCtrlParams) -> None:
             super().__init__(ctrl_params)
             self.source = Arm()
             self.sample_monitor = Arm()
 
     with pytest.raises(TypeError, match="sample_monitor is a Arm, not a Monitor_nD"):
-        run_source(NoMonitor(NoParams()), "never_run", ncount=1, seed=1)
+        run_source(NoMonitor(NoCtrlParams()), "never_run", ncount=1, seed=1)
 
 
 def test_the_acceptance_of_the_isis_source_is_the_mean_factor_of_its_weights(tmp_path):

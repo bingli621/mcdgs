@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.guides_diagnostics import WAVELENGTH_BINS, plot_transmission
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import McStasScriptDiagnostics
 
 NAME = "trex_guides_diagnostics"
@@ -41,7 +41,7 @@ OVERALL = (
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: T-Rex in the white beam, its choppers parked."""
     # the white beam, 0.1 to 10 Å, every chopper parked on its wide slit (FF); the rest as default
-    ctrl_params = Params(lambda0=None, rrm=0)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0)
     return TRex(ctrl_params=ctrl_params)
 
 

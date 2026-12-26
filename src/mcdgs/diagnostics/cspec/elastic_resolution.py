@@ -32,7 +32,7 @@ from mcdgs.diagnostics.elastic_resolution import (
     two_theta,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.cspec.model import CSPEC, Params
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import vanadium
@@ -56,7 +56,7 @@ class CSPECElasticResolution(CSPEC):
 
     name = "cspec_elastic_resolution"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(sample=sample(), ctrl_params=ctrl_params)
         self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 

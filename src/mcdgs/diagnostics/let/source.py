@@ -33,7 +33,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class LETSourceParams:
+class LETSourceCtrlParams:
     """Control parameters of :class:`LETSource`, those of ``LET`` that set its source.
 
     Parameters
@@ -70,7 +70,7 @@ class LETSource(Instrument):
     source: Commodus_I3
     source_monitor: Monitor_nD
 
-    def __init__(self, ctrl_params: LETSourceParams) -> None:
+    def __init__(self, ctrl_params: LETSourceCtrlParams) -> None:
         super().__init__(ctrl_params)
         ei, de = self.ctrl_params.ei, self.ctrl_params.de
         self.origin = Progress_bar(at=[0, 0, 0])
@@ -94,7 +94,7 @@ def define_instrument(ei: float = 3.7, de: float | None = None) -> LETSource:
     :
         :class:`LETSource` with that band.
     """
-    source_params = LETSourceParams(ei=ei, de=de)
+    source_params = LETSourceCtrlParams(ei=ei, de=de)
     return LETSource(source_params)
 
 

@@ -1,6 +1,6 @@
 """The elastic resolution of CSPEC, from vanadium, at the ``lambda0`` of its defaults, 3 Å.
 
-The page of :mod:`.diagnostics.cspec.elastic_resolution` at the defaults of :class:`.Params`.
+The page of :mod:`.diagnostics.cspec.elastic_resolution` at the defaults of :class:`.CtrlParams`.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 
@@ -12,7 +12,7 @@ from mcdgs.diagnostics.cspec.elastic_resolution import (
     CSPECElasticResolution,
     ElasticResolutionPage,
 )
-from mcdgs.instruments.cspec.model import Params
+from mcdgs.instruments.cspec.model import CtrlParams
 
 NAME = "cspec_elastic_resolution_incoherent_short"
 
@@ -20,7 +20,7 @@ NAME = "cspec_elastic_resolution_incoherent_short"
 # --8<-- [start:instrument]
 def define_instrument() -> CSPECElasticResolution:
     """Return the instrument of this diagnostic: :class:`.CSPECElasticResolution` at its defaults."""
-    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
     return CSPECElasticResolution(ctrl_params=ctrl_params)
 
 

@@ -25,7 +25,7 @@ from mcdgs.diagnostics.masked_source import (
     summary_table,
 )
 from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 
 # --8<-- [start:instrument]
 
@@ -46,7 +46,7 @@ def define_instrument(
     lambda_resolution, time_resolution:
         As in :class:`.TRexToSampleMonitor`.
     """
-    ctrl_params = Params(source_masked=source_masked)  # the defaults otherwise
+    ctrl_params = CtrlParams(source_masked=source_masked)  # the defaults otherwise
     instrument = TRexToSampleMonitor(
         ctrl_params=ctrl_params,
         lambda_resolution=lambda_resolution,

@@ -27,7 +27,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     save_figures,
 )
 from mcdgs.instruments.trex.detectors import BANANA_RADIUS
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, arrival_window, time_at_sample
@@ -47,7 +47,7 @@ class TRexToSample(TRex):
 
     name = "trex_to_sample"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         del self.beamstop
@@ -57,7 +57,7 @@ class TRexToSample(TRex):
 
 def define_instrument() -> TRexToSample:
     """Return the instrument of this diagnostic: :class:`TRexToSample` at its defaults."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return TRexToSample(ctrl_params=ctrl_params)
 
 

@@ -23,7 +23,7 @@ from numpy.typing import NDArray
 
 from mcdgs.diagnostics import cli
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.mcstas import Run, Simulation, Workspace, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -50,7 +50,7 @@ class TRexBenderScan(TRex):
 
     name = "trex_bender_scan"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         del self.beamstop
@@ -80,7 +80,7 @@ def define_instrument() -> TRexBenderScan:
     in, the run without it with it out.
     """
     # the white beam, every chopper parked, the bender in; the rest as default
-    ctrl_params = Params(lambda0=None, rrm=0, bender_in=True)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=True)
     return TRexBenderScan(ctrl_params)
 
 

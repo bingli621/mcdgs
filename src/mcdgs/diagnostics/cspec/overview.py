@@ -20,14 +20,14 @@ from mcdgs.diagnostics.drawing import (
     write_instr_file,
     write_printout,
 )
-from mcdgs.instruments.cspec.model import CSPEC, Params
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.mcstas import write_tested_instr
 
 
 # --8<-- [start:instrument]
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: :class:`.CSPEC` at its default parameters."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return CSPEC(ctrl_params=ctrl_params)
 
 

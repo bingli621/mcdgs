@@ -37,7 +37,7 @@ from .sources import source, wavelength_band
 
 
 @dataclass(frozen=True)
-class Params:
+class CtrlParams:
     """Control parameters of T-Rex.
 
     Frozen: change them with ``TRex.update_ctrl_params``. Each field's unit and comment are in its
@@ -93,7 +93,7 @@ class Params:
 MASKED_PARKED = "rrm 0 parks the choppers, and the masked source needs them turning"
 
 
-def _check_masked(ctrl_params: Params) -> None:
+def _check_masked(ctrl_params: CtrlParams) -> None:
     """Raise a ValueError if ``ctrl_params`` mask the source with the choppers parked."""
     if ctrl_params.source_masked and ctrl_params.rrm == 0:
         raise ValueError(MASKED_PARKED)
@@ -136,7 +136,7 @@ class TRex(Instrument):
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
-    def __init__(self, ctrl_params: Params, sample: Component | None = None) -> None:
+    def __init__(self, ctrl_params: CtrlParams, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
@@ -227,7 +227,7 @@ class TRex(Instrument):
         Raises
         ------
         TypeError
-            If a name is not a field of :class:`Params`.
+            If a name is not a field of :class:`CtrlParams`.
         ValueError
             If ``rrm`` 0 and ``source_masked`` True would come together; the parameters are then
             left as they were.

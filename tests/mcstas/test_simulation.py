@@ -4,16 +4,16 @@ import pytest
 
 from mcdgs.core.components import Arm
 from mcdgs.instruments import CSPEC, LET
-from mcdgs.instruments.cspec.model import Params as CSPECParams
-from mcdgs.instruments.let.model import Params as LETParams
-from mcdgs.instruments.trex.model import Params as TRexParams
+from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
+from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
+from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import RunType, Simulation, Workspace, model_name
 from mcdgs.mcstas.simulation import _with_contents
 
 
 def test_a_scan_has_a_point_per_value_of_its_variable():
-    points = Simulation(TRex(TRexParams())).get_scan_points("b_rot", range(3), {"bender_in": 1})
+    points = Simulation(TRex(TRexCtrlParams())).get_scan_points("b_rot", range(3), {"bender_in": 1})
     assert points == [
         {"bender_in": 1, "b_rot": 0.0},
         {"bender_in": 1, "b_rot": 1.0},
@@ -24,7 +24,7 @@ def test_a_scan_has_a_point_per_value_of_its_variable():
 @pytest.mark.parametrize(("variable", "instr_params"), [("b_rto", {}), ("b_rot", {"bender": 1})])
 def test_a_scan_of_an_unknown_parameter_raises(variable, instr_params):
     with pytest.raises(KeyError):
-        Simulation(TRex(TRexParams())).get_scan_points(variable, [1, 2], instr_params)
+        Simulation(TRex(TRexCtrlParams())).get_scan_points(variable, [1, 2], instr_params)
 
 
 def _split_runs(arm):
@@ -38,7 +38,7 @@ def _split_runs(arm):
 
 @pytest.mark.parametrize("split", range(3))
 def test_a_split_run_at_an_arm_not_of_the_instrument_raises_before_anything(tmp_path, split):
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     arm = trex.sample_pos
     del trex.sample_pos
     sim = Simulation(trex, Workspace(tmp_path))
@@ -46,14 +46,14 @@ def test_a_split_run_at_an_arm_not_of_the_instrument_raises_before_anything(tmp_
         _split_runs(arm)[split](sim)
     with pytest.raises(ValueError, match="TRex has no arm 'sample_pos'"):
         _split_runs(Arm(name="sample_pos"))[split](
-            Simulation(TRex(TRexParams()), Workspace(tmp_path))
+            Simulation(TRex(TRexCtrlParams()), Workspace(tmp_path))
         )
     assert not any(tmp_path.iterdir())  # no run folder
 
 
 @pytest.mark.parametrize("split", range(3))
 def test_a_split_run_at_a_component_not_an_arm_raises_before_anything(tmp_path, split):
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     sim = Simulation(trex, Workspace(tmp_path))
     with pytest.raises(TypeError, match="cuts the beam at an Arm, not at a Progress_bar"):
         _split_runs(trex.origin)[split](sim)
@@ -61,7 +61,7 @@ def test_a_split_run_at_a_component_not_an_arm_raises_before_anything(tmp_path, 
 
 
 def test_a_run_from_an_arm_without_a_run_to_the_arm_raises_before_anything(tmp_path):
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     sim = Simulation(trex, Workspace(tmp_path))
     with pytest.raises(FileNotFoundError, match="run_to_arm first"):
         sim.run_from_arm(trex.sample_pos)
@@ -72,7 +72,7 @@ def test_a_run_from_an_arm_without_a_run_to_the_arm_raises_before_anything(tmp_p
 
 @pytest.mark.parametrize("given", [{"seed": 1}, {"folder_name": "beam"}])
 def test_reusing_a_beam_needs_its_folder_and_seed_before_anything(tmp_path, given):
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     sim = Simulation(trex, Workspace(tmp_path))
     with pytest.raises(ValueError, match="reuse needs a folder_name and a seed"):
         sim.run_to_arm(trex.sample_pos, reuse=True, **given)
@@ -81,7 +81,7 @@ def test_reusing_a_beam_needs_its_folder_and_seed_before_anything(tmp_path, give
 
 def test_a_run_from_an_arm_starts_at_the_arm_its_beam_was_cut_at(tmp_path, finished_run):
     finished_run(tmp_path / "TRex" / "runs" / "beam", 1, RunType.RUN_TO_ARM, arm="arm_mc")
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     sim = Simulation(trex, Workspace(tmp_path))
     with pytest.raises(ValueError, match="'beam' cut the beam at 'arm_mc', not at 'sample_pos'"):
         sim.run_from_arm(trex.sample_pos, beam_run="beam")
@@ -95,7 +95,7 @@ def test_the_beam_of_an_earlier_session_is_named_not_guessed(tmp_path, finished_
     finished_run(
         tmp_path / "TRex" / "runs" / "newer_beam", 2, RunType.RUN_TO_ARM, instrument="other"
     )
-    sim = Simulation(TRex(TRexParams()), Workspace(tmp_path))
+    sim = Simulation(TRex(TRexCtrlParams()), Workspace(tmp_path))
     assert sim.beam_run is None
     with pytest.raises(FileNotFoundError):
         sim.find_beam_run()  # none given, none of this simulation
@@ -108,7 +108,7 @@ def test_the_beam_of_an_earlier_session_is_named_not_guessed(tmp_path, finished_
 def test_only_a_run_to_an_arm_is_a_beam_run_and_it_is_not_replaced(tmp_path, finished_run):
     finished_run(tmp_path / "TRex" / "runs" / "beam", 1, RunType.RUN_TO_ARM, arm="sample_pos")
     finished_run(tmp_path / "TRex" / "runs" / "scan", 2, RunType.SCAN)
-    trex = TRex(TRexParams())
+    trex = TRex(TRexCtrlParams())
     sim = Simulation(trex, Workspace(tmp_path))
     with pytest.raises(ValueError, match="'scan' is a scan run, not a run_to_arm"):
         sim.run_from_arm(trex.sample_pos, beam_run="scan")
@@ -118,7 +118,8 @@ def test_only_a_run_to_an_arm_is_a_beam_run_and_it_is_not_replaced(tmp_path, fin
 
 
 @pytest.mark.parametrize(
-    ("cls", "ctrl_params"), [(TRex, TRexParams()), (CSPEC, CSPECParams()), (LET, LETParams())]
+    ("cls", "ctrl_params"),
+    [(TRex, TRexCtrlParams()), (CSPEC, CSPECCtrlParams()), (LET, LETCtrlParams())],
 )
 def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(
     tmp_path, cls, ctrl_params
@@ -133,9 +134,9 @@ def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(
 
 
 def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
-    from mcdgs.diagnostics.trex.source import TRexSource, TRexSourceParams
+    from mcdgs.diagnostics.trex.source import TRexSource, TRexSourceCtrlParams
 
-    sim = Simulation(TRexSource(TRexSourceParams()), Workspace(tmp_path), workfolder=TRex.name)
+    sim = Simulation(TRexSource(TRexSourceCtrlParams()), Workspace(tmp_path), workfolder=TRex.name)
     assert (sim.workfolder, sim.workspace.root) == ("TRex", tmp_path / "TRex")
     run, inst = sim._prepare("source")
     assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_source"
@@ -143,9 +144,9 @@ def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
 
 
 def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):
-    sim = Simulation(TRex(TRexParams()), Workspace(tmp_path))
+    sim = Simulation(TRex(TRexCtrlParams()), Workspace(tmp_path))
     run, _ = sim._prepare("mine", RunType.RUN, {"bender_in": 1, "omega": 30}, ncount=1e4, seed=3)
-    defaults = {p.name: p.value for p in TRex(TRexParams()).instr_params}
+    defaults = {p.name: p.value for p in TRex(TRexCtrlParams()).instr_params}
     assert run.instr_params.keys() == defaults.keys()
     assert (run.instr_params["bender_in"], run.instr_params["omega"]) == (1.0, 30.0)  # as given
     assert run.instr_params["b_rot"] == defaults["b_rot"]  # not given: as the instrument has it
@@ -156,7 +157,7 @@ def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):
 
 
 def test_the_record_of_a_scan_has_its_variable_apart_from_the_other_parameters(tmp_path):
-    sim = Simulation(TRex(TRexParams()), Workspace(tmp_path))
+    sim = Simulation(TRex(TRexCtrlParams()), Workspace(tmp_path))
     run, _ = sim._prepare(
         None, RunType.SCAN_FROM_ARM, {"bender_in": 1}, variable="omega", values=[0.0, 1.0]
     )

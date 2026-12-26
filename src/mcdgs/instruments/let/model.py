@@ -40,7 +40,7 @@ from .sources import energy_band, source
 
 
 @dataclass(frozen=True)
-class Params:
+class CtrlParams:
     """Control parameters of LET, the instrument parameters of LET_vanad.instr.
 
     Frozen: change them with ``LET.update_ctrl_params``. Each field's unit and comment are in its
@@ -145,7 +145,7 @@ class LET(Instrument):
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
-    def __init__(self, ctrl_params: Params, sample: Component | None = None) -> None:
+    def __init__(self, ctrl_params: CtrlParams, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
@@ -213,7 +213,7 @@ class LET(Instrument):
         Raises
         ------
         TypeError
-            If a name is not a field of :class:`Params`.
+            If a name is not a field of :class:`CtrlParams`.
         ValueError
             If a value is one :class:`LET` refuses; the parameters are then left as they were.
         """

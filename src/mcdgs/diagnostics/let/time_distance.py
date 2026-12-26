@@ -14,7 +14,7 @@ from pathlib import Path
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.time_distance import parameters_table
-from mcdgs.instruments.let.model import LET, Params
+from mcdgs.instruments.let.model import LET, CtrlParams
 from mcdgs.instruments.let.sources import FILE_DE
 from mcdgs.tof import time_distance_diagram
 
@@ -29,7 +29,7 @@ BLOCKED_RAYS = 5000
 # --8<-- [start:instrument]
 def define_instrument() -> LET:
     """Return the instrument of this diagnostic: :class:`.LET` at its default parameters."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return LET(ctrl_params=ctrl_params)
 
 

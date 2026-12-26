@@ -10,15 +10,15 @@ import pytest
 
 from mcdgs.diagnostics import docs
 from mcdgs.instruments import CSPEC, LET, TRex
-from mcdgs.instruments.cspec.model import Params as CSPECParams
-from mcdgs.instruments.let.model import Params as LETParams
-from mcdgs.instruments.trex.model import Params as TRexParams
+from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
+from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
+from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
 
 # each instrument with its default parameters
 INSTRUMENTS = {
-    "trex": (TRex, TRexParams()),
-    "cspec": (CSPEC, CSPECParams()),
-    "let": (LET, LETParams()),
+    "trex": (TRex, TRexCtrlParams()),
+    "cspec": (CSPEC, CSPECCtrlParams()),
+    "let": (LET, LETCtrlParams()),
 }
 SAMPLE_PAGES = [  # the pages with a sample of their own
     (name, module)

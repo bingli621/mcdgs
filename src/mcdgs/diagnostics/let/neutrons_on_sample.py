@@ -29,7 +29,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     save_figures,
 )
 from mcdgs.instruments.let.detectors import BANANA_RADIUS
-from mcdgs.instruments.let.model import BAND_PARAMS, LET, Params
+from mcdgs.instruments.let.model import BAND_PARAMS, LET, CtrlParams
 from mcdgs.instruments.let.monitors import shutter_monitor
 from mcdgs.instruments.let.sources import FILE_DE
 from mcdgs.reduction.binning import monitor_bins
@@ -55,7 +55,7 @@ class LETToSample(LET):
     sample_monitor: Monitor_nD  # of LET, set by name
     sample_psd: Monitor_nD  # of LET, set by name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(ctrl_params=ctrl_params)
         # after the sample
         del self.detector_arm
@@ -76,7 +76,7 @@ class LETToSample(LET):
 
 def define_instrument() -> LETToSample:
     """Return the instrument of this diagnostic: :class:`LETToSample` at its defaults."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return LETToSample(ctrl_params=ctrl_params)
 
 

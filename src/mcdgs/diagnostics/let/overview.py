@@ -19,13 +19,13 @@ from mcdgs.diagnostics.drawing import (
     write_instr_file,
     write_printout,
 )
-from mcdgs.instruments.let.model import LET, Params
+from mcdgs.instruments.let.model import LET, CtrlParams
 
 
 # --8<-- [start:instrument]
 def define_instrument() -> LET:
     """Return the instrument of this diagnostic: :class:`.LET` at its default parameters."""
-    ctrl_params = Params()  # the default control parameters
+    ctrl_params = CtrlParams()  # the default control parameters
     return LET(ctrl_params=ctrl_params)
 
 

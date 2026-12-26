@@ -18,7 +18,7 @@ from mcdgs.instruments.let.choppers import (
     masked_chopper_train,
     slit_angle,
 )
-from mcdgs.instruments.let.model import Params
+from mcdgs.instruments.let.model import CtrlParams
 from mcdgs.instruments.let.samples import vanadium_tube
 from mcdgs.instruments.let.sources import PATH_SPREAD_FRACTION, source
 from mcdgs.tof import build_tof, get_choppers
@@ -91,7 +91,7 @@ def _file_delay(name, ei=3.7, pha_offset=8e-5):
 
 
 def test_the_components_are_those_of_the_file_in_its_order_and_places():
-    let = LET(Params(), sample=vanadium_tube())
+    let = LET(CtrlParams(), sample=vanadium_tube())
     assert list(let.components) == list(FILE_ORDER)
     positions = let.positions()
     for name, z in FILE_ORDER.items():
@@ -100,11 +100,11 @@ def test_the_components_are_those_of_the_file_in_its_order_and_places():
 
 def _file_let():
     """LET with the de of LET_vanad.instr, 1.1: its band, around ei."""
-    return LET(ctrl_params=Params(de=1.1))
+    return LET(ctrl_params=CtrlParams(de=1.1))
 
 
 def test_the_funnel_splits_40_mm_into_two_channels_10_mm_apart_and_back():
-    let = LET(Params())
+    let = LET(CtrlParams())
     left, right = let.funnel_left, let.funnel_right
     # the entrance: 40 mm together, no wall between them
     assert (right.at[0] - right.w1 / 2, left.at[0] - left.w1 / 2) == (-0.02, 0.0)
@@ -139,9 +139,9 @@ def _on_a_slit(angle, disk):
 
 @pytest.mark.parametrize("name", DISK_CHOPPERS)
 def test_each_disk_opens_its_beam_when_the_file_has_its_slit_on_the_beam(name):
-    values = _instr_params(LET(Params()))
+    values = _instr_params(LET(CtrlParams()))
     nu, delay = values[f"nu_{name}"], values[f"delay_{name}"]
-    disk = LET(Params()).components[name]
+    disk = LET(CtrlParams()).components[name]
     # the beam axis, or the middle of each channel of the double funnel
     rays = [0.01, -0.01] if name in RESOLUTION_DISKS else [0.0]
     for angle in _angles_on_rays(disk, nu, delay, _file_delay(name), rays):
@@ -149,7 +149,7 @@ def test_each_disk_opens_its_beam_when_the_file_has_its_slit_on_the_beam(name):
 
 
 def test_tof_takes_each_resolution_disk_as_one_slit_as_wide_as_its_two():
-    let = LET(Params())
+    let = LET(CtrlParams())
     choppers = get_choppers(let)
     for name in RESOLUTION_DISKS:
         width = 2 * slit_angle(0.014, 0.35, 0.06)  # HF: the file's one slit of 28 mm
@@ -172,7 +172,7 @@ def test_tof_takes_each_resolution_disk_as_one_slit_as_wide_as_its_two():
 def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slits(
     res, ps_speed, res_slit
 ):
-    let = LET(ctrl_params=Params(res=res))
+    let = LET(ctrl_params=CtrlParams(res=res))
     values = _instr_params(let)
     assert values["nu_ps1"] == values["nu_ps2"] == ps_speed
     width = slit_angle(res_slit, 0.35, 0.06)
@@ -182,7 +182,7 @@ def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slit
 
 
 def test_the_running_conditions_name_ei_the_resolution_and_the_frequencies():
-    assert LET(Params()).running_conditions() == (
+    assert LET(CtrlParams()).running_conditions() == (
         "LET · Ei = 3.7 meV · HF · PS 50/50 Hz · FO 10 Hz · PR 100 Hz · CR 100 Hz · RES 200/200 Hz"
     )
 
@@ -201,7 +201,7 @@ def test_each_time_monitor_spans_the_arrivals_of_the_band_as_in_the_file(number)
 
 @pytest.mark.parametrize(("de", "band"), [(None, (0.1, 10.0)), (1.1, (4.4832, 4.9315))])
 def test_the_time_and_wavelength_map_spans_the_band_and_its_arrivals(de, band):
-    limits = LET(ctrl_params=Params(de=de)).sample_monitor.bin_limits
+    limits = LET(ctrl_params=CtrlParams(de=de)).sample_monitor.bin_limits
     assert limits["lambda"][:2] == pytest.approx(band, abs=1e-4)
     assert limits["lambda"][2] == 400
     # from the fastest neutron leaving at once to the slowest leaving 3.2 ms late, in bins of
@@ -214,7 +214,7 @@ def test_the_time_and_wavelength_map_spans_the_band_and_its_arrivals(de, band):
 
 
 def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_rest():
-    let = LET(Params())
+    let = LET(CtrlParams())
     let.monitor1.restore_neutron = 0  # a change of the user's, to a monitor of the band
     let.shutter.R0 = 0.99  # and to a component the band does not touch
     let.update_ctrl_params(ei=5.0, de=1.1)
@@ -223,12 +223,12 @@ def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_res
     assert all(
         let.components[f"monitor{n}"] == fresh.components[f"monitor{n}"] for n in range(1, 7)
     )
-    assert let.sample_monitor == fresh.sample_monitor != LET(Params()).sample_monitor
+    assert let.sample_monitor == fresh.sample_monitor != LET(CtrlParams()).sample_monitor
     assert let.shutter.R0 == 0.99
 
 
 def test_a_new_resolution_gives_the_resolution_choppers_their_slits_and_a_new_snout_its_length():
-    let = LET(Params())
+    let = LET(CtrlParams())
     let.update_ctrl_params(res="HR", snout="in")
     fresh = LET(ctrl_params=let.ctrl_params)
     assert let.res1 == fresh.res1
@@ -237,8 +237,8 @@ def test_a_new_resolution_gives_the_resolution_choppers_their_slits_and_a_new_sn
 
 
 def test_masking_the_source_changes_only_the_instrument_parameter():
-    ctrl_params = Params(source_masked=True)
-    plain, masked = LET(Params()), LET(ctrl_params=ctrl_params)
+    ctrl_params = CtrlParams(source_masked=True)
+    plain, masked = LET(CtrlParams()), LET(ctrl_params=ctrl_params)
     train = masked_chopper_train(plain.choppers)
     mask = source(plain.source.E0, plain.source.E1, choppers=train, mask="source_masked")
     assert masked.source == plain.source == mask
@@ -250,7 +250,7 @@ def test_masking_the_source_changes_only_the_instrument_parameter():
 
 
 def test_the_chopper_train_is_the_disks_of_let_with_the_width_of_the_beam():
-    let = LET(Params())
+    let = LET(CtrlParams())
     train = let.source.choppers
     assert [disk["path"] for disk in train] == [disk.z for disk in disks("HF").values()]
     for disk, (name, chopper) in zip(train, let.choppers.items(), strict=True):
@@ -263,7 +263,7 @@ def test_the_chopper_train_is_the_disks_of_let_with_the_width_of_the_beam():
 @pytest.mark.parametrize("values", [{"ei": 5.0, "de": 1.1}, {"res": "HR"}])
 @pytest.mark.parametrize("masked", [False, True])
 def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked):
-    ctrl_params = Params(source_masked=masked)
+    ctrl_params = CtrlParams(source_masked=masked)
     let = LET(ctrl_params=ctrl_params)
     let.update_ctrl_params(**values)
     assert let.ctrl_params.source_masked == masked
@@ -281,15 +281,15 @@ def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked)
 )
 def test_a_value_the_file_cannot_take_is_refused_and_the_params_stay(values, match):
     with pytest.raises(ValueError, match=match):
-        LET(ctrl_params=Params(**values))
-    let = LET(Params())
+        LET(ctrl_params=CtrlParams(**values))
+    let = LET(CtrlParams())
     with pytest.raises(ValueError, match=match):
         let.update_ctrl_params(**values)
-    assert let.ctrl_params == Params()
+    assert let.ctrl_params == CtrlParams()
 
 
 def test_tof_takes_the_moderator_the_disks_and_the_banana():
-    model = build_tof(LET(Params(), sample=vanadium_tube()), neutrons=10_000, seed=1)
+    model = build_tof(LET(CtrlParams(), sample=vanadium_tube()), neutrons=10_000, seed=1)
     assert model.source.frequency.to(unit="Hz").value == 10.0
     assert list(model.choppers) == list(DISK_CHOPPERS)
     assert "detector" in model.detectors  # the banana, which lists its neutrons

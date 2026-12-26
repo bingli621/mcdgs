@@ -27,7 +27,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class CSPECSourceParams:
+class CSPECSourceCtrlParams:
     """Control parameters of :class:`CSPECSource`.
 
     Parameters
@@ -60,7 +60,7 @@ class CSPECSource(Instrument):
     arm_iscs: Arm
     source_monitor: Monitor_nD
 
-    def __init__(self, ctrl_params: CSPECSourceParams) -> None:
+    def __init__(self, ctrl_params: CSPECSourceCtrlParams) -> None:
         super().__init__(ctrl_params)
         lambda0 = self.ctrl_params.lambda0
         self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))
@@ -82,7 +82,7 @@ def define_instrument(lambda0: float | None = None) -> CSPECSource:
     :
         :class:`CSPECSource` with that band.
     """
-    source_params = CSPECSourceParams(lambda0=lambda0)
+    source_params = CSPECSourceCtrlParams(lambda0=lambda0)
     return CSPECSource(source_params)
 
 

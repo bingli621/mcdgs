@@ -29,7 +29,7 @@ from mcdgs.instruments.trex.detectors import (
     BANANA_THETA_LIMITS,
     BANANA_Y_BINS,
 )
-from mcdgs.instruments.trex.model import Params, TRex
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.monitors import beamstop_monitor, pre_sample_monitor, sample_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_events
@@ -44,7 +44,7 @@ FOCUS_MARGIN = 1.0  # deg, the focusing window of the sample is this much wider 
 SAMPLE_RADIUS = 0.01  # m, a thin cylinder: little of what it scatters is absorbed on the way out
 SAMPLE_SPLIT = 10  # McStas SPLIT on the sample: each neutron reaching it is repeated this often
 # no central wavelength, the band is not limited, and every chopper parked on its wide slit (FF)
-WHITE_BEAM = Params(lambda0=None, rrm=0)
+WHITE_BEAM = CtrlParams(lambda0=None, rrm=0)
 # s, the width of a time bin of the monitors near the sample: the white beam takes 0.4 s to
 # pass them, which the bins of T-Rex, made for one sub-pulse, would split into 80000
 MONITOR_TIME_RESOLUTION = 1e-3
@@ -116,7 +116,7 @@ class TRexWithVanadium(TRex):
 
     name = "trex_vanadium"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: Params) -> None:
+    def __init__(self, ctrl_params: CtrlParams) -> None:
         if ctrl_params.rrm != 0:
             raise ValueError(f"rrm {ctrl_params.rrm} is not 0: the choppers would turn")
         sample = vanadium(
