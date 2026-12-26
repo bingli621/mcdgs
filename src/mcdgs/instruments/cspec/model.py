@@ -188,7 +188,8 @@ class CSPEC(Instrument):
         choppers = self._create_choppers()
         for name, (nx_chopper, _) in choppers.items():
             setattr(self, name, nx_chopper)
-        self.source = replace(self.source, choppers=chopper_train(list(choppers.values())))
+        if self.ctrl_params.nu_mc != 0:  # parked choppers mask nothing: the source goes without
+            self.source = replace(self.source, choppers=chopper_train(list(choppers.values())))
 
     def _create_choppers(self) -> dict[str, tuple[NXdisk_chopper, float]]:
         """Create the choppers, each with a beam window as wide as the guide in front.
