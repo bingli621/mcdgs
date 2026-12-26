@@ -162,8 +162,8 @@ def test_every_when_names_an_instrument_parameter(cls, defaults):
 @pytest.mark.parametrize(("cls", "defaults"), ESS_INSTRUMENT_CLASSES)
 def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(cls, defaults):
     instrument = cls(defaults)
-    for name, guide in instrument.upstream_guides.items():
-        assert instrument.components[name].xwidth == guide.w2
+    for name, disk in instrument.choppers.items():
+        assert disk.xwidth == instrument.get_upstream_guide_of(name).w2
 
 
 @pytest.mark.parametrize(

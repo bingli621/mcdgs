@@ -13,7 +13,7 @@ summary (``repr``). ``append_components`` sets several components at once at the
 ``insert_components_after`` after another component, ``remove_components`` takes several out, and
 ``get_components`` gives those of a stretch of the beam. ``running_conditions`` and
 ``chopper_frequencies`` describe the settings of a run in one line, such as the title of a figure.
-``choppers`` gives the disk choppers, and ``upstream_guides`` the guide in front of each.
+``choppers`` gives the disk choppers, and ``get_upstream_guide_of`` the guide in front of one.
 """
 
 from collections.abc import Mapping
@@ -263,25 +263,28 @@ class Instrument:
         """
         return {n: c for n, c in self.components.items() if isinstance(c, NXdisk_chopper)}
 
-    @property
-    def upstream_guides(self) -> dict[str, Guide_gravity | None]:
-        """The guide in front of each disk chopper, on the source side, by chopper name.
+    def get_upstream_guide_of(self, name: str) -> Guide_gravity | None:
+        """Return the guide in front of a component, on the source side.
+
+        Parameters
+        ----------
+        name:
+            Name of the component, such as a disk chopper.
 
         Returns
         -------
         :
-            One entry per :class:`.NXdisk_chopper` in :attr:`components`, in beam order: the
-            chopper's name, and the last :class:`.Guide_gravity` before it in
-            :attr:`components`, or ``None`` if there is none.
+            The last :class:`.Guide_gravity` before it in :attr:`components`, or ``None`` if there
+            is none.
+
+        Raises
+        ------
+        ValueError
+            If ``name`` is not the name of a component.
         """
-        guides: dict[str, Guide_gravity | None] = {}
-        last: Guide_gravity | None = None
-        for name, component in self.components.items():
-            if isinstance(component, Guide_gravity):
-                last = component
-            elif isinstance(component, NXdisk_chopper):
-                guides[name] = last
-        return guides
+        upstream = self.get_components(before=name).values()
+        guides = [c for c in upstream if isinstance(c, Guide_gravity)]
+        return guides[-1] if guides else None
 
     def tof_slit_edges(self, name: str, chopper: NXdisk_chopper) -> list[float]:
         """Return the slit edges tof takes for a disk chopper, which follows the beam axis.

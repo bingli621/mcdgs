@@ -199,7 +199,7 @@ class CSPEC(Instrument):
             Each chopper in the place kept for it in :attr:`components` with its flight path,
             from :func:`.choppers.chopper`, by name, in beam order.
         """
-        return {name: chopper(name, guide) for name, guide in self.upstream_guides.items()}
+        return {name: chopper(name, self.get_upstream_guide_of(name)) for name in self.choppers}
 
     def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters.

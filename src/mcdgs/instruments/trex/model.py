@@ -208,7 +208,7 @@ class TRex(Instrument):
             from :func:`.choppers.chopper`, by name, in beam order. A disk with no guide in front
             has an unrestricted window.
         """
-        return {name: chopper(name, guide) for name, guide in self.upstream_guides.items()}
+        return {name: chopper(name, self.get_upstream_guide_of(name)) for name in self.choppers}
 
     def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters.

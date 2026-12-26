@@ -56,7 +56,7 @@ def test_the_choppers_are_the_disk_choppers_in_beam_order():
     assert toy.choppers["first"] is toy.first
 
 
-def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
+def test_the_upstream_guide_of_a_component_is_the_last_guide_before_it():
     toy = Toy(ToyCtrlParams())
     toy.unguided = NXdisk_chopper()
     toy.guide_1 = Guide_gravity(w1=0.03, h1=0.1, l=1)
@@ -64,7 +64,12 @@ def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
     toy.arm = Arm()
     toy.first = NXdisk_chopper()
     toy.second = NXdisk_chopper()
-    assert toy.upstream_guides == {"unguided": None, "first": toy.guide_2, "second": toy.guide_2}
+    assert toy.get_upstream_guide_of("unguided") is None
+    assert toy.get_upstream_guide_of("guide_2") is toy.guide_1  # not itself
+    assert toy.get_upstream_guide_of("first") is toy.guide_2
+    assert toy.get_upstream_guide_of("second") is toy.guide_2
+    with pytest.raises(ValueError, match="no component 'missing'"):
+        toy.get_upstream_guide_of("missing")
 
 
 def test_get_components_gives_those_between_two_in_beam_order():
