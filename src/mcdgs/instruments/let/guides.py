@@ -170,12 +170,5 @@ def snout(position: str) -> Guide_channeled:
     -------
     :
         A new section, as long as the snout is.
-
-    Raises
-    ------
-    ValueError
-        If ``position`` is neither ``"in"`` nor ``"out"``.
     """
-    if position not in SNOUT_LENGTHS:
-        raise ValueError(f"snout {position!r}: 'in' or 'out'")
     return _section(24.622, 0.04, 0.04, 0, 0, SNOUT_LENGTHS[position], FOCUSING)

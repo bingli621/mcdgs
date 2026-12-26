@@ -17,6 +17,7 @@ from mcdgs.core.components import (
 
 from .choppers import (
     RESOLUTION_CHOPPERS,
+    RESOLUTIONS,
     chopper,
     chopper_timings,
     disks,
@@ -25,6 +26,7 @@ from .choppers import (
 )
 from .detectors import banana_detector, detector_arm, sample_pos
 from .guides import (
+    SNOUT_LENGTHS,
     funnel,
     guide_cr_to_movable,
     guide_fo_to_pr,
@@ -79,6 +81,12 @@ class CtrlParams:
         True masks the source, :func:`.sources.source`, by the seven disks
         (:func:`.masked_chopper_train`), for many more neutrons through them per ray; False emits
         every ray of ``Commodus_I3``.
+
+    Raises
+    ------
+    ValueError
+        If a parameter has no value LET can take: ``ei`` not positive, ``de`` neither ``None`` nor
+        above 1, or ``res`` or ``snout`` not one of those of LET_vanad.instr.
     """
 
     ei: float = param(3.7, "meV", "incident energy the choppers are phased to")
@@ -97,6 +105,13 @@ class CtrlParams:
     omega: float = param(0.0, "deg", "goniometer rotation about +Y")
 
     source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
+
+    def __post_init__(self) -> None:
+        energy_band(self.ei, self.de)  # raises if they give no band
+        if self.res not in RESOLUTIONS:
+            raise ValueError(f"res {self.res!r}: one of {', '.join(RESOLUTIONS)}")
+        if self.snout not in SNOUT_LENGTHS:
+            raise ValueError(f"snout {self.snout!r}: one of {', '.join(SNOUT_LENGTHS)}")
 
 
 BAND_PARAMS = {"ei", "de"}  # change the band of the source and the axes of sample_monitor
@@ -130,9 +145,7 @@ class LET(Instrument):
     Raises
     ------
     ValueError
-        If ``sample`` is relative to a component other than ``sample_pos``, or a parameter has
-        no value LET can take: ``ei`` not positive, ``de`` neither ``None`` nor above 1, or
-        ``res`` or ``snout`` not one of those of LET_vanad.instr.
+        If ``sample`` is relative to a component other than ``sample_pos``.
     """
 
     name = "LET"  # the McStas instrument name
@@ -152,7 +165,6 @@ class LET(Instrument):
         super().__init__(ctrl_params)
         p = self.ctrl_params
         e_min, e_max = energy_band(p.ei, p.de)
-        designs = disks(p.res)  # checks res
         movable = movable_monitors()
 
         self.origin = Progress_bar(at=[0, 0, 0])
@@ -193,7 +205,7 @@ class LET(Instrument):
         )
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
-        assert list(designs) == list(self.choppers)  # every disk, in beam order
+        assert list(disks(p.res)) == list(self.choppers)  # every disk, in beam order
         self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
 
     def update_ctrl_params(self, **values: Any) -> None:
@@ -215,26 +227,26 @@ class LET(Instrument):
         TypeError
             If a name is not a field of :class:`CtrlParams`.
         ValueError
-            If a value is one :class:`LET` refuses; the parameters are then left as they were.
+            If a value is one :class:`CtrlParams` refuses; the parameters are then left as they
+            were.
         """
-        new = replace(self.ctrl_params, **values)
-        e_min, e_max = energy_band(new.ei, new.de)
-        designs = disks(new.res)
-        new_snout = snout(new.snout)
         super().update_ctrl_params(**values)
+        p = self.ctrl_params
+        e_min, e_max = energy_band(p.ei, p.de)
         if BAND_PARAMS & values.keys():
             self.source = replace(self.source, E0=e_min, E1=e_max)
-            self.sample_monitor = sample_monitors(new.ei, new.de)["sample_monitor"]
+            self.sample_monitor = sample_monitors(p.ei, p.de)["sample_monitor"]
         if TIME_PARAMS & values.keys():
             for name in TIME_MONITORS:
-                setattr(self, name, time_monitor(name, e_min, e_max, new.pha_offset))
+                setattr(self, name, time_monitor(name, e_min, e_max, p.pha_offset))
         if "res" in values:
+            designs = disks(p.res)
             for name in RESOLUTION_CHOPPERS:
                 disk: NXdisk_chopper = getattr(self, name)
                 setattr(self, name, replace(disk, slit_edges=list(designs[name].slit_edges)))
             self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
         if "snout" in values:
-            self.snout = replace(self.snout, l=new_snout.l)
+            self.snout = replace(self.snout, l=SNOUT_LENGTHS[p.snout])
 
     def tof_slit_edges(self, name: str, chopper: NXdisk_chopper) -> list[float]:
         """Return the slit edges tof takes for a disk: for a resolution chopper, one opening.

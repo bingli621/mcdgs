@@ -244,14 +244,7 @@ def disks(res: str) -> dict[str, LETDisk]:
     ----------
     res:
         Resolution, a key of :data:`RESOLUTIONS`: it sets the slits of the resolution choppers.
-
-    Raises
-    ------
-    ValueError
-        If ``res`` is not a key of :data:`RESOLUTIONS`.
     """
-    if res not in RESOLUTIONS:
-        raise ValueError(f"res {res!r}: one of {', '.join(RESOLUTIONS)}")
     res_slit = RESOLUTIONS[res].res_slit
     return {
         "ps1": _disk(6, 0.056, 0.350, 0.095, 0, distance(L_PS, -PAIR_HALFGAP)),
@@ -307,20 +300,13 @@ def chopper_timings(
     :
         The timing of each disk by name, in beam order.
 
-    Raises
-    ------
-    ValueError
-        If ``ei`` is not positive, or ``res`` is not a key of :data:`RESOLUTIONS`.
-
     Examples
     --------
     >>> timings = chopper_timings(3.7, "HF", 100.0, 200.0, 95000.0, 8e-5)
     >>> timings["ps1"].nu, round(timings["fo"].delay, 6)
     (50.0, 0.1095)
     """
-    if ei <= 0:
-        raise ValueError(f"ei {ei} meV is not positive")
-    designs = disks(res)  # also checks res
+    designs = disks(res)
     v_foc = speed_from_energy(ei)  # m/s, of the neutrons of ei
     ps_speed = res_speed / RESOLUTIONS[res].ps_divisor
     speeds = {

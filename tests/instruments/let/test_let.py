@@ -281,7 +281,7 @@ def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked)
 )
 def test_a_value_the_file_cannot_take_is_refused_and_the_params_stay(values, match):
     with pytest.raises(ValueError, match=match):
-        LET(ctrl_params=CtrlParams(**values))
+        CtrlParams(**values)
     let = LET(CtrlParams())
     with pytest.raises(ValueError, match=match):
         let.update_ctrl_params(**values)
