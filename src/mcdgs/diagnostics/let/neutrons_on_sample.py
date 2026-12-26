@@ -60,7 +60,7 @@ class LETToSample(LET):
         # after the sample
         self.remove_components("detector_arm", "banana_detector")
         # the source monitor goes right after the source: set the rest again after it
-        after = self.remove_components(*list(self.components)[2:])  # after origin and source
+        after = self.remove_components(*self.get_components(after="source"))
         self.source_monitor = shutter_monitor(self.ctrl_params.ei, self.ctrl_params.de)
         self.add_components(after)
 

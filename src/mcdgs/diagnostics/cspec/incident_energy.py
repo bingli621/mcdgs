@@ -20,7 +20,6 @@ from scippneutron.conversion import tof as tof_kernels
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles, save_graph
-from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
@@ -54,17 +53,8 @@ class CSPECToMcMonitor(CSPEC):
             lambda_limits=wavelength_band(ctrl_params.lambda0),
             time_resolution=MC_MONITOR_TIME_RESOLUTION,
         )
-        # after mc_monitor: it is the last monitor that counts
-        self.remove_components(
-            "guide_09_02",
-            "arm_guide_exchanger",
-            "guide_10_01",
-            "nose_vertical",
-            "nose_horizontal",
-            "sample_pos",
-            "sample_monitor",
-            *detector_panels(),
-        )
+        # mc_monitor is the last monitor that counts
+        self.remove_components(*self.get_components(after="mc_monitor"))
 
 
 def define_instrument() -> CSPECToMcMonitor:

@@ -9,8 +9,9 @@ An instrument is two things:
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
-(``repr``). ``add_components`` sets several components at once, in order, and
-``remove_components`` takes several out.
+(``repr``). ``add_components`` sets several components at once, in order,
+``remove_components`` takes several out, and ``get_components`` gives those of a stretch of the
+beam.
 ``running_conditions`` and ``chopper_frequencies`` describe the settings of a run in one line,
 such as the title of a figure. ``choppers`` gives the disk choppers, and ``upstream_guides`` the
 guide in front of each.
@@ -125,6 +126,39 @@ class Instrument:
         """
         return {n: v for n, v in vars(self).items() if isinstance(v, Component)}
 
+    def get_components(
+        self, *, after: str | None = None, before: str | None = None
+    ) -> dict[str, Component]:
+        """Return the components of a stretch of the beam, by name, in beam order.
+
+        Parameters
+        ----------
+        after:
+            Name of the component the stretch starts after, itself left out. ``None`` starts at
+            the first component.
+        before:
+            Name of the component the stretch ends before, itself left out. ``None`` ends with
+            the last component.
+
+        Returns
+        -------
+        :
+            The components between the two, none if ``before`` does not come after ``after``.
+
+        Raises
+        ------
+        ValueError
+            If ``after`` or ``before`` is not the name of a component.
+        """
+        components = self.components
+        names = list(components)
+        for name in (after, before):
+            if name is not None and name not in components:
+                raise ValueError(f"{self.name} has no component {name!r}")
+        start = 0 if after is None else names.index(after) + 1
+        stop = None if before is None else names.index(before)
+        return {name: components[name] for name in names[start:stop]}
+
     def add_components(self, components: Mapping[str, Component]) -> None:
         """Set components as attributes under their names, keeping their order.
 
@@ -139,8 +173,9 @@ class Instrument:
     def remove_components(self, *names: str) -> dict[str, Component]:
         """Remove components, and return them.
 
-        To put a component between two others, remove those that come after it, set it, and give
-        what this returns to :meth:`add_components`.
+        To put a component between two others, remove those that come after it, which
+        :meth:`get_components` gives, set it, and give what this returns to
+        :meth:`add_components`.
 
         Parameters
         ----------

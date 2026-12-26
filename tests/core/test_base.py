@@ -67,9 +67,21 @@ def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
     assert toy.upstream_guides == {"unguided": None, "first": toy.guide_2, "second": toy.guide_2}
 
 
+def test_get_components_gives_those_between_two_in_beam_order():
+    toy = Toy(ToyCtrlParams())
+    assert toy.get_components() == toy.components
+    assert list(toy.get_components(after="origin")) == ["sample", "detector"]
+    assert list(toy.get_components(before="sample")) == ["progress", "origin"]
+    assert toy.get_components(after="origin", before="detector") == {"sample": toy.sample}
+    assert toy.get_components(after="detector", before="origin") == {}
+    for wrong in ({"after": "missing"}, {"before": "missing"}):
+        with pytest.raises(ValueError, match="missing"):
+            toy.get_components(**wrong)
+
+
 def test_components_removed_can_be_set_again_after_a_new_one():
     toy = Toy(ToyCtrlParams())
-    after = toy.remove_components("sample", "detector")
+    after = toy.remove_components(*toy.get_components(after="origin"))
     assert list(toy.components) == ["progress", "origin"]
     toy.slit = Arm()
     toy.add_components(after)

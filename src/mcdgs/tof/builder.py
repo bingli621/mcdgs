@@ -339,11 +339,10 @@ def beamline(
             f"Commodus_I3, found {list(sources)}"
         )
     ((source_name, source),) = sources.items()
-    after_source = list(components)[list(components).index(source_name) + 1 :]
 
     positions = {name: np.array(xyz) for name, xyz in instrument.positions().items()}
     origin = positions[source_name]
     return source, [
-        (name, components[name], float(np.linalg.norm(positions[name] - origin)))
-        for name in after_source
+        (name, component, float(np.linalg.norm(positions[name] - origin)))
+        for name, component in instrument.get_components(after=source_name).items()
     ]

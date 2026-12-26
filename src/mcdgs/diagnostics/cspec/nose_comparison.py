@@ -341,8 +341,7 @@ class CSPECNoseComparison(CSPEC):
                 raise TypeError("the sample is not a PowderN powder")
             self.sample = replace(powder, radius=SLIT_WIDTH / 2, yheight=SLIT_HEIGHT)
             # the slit goes after the guide: what follows it is set again after it
-            names = list(self.components)
-            after = self.remove_components(*names[names.index("nose_horizontal") + 1 :])
+            after = self.remove_components(*self.get_components(after="nose_horizontal"))
             self.guide_exit_slit = guide_exit_slit()
             self.add_components(after)
         if vanadium:  # in the place of the powder, of its size
