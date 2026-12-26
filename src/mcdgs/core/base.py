@@ -309,14 +309,16 @@ class Instrument:
     def __repr__(self) -> str:
         """Summarize the instrument as the tables of its parameters and its components.
 
-        Each is also printed on its own, such as ``print(trex.instr_params)``.
+        Each is also printed on its own, such as ``print(trex.instr_params)``, the components then
+        without their lab-frame position.
         """
+        components = self.components.table(self.get_positions())
         return "\n\n".join(
             [
                 f"{type(self).__name__} {self.name!r}",
                 f"Control parameters:\n{self.ctrl_params}",
                 f"Instrument parameters (McStas):\n{self.instr_params}",
-                f"Components, in the order of the beam (m, deg):\n{self.components}",
+                f"Components, in the order of the beam (m, deg):\n{components}",
             ]
         )
 

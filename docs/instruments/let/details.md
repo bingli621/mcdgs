@@ -52,9 +52,10 @@ made to the components.
 `print(let)` lists the control parameters, the McStas instrument parameters they give, and every
 component in the order of the beam. For each component, `at` and `rotated` are its
 placement in the `.instr` file, `at` relative to the component named under `at_relative` and
-`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. Lengths
-are in m and angles in deg. `let.get_positions()` gives where each ends up in the lab frame, and
-`print(let.components)`, `print(let.instr_params)` or `print(let.ctrl_params)` prints one table.
+`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. `position` is
+where it ends up in the lab frame. Lengths are in m and angles in deg. `print(let.ctrl_params)`,
+`print(let.instr_params)` and `print(let.components)` print one table each, the last without
+`position`.
 
 ??? abstract "print(let)"
 

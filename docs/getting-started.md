@@ -34,19 +34,19 @@ trex = TRex(ctrl_params)
 print(trex)
 ```
 
-The last table gives the placement of each component:
+The last table gives the placement of each component, with `position` in the lab frame:
 
 ```text
-name                component              at                         at_relative         rotated             rotated_relative
-origin              Progress_bar           [0, 0, 0]                  -                   [0, 0, 0]           -
-source              Polygon_ESS_butterfly  [0, 0, 0]                  -                   [0, 0, 0]           -
-arm_nboa            Arm                    [-0.00202282, 0, 1.89593]  -                   [0, -0.214998, 0]   -
+name                component              at                         at_relative         rotated             rotated_relative    position
+origin              Progress_bar           [0, 0, 0]                  -                   [0, 0, 0]           -                   [0, 0, 0]
+source              Polygon_ESS_butterfly  [0, 0, 0]                  -                   [0, 0, 0]           -                   [0, 0, 0]
+arm_nboa            Arm                    [-0.00202282, 0, 1.89593]  -                   [0, -0.214998, 0]   -                   [-0.00202282, 0, 1.89593]
 ...
-sample_pos          Arm                    [0, 0, 1.815]              arm_mc              [0, 0, 0]           arm_mc
+sample_pos          Arm                    [0, 0, 1.815]              arm_mc              [0, 0, 0]           arm_mc              [0.830079, 0, 163.797]
 ```
 
 `print(trex.ctrl_params)`, `print(trex.instr_params)` and `print(trex.components)` print one table
-each, and `trex.instr_params["nu_ps1"].value` is the value of one parameter.
+each, the last without `position`, and `trex.instr_params["nu_ps1"].value` is the value of one parameter.
 
 The whole printout is in the [Technical details](instruments/trex/details.md#instrument-layout) of T-Rex.
 

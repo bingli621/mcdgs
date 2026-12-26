@@ -1,5 +1,6 @@
 """Base class of every component."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar
 
@@ -197,18 +198,33 @@ class Component:
 class Components(dict[str, Component]):
     """Components by name, in beam order. ``print`` shows where each is, as a table."""
 
-    def __str__(self) -> str:
+    def table(self, positions: Mapping[str, list[float]] | None = None) -> str:
+        """Return the placement of each component as a table.
+
+        Parameters
+        ----------
+        positions:
+            The lab-frame position of each component, by name, shown in a last column. ``None``
+            leaves the column out.
+        """
+        headers = ["name", "component", "at", "at_relative", "rotated", "rotated_relative"]
         rows = [
             # four fixed columns, whether or not the references differ; "-": the lab frame
-            (
+            [
                 name,
                 c.component_name,
                 format_value(c.at),
                 c.at_relative or "-",
                 format_value(c.rotated),
                 c.rotated_relative or "-",
-            )
+            ]
             for name, c in self.items()
         ]
-        headers = ("name", "component", "at", "at_relative", "rotated", "rotated_relative")
+        if positions is not None:
+            headers.append("position")
+            for row in rows:
+                row.append(format_value(positions[row[0]]))
         return format_table(headers, rows)
+
+    def __str__(self) -> str:
+        return self.table()

@@ -40,9 +40,10 @@ chopper.
 `print(cspec)` lists the control parameters, the McStas instrument parameters they give, and
 every component in the order of the beam. For each component, `at` and `rotated` are its
 placement in the `.instr` file, `at` relative to the component named under `at_relative` and
-`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. Lengths
-are in m and angles in deg. `cspec.get_positions()` gives where each ends up in the lab frame, and
-`print(cspec.components)`, `print(cspec.instr_params)` or `print(cspec.ctrl_params)` prints one table.
+`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. `position` is
+where it ends up in the lab frame. Lengths are in m and angles in deg. `print(cspec.ctrl_params)`,
+`print(cspec.instr_params)` and `print(cspec.components)` print one table each, the last without
+`position`.
 
 ??? abstract "print(cspec)"
 
