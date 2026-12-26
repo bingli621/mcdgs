@@ -78,10 +78,10 @@ class CtrlParams(BaseCtrlParams):
     n: Annotated[int, "", "the RRM chopper turns at nu_mc / n"] = 1
     bw3_delay: Annotated[float, "s", "delay added to that of chopper bw3"] = 0.0
 
-    omega: Annotated[float, "deg", "goniometer rotation about +Y"] = 0.0
-    focused: Annotated[bool, "", "True = focusing nose, False = unfocused guide"] = False
+    omega: Annotated[float, "deg", "rotation of the goniometer about +Y"] = 0.0
+    focused: Annotated[bool, "", "focusing nose = 1, unfocused guide = 0"] = False
 
-    source_masked: Annotated[bool, "", "True = source masked by the choppers, False = not"] = False
+    source_masked: Annotated[bool, "", "source masked = 1, not = 0"] = False
 
     def __post_init__(self) -> None:
         # the masked source emits where the choppers open as they turn: parked, they do not
@@ -239,11 +239,8 @@ class CSPEC(Instrument):
         goniometer, and the frequency and delay of each chopper, from
         :meth:`_chopper_instr_params`.
         """
-        p = self.ctrl_params
         return ParamDict(
-            source_masked=Param(int(p.source_masked), "", "source masked = 1, not = 0"),
-            focused=Param(int(p.focused), "", "focusing nose = 1, unfocused guide = 0"),
-            omega=Param(p.omega, "deg", "rotation of the goniometer about +Y"),
+            **self.ctrl_params.to_instr_params("source_masked", "focused", "omega"),
             **self._chopper_instr_params(),
         )
 

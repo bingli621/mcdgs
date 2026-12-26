@@ -87,11 +87,11 @@ class CtrlParams(BaseCtrlParams):
         Mode, "", "slits of PS then MC: F = wide, high flux, R = narrow, high resolution"
     ] = "FF"
 
-    omega: Annotated[float, "deg", "goniometer rotation about +Y"] = 0.0
-    bender_in: Annotated[bool, "", "True = bender in, False = bender out"] = False
+    omega: Annotated[float, "deg", "rotation of the goniometer about +Y"] = 0.0
+    bender_in: Annotated[bool, "", "bender in = 1, out = 0"] = False
     b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
 
-    source_masked: Annotated[bool, "", "True = source masked by the choppers, False = not"] = False
+    source_masked: Annotated[bool, "", "source masked = 1, not = 0"] = False
 
     def __post_init__(self) -> None:
         # the masked source emits where the choppers open as they turn: parked, they do not
@@ -247,12 +247,8 @@ class TRex(Instrument):
         the goniometer, and the frequency and delay of each chopper, from
         :meth:`_chopper_instr_params`.
         """
-        p = self.ctrl_params
         return ParamDict(
-            source_masked=Param(int(p.source_masked), "", "source masked = 1, not = 0"),
-            bender_in=Param(int(p.bender_in), "", "bender in = 1, out = 0"),
-            b_rot=Param(p.b_rot, "deg", "rotation of the cold neutron bender"),
-            omega=Param(p.omega, "deg", "rotation of the goniometer about +Y"),
+            **self.ctrl_params.to_instr_params("source_masked", "bender_in", "b_rot", "omega"),
             **self._chopper_instr_params(),
         )
 

@@ -6,9 +6,9 @@ params:
   nu_mc: {value: 224.0, unit: Hz, comment: frequency of the monochromatic choppers}
   n: {value: 1, unit: '', comment: the RRM chopper turns at nu_mc / n}
   bw3_delay: {value: 0.0, unit: s, comment: delay added to that of chopper bw3}
-  omega: {value: 0.0, unit: deg, comment: goniometer rotation about +Y}
-  focused: {value: false, unit: '', comment: 'True = focusing nose, False = unfocused guide'}
-  source_masked: {value: false, unit: '', comment: 'True = source masked by the choppers, False = not'}
+  omega: {value: 0.0, unit: deg, comment: rotation of the goniometer about +Y}
+  focused: {value: false, unit: '', comment: 'focusing nose = 1, unfocused guide = 0'}
+  source_masked: {value: false, unit: '', comment: 'source masked = 1, not = 0'}
 instr_params:
   source_masked: {value: 0, unit: '', comment: 'source masked = 1, not = 0'}
   focused: {value: 0, unit: '', comment: 'focusing nose = 1, unfocused guide = 0'}

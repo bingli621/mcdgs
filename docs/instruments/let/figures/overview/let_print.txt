@@ -13,8 +13,8 @@ res               HF               resolution: HR, I or HF
 snout             out              the snout in or out
 monitors_on       1                1 records monitor1 to monitor6
 movable_monitors  0                1 records the monitors at the movable guide
-omega             0        deg     goniometer rotation about +Y
-source_masked     False            True = source masked by the choppers, False = not
+omega             0        deg     rotation of the goniometer about +Y
+source_masked     False            source masked = 1, not = 0
 
 Instrument parameters (McStas):
 name              value         unit    comment

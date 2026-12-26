@@ -102,9 +102,9 @@ class CtrlParams(BaseCtrlParams):
     monitors_on: Annotated[int, "", "1 records monitor1 to monitor6"] = 1
     movable_monitors: Annotated[int, "", "1 records the monitors at the movable guide"] = 0
 
-    omega: Annotated[float, "deg", "goniometer rotation about +Y"] = 0.0
+    omega: Annotated[float, "deg", "rotation of the goniometer about +Y"] = 0.0
 
-    source_masked: Annotated[bool, "", "True = source masked by the choppers, False = not"] = False
+    source_masked: Annotated[bool, "", "source masked = 1, not = 0"] = False
 
     def __post_init__(self) -> None:
         energy_band(self.ei, self.de)  # raises if they give no band
@@ -252,16 +252,9 @@ class LET(Instrument):
         ``monitors_on`` and ``movable_monitors``.
         """
         p = self.ctrl_params
-        params = ParamDict(
-            source_masked=Param(int(p.source_masked), "", "source masked = 1, not = 0"),
-            omega=Param(p.omega, "deg", "rotation of the goniometer about +Y"),
-        )
+        params = p.to_instr_params("source_masked", "omega")
         timings = chopper_timings(p.ei, p.res, p.pr_speed, p.res_speed, p.fo_phase, p.pha_offset)
         for name, timing in timings.items():
             params[f"nu_{name}"] = Param(timing.nu, "Hz", f"rotation frequency of {name}")
             params[f"delay_{name}"] = Param(timing.delay, "s", f"delay of {name}")
-        params["monitors_on"] = Param(p.monitors_on, "", "1 records monitor1 to monitor6")
-        params["movable_monitors"] = Param(
-            p.movable_monitors, "", "1 records the monitors at the movable guide"
-        )
-        return params
+        return ParamDict(**params, **p.to_instr_params("monitors_on", "movable_monitors"))

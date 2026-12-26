@@ -94,5 +94,26 @@ class BaseCtrlParams:
             params[f.name] = Param(getattr(self, f.name), unit, comment)
         return params
 
+    def to_instr_params(self, *names: str) -> ParamDict:
+        """Return the parameters that are McStas instrument parameters as they are.
+
+        Parameters
+        ----------
+        *names:
+            Their names, in the order the ``.instr`` file declares them.
+
+        Returns
+        -------
+        :
+            Those of :meth:`to_dict`, but a bool as 1 or 0, since McStas has none.
+        """
+        params = self.to_dict()
+        return ParamDict(
+            {
+                name: p._replace(value=int(p.value)) if isinstance(p.value, bool) else p
+                for name, p in ((name, params[name]) for name in names)
+            }
+        )
+
     def __str__(self) -> str:
         return str(self.to_dict())

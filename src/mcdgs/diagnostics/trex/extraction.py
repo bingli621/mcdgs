@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import BaseCtrlParams, Instrument, ParamDict
 from mcdgs.core.components import (
     Arm,
     ESS_butterfly,
@@ -77,7 +77,7 @@ class ExtractionCtrlParams(BaseCtrlParams):
         Rotation of the bender about +y, in deg.
     """
 
-    bender_in: Annotated[bool, "", "True = bender in, False = bender out"] = False
+    bender_in: Annotated[bool, "", "bender in = 1, out = 0"] = False
     b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
 
 
@@ -114,11 +114,7 @@ class Extraction(Instrument):
     @property
     def instr_params(self) -> ParamDict:
         """The McStas instrument parameters: ``bender_in`` as 0 or 1, and ``b_rot``."""
-        p = self.ctrl_params
-        return ParamDict(
-            bender_in=Param(int(p.bender_in), "", "bender in = 1, out = 0"),
-            b_rot=Param(p.b_rot, "deg", "rotation of the cold neutron bender"),
-        )
+        return self.ctrl_params.to_instr_params("bender_in", "b_rot")
 
 
 def define_instrument(bender_in: bool = False) -> Extraction:

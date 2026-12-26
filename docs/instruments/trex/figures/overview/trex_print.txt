@@ -7,10 +7,10 @@ t0_offset      0.0017     s       time added to choppers shifting to middle of t
 lambda0        2          Å       central wavelength
 rrm            18                 repetition rate multiplication factor
 mode           FF                 slits of PS then MC: F = wide, high flux, R = narrow, high resolution
-omega          0          deg     goniometer rotation about +Y
-bender_in      False              True = bender in, False = bender out
+omega          0          deg     rotation of the goniometer about +Y
+bender_in      False              bender in = 1, out = 0
 b_rot          -0.397881  deg     rotation of the cold neutron bender
-source_masked  False              True = source masked by the choppers, False = not
+source_masked  False              source masked = 1, not = 0
 
 Instrument parameters (McStas):
 name           value      unit    comment

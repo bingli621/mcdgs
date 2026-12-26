@@ -8,9 +8,9 @@ lambda0        3        Å       central wavelength
 nu_mc          224      Hz      frequency of the monochromatic choppers
 n              1                the RRM chopper turns at nu_mc / n
 bw3_delay      0        s       delay added to that of chopper bw3
-omega          0        deg     goniometer rotation about +Y
-focused        False            True = focusing nose, False = unfocused guide
-source_masked  False            True = source masked by the choppers, False = not
+omega          0        deg     rotation of the goniometer about +Y
+focused        False            focusing nose = 1, unfocused guide = 0
+source_masked  False            source masked = 1, not = 0
 
 Instrument parameters (McStas):
 name           value       unit    comment
