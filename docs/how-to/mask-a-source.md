@@ -208,15 +208,15 @@ included.
 - **A twelfth of the error.** Both errors fall as $1/\sqrt{\text{rays}}$ (dotted), and the masked
   one is 12.6 to 12.9 times smaller, about $\sqrt{145}$. The plain source would need about
   1.6e10 rays, 160 times as many, to match the masked one at 1e8.
-- **140 times the figure of merit.** One over the relative error squared times the time is
-  1.92e4 /s for the masked source at 1e8 rays and 137 /s for the plain one. A masked ray costs
+- **About 150 times the figure of merit.** One over the relative error squared times the time is
+  1.77e4 /s for the masked source at 1e8 rays and 121 /s for the plain one. A masked ray costs
   a little more, since more of them go all the way through the guides.
 
 The gain is largest where the choppers pass least. At their defaults, at 1e8 rays:
 
 | Instrument | Acceptance | Error, plain over masked | Figure of merit, masked over plain |
 | ---------- | ---------- | ------------------------ | ---------------------------------- |
-| [T-Rex](../instruments/trex/masked-source.md) | 0.0069 | 12 | about 140 |
+| [T-Rex](../instruments/trex/masked-source.md) | 0.0069 | 12 | about 150 |
 | [CSPEC](../instruments/cspec/masked-source.md) | 0.019 | 7 | about 44 |
 
 ## Check a run

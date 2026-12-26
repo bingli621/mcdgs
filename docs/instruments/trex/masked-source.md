@@ -72,8 +72,8 @@ monitor has finer bins than that of T-Rex, to show the shape of each sub-pulse:
   the same run. The masked source gives 2.0 % more, 0.8 times the error of the plain source.
 - **A twelfth of the error.** From the same 1e8 rays, the plain source has an error of 2.4 % and
   the masked source 0.19 %. The plain source would need about 1.6e10 rays to do as well.
-- **No dearer per ray.** Both runs take about as long, 12 to 15 s here, which varies from run to
-  run. The figure of merit, one over the relative error squared times the time, is about 140
+- **No dearer per ray.** Both runs take about as long, 14 to 16 s here, which varies from run to
+  run. The figure of merit, one over the relative error squared times the time, is about 150
   times higher with the masked source; with the time, it varies a little from run to run.
 
 ## The figures

@@ -1,8 +1,8 @@
 | Source | Rays | Rays at the sample | Share | At the sample | Relative error | Time | Figure of merit |
 | ------ | ---- | ------------------ | ----- | ------------- | -------------- | ---- | --------------- |
-| `ESS_butterfly` | 1e+06 | 39 | 3.9e−05 | 2.289e+07 n/s | 25.67% | 7 s | 2.02 /s |
-| `Polygon_ESS_butterfly` | 1e+06 | 6.47e+03 | 0.0065 | 2.489e+07 n/s | 1.99% | 7 s | 362 /s |
-| `ESS_butterfly` | 1e+07 | 461 | 4.6e−05 | 2.47e+07 n/s | 7.64% | 7 s | 23.2 /s |
-| `Polygon_ESS_butterfly` | 1e+07 | 6.65e+04 | 0.0067 | 2.55e+07 n/s | 0.60% | 8 s | 3.64e+03 /s |
-| `ESS_butterfly` | 1e+08 | 4.63e+03 | 4.6e−05 | 2.496e+07 n/s | 2.39% | 13 s | 137 /s |
-| `Polygon_ESS_butterfly` | 1e+08 | 6.63e+05 | 0.0066 | 2.546e+07 n/s | 0.19% | 15 s | 1.92e+04 /s |
+| `ESS_butterfly` | 1e+06 | 39 | 3.9e−05 | 2.289e+07 n/s | 25.67% | 9 s | 1.73 /s |
+| `Polygon_ESS_butterfly` | 1e+06 | 6.47e+03 | 0.0065 | 2.489e+07 n/s | 1.99% | 8 s | 304 /s |
+| `ESS_butterfly` | 1e+07 | 461 | 4.6e−05 | 2.47e+07 n/s | 7.64% | 9 s | 19.3 /s |
+| `Polygon_ESS_butterfly` | 1e+07 | 6.65e+04 | 0.0067 | 2.55e+07 n/s | 0.60% | 9 s | 3.08e+03 /s |
+| `ESS_butterfly` | 1e+08 | 4.63e+03 | 4.6e−05 | 2.496e+07 n/s | 2.39% | 14 s | 121 /s |
+| `Polygon_ESS_butterfly` | 1e+08 | 6.63e+05 | 0.0066 | 2.546e+07 n/s | 0.19% | 16 s | 1.77e+04 /s |
