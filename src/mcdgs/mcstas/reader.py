@@ -205,6 +205,48 @@ def numeric_parameters(parameters: Mapping[str, Any]) -> dict[str, float]:
     return numeric
 
 
+def _pixels(data: mcstastox.Read, detector: str, sample: str) -> sc.DataArray:
+    """Return every pixel of ``detector``, from an open file, as :func:`read_detector_pixels`."""
+    positions = np.ma.asarray(data.get_id_to_global_coordinates(component_name=detector))
+    sample_position = data.get_global_component_coordinates(sample)
+    # ids in a gap of the range are masked: no such pixel
+    exists = ~np.ma.getmaskarray(positions).any(axis=1)
+    (ids,) = np.nonzero(exists)
+    return sc.DataArray(
+        sc.ones(dims=["pixel_id"], shape=[ids.size]),
+        coords={
+            "pixel_id": sc.array(dims=["pixel_id"], values=ids),
+            "position": sc.vectors(
+                dims=["pixel_id"], values=np.ma.getdata(positions)[ids], unit="m"
+            ),
+            "sample_position": sc.vector(sample_position, unit="m"),
+        },
+    )
+
+
+def _with_every_pixel(events: sc.DataArray, pixels: sc.DataArray) -> sc.DataArray:
+    """Add to ``events``, by pixel, the pixels of ``pixels`` that have none, as empty bins."""
+    reached = np.searchsorted(pixels.coords["pixel_id"].values, events.coords["pixel_id"].values)
+    content = events.bins.constituents
+    begin = np.zeros(pixels.size, dtype=np.int64)  # an empty bin begins and ends at 0
+    end = begin.copy()
+    begin[reached] = content["begin"].values
+    end[reached] = content["end"].values
+    binned = sc.bins(
+        begin=sc.array(dims=pixels.dims, values=begin, unit=None),
+        end=sc.array(dims=pixels.dims, values=end, unit=None),
+        dim=content["dim"],
+        data=content["data"],
+    )
+    return sc.DataArray(
+        binned.copy(),  # puts the bins one after the other, as scipp needs to set their coords
+        coords={
+            "source_position": events.coords["source_position"],
+            **{name: pixels.coords[name] for name in ("sample_position", "pixel_id", "position")},
+        },
+    )
+
+
 def _export_events(
     data: mcstastox.Read,
     folder: str | Path,
@@ -215,6 +257,8 @@ def _export_events(
 ) -> sc.DataArray:
     """Export the events of ``detector``, by pixel, with mcstastox, from an open file.
 
+    mcstastox gives the pixels the neutrons reached: the others are added, without events.
+
     Without ``source`` in the file, the source is put 1 m upstream of ``sample`` along
     ``beam_direction``, as :func:`read_pixels` describes.
 
@@ -223,8 +267,10 @@ def _export_events(
     ValueError
         If the file has no ``source`` and ``beam_direction`` is ``None``.
     """
+    pixels = _pixels(data, detector, sample)
     if source in data.get_components():
-        return data.export_scipp(source, sample, component_name=detector)["events"]
+        events = data.export_scipp(source, sample, component_name=detector)["events"]
+        return _with_every_pixel(events, pixels)
     # no source in the file, e.g. a run from a beam file
     if beam_direction is None:
         raise ValueError(f"{folder}: no component {source!r}; give beam_direction to read it")
@@ -233,7 +279,7 @@ def _export_events(
     sample_pos = data.get_global_component_coordinates(sample)
     grouped = data.export_scipp(sample, sample, component_name=detector)["events"]
     grouped.coords["source_position"] = sc.vector(sample_pos - direction, unit="m")  # 1 m upstream
-    return grouped
+    return _with_every_pixel(grouped, pixels)
 
 
 def read_events(
@@ -268,8 +314,9 @@ def read_events(
     -------
     :
         The neutrons, binned by ``pixel_id``, each with its weight in n/s and its time
-        ``time_at_detector``, in ms. The coords are those mcstastox gives, in the frame of the file,
-        including ``position``, ``sample_position`` and ``source_position``.
+        ``time_at_detector``, in ms. Every pixel of the detector is there, also those no neutron
+        reached, since a normalization needs the solid angle of them all. The coords are
+        ``position``, ``sample_position`` and ``source_position``, in the frame of the file.
 
     Raises
     ------
@@ -286,11 +333,10 @@ def read_events(
 def read_detector_pixels(
     folder: str | Path, detector: str, sample: str, entry: int = 1
 ) -> sc.DataArray:
-    """Read where every pixel of a detector is, also those no neutron reached.
+    """Read where every pixel of a detector is, without its neutrons.
 
-    :func:`read_events` has only the pixels its neutrons reached; a normalization, such as the
-    coverage of MDNorm, needs them all. mcstastox gives the position of every pixel id the
-    detector has.
+    These are the pixels of :func:`read_events`, for a normalization, such as the coverage of
+    MDNorm. mcstastox gives the position of every pixel id the detector has.
 
     Parameters
     ----------
@@ -311,21 +357,7 @@ def read_detector_pixels(
         ``position`` and ``sample_position``, in the frame of the file, as :func:`read_events`.
     """
     with mcstastox.Read(str(folder), entry_number=entry) as data:
-        positions = np.ma.asarray(data.get_id_to_global_coordinates(component_name=detector))
-        sample_position = data.get_global_component_coordinates(sample)
-    # ids in a gap of the range are masked: no such pixel
-    exists = ~np.ma.getmaskarray(positions).any(axis=1)
-    (ids,) = np.nonzero(exists)
-    return sc.DataArray(
-        sc.ones(dims=["pixel_id"], shape=[ids.size]),
-        coords={
-            "pixel_id": sc.array(dims=["pixel_id"], values=ids),
-            "position": sc.vectors(
-                dims=["pixel_id"], values=np.ma.getdata(positions)[ids], unit="m"
-            ),
-            "sample_position": sc.vector(sample_position, unit="m"),
-        },
-    )
+        return _pixels(data, detector, sample)
 
 
 def read_pixels(
@@ -360,8 +392,8 @@ def read_pixels(
         One ``(parameters, pixels)`` per scan point:
 
         - ``parameters``: the numeric instrument parameters of the point.
-        - ``pixels``: event weights summed per pixel, over ``pixel_id``. Only pixels that were
-          hit are included. The coords are those mcstastox gives, including ``position``,
+        - ``pixels``: event weights summed per pixel, over ``pixel_id``, 0 in those no
+          neutron reached. The coords are those mcstastox gives, including ``position``,
           ``sample_position`` and ``source_position``.
 
     Raises

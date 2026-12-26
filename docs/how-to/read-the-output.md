@@ -117,7 +117,7 @@ for parameters, pixels in points:
 ```
 
 `parameters` holds the numeric instrument parameters of the entry. `pixels` holds the event weights
-summed per pixel, only for pixels that were hit, with coordinates such as `position`,
+summed per pixel, 0 where no neutron arrived, with coordinates such as `position`,
 `sample_position` and `source_position`.
 
 A run started from a beam file has no source in its file. Give the direction of the beam at the

@@ -248,8 +248,7 @@ def read_detector(from_sample: str | Path, entry: int = 1) -> sc.DataArray:
 def detector_pixels(from_sample: str | Path) -> sc.DataArray:
     """Read where every pixel of the banana detector of a run from the sample is.
 
-    Unlike :func:`read_detector`, it has every pixel, also those no neutron reached, as a
-    normalization needs them.
+    These are the pixels of :func:`read_detector`, without their neutrons.
 
     Parameters
     ----------

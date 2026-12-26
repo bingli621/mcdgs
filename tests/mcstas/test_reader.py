@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import mcstasscript as ms
+import mcstastox
 import numpy as np
 import pytest
 import scipp as sc
@@ -121,11 +122,15 @@ def test_read_events_reads_each_scan_point_as_read_pixels_does():
         assert np.allclose(binned.bins.sum().values, pixels.values)
 
 
-def test_the_detector_pixels_are_every_pixel_where_the_neutrons_say_they_are():
+def test_read_events_has_every_pixel_with_the_neutrons_where_mcstastox_puts_them():
     pixels = read_detector_pixels(SPLIT, "detector", "sample_pos")
     binned = read_events(SPLIT, "detector", "sample_pos", "sample_pos")
-    reached = binned.coords["pixel_id"].values
-    assert set(reached) <= set(pixels.coords["pixel_id"].values)
-    assert pixels.sizes["pixel_id"] >= binned.sizes["pixel_id"]
-    assert np.allclose(pixels.coords["position"].values[reached], binned.coords["position"].values)
-    assert sc.identical(pixels.coords["sample_position"], binned.coords["sample_position"])
+    for name in ("pixel_id", "position", "sample_position"):
+        assert sc.identical(binned.coords[name], pixels.coords[name])
+    with mcstastox.Read(str(SPLIT), entry_number=1) as data:
+        reached = data.export_scipp("sample_pos", "sample_pos", component_name="detector")["events"]
+    ids = reached.coords["pixel_id"].values
+    assert 0 < ids.size < binned.size  # some pixels have no neutron
+    assert np.array_equal(np.flatnonzero(binned.bins.size().values), ids)
+    assert np.array_equal(binned.bins.sum().values[ids], reached.bins.sum().values)
+    assert np.allclose(binned.coords["position"].values[ids], reached.coords["position"].values)
