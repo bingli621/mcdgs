@@ -53,7 +53,7 @@ from mcdgs.samples import crystal_magnon
 NAME = "trex_single_crystal_magnon"
 SCAN = f"{NAME}_omega_from_sample"  # the run folder of the scan, sample_pos -> detector
 OMEGAS = np.arange(30.0, 91.0, 1.0)  # deg, the angles of the scan
-# McStas SPLIT on the crystal, at each angle: the scan holds some 50 GB of neutrons per split
+# McStas SPLIT on the crystal, at each angle: the scan holds some 30 GB of neutrons per split
 SAMPLE_SPLIT = 2
 Q_HALF_WIDTH = 0.1  # 1/Å, half the width of the cut in Qy and in Qz
 QX_LIMITS = (-6.0, 6.0, 0.05)  # 1/Å: start, stop and step of the bins in Qx

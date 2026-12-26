@@ -74,7 +74,7 @@ without the resolution of the instrument.
 [`Simulation`](../../how-to/run-a-simulation.md), once per angle. Every angle starts from the beam
 file of [Powder magnon (middle wavelength)](powder-magnon-middle.md): the neutrons at
 `sample_pos` from 5e9 rays of the masked source, at 2 Å in FF. The beam before the sample does
-not depend on the sample, so the run to the sample is shared. The scan holds some 50 GB of
+not depend on the sample, so the run to the sample is shared. The scan holds some 30 GB of
 neutrons per unit of `SPLIT`, one entry per angle.
 
 ## The reduction
