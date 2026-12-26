@@ -245,7 +245,7 @@ def animate(
 
     def frame(n: int) -> list[Artist]:
         mesh.set_array(np.ma.masked_less_equal(summed[n], 0))
-        fig.suptitle(f"{title}\n{bins}, {angles_summed(omegas, n + 1)}")
+        fig.suptitle(f"{title}\n{bins}, {angles_summed(omegas, n + 1)}", wrap=True)
         return [mesh]
 
     animation = FuncAnimation(fig, frame, frames=len(omegas))

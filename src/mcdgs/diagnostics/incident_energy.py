@@ -44,7 +44,8 @@ def plot_time_profiles(
         )
     # the monitors have time bins of the same width
     ylabel = compare.intensity_label(comparisons[0].first.sum("wavelength"))
-    ax.set(title=title, xlabel="Time [ms]", ylabel=ylabel)
+    ax.set_title(title, wrap=True)
+    ax.set(xlabel="Time [ms]", ylabel=ylabel)
     ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.4)
     ax.legend()
@@ -82,7 +83,7 @@ def plot_incident_energies(
     fig, (energy_ax, difference_ax) = plt.subplots(
         2, 1, figsize=(11, 8), sharex=True, height_ratios=(2, 1), layout="constrained"
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for model, f in flights.items():
         marker, size, hollow = ("s", 9, True) if model == "tof" else ("o", 6, False)
         times = f.coords[time].to(unit="ms").values

@@ -176,7 +176,7 @@ class McStasScriptDiagnostics:
             raise RuntimeError("run the diagnostics before plotting them")
         self.diagnostics.plot()  # draws on a new figure, which it does not return
         figure = plt.gcf()
-        figure.suptitle(self.simulation.instrument.running_conditions())
+        figure.suptitle(self.simulation.instrument.running_conditions(), wrap=True)
         figure.tight_layout()  # McStasScript's axes reach the top: room for the title
         return figure
 

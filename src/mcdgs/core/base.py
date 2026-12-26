@@ -18,15 +18,12 @@ control parameters of a run, such as for the title of a figure.
 
 from collections.abc import Mapping
 from dataclasses import asdict, fields, replace
-from textwrap import fill
 from typing import Any
 
 from .components import Component, Guide_gravity, NXdisk_chopper
 from .geometry import place_absolute
 from .params import InstrParam
 from .utils import format_value
-
-TITLE_WIDTH = 80  # characters in a line of running_conditions: a figure is about 90 wide
 
 
 class Instrument:
@@ -290,7 +287,7 @@ class Instrument:
         return guides[-1] if guides else None
 
     def running_conditions(self, *leave_out: str) -> str:
-        """Describe the settings of the instrument, such as for the title of a figure.
+        """Describe the settings of the instrument in one line, such as for the title of a figure.
 
         Parameters
         ----------
@@ -301,8 +298,7 @@ class Instrument:
         -------
         :
             The instrument's name and its control parameters, each with its value and unit, such as
-            ``"TRex · t0_offset = 0.0017 s · lambda0 = 2 Å · rrm = 18"``, in lines of at most
-            ``TITLE_WIDTH`` characters.
+            ``"TRex · t0_offset = 0.0017 s · lambda0 = 2 Å · rrm = 18"``.
         """
         parts = [self.name]
         for field in fields(self._ctrl_params):
@@ -311,9 +307,7 @@ class Instrument:
             value = getattr(self._ctrl_params, field.name)
             unit = "" if value is None else field.metadata["unit"]
             parts.append(f"{field.name} = {format_value(value)} {unit}".rstrip())
-        # a line breaks between two parameters, never inside one: its spaces are non-breaking
-        text = " · ".join(part.replace(" ", "\N{NO-BREAK SPACE}") for part in parts)
-        return fill(text, TITLE_WIDTH).replace("\N{NO-BREAK SPACE}", " ")
+        return " · ".join(parts)
 
     def numeric_instr_params(self) -> dict[str, float]:
         """Return the McStas instrument parameters that are numbers, by name.

@@ -665,7 +665,7 @@ def plot_divergence(monitors: dict[str, dict[str, sc.DataArray]], title: str) ->
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), layout="constrained", sharey=True)
     edges = next(iter(monitors.values()))[DIVERGENCE].coords
     bins = bins_title({"hdiv": edges["hdiv"], "vdiv": edges["vdiv"]})
-    fig.suptitle(f"{title}\n{bins}")
+    fig.suptitle(f"{title}\n{bins}", wrap=True)
     for ax, axis, summed, label in (
         (axes[0], "hdiv", "vdiv", "Horizontal divergence [deg]"),
         (axes[1], "vdiv", "hdiv", "Vertical divergence [deg]"),
@@ -705,7 +705,9 @@ def plot_xy(monitors: dict[str, dict[str, sc.DataArray]], title: str) -> Figure:
     maps = {nose: m[POSITION] for nose, m in monitors.items()}
     fig = plt.figure(figsize=(14, 12), layout="constrained")
     first = next(iter(maps.values()))
-    fig.suptitle(f"{title}\n{bins_title({'x': first.coords['x'], 'y': first.coords['y']})}")
+    fig.suptitle(
+        f"{title}\n{bins_title({'x': first.coords['x'], 'y': first.coords['y']})}", wrap=True
+    )
     axes = fig.subplot_mosaic([list(NOSES), ["x", "y"]], height_ratios=(3, 2))
     highest = max(float(m.values.max()) for m in maps.values())
     half_width, half_height = WINDOW_WIDTH / 2 * 1e3, WINDOW_HEIGHT / 2 * 1e3  # mm
@@ -788,7 +790,7 @@ def plot_subpulses(profiles: dict[str, dict[str, sc.DataArray]], title: str) -> 
         f"x and y on {XY_WIDTH * 1e3:g} × {XY_HEIGHT * 1e3:g} mm,"
         f" divergence on {WINDOW_WIDTH * 1e2:g} × {WINDOW_HEIGHT * 1e2:g} cm"
     )
-    fig.suptitle(f"{title}\n{windows}\n{bins_title(edges)}")
+    fig.suptitle(f"{title}\n{windows}\n{bins_title(edges)}", wrap=True)
     wavelengths = first["x"].coords["incident_wavelength"].to(unit="Å").values
     energies = first["x"].coords["incident_energy"].to(unit="meV").values
     for column, variable in enumerate(columns):
@@ -940,7 +942,7 @@ def plot_wavelength(
     )
     spectra = {nose: maps[WAVELENGTH] for nose, maps in monitors.items()}
     edges = spectra["unfocused"].coords["wavelength"]
-    fig.suptitle(f"{title}\n{bins_title({'λ': edges})}")
+    fig.suptitle(f"{title}\n{bins_title({'λ': edges})}", wrap=True)
     centers = sc.midpoints(edges).values
     for nose, spectrum in spectra.items():
         _errorbar(top, centers, spectrum, f"{NOSES[nose][1]}: {spectrum.sum().value:.3g} n/s")
@@ -1018,7 +1020,7 @@ def plot_patterns(patterns: dict[str, sc.DataArray], title: str, log: bool = Fal
     )
     edges = first.coords["Q"]
     window = bin_edges("E/Ei", *DEFAULT_ENERGY_TRANSFER_RATIO)
-    fig.suptitle(f"{title}\n{bins_title({'|Q|': edges, 'E/Ei': window})}")
+    fig.suptitle(f"{title}\n{bins_title({'|Q|': edges, 'E/Ei': window})}", wrap=True)
     q = sc.midpoints(edges).values
     past_beam = q > DIRECT_BEAM_RADIUS
     wavelengths = first.coords["incident_wavelength"].to(unit="Å").values
@@ -1079,7 +1081,7 @@ def plot_gains(gain: sc.DataArray, flux_gain: sc.DataArray, title: str) -> Figur
         The gain of :func:`window_gain`.
     """
     fig, ax = plt.subplots(figsize=(12, 5), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     _draw_gain(ax, flux_gain, "flux on the 1 × 1 cm", "C0")
     _draw_gain(ax, gain, "Al2O3 powder, past the direct beam", "C3")
     ax.axhline(1, color="gray", lw=0.8, ls="--")
@@ -1113,7 +1115,7 @@ def plot_elastic_lines(
         rows, columns, figsize=(5 * columns, 3.6 * rows), layout="constrained", squeeze=False
     )
     edges = first.coords["energy_transfer"].to(unit="meV")
-    fig.suptitle(f"{title}\n{bins_title({'E': edges})}")
+    fig.suptitle(f"{title}\n{bins_title({'E': edges})}", wrap=True)
     transfer = sc.midpoints(edges).values
     energies = first.coords["incident_energy"].to(unit="meV").values
     wavelengths = first.coords["incident_wavelength"].to(unit="Å").values
@@ -1175,7 +1177,7 @@ def plot_resolution(lines: dict[str, sc.Dataset], title: str) -> Figure:
     fig, (absolute, relative, gain_panel) = plt.subplots(
         1, 3, figsize=(20, 5.5), sharex=True, layout="constrained"
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for color, (nose, fit) in zip(("C0", "C1"), lines.items(), strict=True):
         ei = fit.coords["incident_energy"].to(unit="meV").values
         fwhm, error = fit["fwhm"].values, np.sqrt(fit["fwhm"].variances)
@@ -1357,7 +1359,7 @@ def plot_wavelength_scan(
     fig, (flux, intensity, width) = plt.subplots(
         1, 3, figsize=(20, 5.5), sharex=True, layout="constrained"
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for color, lambda0 in zip(("C0", "C1", "C2", "C3"), gains, strict=False):
         style = {"fmt": "o", "ms": 5, "capsize": 2, "color": color, "label": f"λ0 = {lambda0:g} Å"}
         gain = gains[lambda0]

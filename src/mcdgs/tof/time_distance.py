@@ -106,6 +106,7 @@ def time_distance_diagram(
         vmax=vmax,
         title=conditions if title is None else f"{title}\n{conditions}",
     )
+    plot.ax.title.set_wrap(True)
     if between is not None:
         plot.ax.set(**zoom_between(result, *between, percentile=time_percentile))
         for text in plot.ax.texts:  # the names of the components and the pulses outside it

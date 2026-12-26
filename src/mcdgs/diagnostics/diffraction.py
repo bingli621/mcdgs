@@ -193,7 +193,7 @@ def plot_vertical_planes(
             "E/Ei": bin_edges("E/Ei", *DEFAULT_ENERGY_TRANSFER_RATIO),
         }
     )
-    fig.suptitle(f"{title}\n{bins}")
+    fig.suptitle(f"{title}\n{bins}", wrap=True)
     wavelengths = pulses.coords["incident_wavelength"].to(unit="Å").values
     energies = pulses.coords["incident_energy"].to(unit="meV").values
     for i, ax in enumerate(axes.flat):
@@ -319,7 +319,7 @@ def draw_plane(
         vmax = beyond_direct_beam_max(plane, direct_beam_radius)
 
     fig, ax = plt.subplots(figsize=(9, 8), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     mesh = ax.pcolormesh(
         plane.coords["Qx"].values,
         plane.coords["Qz"].values,

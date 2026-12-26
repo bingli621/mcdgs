@@ -191,7 +191,7 @@ def plot_detector_image(
     two_theta = sc.midpoints(image.coords["two_theta"]).values
     vmax = float(image.values[:, np.abs(two_theta) > direct_beam_angle].max())
     fig, ax = plt.subplots(figsize=(12, 5), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     mesh = ax.pcolormesh(
         image.coords["two_theta"].values,
         image.coords["height"].values,
@@ -304,7 +304,7 @@ def plot_pixel_intensity(
     outside = np.abs(pixels.coords["two_theta"].values) > direct_beam_angle
 
     fig, ax = plt.subplots(figsize=(12, 5), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     ax.errorbar(
         pixel_id,
         pixels.values,

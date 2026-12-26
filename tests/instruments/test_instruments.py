@@ -186,8 +186,8 @@ def test_the_masked_source_needs_the_choppers_turning(cls, defaults, parked):
 
 
 @pytest.mark.parametrize(("cls", "ctrl_params"), INSTRUMENT_CLASSES)
-def test_running_conditions_give_every_ctrl_param_in_lines_that_fit_a_figure(cls, ctrl_params):
-    lines = cls(ctrl_params=ctrl_params).running_conditions().splitlines()
-    assert max(map(len, lines)) <= 80
-    parts = " ".join(lines).split(" · ")[1:]
+def test_running_conditions_give_every_ctrl_param_in_one_line(cls, ctrl_params):
+    conditions = cls(ctrl_params=ctrl_params).running_conditions()
+    assert "\n" not in conditions
+    parts = conditions.split(" · ")[1:]
     assert [part.split(" = ")[0] for part in parts] == [f.name for f in fields(ctrl_params)]

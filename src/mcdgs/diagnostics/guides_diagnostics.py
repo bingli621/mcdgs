@@ -112,6 +112,6 @@ def plot_transmission(
     sections_ax.set_ylim(0, 1)
     sections_ax.set_title("Sections of guide")
     overall_ax.set_title("To the sample position")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     fig.tight_layout()
     return fig

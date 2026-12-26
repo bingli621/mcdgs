@@ -383,7 +383,7 @@ def plot_neutrons(
     fig, (whole, zoom) = plt.subplots(
         1, 2, figsize=(15, 6), layout="constrained", width_ratios=(1.3, 1)
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     time_ms = neutrons.t_emit * 1e3
     wavelength = neutrons.inv_v_emit * H_OVER_M_N
     draw_region(whole, wide, fill=False, color="tab:blue", linewidth=0.6)
@@ -442,7 +442,7 @@ def plot_excess_path(neutrons: Neutrons, held: NDArray, mc2_path: float, title: 
     excess = excess_path(neutrons, mc2_path)
     wavelength = neutrons.inv_v_emit * H_OVER_M_N
     fig, ax = plt.subplots(figsize=(10, 5.5), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     ax.scatter(wavelength[held], excess[held], s=1, color="0.6", label="inside the default mask")
     ax.scatter(
         wavelength[~held], excess[~held], s=6, color="tab:red", label="outside the default mask"

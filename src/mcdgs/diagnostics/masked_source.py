@@ -262,7 +262,7 @@ def plot_sources(runs: tuple[SourceRun, SourceRun], title: str, log_y: bool = Fa
         left out. False, a linear one from 0.
     """
     fig, (spectrum_ax, profile_ax) = plt.subplots(1, 2, figsize=(14, 5.5), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for run in runs:
         label = f"{run.component}, error {run.relative_error:.2%}"
         compare.plot_profile(spectrum_ax, run.spectrum, label, connect=True)
@@ -310,7 +310,7 @@ def plot_peaks(
         layout="constrained",
         squeeze=False,
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for ax, peak in zip(axes.flat, peaks, strict=False):
         inside = np.flatnonzero(np.abs(times - peak) <= half_width)  # the bins around the peak
         for run in runs:

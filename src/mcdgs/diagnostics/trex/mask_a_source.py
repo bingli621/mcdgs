@@ -181,7 +181,7 @@ def plot_disks(
     stages = transmit_train(rectangle, train, emission_z, path_spread_fraction)
     full = polygon_area(rectangle)
     fig, axes = plt.subplots(2, 3, figsize=(15, 8.5), layout="constrained", sharex=True)
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for ax, disk, name, stage in zip(axes.flat, train, names, stages, strict=True):
         alone = transmit([rectangle], disk, emission_z, path_spread_fraction * disk["path"])
         draw_region(ax, alone, color="tab:blue", alpha=0.25, linewidth=0)
@@ -266,7 +266,7 @@ def plot_region(
     fig, (whole, zoom) = plt.subplots(
         1, 2, figsize=(15, 6), layout="constrained", width_ratios=(1.3, 1)
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     colors = plt.get_cmap("viridis")(np.linspace(0, 0.9, len(region)))
     for polygon, color in zip(region, colors, strict=True):
         draw_region(whole, [polygon], color=color, linewidth=1.5)
@@ -359,7 +359,7 @@ def plot_rays(
     highest = max(float(m.values.max()) for m in maps)
     norm = LogNorm(highest / 1e5, highest)
     fig, axes = plt.subplots(1, 2, figsize=(15, 5.5), layout="constrained", sharey=True)
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for ax, data, label in zip(axes, maps, ("ESS_butterfly", "Polygon_ESS_butterfly"), strict=True):
         time = data.coords["toa"].to(unit="ms").values
         wavelength = data.coords["wavelength"].values
@@ -429,7 +429,7 @@ def plot_statistics(runs: Sequence[tuple[float, SourceRun, int]], title: str) ->
         -1/2 through the first run of each source, and the share of the rays reaching the sample.
     """
     fig, (intensity, error, reached) = plt.subplots(1, 3, figsize=(16, 5), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for component, marker in (("ESS_butterfly", "o"), ("Polygon_ESS_butterfly", "s")):
         mine = [(n, run, count) for n, run, count in runs if run.component == component]
         ncounts = np.array([n for n, _, _ in mine])

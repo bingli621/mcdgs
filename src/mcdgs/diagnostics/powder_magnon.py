@@ -355,7 +355,7 @@ def plot_combined_magnon_map(
     with plt.rc_context({"font.size": FONT_SIZE}):
         fig, axes = plt.subplots(1, 2, figsize=(26, 10), sharey=True, layout="constrained")
         bins = {"|Q|": combined.coords["Q"], "E": combined.coords["energy_transfer"]}
-        fig.suptitle(f"{title}\n{bins_title(bins)}")
+        fig.suptitle(f"{title}\n{bins_title(bins)}", wrap=True)
         for ax, (name, values, label, top) in zip(axes, panels, strict=True):
             band = _band_bins(energy, gap)[:, None]
             cmap, norm = map_color_scale(values, top, log, band)

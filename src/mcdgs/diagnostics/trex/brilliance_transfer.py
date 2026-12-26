@@ -300,7 +300,7 @@ def plot_brilliance_transfer(
         ax.set_xlim(bins[0], bins[-1])
         ax.grid(alpha=0.3)
         ax.legend(fontsize="small")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     fig.tight_layout()
     return fig
 

@@ -166,7 +166,7 @@ def plot_powder_patterns(
 
     fig, ax = plt.subplots(figsize=(14, 8), layout="constrained")
     bins = bins_title({"|Q|": patterns.coords["Q"], "E/Ei": bin_edges("E/Ei", *window)})
-    fig.suptitle(f"{title}\n{bins}")
+    fig.suptitle(f"{title}\n{bins}", wrap=True)
     for i, (values, variances, color) in enumerate(
         zip(patterns.values, patterns.variances, colors)
     ):
@@ -384,7 +384,7 @@ def plot_detector_views(
             "E/Ei": bin_edges("E/Ei", *window),
         }
     )
-    fig.suptitle(f"{title}\n{bins}")
+    fig.suptitle(f"{title}\n{bins}", wrap=True)
     for i, ax in enumerate(axes.flat):
         if i >= n:
             ax.set_visible(False)  # the panels left over in the last row

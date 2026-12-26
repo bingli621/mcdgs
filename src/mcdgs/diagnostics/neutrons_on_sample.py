@@ -112,7 +112,7 @@ def plot_xy_map(xy_map: sc.DataArray, title: str) -> Figure:
         The intensity per bin, as :func:`read_xy_map`.
     """
     fig = plt.figure(figsize=(12, 6), layout="constrained")
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     map_ax, x_ax, y_ax = fig.subplot_mosaic([["map", "x"], ["map", "y"]]).values()
 
     mesh = map_ax.pcolormesh(
@@ -297,7 +297,8 @@ def plot_patches(
             Line2D([], [], color="0.3", linewidth=0.6, label="Elastic arrival at the detector"),
         ]
     fig.colorbar(points, ax=ax, label="Intensity of the patch [n/s]")
-    ax.set(title=title, xlabel="Time [ms]", ylabel="Wavelength [Å]")
+    ax.set_title(title, wrap=True)
+    ax.set(xlabel="Time [ms]", ylabel="Wavelength [Å]")
     ax.grid(True, alpha=0.4)
     ax.legend(handles=handles)
     return fig

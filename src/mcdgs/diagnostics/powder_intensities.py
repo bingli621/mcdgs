@@ -638,7 +638,7 @@ def plot_integrated_intensities(
 
     fig, (direct, ratio) = plt.subplots(1, 2, figsize=(16, 7.5), layout="constrained")
     bins = bins_title({"|Q|": patterns.coords["Q"], "E/Ei": bin_edges("E/Ei", *window)})
-    fig.suptitle(f"{title}\n{bins}, each line ±{half_width} 1/Å about its reflections")
+    fig.suptitle(f"{title}\n{bins}, each line ±{half_width} 1/Å about its reflections", wrap=True)
     for i, (values, variances, color) in enumerate(zip(lines.values, lines.variances, colors)):
         seen = np.isfinite(values)
         errors = np.sqrt(variances[seen])

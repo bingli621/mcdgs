@@ -392,7 +392,7 @@ def plot_spectra(
 
     with plt.rc_context({"font.size": FONT_SIZE}):  # every text of the figure
         fig, ax = plt.subplots(figsize=(13, 12), layout="constrained")
-        fig.suptitle(f"{title}\n{bins_title({'E': spectra.coords['energy_transfer']})}")
+        fig.suptitle(f"{title}\n{bins_title({'E': spectra.coords['energy_transfer']})}", wrap=True)
         for i, (values, variances, ei, color, level) in enumerate(
             zip(spectra.values, spectra.variances, energies, colors, levels)
         ):
@@ -488,7 +488,7 @@ def plot_resolution(
     style = {"color": "C0", "fmt": "o", "ms": 7, "capsize": 3}
     with plt.rc_context({"font.size": FONT_SIZE}):
         fig, axes = plt.subplots(1, 3, figsize=(21, 6), sharex=True, layout="constrained")
-        fig.suptitle(title)
+        fig.suptitle(title, wrap=True)
         absolute, relative, flux_panel = axes
         absolute.errorbar(ei, fwhm.values, yerr=error, **style)
         relative.errorbar(ei, 100 * fwhm.values / ei, yerr=100 * error / ei, **style)
@@ -756,7 +756,8 @@ def plot_q_e_maps(
             squeeze=False,
         )
         fig.suptitle(
-            f"{title}\n{bins_title({'|Q|': maps.coords['Q'], 'E': maps.coords['energy_transfer']})}"
+            f"{title}\n{bins_title({'|Q|': maps.coords['Q'], 'E': maps.coords['energy_transfer']})}",
+            wrap=True,
         )
         mesh = None
         for ax, i in zip(axes.flat, order):

@@ -408,7 +408,7 @@ def plot_resolutions(
     first = modes[0]
     with plt.rc_context({"font.size": FONT_SIZE}):
         fig, axes = plt.subplots(2, 2, figsize=(16, 11), sharex=True, layout="constrained")
-        fig.suptitle(title)
+        fig.suptitle(title, wrap=True)
         (absolute, relative), (flux_panel, ratios) = axes
         for mode in modes:
             color = MODE_COLORS.get(mode, "k")
@@ -521,7 +521,7 @@ def plot_calculations(
             squeeze=False,
             layout="constrained",
         )
-        fig.suptitle(title)
+        fig.suptitle(title, wrap=True)
         for column, mode in enumerate(modes):
             top, bottom = axes[0, column], axes[1, column]
             color = MODE_COLORS.get(mode, "k")
@@ -595,7 +595,7 @@ def plot_model_terms(
             squeeze=False,
             layout="constrained",
         )
-        fig.suptitle(title)
+        fig.suptitle(title, wrap=True)
         for ax, mode in zip(axes.flat, modes):
             shapes = model.line_shapes(geometries[mode], ei)
             for name in TERMS:

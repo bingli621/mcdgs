@@ -664,7 +664,7 @@ def plot_cut(
     axes[0].set_ylabel("E [meV]")
     _legend(axes[0])
     fig.colorbar(mesh, ax=axes, label=f"S(Q, E) [{cut.unit}]", extend="max")
-    fig.suptitle(f"{title}\n{bins_title(_bins(cut, omegas, q_half_width))}", fontsize=10)
+    fig.suptitle(f"{title}\n{bins_title(_bins(cut, omegas, q_half_width))}", fontsize=10, wrap=True)
     return fig
 
 
@@ -708,7 +708,7 @@ def plot_cuts_by_subpulse(
     _legend(axes.flat[0], fontsize=8)
     fig.colorbar(mesh, ax=axes, label=f"S(Q, E) [{cuts.unit}]", extend="max", shrink=0.6)
     bins = bins_title(_bins(cuts, omegas, q_half_width), per_line=5)
-    fig.suptitle(f"{title}\n{bins}", fontsize=11)
+    fig.suptitle(f"{title}\n{bins}", fontsize=11, wrap=True)
     return fig
 
 
@@ -750,7 +750,7 @@ def plot_plane(
     _legend(axes[0])
     fig.colorbar(mesh, ax=axes, label=f"S(Q, E) [{plane.unit}]", extend="max")
     bins = bins_title(_plane_bins(plane, omegas, q_half_width))
-    fig.suptitle(f"{title}\n{bins}", fontsize=10)
+    fig.suptitle(f"{title}\n{bins}", fontsize=10, wrap=True)
     return fig
 
 
@@ -794,7 +794,7 @@ def plot_planes_by_subpulse(
     _legend(axes.flat[0], fontsize=8)
     fig.colorbar(mesh, ax=axes, label=f"S(Q, E) [{planes.unit}]", extend="max", shrink=0.6)
     bins = bins_title(_plane_bins(planes, omegas, q_half_width), per_line=5)
-    fig.suptitle(f"{title}\n{bins}", fontsize=11)
+    fig.suptitle(f"{title}\n{bins}", fontsize=11, wrap=True)
     return fig
 
 

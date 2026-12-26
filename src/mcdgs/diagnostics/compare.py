@@ -248,7 +248,7 @@ def plot_comparison(
     fig, (map_axes, (spectrum_ax, profile_ax)) = plt.subplots(
         2, 2, figsize=(12, 9), layout="constrained"
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
 
     vmax = float(max(data.values.max() for data in comparison.maps))
     for ax, data, map_title in zip(map_axes, comparison.maps, comparison.titles, strict=True):

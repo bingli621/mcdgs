@@ -280,7 +280,7 @@ def _grid(n: int, width: float, height: float, title: str) -> tuple[Figure, np.n
     fig, axes = plt.subplots(
         rows, COLUMNS, figsize=(width * COLUMNS, height * rows), layout="constrained", squeeze=False
     )
-    fig.suptitle(title)
+    fig.suptitle(title, wrap=True)
     for ax in axes.flat[n:]:
         ax.set_visible(False)
     return fig, axes

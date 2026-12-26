@@ -93,7 +93,7 @@ def plot_wavelengths(
     """
     with plt.rc_context({"font.size": FONT_SIZE}):
         fig, axes = plt.subplots(1, 3, figsize=(21, 6.5), sharex=True, layout="constrained")
-        fig.suptitle(title)
+        fig.suptitle(title, wrap=True)
         absolute, relative, flux_panel = axes
         modes: list[Mode] = []
         for lambda0, (lines, pulses) in reduced.items():
