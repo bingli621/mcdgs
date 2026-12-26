@@ -1,10 +1,11 @@
 # LET
 
 LET is the cold-neutron direct geometry spectrometer of ISIS, on target station 2. The model is
-that of [LET_vanad.instr](https://github.com/bingli621/md_norm/blob/main/runs/LET_vanad_medium/LET_vanad.instr):
-the moderator of LET, straight guides 25 m to the sample, five choppers, and a cylindrical
-detector 3.5 m around the sample. [Technical details](details.md) lists every component, with
-its position, and describes each part.
+that of
+[ISIS_LET.instr](https://github.com/mccode-dev/McCode/blob/main/mcstas-comps/examples/ISIS/ISIS_LET/ISIS_LET.instr),
+the LET example of McStas: the moderator of LET, straight guides 25 m to the sample, five
+choppers, and a cylindrical detector 3.5 m around the sample. [Technical details](details.md)
+lists every component, with its position, and describes each part.
 
 Here is the model at the default [control parameters](details.md#control-parameters), as McStas
 draws it, in m: from above and from the side, stretched across the beam; the end of the beamline
@@ -17,9 +18,8 @@ and the detector from above, at the same scale on both axes; and along the beam.
 z is along the beam and x across it (projection `zx`). x is stretched: the view runs from −0.8
 to 0.8 m in x over 27 m in z, so that the guides show. The gray lines at the origin are the
 drawing of the source. The guides follow in alternating colors, from the shutter at 1.68 m to the
-snout at 24.6 m, 40 mm wide, but for the double funnel around the resolution choppers, two
-channels that narrow to 10 mm, 10 mm apart, and widen back (see
-[The double funnel](details.md#the-double-funnel)). The thin lines across the beam are the
+snout at 24.6 m, 40 mm wide up to the movable guide at 21.5 m, then narrowing to 20 mm before the
+resolution choppers. The thin lines across the beam are the
 chopper disks, seen edge on: the pulse-shaping choppers at 7.83 m, the frame-overlap chopper at
 8.2 m, the largest, the pulse-removal chopper at 11.75 m, the contaminant-removal chopper at
 15.66 m and the resolution choppers at 23.5 m. The sample position is at 25 m. The detector is
@@ -47,9 +47,8 @@ reaches past the bottom of the view.
 
 From above again, at the same scale on both axes, from 20 to 29 m along the beam. The detector
 is the arc, 3.5 m around the sample position, from −40° to 140° from the beam, positive on the
-side of +x. It is 4 m high. Before the sample are the movable guide, the two channels of the
-funnel, the resolution choppers seen edge on, the two channels of the tank section and the
-snout, which is out, 0 m long, at the default.
+side of +x. It is 4 m high. Before the sample are the movable guide, the funnel, the resolution
+choppers seen edge on, the tank section and the snout, which is out, 0 m long, at the default.
 
 ## From sample to source
 

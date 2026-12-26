@@ -1,7 +1,7 @@
 """The choppers of LET: a picture of each disk, and the acceptance diagram of the cascade.
 
 :func:`main` draws them at the default control parameters, over the widest band, 0.1 to 10 Å, and
-over that of LET_vanad.instr, ``de`` = ``FILE_DE``. The pulse of the diagram runs from 0 to
+over that of ISIS_LET.instr, ``de`` = ``FILE_DE``. The pulse of the diagram runs from 0 to
 ``EMISSION_TIME``, by when the moderator has emitted 99.9 % of its neutrons: that of LET has no
 pulse length, its pulse tails off over ms. It needs no McStas.
 
@@ -42,7 +42,7 @@ def main(out: Path | None = None) -> list[Path]:
 
     # --8<-- [start:draw_choppers]
     let = define_instrument()
-    for name, chopper in get_choppers(let, as_built=True).items():
+    for name, chopper in get_choppers(let).items():
         svg = chopper.make_svg(image_size=300)
         paths.append(cli.save_text(svg, folder / f"chopper_{name}.svg"))
     # --8<-- [end:draw_choppers]
@@ -50,7 +50,7 @@ def main(out: Path | None = None) -> list[Path]:
     # --8<-- [start:acceptance]
     figure = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(figure, folder / "let_acceptance.png"))
-    let.update_ctrl_params(de=FILE_DE)  # the band of LET_vanad.instr, the choppers as they were
+    let.update_ctrl_params(de=FILE_DE)  # the band of ISIS_LET.instr, the choppers as they were
     narrow = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(narrow, folder / "let_acceptance_de_1.1.png"))
     # --8<-- [end:acceptance]

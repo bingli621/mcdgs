@@ -41,7 +41,7 @@ two parts, with `run_to_arm` and `run_from_arm` of
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source. Its folder holds
    the beam at `sample_pos`.
-2. **From that beam through `sample_monitor` and the crystal to the banana.** 309,179 neutrons
+2. **From that beam through `sample_monitor` and the crystal to the banana.** 1,086,093 neutrons
    reach it. It can run again, with another crystal or orientation, from the same beam.
 
 The second part runs in the frame of `sample_pos`: the sample is the origin, z is along the
@@ -73,7 +73,7 @@ The reduction is in `let.sample_runs`, and needs only the second part:
 
 `plot_plane` keeps the neutrons near the horizontal plane, |Qy| < 0.5 Å⁻¹, sums them over Qy and
 draws them in (Qx, Qz), as on [CSPEC](../cspec/diffraction.md#the-plane): a log scale in turbo,
-four decades deep below the highest bin beyond |Q| = 0.2 Å⁻¹. That bin, about 0.03 per
+four decades deep below the highest bin beyond |Q| = 0.2 Å⁻¹. That bin, about 0.04 per
 (0.02 Å⁻¹)², is where the arcs meet near the origin. No direct beam reaches the banana, though
 it passes through 0°: the crystal absorbs it.
 
@@ -85,14 +85,14 @@ it passes through 0°: the crystal absorbs it.
 - **Sub-pulses 2 to 5 cover small Q, and sub-pulse 0 a large one.** The ki of LET span a factor
   of 7, against 1.6 on CSPEC. The arcs of 2 to 5, below ki = 1.34 Å⁻¹, crowd within
   |Q| < 2.7 Å⁻¹, while that of sub-pulse 0, at 45.9 meV, reaches |Q| = 8.8 Å⁻¹. It is speckled:
-  it has the fewest neutrons of all but one, 18,046, the weakest flux at the sample but one,
-  3.5 × 10³ n/s, and spreads them over the longest arc.
+  it has few neutrons, 49,808, from the weakest flux at the sample but one, 5.3 × 10³ n/s, and
+  spreads them over the longest arc.
 - **Per steradian, the incoherent scattering is flat in angle**, and weaker the longer the
   wavelength: see [The incoherent scattering](#the-incoherent-scattering).
-- **Few Bragg peaks in the plane.** The strongest, at (Qx, Qz) ≈ (−3.8, 1.65) and (−3.85,
+- **Few Bragg peaks in the plane.** The strongest, at (Qx, Qz) ≈ (−3.9, 1.65) and (−3.8,
   2.05) Å⁻¹, are of sub-pulse 0, the only one with a ki large enough to reach
   |Qx| ≈ 3.8 Å⁻¹, where [T-Rex](../trex/diffraction.md#the-plane) has its column (−2 −1 l):
-  $|Q_x| = k_f \sin 2\theta$ is at most about $k_i$. Their bins, about 0.01, are under that of
+  $|Q_x| = k_f \sin 2\theta$ is at most about $k_i$. Their bins, about 0.005, are under that of
   the meeting of the arcs. The column (−1 −1 l) of T-Rex and CSPEC, at Qx ≈ −2.5 Å⁻¹, is
   within the reach of sub-pulse 0 too, but its Ewald sphere crosses none of it.
 - **Nothing inside the arcs.** The windows do not overlap, and no neutron arrives between the
@@ -113,10 +113,10 @@ of the highest bin.
   in Qz, $k_i (1 - \cos 140°)$, shrinks with ki, from 8.3 Å⁻¹ to 1.1 Å⁻¹.
 - **The Bragg peaks of sub-pulse 0.** At 45.9 meV, it lights up a dozen reflections in and out
   of the plane, up to Qy ≈ ±1.8 Å⁻¹ and Qz ≈ 7.7 Å⁻¹. None takes much of what it scatters: the
-  strongest, at (Qx, Qy, Qz) ≈ (−3.87, 1.79, 6.67) Å⁻¹ and 2θ ≈ 115°, 3 %.
+  strongest, at (Qx, Qy, Qz) ≈ (−3.91, 1.81, 6.65) Å⁻¹ and 2θ ≈ 114°, 2 %.
 - **One reflection in sub-pulse 1.** The bright spot at the far edge of sub-pulse 1, at
   (Qx, Qy, Qz) ≈ (−1.31, 0.62, 3.57) Å⁻¹ and 2θ ≈ 136°, out of the slice of
-  [The plane](#the-plane), takes 43 % of what that sub-pulse scatters into the banana. It is a
+  [The plane](#the-plane), takes 38 % of what that sub-pulse scatters into the banana. It is a
   reflection with l = 14, Qz = 14 c*, and the same (Qx, Qy), of length a* = 1.44 Å⁻¹, as the
   one that takes 80 % of sub-pulse 11 on [CSPEC](../cspec/diffraction.md#the-sub-pulses), with
   l = 11 there.
@@ -131,16 +131,16 @@ neutrons that the crystal scatters into the banana within its window:
 
 | Sub-pulse | λi | Ei | Flux | Neutrons | Scattered |
 | --------- | -- | -- | ---- | -------- | --------- |
-| 0 | 1.336 Å | 45.87 meV | 3.5e3 n/s | 18,046 | 0.054 % |
-| 1 | 3.018 Å | 8.98 meV | 2.6e4 n/s | 128,289 | 0.077 % |
-| 2 | 4.702 Å | 3.70 meV | 1.8e4 n/s | 92,850 | 0.039 % |
-| 3 | 6.385 Å | 2.01 meV | 9.1e3 n/s | 42,410 | 0.032 % |
-| 4 | 8.068 Å | 1.26 meV | 4.6e3 n/s | 18,977 | 0.026 % |
-| 5 | 9.752 Å | 0.86 meV | 2.4e3 n/s | 8,607 | 0.021 % |
+| 0 | 1.336 Å | 45.86 meV | 5.3e3 n/s | 49,808 | 0.093 % |
+| 1 | 3.018 Å | 8.98 meV | 4.9e4 n/s | 528,031 | 0.114 % |
+| 2 | 4.702 Å | 3.70 meV | 3.2e4 n/s | 316,117 | 0.063 % |
+| 3 | 6.385 Å | 2.01 meV | 1.7e4 n/s | 121,948 | 0.049 % |
+| 4 | 8.068 Å | 1.26 meV | 8.4e3 n/s | 48,742 | 0.037 % |
+| 5 | 9.752 Å | 0.86 meV | 4.3e3 n/s | 21,447 | 0.028 % |
 
-The crystal scatters 0.02 to 0.05 % of each sub-pulse into the banana, except sub-pulse 1,
-0.077 %, of which the one reflection above the plane takes 43 %. Without it, sub-pulse 1 would
-scatter about 0.044 %, in line with the others. The fraction falls with the wavelength, as the
+The crystal scatters 0.03 to 0.09 % of each sub-pulse into the banana, except sub-pulse 1,
+0.114 %, of which the one reflection above the plane takes 38 %. Without it, sub-pulse 1 would
+scatter about 0.071 %, in line with the others. The fraction falls with the wavelength, as the
 incoherent scattering does, in [The incoherent scattering](#the-incoherent-scattering). The
 sub-pulses and their fluxes are those of the masked source on [Masked source](masked-source.md),
 at the same `sample_monitor`.
@@ -148,10 +148,11 @@ at the same `sample_monitor`.
 ## The incoherent scattering
 
 Away from the Bragg peaks, the crystal scatters the same per steradian at every angle the banana
-covers, within each sub-pulse: within about 10 %, from −35° to 140°, in bands of 20° to 30°. Sub-pulse 1
-is the exception from 120° to 140°, where its one reflection is. The level falls with the
-wavelength, from 2.2 × 10⁻⁴ per incident neutron and per steradian for sub-pulse 0 to
-0.89 × 10⁻⁴ for sub-pulse 5. The incoherent cross section does not depend on the wavelength; the
+covers, within each sub-pulse: within about 10 %, from −35° to 140°, in bands of 20° to 30°, and
+20 % for sub-pulse 0, whose bands hold some of its Bragg peaks. Sub-pulse 1 is the exception from
+120° to 140°, where its one reflection is. The level falls with the wavelength, from
+2.9 × 10⁻⁴ per incident neutron and per steradian for sub-pulse 0 to 0.88 × 10⁻⁴ for
+sub-pulse 5. The incoherent cross section does not depend on the wavelength; the
 attenuation in the crystal does. cif2hkl gives the cell, 544.5 Å³, an absorption cross section
 of 197.5 b at 1.798 Å, which grows as λ, and an incoherent one of 154.6 b. Over a path of 5 mm
 through the cube, in and out, the transmission $e^{-\mu L}$, with
@@ -160,16 +161,19 @@ $$
 \mu = \frac{1}{V}\left(\sigma_\mathrm{abs}\,\frac{\lambda}{1.798\ \text{Å}} + \sigma_\mathrm{inc}\right),
 $$
 
-follows the level closely, relative to sub-pulse 1:
+gives part of the fall. The rest is the beam: `sample_monitor` counts all of it, and the longer
+the wavelength, the wider it spreads after the last guide, 0.38 m before the sample, so the
+smaller the share that hits the crystal, 5 mm across. The share comes from the neutrons of the
+beam file. The two together follow the level within about 15 %, relative to sub-pulse 1:
 
-| Sub-pulse | λi | $\mu$ | $e^{-\mu L}$, relative | The level, relative |
-| --------- | -- | ----- | ----------------------- | ------------------- |
-| 0 | 1.336 Å | 0.55 cm⁻¹ | 1.18 | 1.18 |
-| 1 | 3.018 Å | 0.89 cm⁻¹ | 1 | 1 |
-| 2 | 4.702 Å | 1.23 cm⁻¹ | 0.84 | 0.87 |
-| 3 | 6.385 Å | 1.57 cm⁻¹ | 0.71 | 0.72 |
-| 4 | 8.068 Å | 1.91 cm⁻¹ | 0.60 | 0.60 |
-| 5 | 9.752 Å | 2.25 cm⁻¹ | 0.51 | 0.48 |
+| Sub-pulse | λi | $\mu$ | $e^{-\mu L}$, relative | Beam on the crystal | Both, relative | The level, relative |
+| --------- | -- | ----- | ----------------------- | ------------------- | -------------- | ------------------- |
+| 0 | 1.336 Å | 0.55 cm⁻¹ | 1.18 | 3.09 % | 1.20 | 1.24 |
+| 1 | 3.018 Å | 0.89 cm⁻¹ | 1 | 3.05 % | 1 | 1 |
+| 2 | 4.702 Å | 1.23 cm⁻¹ | 0.84 | 2.94 % | 0.81 | 0.88 |
+| 3 | 6.385 Å | 1.57 cm⁻¹ | 0.71 | 2.65 % | 0.62 | 0.68 |
+| 4 | 8.068 Å | 1.91 cm⁻¹ | 0.60 | 2.29 % | 0.45 | 0.51 |
+| 5 | 9.752 Å | 2.25 cm⁻¹ | 0.51 | 1.98 % | 0.33 | 0.38 |
 
 The path of 5 mm is a rough mean, and the level of sub-pulse 0 holds some of its Bragg peaks, so
 the agreement is an estimate, not a fit. A larger crystal would show the attenuation more.

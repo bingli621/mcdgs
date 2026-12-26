@@ -1,7 +1,6 @@
-"""LET against LET_vanad.instr: its components, their values and the timing of its choppers.
+"""LET against ISIS_LET.instr: its components, their values and the timing of its choppers.
 
-Where LET departs from the file, after Bewley et al. (2011): the double funnel and the two slits
-of the resolution choppers, and the detector over -40 to 140 deg.
+The sample and the detector are those of LET_vanad.instr, with the detector over -40 to 140 deg.
 """
 
 import math
@@ -23,9 +22,8 @@ from mcdgs.instruments.let.samples import vanadium_tube
 from mcdgs.instruments.let.sources import PATH_SPREAD_FRACTION, source
 from mcdgs.tof import build_tof, get_choppers
 
-# the components of LET_vanad.instr, in its order, by their names here, with where each is
-# from the moderator: the AT of the file. The funnel and the tank section of the file are here
-# each two channels, of the double funnel
+# the components of ISIS_LET.instr, in its order, by their names here, with where each is
+# from the moderator: the AT of the file
 FILE_ORDER = {
     "origin": 0.0,
     "source": 0.0,
@@ -51,13 +49,11 @@ FILE_ORDER = {
     "movable_guide": 21.489,
     "movable_back_psd": 22.372,
     "movable_back_divergence": 22.372,
-    "funnel_left": 22.373,
-    "funnel_right": 22.373,
+    "funnel": 22.373,
     "res1": 23.494,
     "res2": 23.504,
     "monitor6": 23.505,
-    "tank_section_left": 23.52,
-    "tank_section_right": 23.52,
+    "tank_section": 23.52,
     "snout": 24.622,
     "sample_pos": 25.0,
     "sample_psd": 25.0,
@@ -66,14 +62,6 @@ FILE_ORDER = {
     "detector_arm": 25.0,
     "banana_detector": 25.0,
 }
-
-CHANNELS_X = {  # m, where the channels of the double funnel are across the beam
-    "funnel_left": 0.01,
-    "funnel_right": -0.01,
-    "tank_section_left": 0.01,
-    "tank_section_right": -0.01,
-}
-
 
 DISK_CHOPPERS = ["ps1", "ps2", "fo", "pr", "cr", "res1", "res2"]  # those of the file
 RESOLUTION_DISKS = ["res1", "res2"]
@@ -84,7 +72,7 @@ def _instr_params(instrument):
 
 
 def _file_delay(name, ei=3.7, pha_offset=8e-5):
-    """The delay LET_vanad.instr gives a DiskChopper: its slit on the beam, then."""
+    """The delay ISIS_LET.instr gives a DiskChopper: its slit on the beam, then."""
     if name == "fo":
         return (95000 + 14500) / 1e6
     return FILE_ORDER[name] / (SE2V * math.sqrt(ei)) + pha_offset
@@ -95,41 +83,29 @@ def test_the_components_are_those_of_the_file_in_its_order_and_places():
     assert list(let.components) == list(FILE_ORDER)
     positions = let.get_positions()
     for name, z in FILE_ORDER.items():
-        assert positions[name] == pytest.approx([CHANNELS_X.get(name, 0), 0, z], abs=1e-12), name
+        assert positions[name] == pytest.approx([0, 0, z], abs=1e-12), name
 
 
 def _file_let():
-    """LET with the de of LET_vanad.instr, 1.1: its band, around ei."""
+    """LET with the de of ISIS_LET.instr, 1.1: its band, around ei."""
     return LET(ctrl_params=CtrlParams(de=1.1))
 
 
-def test_the_funnel_splits_40_mm_into_two_channels_10_mm_apart_and_back():
+def test_the_guide_narrows_to_20_mm_at_the_resolution_choppers_and_stays_so():
     let = LET(CtrlParams())
-    left, right = let.funnel_left, let.funnel_right
-    # the entrance: 40 mm together, no wall between them
-    assert (right.at[0] - right.w1 / 2, left.at[0] - left.w1 / 2) == (-0.02, 0.0)
-    assert left.at[0] + left.w1 / 2 == 0.02
-    # the exit, at the resolution choppers: 10 mm each, 10 mm apart
-    assert left.at[0] - left.w2 / 2 - (right.at[0] + right.w2 / 2) == pytest.approx(0.01)
-    # back to 40 mm at the snout
-    tank = let.tank_section_left
-    assert tank.at[0] + tank.w2 / 2 == pytest.approx(0.02)
-    assert let.snout.w1 == 0.04
-
-
-def _beam_offset(disk, x):
-    """How far round the disk from the beam crossing the ray ``x`` across the beam crosses it,
-    as McStas NXdisk_chopper measures it: about the axle, below the beam with ``beam_angle``
-    0, above it with 180, and ``radius - yheight / 2`` from the beam crossing."""
-    spindle = disk.radius - disk.yheight / 2
-    sign = 1 if disk.beam_angle == 0 else -1
-    return sign * math.degrees(math.atan2(x, spindle))
-
-
-def _angles_on_rays(disk, nu, delay, t, rays):
-    """The disk's own angle under each ray ``x`` across the beam, at ``t``, as McStas has it."""
-    turned = 360 * nu * (t - delay)
-    return [(disk.beam_angle + _beam_offset(disk, x) - turned) % 360 for x in rays]
+    # the width in and out of each section, those of the file; 0 is as wide out as in
+    widths = {
+        name: (guide.w1, guide.w2)
+        for name in ("between_cr_and_movable", "movable_guide", "funnel", "tank_section", "snout")
+        for guide in [let.components[name]]
+    }
+    assert widths == {
+        "between_cr_and_movable": (0.04, 0),
+        "movable_guide": (0.04, 0.0311),
+        "funnel": (0.031, 0.02),
+        "tank_section": (0.02, 0.02),
+        "snout": (0.02, 0),
+    }
 
 
 def _on_a_slit(angle, disk):
@@ -142,32 +118,23 @@ def test_each_disk_opens_its_beam_when_the_file_has_its_slit_on_the_beam(name):
     values = _instr_params(LET(CtrlParams()))
     nu, delay = values[f"nu_{name}"], values[f"delay_{name}"]
     disk = LET(CtrlParams()).components[name]
-    # the beam axis, or the middle of each channel of the double funnel
-    rays = [0.01, -0.01] if name in RESOLUTION_DISKS else [0.0]
-    for angle in _angles_on_rays(disk, nu, delay, _file_delay(name), rays):
-        assert _on_a_slit(angle, disk) == pytest.approx(0, abs=1e-9)
+    # the disk's own angle under the beam axis, then, as McStas has it
+    angle = (disk.beam_angle - 360 * nu * (_file_delay(name) - delay)) % 360
+    assert _on_a_slit(angle, disk) == pytest.approx(0, abs=1e-9)
 
 
-def test_tof_takes_each_resolution_disk_as_one_slit_as_wide_as_its_two():
+def test_tof_takes_every_disk_with_its_own_slits():
     let = LET(CtrlParams())
-    choppers = get_choppers(let)
-    for name in RESOLUTION_DISKS:
-        width = 2 * slit_angle(0.014, 0.35, 0.06)  # HF: the file's one slit of 28 mm
-        assert choppers[name].slit_begin.values.tolist() == pytest.approx([-width / 2])
-        assert choppers[name].slit_end.values.tolist() == pytest.approx([width / 2])
-        assert choppers[name].beam_position.value == let.components[name].beam_angle
-        # as built, to draw it, with its two slits
-        built = get_choppers(let, as_built=True)[name]
-        assert built.slit_begin.values.tolist() == pytest.approx(
-            let.components[name].slit_edges[::2]
-        )
-    # every other disk with its own slits
-    assert choppers["ps1"].slit_begin.values.tolist() == pytest.approx(let.ps1.slit_edges[::2])
+    for name, chopper in get_choppers(let).items():
+        edges = let.components[name].slit_edges
+        assert chopper.slit_begin.values.tolist() == pytest.approx(edges[::2])
+        assert chopper.slit_end.values.tolist() == pytest.approx(edges[1::2])
+        assert chopper.beam_position.value == let.components[name].beam_angle
 
 
 @pytest.mark.parametrize(
     ("res", "ps_speed", "res_slit"),
-    [("HR", 100.0, 0.0075), ("I", 50.0, 0.01), ("HF", 50.0, 0.014)],
+    [("HR", 100.0, 0.015), ("I", 50.0, 0.02), ("HF", 50.0, 0.028)],
 )
 def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slits(
     res, ps_speed, res_slit
@@ -178,7 +145,7 @@ def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slit
     width = slit_angle(res_slit, 0.35, 0.06)
     for name in RESOLUTION_DISKS:
         edges = let.components[name].slit_edges
-        assert [b - a for a, b in zip(edges[::2], edges[1::2])] == pytest.approx([width, width])
+        assert [b - a for a, b in zip(edges[::2], edges[1::2])] == pytest.approx([width])
 
 
 def test_the_running_conditions_name_ei_the_resolution_and_the_frequencies():

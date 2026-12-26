@@ -1,7 +1,7 @@
 """The time-distance diagram of LET, from its tof model.
 
 :func:`main` draws one pulse at the default control parameters, and with ``de`` = ``FILE_DE``, the
-band of LET_vanad.instr, which holds one incident energy, and writes the parameters of the run. The
+band of ISIS_LET.instr, which holds one incident energy, and writes the parameters of the run. The
 banana detector is a tof detector 3.5 m beyond the sample. One pulse is enough: its neutrons arrive
 within about 75 ms, and the next leaves after 100 ms. It needs no McStas.
 
@@ -100,7 +100,7 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
     paths = [path, cli.save_text(table, folder / "let_time_distance_params.txt")]
 
     # --8<-- [start:file_band]
-    let.update_ctrl_params(de=FILE_DE)  # the band of LET_vanad.instr, the choppers as they were
+    let.update_ctrl_params(de=FILE_DE)  # the band of ISIS_LET.instr, the choppers as they were
     figure = time_distance_diagram(
         let,
         neutrons,

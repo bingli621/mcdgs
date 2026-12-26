@@ -2,10 +2,10 @@
 
 A chopper spectrometer throws away almost every neutron its source emits: at their defaults, the
 disks of T-Rex let through 0.7 % of what the source draws in time and wavelength, those of CSPEC
-1.9 %, and those of LET 1.1 % of the intensity of its moderator's table. A McStas run with the plain source spends the other 98 to 99 % of
-its rays on neutrons a disk stops long before the sample. Masking the source makes it emit only
-the neutrons the choppers can let through, so the same rays give a far smaller error, with the
-same intensity.
+1.9 %, and those of LET 0.8 % of the intensity of its moderator's table. A McStas run with the
+plain source spends the other 98 to 99 % of its rays on neutrons a disk stops long before the
+sample. Masking the source makes it emit only the neutrons the choppers can let through, so the
+same rays give a far smaller error, with the same intensity.
 
 This page shows how to mask a source, how the masked source works, and what to watch out for,
 with T-Rex at `lambda0` = 2 Å as the worked example. The Masked source page of each instrument
@@ -209,7 +209,7 @@ same way. Its error is a systematic error of the intensity, which McStas prints.
 
 The mean of $f$ over the rays is the share of the table's intensity the source emits, what the
 choppers let through: the acceptance. Each ray may draw several energies before one lands in a
-window, so a masked ray costs more than a plain one; on LET, about six energies per ray.
+window, so a masked ray costs more than a plain one; on LET, about seven energies per ray.
 
 ## What the rays look like
 
@@ -256,7 +256,7 @@ The gain is largest where the choppers pass least. At their defaults, at 1e8 ray
 | ---------- | ---------- | ------------------------ | ---------------------------------- |
 | [T-Rex](../instruments/trex/masked-source.md) | 0.0069 | 12 | about 140 |
 | [CSPEC](../instruments/cspec/masked-source.md) | 0.019 | 7 | about 44 |
-| [LET](../instruments/let/masked-source.md) | 0.0106 | 6 | about 3 to 7 |
+| [LET](../instruments/let/masked-source.md) | 0.0079 | 7 | about 21 |
 
 On LET the gain is smaller still: two thirds of the rays are lost in the guides before the first
 disk, with either source, and each masked ray draws several energies.

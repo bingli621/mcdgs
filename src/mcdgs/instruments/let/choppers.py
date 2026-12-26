@@ -1,9 +1,9 @@
-"""The choppers of LET and their timing, as LET_vanad.instr has them.
+"""The choppers of LET and their timing, as ISIS_LET.instr has them.
 
 Five choppers, named by their role as Bewley et al. (2011) name them: the pulse-shaping choppers
 ``ps1`` and ``ps2`` and the resolution choppers ``res1`` and ``res2``, two pairs of
 counter-rotating disks, and the frame-overlap chopper ``fo``, the pulse-removal chopper ``pr``
-and the contaminant-removal chopper ``cr``, single disks. LET_vanad.instr calls them Chopper 1 to
+and the contaminant-removal chopper ``cr``, single disks. ISIS_LET.instr calls them Chopper 1 to
 5. It models each disk as a ``DiskChopper``; here it is the ``NXdisk_chopper`` that does the
 same:
 
@@ -11,25 +11,18 @@ same:
   ``xwidth``: the angle that chord subtends where the beam crosses, ``radius - yheight / 2``
   from the axle (:func:`slit_angle`). ``DiskChopper`` has no beam window: ``xwidth`` 0;
 - the axle of the first disk of a pair, and of a single disk, below the beam, as in
-  ``DiskChopper``: ``beam_angle`` 0. The second disk of a pair LET_vanad.instr turns by 180°
+  ``DiskChopper``: ``beam_angle`` 0. The second disk of a pair ISIS_LET.instr turns by 180°
   about the beam, which puts its axle above it: ``beam_angle`` 180, turning the same way, so
   the two cross the beam in opposite directions;
 - the timing of ``DiskChopper``: a slit centered on the beam at ``delay``. A disk with its axle
   above the beam has its first slit there half a turn after its zero mark, so its delay is half
-  a turn earlier than LET_vanad.instr's (:meth:`LETDisk.phase`).
-
-The resolution choppers differ from LET_vanad.instr, which gives each disk one slit: each has two,
-one for each channel of the double funnel, ``CHANNEL_X`` to either side of the beam axis, as
-Bewley et al. (2011) and Klenø et al. (2014) describe LET. The two slits are centered on either
-side of the zero mark, at the angle each channel crosses the disk, so that both open both
-channels at once, on both disks (:func:`_double_slit_disk`). tof, which follows the beam axis,
-takes each as having one slit as wide as the two (:func:`one_opening`).
+  a turn earlier than ISIS_LET.instr's (:meth:`LETDisk.phase`).
 
 The timing, from the incident energy ``ei`` (:func:`chopper_timings`): every chopper but the
 frame-overlap chopper opens as the neutrons of ``ei`` that leave the moderator at ``pha_offset``
 reach it. The resolution choppers turn at ``res_speed``, the contaminant-removal chopper at half
 of it, and the pulse-shaping choppers at a half or a quarter of it, by the resolution ``res``,
-which also sets the slits of the resolution choppers (:data:`RESOLUTIONS`). The pulse-removal
+which also sets the slit of the resolution choppers (:data:`RESOLUTIONS`). The pulse-removal
 chopper turns at ``pr_speed``. The frame-overlap chopper turns at 10 Hz, with the source, and
 takes its delay from ``fo_phase``.
 
@@ -39,7 +32,7 @@ the disks have no beam window.
 """
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import NamedTuple
 
@@ -48,25 +41,25 @@ from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
 
-from .layout import CHANNEL_X, L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
+from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 
 JITTER = 7e-7  # s, of every disk
-RESOLUTION_CHOPPERS = ("res1", "res2")  # two slits each, one for each channel
+RESOLUTION_CHOPPERS = ("res1", "res2")
 FO_SPEED = 10.0  # Hz, the frame-overlap chopper
 FO_OFFSET = 14500.0  # µs, added to fo_phase for the delay of the frame-overlap chopper
 US_PER_S = 1e6  # µs in a second
-# m, the width of the beam at each disk, for the masked source: the guide there, 40 mm, and at the
-# resolution choppers the two channels of the double funnel, 10 mm wide each, CHANNEL_X to either
-# side of the beam axis
+# m, the width of the beam at each disk, for the masked source: the guide there, 40 mm, and 20 mm
+# at the resolution choppers
 UPSTREAM_BEAM_WIDTH = 0.04
+FUNNEL_EXIT_WIDTH = 0.02
 BEAM_WIDTHS = {
     "ps1": UPSTREAM_BEAM_WIDTH,
     "ps2": UPSTREAM_BEAM_WIDTH,
     "fo": UPSTREAM_BEAM_WIDTH,
     "pr": UPSTREAM_BEAM_WIDTH,
     "cr": UPSTREAM_BEAM_WIDTH,
-    "res1": 2 * CHANNEL_X + 0.01,
-    "res2": 2 * CHANNEL_X + 0.01,
+    "res1": FUNNEL_EXIT_WIDTH,
+    "res2": FUNNEL_EXIT_WIDTH,
 }
 
 
@@ -76,8 +69,7 @@ class Resolution(NamedTuple):
     Attributes
     ----------
     res_slit:
-        Chord width of each of the two slits of the resolution choppers, in m: half the width
-        of the one slit of LET_vanad.instr, so that the two pass as wide a beam.
+        Chord width of the slit of the resolution choppers where the beam crosses, in m.
     ps_divisor:
         The pulse-shaping choppers turn at ``res_speed / ps_divisor``.
     """
@@ -88,36 +80,29 @@ class Resolution(NamedTuple):
 
 # by ``res``: high resolution, intermediate and high flux
 RESOLUTIONS = {
-    "HR": Resolution(res_slit=0.0075, ps_divisor=2),
-    "I": Resolution(res_slit=0.01, ps_divisor=4),
-    "HF": Resolution(res_slit=0.014, ps_divisor=4),
+    "HR": Resolution(res_slit=0.015, ps_divisor=2),
+    "I": Resolution(res_slit=0.02, ps_divisor=4),
+    "HF": Resolution(res_slit=0.028, ps_divisor=4),
 }
 
 
 @dataclass(frozen=True, kw_only=True)
 class LETDisk(Disk):
-    """The design of one chopper disk of LET: a :class:`.Disk` phased on its opening.
+    """The design of one chopper disk of LET: a :class:`.Disk` phased on its first slit.
 
     Every disk is placed from ``origin``: ``gap_z`` is 0 and ``z`` its distance.
-
-    Attributes
-    ----------
-    opening:
-        Angle from the zero mark of the middle of the opening phased on the beam, in deg: the
-        first slit, or the two slits of a resolution chopper together.
     """
 
-    opening: float = 0.0
-
     def phase(self) -> float:
-        """Compute the angle the disk turns past its zero mark to put its opening on the beam.
+        """Compute the angle the disk turns past its zero mark to put its first slit on the beam.
 
         Returns
         -------
         :
-            Angle from ``opening`` to ``beam_angle``, in [0, 360) deg.
+            Angle from the center of the first slit to ``beam_angle``, in [0, 360) deg.
         """
-        return float((self.beam_angle - self.opening) % 360)
+        center, _ = self.slits[0]
+        return float((self.beam_angle - center) % 360)
 
 
 def slit_angle(xwidth: float, radius: float, yheight: float) -> float:
@@ -162,88 +147,13 @@ def _disk(
     )
 
 
-def channel_angle(radius: float, yheight: float) -> float:
-    """Return the angle from the beam crossing to where a channel of the double funnel crosses.
-
-    Parameters
-    ----------
-    radius:
-        Outer radius of the disk, in m.
-    yheight:
-        Radial height of the slits, in m.
-
-    Returns
-    -------
-    :
-        ``atan(CHANNEL_X / (radius - yheight / 2))``, in deg: the beam axis crosses the disk
-        ``radius - yheight / 2`` from the axle.
-
-    Examples
-    --------
-    >>> round(channel_angle(0.35, 0.06), 4)
-    1.7899
-    """
-    return math.degrees(math.atan2(CHANNEL_X, radius - yheight / 2))
-
-
-def _double_slit_disk(
-    xwidth: float, radius: float, yheight: float, beam_angle: float, z: float
-) -> LETDisk:
-    """Create the design of a resolution chopper: two slits, one for each channel.
-
-    The slits are ``channel_angle`` either side of the zero mark, so that they open the two
-    channels together when the zero mark is on the beam.
-    """
-    width = slit_angle(xwidth, radius, yheight)
-    offset = channel_angle(radius, yheight)
-    return LETDisk(
-        slits=((-offset, width), (offset, width)),
-        radius=radius,
-        beam_angle=beam_angle,
-        zero_angle=0,
-        slit_height=yheight,
-        gap_arm="origin",
-        gap_z=0.0,
-        z=z,
-    )
-
-
-def one_opening(slit_edges: Sequence[float]) -> tuple[float, float]:
-    """Return the one opening tof takes for the two slits of a resolution chopper.
-
-    tof follows the beam axis, where the wall between the two channels of the double funnel is
-    and neither slit passes. It takes the disk as having one slit, centered between the two, as
-    wide as both together: the one slit of LET_vanad.instr. On one ray, it opens about twice as
-    long as a slit does on the middle of its channel.
-
-    Parameters
-    ----------
-    slit_edges:
-        Opening and closing edge of each slit, in deg.
-
-    Returns
-    -------
-    :
-        The opening and closing edge of the one opening, in deg.
-
-    Examples
-    --------
-    >>> one_opening([-3.0, -1.0, 1.0, 3.0])
-    (-2.0, 2.0)
-    """
-    opening, closing = slit_edges[0::2], slit_edges[1::2]
-    width = sum(b - a for a, b in zip(opening, closing, strict=True))
-    center = sum(a + b for a, b in zip(opening, closing, strict=True)) / 2 / len(opening)
-    return (center - width / 2, center + width / 2)
-
-
 def disks(res: str) -> dict[str, LETDisk]:
     """Return the design of the seven disks, by name, in beam order.
 
     Parameters
     ----------
     res:
-        Resolution, a key of :data:`RESOLUTIONS`: it sets the slits of the resolution choppers.
+        Resolution, a key of :data:`RESOLUTIONS`: it sets the slit of the resolution choppers.
     """
     res_slit = RESOLUTIONS[res].res_slit
     return {
@@ -252,8 +162,8 @@ def disks(res: str) -> dict[str, LETDisk]:
         "fo": _disk(1, 0.79, 0.600, 0.107, 0, L_FO),
         "pr": _disk(2, 0.045, 0.340, 0.090, 0, L_PR),
         "cr": _disk(6, 0.045, 0.338, 0.090, 0, L_CR),
-        "res1": _double_slit_disk(res_slit, 0.350, 0.06, 0, distance(L_RES, -PAIR_HALFGAP)),
-        "res2": _double_slit_disk(res_slit, 0.350, 0.06, 180, distance(L_RES, PAIR_HALFGAP)),
+        "res1": _disk(1, res_slit, 0.350, 0.06, 0, distance(L_RES, -PAIR_HALFGAP)),
+        "res2": _disk(1, res_slit, 0.350, 0.06, 180, distance(L_RES, PAIR_HALFGAP)),
     }
 
 
@@ -275,7 +185,7 @@ class ChopperTiming(NamedTuple):
 def chopper_timings(
     ei: float, res: str, pr_speed: float, res_speed: float, fo_phase: float, pha_offset: float
 ) -> dict[str, ChopperTiming]:
-    """Compute the timing of every disk, as LET_vanad.instr does.
+    """Compute the timing of every disk, as ISIS_LET.instr does.
 
     Parameters
     ----------
@@ -331,7 +241,7 @@ def chopper_timings(
 
 
 def chopper(name: str, res: str) -> NXdisk_chopper:
-    """Create a disk, as LET_vanad.instr's ``DiskChopper`` of that name.
+    """Create a disk, as ISIS_LET.instr's ``DiskChopper`` of that name.
 
     Parameters
     ----------
@@ -371,9 +281,8 @@ def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[Chopper
     Each disk is :func:`.chopper_train`'s, with its flight path from the moderator face, its
     distance from ``origin``, and the angle the beam spans on it: that of a beam window as wide
     as :data:`BEAM_WIDTHS` and as high as its slits (:func:`.aperture`). The disks themselves
-    have no window, and pass a neutron by where it crosses them. A resolution chopper keeps its
-    two slits, the beam spanning both channels: a neutron is in the region if some part of that
-    beam could pass it.
+    have no window, and pass a neutron by where it crosses them: a neutron is in the region if
+    some part of that beam could pass it.
 
     Parameters
     ----------

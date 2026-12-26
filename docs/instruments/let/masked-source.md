@@ -1,13 +1,13 @@
 # Masked source
 
-The choppers of LET let through about 1 % of what the source emits over the widest band. A McStas
-run with the plain source, `Commodus_I3`, spends the other 99 % of its rays on neutrons that a
-chopper stops before the sample. The masked source, `Polygon_Commodus_I3`, emits only the
+The choppers of LET let through less than 1 % of what the source emits over the widest band. A
+McStas run with the plain source, `Commodus_I3`, spends more than 99 % of its rays on neutrons
+that a chopper stops before the sample. The masked source, `Polygon_Commodus_I3`, emits only the
 neutrons the choppers can let through.
 
 [`mcdgs.diagnostics.let.masked_source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/let/masked_source.py)
 runs LET with each source, with the same number of rays, and compares what reaches the sample.
-Both give the same intensity, and the masked source's error is six times smaller.
+Both give the same intensity, and the masked source's error is seven times smaller.
 
 ## The mask of LET
 
@@ -21,17 +21,17 @@ It also covers what holds for any masked source: which components see the masked
 to watch out for.
 
 For LET at its defaults (`ei` = 3.7 meV, `res` = `HF`, the widest band, 0.1 to 10 Å), the region
-is 744 polygons, over the 1 s of emission of the table. The source draws from 23 of the 74
-energy bins of the table, 39 % of its intensity, and $f_\text{region}$ is 0.1604 ± 0.0004: about
-six energies per ray. The acceptance is 0.0106.
+is 186 polygons, over the 1 s of emission of the table. The source draws from 23 of the 74
+energy bins of the table, 39 % of its intensity, and $f_\text{region}$ is 0.1479 ± 0.0004: about
+seven energies per ray. The acceptance is 0.0079.
 
 `masked_chopper_train` in `mcdgs.instruments.let.choppers` describes the seven disks to the
 component: their frequencies and delays from the instrument parameters `nu_<name>` and
 `delay_<name>`, their beam angles and slit edges, and their flight paths, as on
 [Choppers](choppers.md). The disks of LET have no beam window: a disk passes a neutron by where it
 crosses. The train gives each disk the angle the beam spans on it: 40 mm wide up to the
-contaminant-removal chopper, and 30 mm at the resolution choppers, across the two channels of
-the [double funnel](details.md#the-double-funnel). The source also allows each disk a flight path
+contaminant-removal chopper, and 20 mm at the resolution choppers, the width of the guide there
+(see [Guides](details.md#guides)). The source also allows each disk a flight path
 up to `PATH_SPREAD_FRACTION` = 1e-4 longer than the guide axis, which also covers the jitter of
 the disks.
 
@@ -44,7 +44,7 @@ ctrl_params = CtrlParams(source_masked=True)
 let = LET(ctrl_params=ctrl_params)
 ```
 
-The source stays masked when `update_ctrl_params` changes `ei`, `de` or `res`, with the new slits of
+The source stays masked when `update_ctrl_params` changes `ei`, `de` or `res`, with the new slit of
 the resolution choppers for a new `res`. With the masked source, `monitor1`, before the first
 disk, sees only the neutrons the choppers will let through.
 
@@ -72,17 +72,15 @@ bins.
 
 --8<-- "docs/instruments/let/figures/masked-source/let_masked_source.txt"
 
-- **The same intensity.** Both sources give the sample 6.4e4 n/s. The masked source gives 1.2 %
-  less, 1.1 times the error of the plain source. Against a plain run of 1e9 rays, it gives 0.26 %
-  more, and every sub-pulse agrees within 1.2 %, 1.9 times the error or less.
-- **A sixth of the error.** From the same 1e8 rays, the plain source has an error of 1.07 % and
-  the masked source 0.17 %. The plain source would need about 4e9 rays to do as well.
-- **Dearer per ray.** The masked run takes 45 s and the plain one 9 s, compiling included,
-  about 6 s each. Each masked ray draws six energies and goes all the way to the sample, where
-  most plain rays stop at the first disk. The figure of merit, one over the relative error
-  squared times the time, is 7.4 times higher with the masked source. With the time of compiling
-  left out, it is about 3 times. The gain is smaller than for T-Rex and CSPEC: two thirds of the
-  rays are lost in the guides before the first disk, with either source.
+- **The same intensity.** Both sources give the sample 1.15e5 n/s. The masked source gives 0.5 %
+  less, 0.6 times the error of the plain source. Against a plain run of 1e9 rays, it gives 0.07 %
+  more, and every sub-pulse agrees within 1.6 %, 2.4 times the error or less.
+- **A seventh of the error.** From the same 1e8 rays, the plain source has an error of 0.79 % and
+  the masked source 0.11 %. The plain source would need about 5e9 rays to do as well.
+- **Dearer per ray.** The masked run takes 20 s and the plain one 8 s, compiling included. Each
+  masked ray draws about seven energies and goes all the way to the sample, where most plain rays
+  stop at the first disk. The figure of merit, one over the relative error squared times the time,
+  is 21 times higher with the masked source.
 
 ## The figures
 
@@ -109,8 +107,8 @@ peak, a decade or more below where the plain source stops with 1e8 rays.
 
 The time profile around each sub-pulse, 0.1 ms on each side. `find_peaks` finds them in the
 profile of the masked source: runs of bins above 1 % of the highest bin, a gap of more than
-1 ms starting the next. Each sub-pulse is about 0.05 ms across. In every one, the masked source
-follows the plain source within its error bars, with error bars about six times smaller.
+1 ms starting the next. Each sub-pulse is about 0.08 ms across. In every one, the masked source
+follows the plain source within its error bars, with error bars about seven times smaller.
 
 ## Making the figures
 

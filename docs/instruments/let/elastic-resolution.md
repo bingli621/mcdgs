@@ -41,20 +41,20 @@ sub-pulses, from 45.9 to 0.86 meV.
 `simulate` runs McStas in the two parts of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample):
 
-1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 6 minutes.
+1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 3 minutes.
 2. **From that beam through `sample_monitor` and the tube to the banana**, in a few seconds.
-   23,694 neutrons reach the banana, on 17,875 pixels, at $2\theta$ from 0.6° to 139.7°.
+   75,417 neutrons reach the banana, on 33,827 pixels, at $2\theta$ from 0.2° to 139.7°.
 
-The tube is thin and scatters in every direction, so few neutrons reach the banana: 710 to
-9,940 for each sub-pulse. The lines below are noisy for this reason, and most of all for
-sub-pulse 0, with 1,206.
+The tube is thin and scatters in every direction, so few neutrons reach the banana: 1,728
+to 33,722 for each sub-pulse. The lines below are noisy for this reason, and most of all for
+sub-pulse 0, with 3,803.
 
 ## The reduction
 
 1. **The sub-pulses.** `subpulse_timing`, of `sample_runs`, finds the 6 sub-pulses at
    `sample_monitor`, just before the sample. The Ei of each comes from its flight from the
    source, leaving it at `pha_offset`, as on
-   [Neutrons on sample](neutrons-on-sample.md). Together they bring 6.4 × 10⁴ n/s to
+   [Neutrons on sample](neutrons-on-sample.md). Together they bring 1.15 × 10⁵ n/s to
    `sample_monitor`.
 2. **The pixels.** `read_detector` reads the neutrons of the banana, by pixel. Every pixel is
    kept, also those no neutron reached: the tube absorbs the direct beam. `pixel_solid_angle`
@@ -89,17 +89,15 @@ the core of the line, the bins of at least 20 % of the highest.
 
 ![The elastic line of each of the 6 sub-pulses of LET, from vanadium, on a panel of its own, from 45.9 meV to 0.86 meV, the bins as points with their errors and the Gaussian fit as a red line](figures/elastic-resolution/let_elastic_resolution.png)
 
-- **Sub-pulses 1 and 2, at 9.0 and 3.7 meV, are not Gaussian.** Both have a tail on the
-  energy-gain side, E < 0, which the Gaussian misses: down to about −0.5 meV for sub-pulse 1,
-  about twice its FWHM below the center, and −0.15 meV for sub-pulse 2. On the energy-loss side the
-  line falls at least as fast as the Gaussian. Over the core, $\chi^2$ per degree of freedom is
-  2.2 for both.
+- **Sub-pulses 1 and 2, at 9.0 and 3.7 meV, are not quite Gaussian.** Both have a tail on the
+  energy-gain side, E < 0, which the Gaussian misses: down to about −0.6 meV for sub-pulse 1 and
+  −0.17 meV for sub-pulse 2, about 1.6 times the FWHM below the center. On the energy-loss side the
+  line falls faster than the Gaussian. Over the core, $\chi^2$ per degree of freedom is 1.4 and 1.1.
 - **Sub-pulses 3 to 5, at 2.0, 1.3 and 0.86 meV, are close to Gaussian** within their errors,
-  with perhaps a hint of the same tail at sub-pulse 3. They have fewer neutrons, 3,366 to 710, so a tail
-  as weak as that of sub-pulses 1 and 2 would be hard to see.
-- **Sub-pulse 0, at 45.9 meV, has too few neutrons** to show its shape. Its Gaussian is centered
-  at an Ef 0.76 meV, 1.7 %, below its Ei; every other center lies within 0.010 meV of its Ei,
-  under 0.3 % of it.
+  with a hint of the same tail. They have fewer neutrons, 9,684 to 1,728.
+- **Sub-pulse 0, at 45.9 meV, has few neutrons**, and the same tail. Its Gaussian is centered
+  at an Ef 0.83 meV, 1.8 %, below its Ei; every other center lies within 0.011 meV of its Ei,
+  0.4 % of it or less.
 
 The FWHM below is that of the Gaussian, so of the core of the line, and leaves the tail out.
 `analyze` prints the table:
@@ -122,9 +120,9 @@ The coverage of each sub-pulse shrinks with its Ei, from ±37 meV and 10 Å⁻¹
 ±0.69 meV and 1.5 Å⁻¹ for sub-pulse 5, a sliver in the corner of its map. Each map is one flat
 line at E = 0, across all the |Q| its sub-pulse reaches, and nothing else over the rest of its
 window. Vanadium scatters the same at every |Q|, so the line has no
-structure in |Q| beyond the noise. The coverage is that of the banana, $2\theta$ from 0.6° to
+structure in |Q| beyond the noise. The coverage is that of the banana, $2\theta$ from 0.2° to
 139.7°: on the line, up to $\lvert Q \rvert = 2 k_i \sin 69.85°$, 8.8 Å⁻¹ for sub-pulse 0 and
-1.2 Å⁻¹ for sub-pulse 5. Each line is 6 to 12 bins of E high, its FWHM over bins of about
+1.2 Å⁻¹ for sub-pulse 5. Each line is 7 to 17 bins of E high, its FWHM over bins of about
 0.25 % of Ei; on the common scale of ±37 meV, only the line of sub-pulse 0 is more than a thin
 stripe. The [elastic lines](#the-elastic-lines) show their shapes.
 
@@ -135,9 +133,9 @@ intensity of each sub-pulse at `sample_monitor`, against Ei on a log scale.
 
 ![The FWHM of the elastic line of each sub-pulse against Ei, on log scales, the FWHM as a fraction of Ei, and the flux of each sub-pulse at sample_monitor](figures/elastic-resolution/let_elastic_resolution_resolution.png)
 
-The FWHM grows from 0.014 meV at 0.86 meV to 2.1 meV at 45.9 meV, from 1.7 % to 4.6 % of Ei. A
+The FWHM grows from 0.014 meV at 0.86 meV to 4.3 meV at 45.9 meV, from 1.7 % to 9.5 % of Ei. A
 straight line through the six points on log scales, weighted by their errors, gives
-$\text{FWHM} \propto E_i^{1.30}$; through the four of 0.86 to 3.7 meV, $E_i^{1.22}$.
+$\text{FWHM} \propto E_i^{1.42}$; through the four of 0.86 to 3.7 meV, $E_i^{1.41}$.
 
 If every term of the width were a fixed spread of time, such as how long the choppers are
 open, the FWHM would grow as $E_i^{3/2}$:
@@ -146,14 +144,14 @@ $$
 \delta E \approx \frac{2 E_i v}{L}\,\delta t, \qquad v \propto \sqrt{E_i}, \qquad \text{so} \qquad \text{FWHM} \propto E_i^{3/2}, \quad \frac{\text{FWHM}}{E_i} \propto \sqrt{E_i}.
 $$
 
-LET grows more slowly. Two terms would do it, though this run does not separate them: where in
-the 24 mm tube a neutron scatters gives a fixed spread of path, so a fixed fraction of Ei,
-$\text{FWHM} \propto E_i$; and the pulse of the moderator is longer at long wavelength, so it
-adds the most at low Ei. A model of the terms, as
-[Elastic resolution model](../trex/elastic-resolution-model.md) has for T-Rex, would tell.
+LET grows a little more slowly. Two terms would do it, though this run does not separate them:
+where in the 24 mm tube a neutron scatters gives a fixed spread of path, so a fixed fraction of
+Ei, $\text{FWHM} \propto E_i$; and the pulse of the moderator is longer at long wavelength, so
+it adds the most at low Ei. A model of the terms, as [Elastic resolution
+model](../trex/elastic-resolution-model.md) has for T-Rex, would tell.
 
-The intensity at `sample_monitor` peaks at sub-pulse 1, 9.0 meV, with 2.6 × 10⁴ n/s, and falls
-on both sides: to 2.4 × 10³ n/s at 0.86 meV and 3.5 × 10³ n/s at 45.9 meV.
+The intensity at `sample_monitor` peaks at sub-pulse 1, 9.0 meV, with 4.9 × 10⁴ n/s, and falls
+on both sides: to 4.3 × 10³ n/s at 0.86 meV and 5.3 × 10³ n/s at 45.9 meV.
 
 ## Making the figures
 

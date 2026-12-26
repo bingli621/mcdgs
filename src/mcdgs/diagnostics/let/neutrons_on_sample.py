@@ -9,7 +9,7 @@ have the same total there.
 :func:`subpulse_windows` gives each sub-pulse its arrival window at the banana detector, with its
 incident energy from its flight from the source, leaving it at ``pha_offset``, to the sample.
 
-It runs over the widest band, and over that of LET_vanad.instr, ``de`` = ``FILE_DE``, with one
+It runs over the widest band, and over that of ISIS_LET.instr, ``de`` = ``FILE_DE``, with one
 incident energy::
 
     pixi run python -m mcdgs.diagnostics.let.neutrons_on_sample
@@ -45,7 +45,7 @@ MONITOR = "sample_monitor"  # gives the incident energy, and when the sub-pulses
 class LETToSample(LET):
     """LET from the source to the sample, without a sample, with one more monitor.
 
-    The detector and the arm of LET_vanad.instr at the sample are left out. The time and
+    The detector and the arm of ISIS_LET.instr at the sample are left out. The time and
     wavelength monitor :func:`.monitors.shutter_monitor` is added right after the source.
     """
 
@@ -183,5 +183,5 @@ def main(
 if __name__ == "__main__":
     out_folder = cli.parse_out(__doc__)
     main(out=out_folder)
-    # the band of LET_vanad.instr: one incident energy, ei
+    # the band of ISIS_LET.instr: one incident energy, ei
     main(out=out_folder, de=FILE_DE, name="let_neutrons_on_sample_de_1.1", draw_xy=False)

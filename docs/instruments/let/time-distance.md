@@ -65,11 +65,11 @@ the resolution choppers trim each sub-pulse to its final width. The
 fastest neutrons of the band, of 0.1 Å, cross the whole instrument in a few ms and are stopped,
 in gray at the bottom left.
 
-## With the band of LET_vanad.instr
+## With the band of ISIS_LET.instr
 
 ![The time-distance diagram of LET, one pulse with de = 1.1](figures/time-distance/let_time_distance_de_1.1.png)
 
-The same choppers, with `de` = 1.1, as LET_vanad.instr has it: 3.364 to 4.07 meV, 4.483 to
+The same choppers, with `de` = 1.1, as ISIS_LET.instr has it: 3.364 to 4.07 meV, 4.483 to
 4.932 Å.
 
 <!-- fmt:off -->

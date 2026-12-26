@@ -6,8 +6,8 @@ or off: off, every ray is that of the plain source.
 
 ``Commodus_I3`` draws the neutrons from the MCNP table of the LET beamline, in an energy band
 (:func:`energy_band`), toward the opening of the shutter, 1.68 m on. The band is ``ei / de`` to
-``ei * de``, as LET_vanad.instr has it, or, with ``de`` ``None``, the widest band, ``L_MIN`` to
-``L_MAX`` in wavelength, as for T-Rex and CSPEC. The other values are those of LET_vanad.instr.
+``ei * de``, as ISIS_LET.instr has it, or, with ``de`` ``None``, the widest band, ``L_MIN`` to
+``L_MAX`` in wavelength, as for T-Rex and CSPEC. The other values are those of ISIS_LET.instr.
 
 ``Polygon_Commodus_I3``, the masked source, emits only what the choppers would pass: each ray is
 drawn from the table again, its emission time only within the times every disk is open for it,
@@ -27,7 +27,7 @@ MODERATOR_HEIGHT = 0.12  # m
 FOCUS_DISTANCE = 1.68  # m, to the entrance of the shutter
 FOCUS_WIDTH = 0.04  # m, the entrance of the shutter
 FOCUS_HEIGHT = 0.09  # m, the entrance of the shutter
-FILE_DE = 1.1  # de of LET_vanad.instr: the band of one incident energy, ei
+FILE_DE = 1.1  # de of ISIS_LET.instr: the band of one incident energy, ei
 # the moderator emits 99.9 % of its neutrons within this long after the start of the pulse
 EMISSION_TIME = 3.2e-3  # s
 # extra flight path a neutron may have, as a fraction of each disk's path: the guides are not a
@@ -70,7 +70,7 @@ def energy_band(ei: float, de: float | None) -> tuple[float, float]:
     Returns
     -------
     :
-        ``ei / de`` and ``ei * de``, ``emin`` and ``emax`` of LET_vanad.instr, or the energies of
+        ``ei / de`` and ``ei * de``, ``emin`` and ``emax`` of ISIS_LET.instr, or the energies of
         ``L_MAX`` and ``L_MIN``, in meV.
 
     Raises

@@ -1,4 +1,4 @@
-"""The LET instrument of ISIS, as LET_vanad.instr has it.
+"""The LET instrument of ISIS, as ISIS_LET.instr has it.
 
 ``PARAMS_FILE`` is the default LET saved, ``save(LET(CtrlParams()), PARAMS_FILE)``: a record for
 reading only. A test checks that it stays the instrument the code makes; after a change to the

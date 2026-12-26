@@ -19,7 +19,7 @@ diagrams are at the default parameters: `ei` = 3.7 meV, `de` `None`, the widest 
 | Frame-overlap, `fo` | 10 Hz, the source frequency | 10 Hz | 1 | 10 |
 | Pulse-removal, `pr` | `pr_speed` | 100 Hz | 2 | 200 |
 | Contaminant-removal, `cr` | `res_speed` / 2 | 100 Hz | 6 | 600 |
-| Resolution, `res1`, `res2` | `res_speed` | 200 Hz | 2, one per channel, open together | 200 |
+| Resolution, `res1`, `res2` | `res_speed` | 200 Hz | 1 | 200 |
 
 A chopper at a distance $L$ from the moderator that opens every $\tau$ passes, of the neutrons
 that leave the moderator together, wavelengths a step apart:
@@ -44,12 +44,8 @@ the pulse-shaping choppers pass, the pulse-removal chopper keeps the neutrons th
 with one slit of 93°: within a pulse, it passes almost all of what the pulse-shaping choppers
 do.
 
-The resolution choppers cut each sub-pulse shortest. Each disk has two slits, one for each
-channel of the double funnel (see [Choppers](details.md#choppers)); `res` sets how wide each is,
-7.5 mm for `HR`, 10 mm for `I` and 14 mm for `HF`, and the higher `res_speed`, the shorter each
-opening. tof follows the beam axis, between the channels, and takes each disk as having one
-slit as wide as the two: 15, 20 or 28 mm, the slit of LET_vanad.instr. Its openings are then
-longer than those McStas gives through the channels.
+The resolution choppers cut each sub-pulse shortest. `res` sets how wide their slit is, 15 mm for
+`HR`, 20 mm for `I` and 28 mm for `HF`, and the higher `res_speed`, the shorter each opening.
 
 **Counter-rotation.** The two pulse-shaping choppers, and the two resolution choppers, turn the
 same way at the same frequency, the first with its axle below the beam (`beam_angle` 0°), the second with its axle
@@ -59,18 +55,17 @@ opposite directions, so a pair opens and closes the beam faster than one disk.
 ## Delays
 
 The delay of a disk is when its zero mark passes the beam. Every disk but the frame-overlap
-chopper is phased so that its opening is centered on the beam when the neutrons of `ei`,
-leaving the moderator at `pha_offset`, reach it: a slit, or for a resolution chopper its two
-slits, each on its channel. They fly at $v = 437.393 \sqrt{E_i}$ m/s, with $E_i$ in meV: 841.343 m/s
-at 3.7 meV, a wavelength of 4.70 Å. So
+chopper is phased so that a slit is centered on the beam when the neutrons of `ei`, leaving the
+moderator at `pha_offset`, reach it. They fly at $v = 437.393 \sqrt{E_i}$ m/s, with $E_i$ in
+meV: 841.343 m/s at 3.7 meV, a wavelength of 4.70 Å. So
 
 $$
 \text{delay} = t_0 + \frac{L}{v} - \frac{\theta}{360° \times \nu},
 $$
 
 with $t_0$ = `pha_offset`, $L$ the flight path to the disk, $\nu$ its frequency and $\theta$ the
-angle the disk turns from its zero mark to put its opening on the beam: 0° with the axle below
-the beam, 180° above, as the opening is centered on the zero mark. The frame-overlap chopper
+angle the disk turns from its zero mark to put its first slit on the beam: 0° with the axle below
+the beam, 180° above, as the first slit is centered on the zero mark. The frame-overlap chopper
 has its slit on the beam at `fo_phase` + 14500 µs.
 
 | Disk | Flight path $L$ | `ei` arrives at | $\theta$ | Delay |
@@ -92,9 +87,8 @@ paths come from.
 ## The disks
 
 [`get_choppers`](../../reference/tof.md) turns each `NXdisk_chopper` of an instrument into a
-scippneutron `DiskChopper`, by name and in beam order, with the same frequency, phase, radius and
-slit height. With `as_built=True` it keeps the slits of each disk, which scippneutron draws with
-`make_svg`; without, it gives the slits tof takes, one for each resolution chopper:
+scippneutron `DiskChopper`, by name and in beam order, with the same slits, frequency, phase,
+radius and slit height. scippneutron draws it with `make_svg`:
 
 <!-- fmt:off -->
 ```python
@@ -115,8 +109,8 @@ folder = Path(".")  # where the pictures go
 | `fo` | 10 Hz | at the top | one of 92.569° |
 | `pr` | 100 Hz | at the top | two of 8.749°, 180° apart |
 | `cr` | 100 Hz | at the top | six of 8.808°, 60° apart |
-| `res1` | 200 Hz | at the top | two of 2.507°, at ±1.790° |
-| `res2` | 200 Hz | at the bottom | two of 2.507°, at ±1.790° |
+| `res1` | 200 Hz | at the top | one of 5.015° |
+| `res2` | 200 Hz | at the bottom | one of 5.015° |
 
 | `ps1` | `ps2` |
 | :---: | :---: |
@@ -137,10 +131,9 @@ same way; the two pulse-shaping choppers, and the two resolution choppers, have 
 opposite sides, which is their counter-rotation. The drawing does not turn the disk by its phase: it is the disk as built,
 not at any moment of the pulse.
 
-The disks have no beam window, as `DiskChopper` in LET_vanad.instr has none: the slit alone sets
-how much of the beam passes. The red line is the beam axis; the slits of a resolution chopper
-are on either side of it, where the two channels cross the disk. The acceptance diagrams and
-tof follow the beam axis only, with one slit for each resolution chopper.
+The disks have no beam window, as `DiskChopper` in ISIS_LET.instr has none: the slit alone sets
+how much of the beam passes. The drawings, the acceptance diagrams and tof
+follow the beam axis only.
 
 ## Acceptance diagrams
 
@@ -187,11 +180,11 @@ them, 1.684 Å apart, each of the neutrons that leave within 0.36 ms:
 The incident energies are those of the middle of each piece. Below 1.28 Å nothing passes: the
 stripe of the next opening of the pulse-shaping choppers would be 1.684 Å shorter, below 0 Å.
 
-### With the band of LET_vanad.instr
+### With the band of ISIS_LET.instr
 
-![The chopper acceptance diagram of LET with de = 1.1, the band of LET_vanad.instr](figures/choppers/let_acceptance_de_1.1.png)
+![The chopper acceptance diagram of LET with de = 1.1, the band of ISIS_LET.instr](figures/choppers/let_acceptance_de_1.1.png)
 
-The same choppers with `de` = 1.1, as LET_vanad.instr has it: 3.364 to 4.07 meV, 4.483 to
+The same choppers with `de` = 1.1, as ISIS_LET.instr has it: 3.364 to 4.07 meV, 4.483 to
 4.932 Å.
 
 - The pulse-shaping and the frame-overlap choppers keep two slanted stripes, one from each of

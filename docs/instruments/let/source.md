@@ -86,9 +86,10 @@ give n/s at 1 µA.
 `main` runs both models with the same seed, 1e6 neutrons in each, reads each monitor on the same
 bins, and uses the functions of
 [`mcdgs.diagnostics.compare`](../../reference/diagnostics.md#mcdgs.diagnostics.compare) to scale
-tof, print the means and draw the figure. Run as a module, it makes two figures, `let_source.png`,
-over the band of `LET` at its defaults, and `let_source_de_1.1.png`, over that of LET_vanad.instr,
-in `mcdgs_workspace/LET/results/let_source/`, or in the folder given with `--out`. Each has two rows:
+tof, print the means and draw the figure. Run as a module, it makes two figures,
+`let_source.png`, over the band of `LET` at its defaults, and `let_source_de_1.1.png`, over that
+of ISIS_LET.instr, in `mcdgs_workspace/LET/results/let_source/`, or in the folder given with
+`--out`. Each has two rows:
 
 - **Top:** the time and wavelength map of McStas and of tof, side by side on one color scale.
 - **Bottom:** the wavelength spectrum, summed over time, and the time profile, summed over
@@ -113,11 +114,11 @@ time, the short wavelengths arrive first, within 0.2 ms, then each wavelength al
 its flight time, with the long tail of the pulse behind it. The table has many energy bins in this
 band, which make small steps along the band of the map.
 
-### The band of LET_vanad.instr
+### The band of ISIS_LET.instr
 
 ![McStas and tof at the entrance of the shutter of LET, over the band of ei = 3.7 meV with de = 1.1](figures/source/let_source_de_1.1.png)
 
-`de` = 1.1, as LET_vanad.instr has it, around the default `ei`, 3.7 meV: 3.364 to 4.07 meV, 4.483
+`de` = 1.1, as ISIS_LET.instr has it, around the default `ei`, 3.7 meV: 3.364 to 4.07 meV, 4.483
 to 4.932 Å. The total is 3.60e7 n/s, so each tof neutron stands for 36.0 n/s.
 
 | | McStas | tof |

@@ -6,7 +6,7 @@ between the two, so McStas and tof should see the same pulse there: both draw it
 McStas table of the moderator (:mod:`mcdgs.tof.isis`). tof is scaled to the total of McStas, as at
 the source of T-Rex.
 
-It runs over the widest band, 0.1 to 10 Å, and over that of LET_vanad.instr, ``de`` = ``FILE_DE``
+It runs over the widest band, 0.1 to 10 Å, and over that of ISIS_LET.instr, ``de`` = ``FILE_DE``
 around the default ``ei``, 3.7 meV::
 
     pixi run python -m mcdgs.diagnostics.let.source
@@ -169,5 +169,5 @@ if __name__ == "__main__":
     out_folder = cli.parse_out(__doc__)
     # the widest band, the default of LET
     main(out=out_folder, folder_name="let_source")
-    # the band of LET_vanad.instr around the default ei, 3.7 meV
+    # the band of ISIS_LET.instr around the default ei, 3.7 meV
     main(out=out_folder, de=FILE_DE, folder_name="let_source_de_1.1")

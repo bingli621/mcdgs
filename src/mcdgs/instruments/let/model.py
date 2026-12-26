@@ -1,4 +1,4 @@
-"""The LET instrument of ISIS and its control parameters, as LET_vanad.instr has them."""
+"""The LET instrument of ISIS and its control parameters, as ISIS_LET.instr has them."""
 
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
@@ -8,7 +8,6 @@ from mcdgs.core.components import (
     Arm,
     Component,
     Guide_channeled,
-    Guide_gravity,
     Monitor_nD,
     NXdisk_chopper,
     Polygon_Commodus_I3,
@@ -22,7 +21,6 @@ from .choppers import (
     chopper_timings,
     disks,
     masked_chopper_train,
-    one_opening,
 )
 from .detectors import banana_detector, detector_arm, sample_pos
 from .guides import (
@@ -43,7 +41,7 @@ from .sources import energy_band, source
 
 @dataclass(frozen=True)
 class CtrlParams:
-    """Control parameters of LET, the instrument parameters of LET_vanad.instr.
+    """Control parameters of LET, the instrument parameters of ISIS_LET.instr.
 
     Frozen: change them with ``LET.update_ctrl_params``. Each field's unit and comment are in its
     metadata.
@@ -53,8 +51,8 @@ class CtrlParams:
     ei:
         Incident energy the choppers are phased to, in meV.
     de:
-        The source simulates ``ei / de`` to ``ei * de``, as LET_vanad.instr. ``None``, the
-        default, is the widest band, 0.1 to 10 Å, as for T-Rex and CSPEC: LET_vanad.instr has
+        The source simulates ``ei / de`` to ``ei * de``, as ISIS_LET.instr. ``None``, the
+        default, is the widest band, 0.1 to 10 Å, as for T-Rex and CSPEC: ISIS_LET.instr has
         1.1, the one incident energy of ``ei``.
     pr_speed:
         Frequency of the pulse-removal chopper, in Hz.
@@ -67,8 +65,8 @@ class CtrlParams:
         Time at which the neutrons of ``ei`` leave the moderator, in s, for every chopper but
         the frame-overlap chopper, and for the time monitors.
     res:
-        Resolution: ``"HR"``, ``"I"`` or ``"HF"``, which set the slits of the resolution
-        choppers and the frequency of the pulse-shaping choppers.
+        Resolution: ``"HR"``, ``"I"`` or ``"HF"``, which set the slit of the resolution choppers
+        and the frequency of the pulse-shaping choppers.
     snout:
         ``"in"`` or ``"out"``.
     monitors_on:
@@ -86,7 +84,7 @@ class CtrlParams:
     ------
     ValueError
         If a parameter has no value LET can take: ``ei`` not positive, ``de`` neither ``None`` nor
-        above 1, or ``res`` or ``snout`` not one of those of LET_vanad.instr.
+        above 1, or ``res`` or ``snout`` not one of those of ISIS_LET.instr.
     """
 
     ei: float = param(3.7, "meV", "incident energy the choppers are phased to")
@@ -120,11 +118,7 @@ CHOPPER_GROUPS = ("ps", "fo", "pr", "cr", "res")  # the start of the disk names,
 
 
 class LET(Instrument):
-    """The LET instrument of ISIS, as LET_vanad.instr, with the double funnel of LET.
-
-    Around the resolution choppers the beam runs in the two channels of the double funnel, and
-    the disks have a slit for each (:mod:`.guides`, :mod:`.choppers`). tof, on the beam axis,
-    takes each as having one slit as wide as the two (:meth:`tof_slit_edges`).
+    """The LET instrument of ISIS, as ISIS_LET.instr has it.
 
     Parameters
     ----------
@@ -154,7 +148,7 @@ class LET(Instrument):
 
     if TYPE_CHECKING:  # the guides and the monitors are set by name: see append_components
 
-        def __getattr__(self, name: str) -> Guide_channeled | Guide_gravity | Monitor_nD:
+        def __getattr__(self, name: str) -> Guide_channeled | Monitor_nD:
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
@@ -189,11 +183,11 @@ class LET(Instrument):
         self.append_components(movable["front"])
         self.movable_guide = movable_guide()
         self.append_components(movable["back"])
-        self.append_components(funnel())
+        self.funnel = funnel()
         self.res1 = chopper("res1", p.res)
         self.res2 = chopper("res2", p.res)
         self.monitor6 = time_monitor("monitor6", e_min, e_max, p.pha_offset)
-        self.append_components(tank_section())
+        self.tank_section = tank_section()
         self.snout = snout(p.snout)
         # the sample position, the beam reaching it, the sample and the detector
         self.sample_pos: Arm = sample_pos()
@@ -214,7 +208,7 @@ class LET(Instrument):
         A new ``ei`` or ``de`` gives the source its band, and creates ``sample_monitor`` again
         with its axes; a new ``ei``, ``de`` or ``pha_offset`` creates ``monitor1`` to
         ``monitor6`` again with their limits; a new ``res`` gives the resolution choppers their
-        slits, and the source its chopper train with them; a new ``snout`` gives the snout its
+        slit, and the source its chopper train with them; a new ``snout`` gives the snout its
         length. Each keeps its other values.
 
         Parameters
@@ -247,29 +241,6 @@ class LET(Instrument):
             self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
         if "snout" in values:
             self.snout = replace(self.snout, l=SNOUT_LENGTHS[p.snout])
-
-    def tof_slit_edges(self, name: str, chopper: NXdisk_chopper) -> list[float]:
-        """Return the slit edges tof takes for a disk: for a resolution chopper, one opening.
-
-        tof follows the beam axis, which the two slits of a resolution chopper are on either side
-        of. It takes the disk as having one slit, as wide as the two together and centered
-        between them (:func:`.one_opening`); every other disk with its own slits.
-
-        Parameters
-        ----------
-        name:
-            The name of the disk.
-        chopper:
-            The disk.
-
-        Returns
-        -------
-        :
-            Opening and closing edge of each slit from the disk's zero mark, in deg.
-        """
-        if name in RESOLUTION_CHOPPERS:
-            return list(one_opening(chopper.slit_edges))
-        return super().tof_slit_edges(name, chopper)
 
     def running_conditions(self) -> str:
         """Describe the settings of LET in one line, such as the title of a figure.

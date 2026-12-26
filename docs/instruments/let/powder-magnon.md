@@ -70,7 +70,7 @@ of T-Rex. The cell is the same, so are the rings: at the zone centers, 1.57, 2.2
 masked source, in the two parts of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample):
 
-1. **From the source to `sample_pos`**, with 1e9 rays, in 6 minutes.
+1. **From the source to `sample_pos`**, with 1e9 rays, in 3 minutes.
 2. **From that beam through `sample_monitor` and the powder to the banana**, in 7 seconds. Each
    neutron of the beam goes through the powder 4 times. The beam at `sample_pos` does not depend
    on the sample, so it is the one every diagnostic of LET at its defaults shares,
@@ -111,15 +111,15 @@ its intensity per meV is the highest of the map. The same pattern stands at nega
 down.
 
 - **Sub-pulse 0, at 45.9 meV, shows no band.** Its map holds only 3 meV on each side of the
-  elastic line, 7 % of its Ei. Its elastic line is 2.1 meV wide (see
-  [Elastic resolution](elastic-resolution.md)), as wide as the band of 2.2 meV, so it most likely
+  elastic line, 7 % of its Ei. Its elastic line is 4.3 meV wide (see
+  [Elastic resolution](elastic-resolution.md)), twice the band of 2.2 meV, so it most likely
   blurs the band away. It has few neutrons, so the map is noise, crossed by the Bragg rings as
   faint stripes in E: its elastic line spreads them over most of the map.
 - **Sub-pulses 1 and 2, at 9.0 and 3.7 meV, see the whole band on both sides**, 1 up to
-  |Q| = 4 Å⁻¹ and 2 up to about 3 Å⁻¹. Both draw the Vs, the arches and the gap sharply, 2 the
-  sharpest. Their elastic line holds the Bragg rings as blocks, 1 from 1.57 to 3.85 Å⁻¹, 2 at
-  1.57 and 2.22 Å⁻¹, as far as each reaches at E = 0; the line of 1 is wider, its resolution
-  coarser.
+  |Q| = 4 Å⁻¹ and 2 up to about 3 Å⁻¹. 2 draws the Vs, the arches and the gap sharply; 1, with
+  a resolution of 0.38 meV, blurs them. Their elastic line holds the Bragg rings as blocks, 1
+  from 1.57 to 3.85 Å⁻¹, 2 at 1.57 and 2.22 Å⁻¹, as far as each reaches at E = 0; the line of 1
+  is wider, its resolution coarser.
 - **Sub-pulses 3 to 5, at 2.0, 1.3 and 0.86 meV, see only the bottom of the band.** Their
   arrival windows stop at an energy transfer of ±0.8 Ei: ±1.6, ±1.0 and ±0.69 meV.
 

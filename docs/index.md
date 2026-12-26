@@ -31,7 +31,7 @@ print(trex)  # every parameter and component, with its position in the lab frame
 | ---- | ----- |
 | [T-Rex](instruments/trex/details.md) | Modeled from the source to the detector: the guides, the choppers, the monitors, a beamstop and a banana detector. The polarizers and the collimators are not modeled yet. |
 | [CSPEC](instruments/cspec/details.md) | Modeled from the source to the detector: the guides, the choppers, the monitors and twelve detector panels. The beamstop is not modeled yet, and the guide exchanger, an unfocused guide or a focusing nose, has an assumed size. |
-| [LET](instruments/let/details.md) | Modeled from the source to the detector as LET_vanad.instr has it: the moderator of ISIS target station 2, the guides, the five choppers, the monitors and a banana detector, with its vanadium sample. |
+| [LET](instruments/let/details.md) | Modeled from the source to the detector as ISIS_LET.instr, the LET example of McStas, has it: the moderator of ISIS target station 2, the guides, the five choppers, the monitors and a banana detector, with a vanadium sample. |
 | [Simulation with McStas](how-to/run-a-simulation.md) | Single runs, parameter scans and split runs at the sample position. |
 | [Simulation with tof](how-to/simulate-the-choppers-with-tof.md) | The source, the choppers and every monitor, with the choppers timed as in McStas: tof's own pulse of the ESS moderator, and that of an ISIS moderator from its McStas table. |
 | [Chopper acceptance](instruments/trex/choppers.md#acceptance-diagram) | The acceptance diagram of the choppers, exact and without neutrons, with scippneutron. |
@@ -68,7 +68,7 @@ print(trex)  # every parameter and component, with its position in the lab frame
 - [CSPEC](instruments/cspec/details.md) and the same results, from the
   [source](instruments/cspec/source.md) to the
   [powder magnon](instruments/cspec/powder-magnon.md).
-- [LET](instruments/let/index.md): the model of LET_vanad.instr, its
+- [LET](instruments/let/index.md): the model of ISIS_LET.instr, its
   [technical details](instruments/let/details.md), its
   [McStas instrument file](instruments/let/instr-file.md), and its results, from the
   [source](instruments/let/source.md) to the

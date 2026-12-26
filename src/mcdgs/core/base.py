@@ -286,25 +286,6 @@ class Instrument:
         guides = [c for c in upstream if isinstance(c, Guide_gravity)]
         return guides[-1] if guides else None
 
-    def tof_slit_edges(self, name: str, chopper: NXdisk_chopper) -> list[float]:
-        """Return the slit edges tof takes for a disk chopper, which follows the beam axis.
-
-        Its own, ``slit_edges``. A subclass may give others for a disk whose slits are not on
-        the beam axis, such as the resolution choppers of LET, which have one slit for each
-        channel of a double funnel.
-
-        Parameters
-        ----------
-        name:
-            The name of the disk chopper.
-
-        Returns
-        -------
-        :
-            Opening and closing edge of each slit from the disk's zero mark, in pairs, in deg.
-        """
-        return list(chopper.slit_edges)
-
     def chopper_frequencies(self, prefix: str = "") -> dict[str, float]:
         """Return the signed frequency of the disk choppers whose names start with ``prefix``.
 

@@ -1,6 +1,6 @@
-"""The monitors of LET, as LET_vanad.instr has them.
+"""The monitors of LET, as ISIS_LET.instr has them.
 
-LET_vanad.instr has four kinds of McStas monitor. Each is here the ``Monitor_nD`` that records
+ISIS_LET.instr has four kinds of McStas monitor. Each is here the ``Monitor_nD`` that records
 the same: the same window, ``xwidth`` by ``yheight`` centered on the beam, the same axis, limits
 and bins, and the neutron left unchanged.
 
@@ -12,13 +12,13 @@ and bins, and the neutron left unchanged.
   the position, and the divergence within ±3°. They record when ``movable_monitors`` is 1;
 - at the sample position, before the sample, two monitors that always record
   (:func:`sample_monitors`): ``sample_psd``, the position, as the ``PSD_monitor`` of
-  LET_vanad.instr there, and ``sample_monitor``, a map of the time of arrival against the
+  ISIS_LET.instr there, and ``sample_monitor``, a map of the time of arrival against the
   wavelength over the whole band. Both are ``SAMPLE_WIDTH`` by ``SAMPLE_HEIGHT``, wider than the
-  40 mm by 40 mm beam the double funnel brings there, where LET_vanad.instr has 40 mm by 60 mm.
-  LET_vanad.instr also has a ``Divergence_monitor``, a ``TOF_monitor`` and an ``E_monitor``
+  beam there, where ISIS_LET.instr has 40 mm by 60 mm, which cuts its edges.
+  ISIS_LET.instr also has a ``Divergence_monitor``, a ``TOF_monitor`` and an ``E_monitor``
   there, which are left out.
 
-:func:`shutter_monitor`, at the entrance of the shutter, is not in LET_vanad.instr, nor in
+:func:`shutter_monitor`, at the entrance of the shutter, is not in ISIS_LET.instr, nor in
 :class:`.LET`: the diagnostics of the source and of the neutrons on the sample add it.
 """
 
@@ -137,7 +137,7 @@ def _psd_options(bins: int, width: float, height: float) -> str:
     return f"{_axis('x', -width / 2, width / 2, bins)}, {_axis('y', -height / 2, height / 2, bins)}"
 
 
-DIVERGENCE_OPTIONS = (  # those of every Divergence_monitor of LET_vanad.instr
+DIVERGENCE_OPTIONS = (  # those of every Divergence_monitor of ISIS_LET.instr
     f"{_axis('hdiv', -MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_BINS)}, "
     f"{_axis('vdiv', -MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_BINS)}"
 )
