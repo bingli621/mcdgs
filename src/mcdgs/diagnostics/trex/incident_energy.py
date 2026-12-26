@@ -56,8 +56,8 @@ class TRexToBeamstopMonitor(TRex):
 
     name = "trex_to_beamstop_monitor"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(sample=la2ni7(name="sample"), params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(sample=la2ni7(name="sample"), ctrl_params=ctrl_params)
         # after the sample: the beamstop monitor is the last one that counts
         del self.beamstop
         del self.banana_detector
@@ -65,8 +65,8 @@ class TRexToBeamstopMonitor(TRex):
 
 def define_instrument() -> TRexToBeamstopMonitor:
     """Return the instrument of this diagnostic: :class:`TRexToBeamstopMonitor` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return TRexToBeamstopMonitor(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return TRexToBeamstopMonitor(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -241,7 +241,7 @@ def main(
     positions = instrument.positions()
     # every sub-pulse leaves the source when the choppers are phased to, for the pre-sample
     # monitor alone
-    time_on_source = sc.scalar(instrument.params.t0_offset, unit="s")
+    time_on_source = sc.scalar(instrument.ctrl_params.t0_offset, unit="s")
     pre_sample, beamstop = comparisons
     flights = {
         label: subpulse_flights(pre_sample, beamstop, positions, time_on_source, model)

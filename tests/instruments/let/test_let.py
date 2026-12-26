@@ -100,7 +100,7 @@ def test_the_components_are_those_of_the_file_in_its_order_and_places():
 
 def _file_let():
     """LET with the de of LET_vanad.instr, 1.1: its band, around ei."""
-    return LET(params=Params(de=1.1))
+    return LET(ctrl_params=Params(de=1.1))
 
 
 def test_the_funnel_splits_40_mm_into_two_channels_10_mm_apart_and_back():
@@ -172,7 +172,7 @@ def test_tof_takes_each_resolution_disk_as_one_slit_as_wide_as_its_two():
 def test_the_resolution_sets_the_pulse_shaping_frequency_and_the_resolution_slits(
     res, ps_speed, res_slit
 ):
-    let = LET(params=Params(res=res))
+    let = LET(ctrl_params=Params(res=res))
     values = _instr_params(let)
     assert values["nu_ps1"] == values["nu_ps2"] == ps_speed
     width = slit_angle(res_slit, 0.35, 0.06)
@@ -201,7 +201,7 @@ def test_each_time_monitor_spans_the_arrivals_of_the_band_as_in_the_file(number)
 
 @pytest.mark.parametrize(("de", "band"), [(None, (0.1, 10.0)), (1.1, (4.4832, 4.9315))])
 def test_the_time_and_wavelength_map_spans_the_band_and_its_arrivals(de, band):
-    limits = LET(params=Params(de=de)).sample_monitor.bin_limits
+    limits = LET(ctrl_params=Params(de=de)).sample_monitor.bin_limits
     assert limits["lambda"][:2] == pytest.approx(band, abs=1e-4)
     assert limits["lambda"][2] == 400
     # from the fastest neutron leaving at once to the slowest leaving 3.2 ms late, in bins of
@@ -217,8 +217,8 @@ def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_res
     let = LET(Params())
     let.monitor1.restore_neutron = 0  # a change of the user's, to a monitor of the band
     let.shutter.R0 = 0.99  # and to a component the band does not touch
-    let.update_params(ei=5.0, de=1.1)
-    fresh = LET(params=let.params)
+    let.update_ctrl_params(ei=5.0, de=1.1)
+    fresh = LET(ctrl_params=let.ctrl_params)
     assert let.source == fresh.source
     assert all(
         let.components[f"monitor{n}"] == fresh.components[f"monitor{n}"] for n in range(1, 7)
@@ -229,16 +229,16 @@ def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_res
 
 def test_a_new_resolution_gives_the_resolution_choppers_their_slits_and_a_new_snout_its_length():
     let = LET(Params())
-    let.update_params(res="HR", snout="in")
-    fresh = LET(params=let.params)
+    let.update_ctrl_params(res="HR", snout="in")
+    fresh = LET(ctrl_params=let.ctrl_params)
     assert let.res1 == fresh.res1
     assert let.res2 == fresh.res2
     assert let.snout.l == 0.23
 
 
 def test_masking_the_source_changes_only_the_instrument_parameter():
-    params = Params(source_masked=True)
-    plain, masked = LET(Params()), LET(params=params)
+    ctrl_params = Params(source_masked=True)
+    plain, masked = LET(Params()), LET(ctrl_params=ctrl_params)
     train = masked_chopper_train(plain.choppers)
     mask = source(plain.source.E0, plain.source.E1, choppers=train, mask="source_masked")
     assert masked.source == plain.source == mask
@@ -263,11 +263,11 @@ def test_the_chopper_train_is_the_disks_of_let_with_the_width_of_the_beam():
 @pytest.mark.parametrize("values", [{"ei": 5.0, "de": 1.1}, {"res": "HR"}])
 @pytest.mark.parametrize("masked", [False, True])
 def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked):
-    params = Params(source_masked=masked)
-    let = LET(params=params)
-    let.update_params(**values)
-    assert let.params.source_masked == masked
-    assert let.source == LET(params=let.params).source
+    ctrl_params = Params(source_masked=masked)
+    let = LET(ctrl_params=ctrl_params)
+    let.update_ctrl_params(**values)
+    assert let.ctrl_params.source_masked == masked
+    assert let.source == LET(ctrl_params=let.ctrl_params).source
 
 
 @pytest.mark.parametrize(
@@ -281,11 +281,11 @@ def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked)
 )
 def test_a_value_the_file_cannot_take_is_refused_and_the_params_stay(values, match):
     with pytest.raises(ValueError, match=match):
-        LET(params=Params(**values))
+        LET(ctrl_params=Params(**values))
     let = LET(Params())
     with pytest.raises(ValueError, match=match):
-        let.update_params(**values)
-    assert let.params == Params()
+        let.update_ctrl_params(**values)
+    assert let.ctrl_params == Params()
 
 
 def test_tof_takes_the_moderator_the_disks_and_the_banana():

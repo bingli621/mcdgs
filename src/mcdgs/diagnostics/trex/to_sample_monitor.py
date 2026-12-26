@@ -29,16 +29,16 @@ class TRexToSampleMonitor(TRex):
 
     def __init__(
         self,
-        params: Params,
+        ctrl_params: Params,
         lambda_resolution: float = LAMBDA_RESOLUTION,
         time_resolution: float = TIME_RESOLUTION,
     ) -> None:
-        super().__init__(params=params)
+        super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         del self.beamstop
         del self.banana_detector
         self.sample_monitor = sample_monitor(  # in its place, with finer bins
-            lambda_limits=wavelength_band(params.lambda0),
+            lambda_limits=wavelength_band(ctrl_params.lambda0),
             lambda_resolution=lambda_resolution,
             time_resolution=time_resolution,
         )

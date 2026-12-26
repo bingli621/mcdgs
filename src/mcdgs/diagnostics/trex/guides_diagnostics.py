@@ -41,8 +41,8 @@ OVERALL = (
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: T-Rex in the white beam, its choppers parked."""
     # the white beam, 0.1 to 10 Å, every chopper parked on its wide slit (FF); the rest as default
-    params = Params(lambda0=None, rrm=0)
-    return TRex(params=params)
+    ctrl_params = Params(lambda0=None, rrm=0)
+    return TRex(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

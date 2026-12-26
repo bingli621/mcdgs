@@ -31,9 +31,11 @@ TWO_THETA = ((BANANA_THETA_LIMITS[0], -MIN_TWO_THETA), (MIN_TWO_THETA, BANANA_TH
 
 def geometry(mode):
     # at the default lambda0, 2 Å, of the McStas widths below, not the 1 Å of the diagnostic
-    params = Params(mode=mode)
+    ctrl_params = Params(mode=mode)
     radius = float(sample().radius)
-    return geometry_of(TRexElasticResolution(params=params), BANANA_RADIUS, radius, TWO_THETA)
+    return geometry_of(
+        TRexElasticResolution(ctrl_params=ctrl_params), BANANA_RADIUS, radius, TWO_THETA
+    )
 
 
 def half_max_width(times, values):
@@ -101,9 +103,9 @@ def test_the_pairs_of_the_mode_take_its_slits():
 
 
 def test_parked_choppers_have_no_resolution():
-    params = Params(rrm=0)
+    ctrl_params = Params(rrm=0)
     with pytest.raises(ValueError, match="parked"):
-        read_pair(TRex(params=params), ("ps1", "ps2"))
+        read_pair(TRex(ctrl_params=ctrl_params), ("ps1", "ps2"))
 
 
 @pytest.mark.parametrize(

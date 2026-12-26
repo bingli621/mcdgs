@@ -25,8 +25,8 @@ from mcdgs.instruments.let.model import LET, Params
 # --8<-- [start:instrument]
 def define_instrument() -> LET:
     """Return the instrument of this diagnostic: :class:`.LET` at its default parameters."""
-    params = Params()  # the default control parameters
-    return LET(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return LET(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

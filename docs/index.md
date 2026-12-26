@@ -20,8 +20,8 @@ it to momentum and energy transfer, with the kernels of [Scipp](https://scipp.gi
 ```python
 from mcdgs.instruments.trex.model import Params, TRex
 
-params = Params()  # the default control parameters
-trex = TRex(params)
+ctrl_params = Params()  # the default control parameters
+trex = TRex(ctrl_params)
 print(trex)  # every parameter and component, with its position in the lab frame
 ```
 

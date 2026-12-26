@@ -65,7 +65,7 @@ TOP_VIEW_LIMITS = (0.0, 5.916, -0.15, 0.15)
 class ExtractionParams:
     """Control parameters of the extraction section.
 
-    Frozen: change them with ``Extraction.update_params``. Each field's unit and comment are in
+    Frozen: change them with ``Extraction.update_ctrl_params``. Each field's unit and comment are in
     its metadata.
 
     Parameters
@@ -98,8 +98,8 @@ class Extraction(Instrument):
     guide_4b: Guide_gravity
     beam_monitor: Monitor_nD
 
-    def __init__(self, params: ExtractionParams) -> None:
-        super().__init__(params)
+    def __init__(self, ctrl_params: ExtractionParams) -> None:
+        super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source()  # the widest band, as the beam monitor's default limits
         self.source_monitor = source_monitor()
@@ -114,8 +114,10 @@ class Extraction(Instrument):
     def instr_params(self) -> list[InstrParam]:
         """The McStas instrument parameters: ``bender_in`` as 0 or 1, and ``b_rot``."""
         return [
-            InstrParam("bender_in", int(self.params.bender_in), "", "bender in = 1, out = 0"),
-            InstrParam("b_rot", self.params.b_rot, "deg", "rotation of the cold neutron bender"),
+            InstrParam("bender_in", int(self.ctrl_params.bender_in), "", "bender in = 1, out = 0"),
+            InstrParam(
+                "b_rot", self.ctrl_params.b_rot, "deg", "rotation of the cold neutron bender"
+            ),
         ]
 
 
@@ -132,8 +134,8 @@ def define_instrument(bender_in: bool = False) -> Extraction:
     :
         :class:`Extraction` on that path, at the nominal rotation of the bender.
     """
-    params = ExtractionParams(bender_in=bender_in)
-    return Extraction(params)
+    ctrl_params = ExtractionParams(bender_in=bender_in)
+    return Extraction(ctrl_params)
 
 
 # --8<-- [end:instrument]

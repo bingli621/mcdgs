@@ -40,7 +40,7 @@ from .sources import source, wavelength_band
 class Params:
     """Control parameters of T-Rex.
 
-    Frozen: change them with ``TRex.update_params``. Each field's unit and comment are in its
+    Frozen: change them with ``TRex.update_ctrl_params``. Each field's unit and comment are in its
     metadata.
 
     Parameters
@@ -93,9 +93,9 @@ class Params:
 MASKED_PARKED = "rrm 0 parks the choppers, and the masked source needs them turning"
 
 
-def _check_masked(params: Params) -> None:
-    """Raise a ValueError if ``params`` mask the source with the choppers parked."""
-    if params.source_masked and params.rrm == 0:
+def _check_masked(ctrl_params: Params) -> None:
+    """Raise a ValueError if ``ctrl_params`` mask the source with the choppers parked."""
+    if ctrl_params.source_masked and ctrl_params.rrm == 0:
         raise ValueError(MASKED_PARKED)
 
 
@@ -104,7 +104,7 @@ class TRex(Instrument):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters.
     sample:
         The sample, if any: any component, such as those of :mod:`mcdgs.samples`, a
@@ -136,17 +136,17 @@ class TRex(Instrument):
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
-    def __init__(self, params: Params, sample: Component | None = None) -> None:
+    def __init__(self, ctrl_params: Params, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
-        _check_masked(params)
-        super().__init__(params)
+        _check_masked(ctrl_params)
+        super().__init__(ctrl_params)
 
         to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
         to_psc, to_mc, to_slit = guides_straight()
         # the source simulates the band of lambda0, and the time and wavelength monitors span it
-        band = wavelength_band(self.params.lambda0)
+        band = wavelength_band(self.ctrl_params.lambda0)
 
         # the choppers and the masked source need the guides in place: they are set at the end,
         # in the places kept for them here, the choppers by a disk without slits
@@ -212,7 +212,7 @@ class TRex(Instrument):
         """
         return {name: chopper(name, guide) for name, guide in self.upstream_guides.items()}
 
-    def update_params(self, **values: Any) -> None:
+    def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters.
 
         A new ``lambda0`` also gives the source the band of :func:`.sources.wavelength_band`,
@@ -222,7 +222,7 @@ class TRex(Instrument):
         Parameters
         ----------
         **values:
-            New values by parameter name, e.g. ``update_params(lambda0=4.0)``.
+            New values by parameter name, e.g. ``update_ctrl_params(lambda0=4.0)``.
 
         Raises
         ------
@@ -232,10 +232,10 @@ class TRex(Instrument):
             If ``rrm`` 0 and ``source_masked`` True would come together; the parameters are then
             left as they were.
         """
-        _check_masked(replace(self.params, **values))
-        super().update_params(**values)
+        _check_masked(replace(self.ctrl_params, **values))
+        super().update_ctrl_params(**values)
         if "lambda0" in values:
-            band = wavelength_band(self.params.lambda0)
+            band = wavelength_band(self.ctrl_params.lambda0)
             self.source = replace(self.source, Lmin=band[0], Lmax=band[1])
             self.beam_monitor = beam_monitor(lambda_limits=band)
             self.pre_sample_monitor = pre_sample_monitor(lambda_limits=band)
@@ -255,16 +255,16 @@ class TRex(Instrument):
             Such as ``"TRex · FF · λ0 = 2 Å · RRM = 18 · PS 189/-189 Hz · MC 252/252 Hz"``, or
             ``"TRex · RR · white beam · choppers parked"``.
         """
-        lambda0 = self.params.lambda0
+        lambda0 = self.ctrl_params.lambda0
         parts = [
             self.name,
-            self.params.mode,
+            self.ctrl_params.mode,
             "white beam" if lambda0 is None else f"λ0 = {lambda0:g} Å",
         ]
-        if self.params.rrm == 0:
+        if self.ctrl_params.rrm == 0:
             parts.append("choppers parked")
             return " · ".join(parts)
-        parts.append(f"RRM = {self.params.rrm}")
+        parts.append(f"RRM = {self.ctrl_params.rrm}")
         for group in ("ps", "mc"):
             frequencies = "/".join(f"{nu:g}" for nu in self.chopper_frequencies(group).values())
             parts.append(f"{group.upper()} {frequencies} Hz")
@@ -280,15 +280,22 @@ class TRex(Instrument):
         """
         source_params = [
             InstrParam(
-                "source_masked", int(self.params.source_masked), "", "source masked = 1, not = 0"
+                "source_masked",
+                int(self.ctrl_params.source_masked),
+                "",
+                "source masked = 1, not = 0",
             ),
         ]
         bender_params = [
-            InstrParam("bender_in", int(self.params.bender_in), "", "bender in = 1, out = 0"),
-            InstrParam("b_rot", self.params.b_rot, "deg", "rotation of the cold neutron bender"),
+            InstrParam("bender_in", int(self.ctrl_params.bender_in), "", "bender in = 1, out = 0"),
+            InstrParam(
+                "b_rot", self.ctrl_params.b_rot, "deg", "rotation of the cold neutron bender"
+            ),
         ]
         gonio_params = [
-            InstrParam("omega", self.params.omega, "deg", "rotation of the goniometer about +Y"),
+            InstrParam(
+                "omega", self.ctrl_params.omega, "deg", "rotation of the goniometer about +Y"
+            ),
         ]
 
         return source_params + bender_params + gonio_params + self._chopper_instr_params()
@@ -311,11 +318,11 @@ class TRex(Instrument):
             wavelength to be phased to.
         """
         timings = chopper_timings(
-            self.params.lambda0,
-            self.params.rrm,
+            self.ctrl_params.lambda0,
+            self.ctrl_params.rrm,
             self.source.frequency,
-            self.params.mode,
-            self.params.t0_offset,
+            self.ctrl_params.mode,
+            self.ctrl_params.t0_offset,
         )
         return [
             p

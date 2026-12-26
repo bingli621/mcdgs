@@ -29,8 +29,8 @@ BLOCKED_RAYS = 5000
 # --8<-- [start:instrument]
 def define_instrument() -> LET:
     """Return the instrument of this diagnostic: :class:`.LET` at its default parameters."""
-    params = Params()  # the default control parameters
-    return LET(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return LET(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -50,7 +50,7 @@ def control_parameters(let: LET) -> list[tuple[str, str]]:
         ``ei``, ``de``, ``res``, ``pr_speed``, ``res_speed``, ``fo_phase`` and ``pha_offset``,
         each with its value and unit.
     """
-    p = let.params
+    p = let.ctrl_params
     return [
         ("`ei`", f"{p.ei:g} meV"),
         ("`de`", "`None`, the widest band" if p.de is None else f"{p.de:g}"),
@@ -100,7 +100,7 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
     paths = [path, cli.save_text(table, folder / "let_time_distance_params.txt")]
 
     # --8<-- [start:file_band]
-    let.update_params(de=FILE_DE)  # the band of LET_vanad.instr, the choppers as they were
+    let.update_ctrl_params(de=FILE_DE)  # the band of LET_vanad.instr, the choppers as they were
     figure = time_distance_diagram(
         let,
         neutrons,

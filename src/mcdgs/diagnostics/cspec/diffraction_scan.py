@@ -48,9 +48,9 @@ class CSPECWithRotatingLa2Ni7(CSPEC):
 
     name = "cspec_la2ni7_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(sample=crystal(), params=params)
-        self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(sample=crystal(), ctrl_params=ctrl_params)
+        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
@@ -71,8 +71,8 @@ def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
 
 def define_instrument() -> CSPECWithRotatingLa2Ni7:
     """Return the instrument of this diagnostic: :class:`CSPECWithRotatingLa2Ni7` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return CSPECWithRotatingLa2Ni7(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return CSPECWithRotatingLa2Ni7(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -98,7 +98,7 @@ def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
         per angle.
     """
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     scan = Simulation(instrument).scan_from_arm(
         instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
     )
@@ -132,7 +132,7 @@ def reduce_angles(
     """
     instrument = define_instrument()
     to_sample, scan = run_folders(
-        instrument, runs.beam_instrument(instrument.params), SCAN, to_sample, scan
+        instrument, runs.beam_instrument(instrument.ctrl_params), SCAN, to_sample, scan
     )
     pulses = runs.subpulse_timing_of_run(to_sample, instrument)
     return rotation_scan.reduce_scan(

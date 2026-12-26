@@ -27,8 +27,8 @@ from mcdgs.mcstas import write_tested_instr
 # --8<-- [start:instrument]
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: :class:`.CSPEC` at its default parameters."""
-    params = Params()  # the default control parameters
-    return CSPEC(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return CSPEC(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

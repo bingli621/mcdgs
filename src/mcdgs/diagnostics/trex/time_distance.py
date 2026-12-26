@@ -29,8 +29,8 @@ BLOCKED_RAYS = 5000
 # --8<-- [start:instrument]
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: :class:`.TRex` at its default parameters."""
-    params = Params()  # the default control parameters
-    return TRex(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return TRex(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -50,7 +50,7 @@ def control_parameters(trex: TRex) -> list[tuple[str, str]]:
     :
         ``mode``, ``lambda0``, ``rrm`` and ``t0_offset``, each with its value and unit.
     """
-    p = trex.params
+    p = trex.ctrl_params
     return [
         ("`mode`", f'`"{p.mode}"`'),
         ("`lambda0`", f"{p.lambda0:g} Å"),

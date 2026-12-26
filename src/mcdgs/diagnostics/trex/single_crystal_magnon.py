@@ -136,14 +136,14 @@ class TRexWithRotatingMagnonCrystal(TRex):
 
     name = "trex_magnon_crystal_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(sample=crystal(), params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(sample=crystal(), ctrl_params=ctrl_params)
 
 
 def define_instrument() -> TRexWithRotatingMagnonCrystal:
     """Return the instrument of this diagnostic: at the defaults of :class:`.Params`, 2 Å, FF."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return TRexWithRotatingMagnonCrystal(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return TRexWithRotatingMagnonCrystal(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -170,7 +170,7 @@ def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
         per angle.
     """
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     scan = Simulation(instrument).scan_from_arm(
         instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
     )
@@ -269,7 +269,7 @@ def reduce_scan(
         If the scan has no angles.
     """
     instrument = define_instrument()
-    beam_instrument = runs.beam_instrument(instrument.params)
+    beam_instrument = runs.beam_instrument(instrument.ctrl_params)
     to_sample, scan = run_folders(instrument, beam_instrument, SCAN, to_sample, scan)
     # the beam of the scan, as its instrument made it
     pulses = runs.subpulse_timing_of_run(to_sample, beam_instrument)

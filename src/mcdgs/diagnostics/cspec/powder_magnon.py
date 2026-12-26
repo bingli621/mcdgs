@@ -102,17 +102,17 @@ class CSPECPowderMagnon(CSPEC):
 
     def __init__(
         self,
-        params: Params,
+        ctrl_params: Params,
         sqw_file: str | Path | None = None,
     ) -> None:
-        super().__init__(sample=sample(sqw_file), params=params)
-        self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
+        super().__init__(sample=sample(sqw_file), ctrl_params=ctrl_params)
+        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECPowderMagnon:
     """Return the instrument of this diagnostic: :class:`CSPECPowderMagnon` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return CSPECPowderMagnon(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return CSPECPowderMagnon(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -128,7 +128,7 @@ def run_names() -> tuple[str, str]:
     >>> run_names()
     ('cspec_beam_3A', 'cspec_powder_magnon_run_from_sample')
     """
-    return runs.beam_name(define_instrument().params), f"{NAME}_run_from_sample"
+    return runs.beam_name(define_instrument().ctrl_params), f"{NAME}_run_from_sample"
 
 
 def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
@@ -153,7 +153,7 @@ def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
     """
     write_sqw(sqw_path())
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
     from_sample = Simulation(instrument).run_from_arm(
         instrument.sample_pos, folder_name=run_names()[1], beam_run=beam.name, seed=seed
@@ -184,7 +184,11 @@ def reduce_runs(
     """
     instrument = define_instrument()
     to_sample, from_sample = run_folders(
-        instrument, runs.beam_instrument(instrument.params), run_names()[1], to_sample, from_sample
+        instrument,
+        runs.beam_instrument(instrument.ctrl_params),
+        run_names()[1],
+        to_sample,
+        from_sample,
     )
     pulses = runs.subpulse_timing_of_run(to_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)

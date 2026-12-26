@@ -63,7 +63,7 @@ def test_the_sharing_diagnostics_are_found():
 def test_a_diagnostic_has_the_components_of_its_beam_up_to_the_sample(name):
     module = importlib.import_module(name)
     for instrument in _instruments(module):
-        beam = _sample_runs(name).beam_instrument(instrument.params)
+        beam = _sample_runs(name).beam_instrument(instrument.ctrl_params)
         assert _up_to_sample(instrument) == _up_to_sample(beam)
         assert beam.sample is None
 
@@ -91,15 +91,15 @@ def test_the_diagnostics_at_the_same_settings_read_the_same_beam():
 
 def test_the_powder_of_trex_has_a_beam_of_its_own_through_the_closed_slit():
     powder = trex_powder_diffraction.define_instrument()
-    shared = trex_runs.beam_instrument(powder.params)
+    shared = trex_runs.beam_instrument(powder.ctrl_params)
     assert (powder.slit_mc.xwidth, powder.slit_mc.yheight) != (
         shared.slit_mc.xwidth,
         shared.slit_mc.yheight,
     )
-    assert trex_powder_diffraction.TO_SAMPLE != trex_runs.beam_name(powder.params)
+    assert trex_powder_diffraction.TO_SAMPLE != trex_runs.beam_name(powder.ctrl_params)
 
 
 def test_a_turned_sample_reads_the_beam_of_the_unturned_one():
-    params = trex_elastic_short.define_instrument().params
-    turned = trex_runs.beam_instrument(params.__class__(omega=45.0))
-    assert turned.params == trex_runs.beam_instrument(params.__class__()).params
+    ctrl_params = trex_elastic_short.define_instrument().ctrl_params
+    turned = trex_runs.beam_instrument(ctrl_params.__class__(omega=45.0))
+    assert turned.ctrl_params == trex_runs.beam_instrument(ctrl_params.__class__()).ctrl_params

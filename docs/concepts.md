@@ -5,7 +5,7 @@
 An instrument is a subclass of [`Instrument`](reference/core.md) holding two things:
 
 - its **components**, one attribute each, in beam order;
-- its **control parameters**, `params`, a frozen dataclass.
+- its **control parameters**, `ctrl_params`, a frozen dataclass.
 
 The attribute name of a component is its McStas instance name, and the name other components use
 to refer to it. `trex.guide_1` is the component `guide_1` in the generated `.instr` file.
@@ -31,7 +31,7 @@ McStas. The bender rotates with `rotated=[0, "b_rot", 0]`.
 | Kind | Where it lives | Changed by | Example |
 | ---- | -------------- | ---------- | ------- |
 | Design parameter | The fields of a component | Editing the instrument | `guide_1.w1` |
-| Control parameter | `instrument.params` | `instrument.update_params(...)` | `rrm=18`, `mode="FF"`, `bender_in=True` |
+| Control parameter | `instrument.ctrl_params` | `instrument.update_ctrl_params(...)` | `rrm=18`, `mode="FF"`, `bender_in=True` |
 | McStas instrument parameter | `instrument.instr_params`, computed from the control parameters | A keyword of a run | `nu_mc1`, `delay_mc1`, `bender_in` |
 | Simulation parameter | Neither the instrument nor its parameters | A keyword of a run or a build | `simulation.run(ncount=1e6)`, `build_tof(trex, neutrons=1_000_000)` |
 

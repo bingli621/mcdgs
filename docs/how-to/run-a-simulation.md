@@ -11,8 +11,8 @@ import numpy as np
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 
-params = Params()  # the default control parameters
-trex = TRex(params)
+ctrl_params = Params()  # the default control parameters
+trex = TRex(ctrl_params)
 simulation = Simulation(trex)
 ```
 
@@ -182,8 +182,8 @@ monitors after it must be a histogram, as `sample_monitor` of T-Rex is: see [A s
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.samples import aluminum
 
-params = Params()
-trex = TRex(params, sample=aluminum())
+ctrl_params = Params()
+trex = TRex(ctrl_params, sample=aluminum())
 simulation = Simulation(trex)
 to_sample = simulation.run_to_arm(trex.sample_pos, "to_sample", ncount=1e8)  # once, many neutrons
 to_sample.beam_file  # beam.mcpl.gz, in its run folder
@@ -196,8 +196,8 @@ A later session names the run to the arm whose beam it starts from, which must b
 workspace:
 
 ```python
-params = Params()
-trex = TRex(params, sample=aluminum())
+ctrl_params = Params()
+trex = TRex(ctrl_params, sample=aluminum())
 simulation = Simulation(trex)
 simulation.scan_from_arm(trex.sample_pos, "omega", [0, 10, 20], beam_run="to_sample")
 ```

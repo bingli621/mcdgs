@@ -15,8 +15,8 @@ class ToyParams:
 class Toy(Instrument):
     name = "toy"
 
-    def __init__(self, params: ToyParams) -> None:
-        super().__init__(params)
+    def __init__(self, ctrl_params: ToyParams) -> None:
+        super().__init__(ctrl_params)
         self.progress = Progress_bar()
         self.origin = Arm()
         self.sample = Arm(at=[0, 0, 1], rotated=[0, "omega", 0], relative="origin")
@@ -24,22 +24,22 @@ class Toy(Instrument):
 
     @property
     def instr_params(self) -> list[InstrParam]:
-        return [InstrParam("omega", self.params.omega, "deg", "sample rotation")]
+        return [InstrParam("omega", self.ctrl_params.omega, "deg", "sample rotation")]
 
 
 def test_the_params_are_those_given():
-    params = ToyParams(omega=5)
-    assert Toy(params).params is params
-    with pytest.raises(TypeError, match="params"):
+    ctrl_params = ToyParams(omega=5)
+    assert Toy(ctrl_params).ctrl_params is ctrl_params
+    with pytest.raises(TypeError, match="ctrl_params"):
         Toy()
 
 
-def test_update_params_replaces_the_frozen_params():
+def test_update_ctrl_params_replaces_the_frozen_ctrl_params():
     toy = Toy(ToyParams())
-    toy.update_params(omega=30)
-    assert toy.params == ToyParams(omega=30)
+    toy.update_ctrl_params(omega=30)
+    assert toy.ctrl_params == ToyParams(omega=30)
     with pytest.raises(TypeError):
-        toy.update_params(psi=1)
+        toy.update_ctrl_params(psi=1)
 
 
 def test_components_are_named_after_their_attribute_in_beam_order():
@@ -71,21 +71,21 @@ def test_a_component_cannot_take_a_reserved_name():
     toy = Toy(ToyParams())
     with pytest.raises(ValueError, match="positions: reserved name"):
         toy.positions = Arm()
-    with pytest.raises(ValueError, match="_params: reserved name"):
-        toy._params = Arm()
+    with pytest.raises(ValueError, match="_ctrl_params: reserved name"):
+        toy._ctrl_params = Arm()
 
 
 def test_positions_follow_the_instrument_parameters():
     toy = Toy(ToyParams())
     assert toy.positions()["detector"] == [0.0, 0.0, 3.0]
-    toy.update_params(omega=90)
+    toy.update_ctrl_params(omega=90)
     assert toy.positions()["detector"] == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
 
 
 def test_equality_compares_name_params_and_components():
     assert Toy(ToyParams()) == Toy(ToyParams())
-    params = ToyParams(omega=1)
-    assert Toy(ToyParams()) != Toy(params=params)
+    ctrl_params = ToyParams(omega=1)
+    assert Toy(ToyParams()) != Toy(ctrl_params=ctrl_params)
     other = Toy(ToyParams())
     other.detector = Arm(at=[0, 0, 4], relative="sample")
     assert Toy(ToyParams()) != other
@@ -107,7 +107,7 @@ def test_chopper_frequencies_are_signed_by_name_in_beam_order():
     toy.slow = NXdisk_chopper(slit_edges=[0, 10], nu=14, at=[0, 0, 3])
     toy.fast_1 = NXdisk_chopper(slit_edges=[0, 10], nu="omega", at=[0, 0, 4])
     toy.fast_2 = NXdisk_chopper(slit_edges=[0, 10], nu="-2*omega", at=[0, 0, 5])
-    toy.update_params(omega=70)
+    toy.update_ctrl_params(omega=70)
     assert toy.chopper_frequencies() == {"slow": 14.0, "fast_1": 70.0, "fast_2": -140.0}
     assert toy.chopper_frequencies("fast") == {"fast_1": 70.0, "fast_2": -140.0}
     assert toy.chopper_frequencies("none") == {}
@@ -119,5 +119,5 @@ def test_numeric_instr_params_leave_out_strings():
         def instr_params(self) -> list[InstrParam]:
             return [*super().instr_params, InstrParam("label", "a", "", "a string")]
 
-    params = ToyParams(omega=5)
-    assert Named(params=params).numeric_instr_params() == {"omega": 5}
+    ctrl_params = ToyParams(omega=5)
+    assert Named(ctrl_params=ctrl_params).numeric_instr_params() == {"omega": 5}

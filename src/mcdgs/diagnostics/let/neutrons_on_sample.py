@@ -55,8 +55,8 @@ class LETToSample(LET):
     sample_monitor: Monitor_nD  # of LET, set by name
     sample_psd: Monitor_nD  # of LET, set by name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(ctrl_params=ctrl_params)
         # after the sample
         del self.detector_arm
         del self.banana_detector
@@ -64,20 +64,20 @@ class LETToSample(LET):
         after_source = list(self.components.items())[2:]  # after origin and source
         for name, _ in after_source:
             delattr(self, name)
-        self.source_monitor = shutter_monitor(self.params.ei, self.params.de)
+        self.source_monitor = shutter_monitor(self.ctrl_params.ei, self.ctrl_params.de)
         self.add_components(dict(after_source))
 
-    def update_params(self, **values: Any) -> None:
+    def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters as :class:`.LET` does, and the source monitor with the band."""
-        super().update_params(**values)
+        super().update_ctrl_params(**values)
         if BAND_PARAMS & values.keys():
-            self.source_monitor = shutter_monitor(self.params.ei, self.params.de)
+            self.source_monitor = shutter_monitor(self.ctrl_params.ei, self.ctrl_params.de)
 
 
 def define_instrument() -> LETToSample:
     """Return the instrument of this diagnostic: :class:`LETToSample` at its defaults."""
-    params = Params()  # the default control parameters
-    return LETToSample(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return LETToSample(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -115,7 +115,7 @@ def subpulse_windows(
     at_sample = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
     flight = incident_flight(
         sc.vector(positions["source"], unit="m"),
-        sc.scalar(instrument.params.pha_offset, unit="s").to(unit="ms"),
+        sc.scalar(instrument.ctrl_params.pha_offset, unit="s").to(unit="ms"),
         sc.vector(positions["sample_pos"], unit="m"),
         at_sample,
     )
@@ -169,7 +169,7 @@ def main(
     """
     instrument = define_instrument()
     if de is not None:
-        instrument.update_params(de=de)  # the choppers as they were
+        instrument.update_ctrl_params(de=de)  # the choppers as they were
     models = run_models(instrument, name, ncount, neutrons, seed)
     conditions = instrument.running_conditions()
     if de is not None:

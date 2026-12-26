@@ -47,8 +47,8 @@ class TRexToSample(TRex):
 
     name = "trex_to_sample"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         del self.beamstop
         del self.banana_detector
@@ -57,8 +57,8 @@ class TRexToSample(TRex):
 
 def define_instrument() -> TRexToSample:
     """Return the instrument of this diagnostic: :class:`TRexToSample` at its defaults."""
-    params = Params()  # the default control parameters
-    return TRexToSample(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return TRexToSample(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

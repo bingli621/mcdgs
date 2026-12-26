@@ -77,16 +77,16 @@ class TRexMaskASource(TRexToSampleMonitor):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters. An instrument with the masked source has a name of its own, so that
         each is compiled in a build folder of its own.
     """
 
     name = "trex_mask_a_source"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(params=params)
-        band = wavelength_band(params.lambda0)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(ctrl_params=ctrl_params)
+        band = wavelength_band(ctrl_params.lambda0)
         slowest = band[1] / H_OVER_M_N  # s/m
         fastest = band[0] / H_OVER_M_N
         emission_end = self.source.tmax_multiplier * ESS_SOURCE_DURATION  # s
@@ -103,7 +103,7 @@ class TRexMaskASource(TRexToSampleMonitor):
             SOURCE_TIME_RESOLUTION,
         )
         self.source_monitor = replace(self.source_monitor, options=options)
-        if params.source_masked:
+        if ctrl_params.source_masked:
             self.name = "trex_mask_a_source_masked"  # a build folder of its own
 
 
@@ -120,8 +120,8 @@ def define_instrument(source_masked: bool = False) -> TRexMaskASource:
     :
         The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
     """
-    params = Params(lambda0=LAMBDA0, source_masked=source_masked)
-    return TRexMaskASource(params)
+    ctrl_params = Params(lambda0=LAMBDA0, source_masked=source_masked)
+    return TRexMaskASource(ctrl_params)
 
 
 # --8<-- [end:instrument]

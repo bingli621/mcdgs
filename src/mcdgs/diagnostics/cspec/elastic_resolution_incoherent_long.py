@@ -31,11 +31,11 @@ def define_instrument() -> CSPECElasticResolution:
 
     Examples
     --------
-    >>> define_instrument().params.lambda0
+    >>> define_instrument().ctrl_params.lambda0
     8.0
     """
-    params = Params(lambda0=LAMBDA0, source_masked=True)  # the defaults otherwise
-    return CSPECElasticResolution(params=params)
+    ctrl_params = Params(lambda0=LAMBDA0, source_masked=True)  # the defaults otherwise
+    return CSPECElasticResolution(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

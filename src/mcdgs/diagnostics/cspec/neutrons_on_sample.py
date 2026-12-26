@@ -48,8 +48,8 @@ class CSPECToSample(CSPEC):
 
     name = "cspec_to_sample"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         for name in detector_panels():
             delattr(self, name)
@@ -58,8 +58,8 @@ class CSPECToSample(CSPEC):
 
 def define_instrument() -> CSPECToSample:
     """Return the instrument of this diagnostic: :class:`CSPECToSample` at its defaults."""
-    params = Params()  # the default control parameters
-    return CSPECToSample(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return CSPECToSample(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -99,7 +99,7 @@ def subpulse_windows(
     at_sample = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
     flight = incident_flight(
         sc.vector(positions["source"], unit="m"),
-        sc.scalar(instrument.params.t0_offset, unit="s").to(unit="ms"),
+        sc.scalar(instrument.ctrl_params.t0_offset, unit="s").to(unit="ms"),
         sc.vector(positions[MONITOR], unit="m"),
         at_sample,
     )

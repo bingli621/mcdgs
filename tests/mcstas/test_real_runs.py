@@ -52,8 +52,8 @@ class _Params:
 class _Small(Instrument):
     name = "small"
 
-    def __init__(self, params):
-        super().__init__(params)
+    def __init__(self, ctrl_params):
+        super().__init__(ctrl_params)
         self.origin = Progress_bar()
         self.source = ESS_butterfly(Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05)
         self.sample_pos = Arm(at=[0, 0, 2], rotated=[0, 0.5, 0])  # the detector stays in the beam
@@ -77,7 +77,7 @@ class _Small(Instrument):
 
     @property
     def instr_params(self):
-        return [InstrParam("width", self.params.width, "m", "width of the detector")]
+        return [InstrParam("width", self.ctrl_params.width, "m", "width of the detector")]
 
 
 @pytest.fixture
@@ -319,8 +319,8 @@ def test_polygon_ess_butterfly_gives_the_intensity_of_the_choppers_alone(tmp_pat
 def test_trex_with_the_masked_source_gives_the_intensity_on_the_sample(tmp_path):
     # the masked source gives the sample all the intensity of the plain one, from fewer rays:
     # at the defaults, 2.64e7 +- 5 % from 2e5 rays, and 2.72e7 +- 17 % from 2e6
-    params = TRexParams(source_masked=True)
-    masked = TRex(params=params)
+    ctrl_params = TRexParams(source_masked=True)
+    masked = TRex(ctrl_params=ctrl_params)
     run = Simulation(masked, Workspace(tmp_path)).run(ncount=2e5, seed=1, mpi=None)
     region = json.loads((run.folder / "source.json").read_text())
     assert 0 < region["acceptance"] < 0.02  # 42 polygons, about 1 %
@@ -346,7 +346,7 @@ def test_a_split_run_compiles_with_the_masked_source(tmp_path):
 def test_trex_runs_through_with_its_choppers_turning(tmp_path, mode):
     # compiling alone let through an abort at INITIALIZE: the slit edges of the choppers
     trex = TRex(TRexParams())
-    trex.update_params(mode=mode)
+    trex.update_ctrl_params(mode=mode)
     run = Simulation(trex, Workspace(tmp_path)).run(ncount=1e3, seed=1, mpi=None)
     assert run.data_file.is_file()
 
@@ -367,8 +367,8 @@ class _Let(Instrument):
 
     name = "let_moderator"
 
-    def __init__(self, params):
-        super().__init__(params)
+    def __init__(self, ctrl_params):
+        super().__init__(ctrl_params)
         self.origin = Progress_bar()
         self.source = Commodus_I3(
             Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas",
@@ -418,7 +418,7 @@ def _let_on_the_axis():
     """
     # the band of LET_vanad.instr: the widest band, the default, adds the epithermal neutrons of
     # the first µs of the pulse, which test the table, not the choppers
-    let = LET(params=LETParams(de=1.1))
+    let = LET(ctrl_params=LETParams(de=1.1))
     let.source = replace(
         let.source,
         modXsize=1e-4,

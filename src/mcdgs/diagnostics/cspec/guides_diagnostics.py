@@ -41,8 +41,8 @@ OVERALL = (
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: CSPEC in the white beam, its choppers parked."""
     # the white beam, 0.1 to 10 Å, every chopper parked on its first slit; the rest as default
-    params = Params(lambda0=None, nu_mc=0.0)
-    return CSPEC(params=params)
+    ctrl_params = Params(lambda0=None, nu_mc=0.0)
+    return CSPEC(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

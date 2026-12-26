@@ -60,8 +60,8 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
         The slits of the pulse-shaping and monochromatic choppers: ``"FF"``, the default, for
         high flux, ``"RR"`` for high resolution, or ``"RF"`` or ``"FR"`` between.
     """
-    params = Params(mode=mode, source_masked=True)  # the defaults, in the mode, masked
-    return TRexPowderMagnon(params, sqw_path())
+    ctrl_params = Params(mode=mode, source_masked=True)  # the defaults, in the mode, masked
+    return TRexPowderMagnon(ctrl_params, sqw_path())
 
 
 # --8<-- [end:instrument]

@@ -46,8 +46,8 @@ class LETWithRotatingLa2Ni7(LET):
 
     name = "let_la2ni7_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(sample=crystal(), params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(sample=crystal(), ctrl_params=ctrl_params)
 
 
 def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
@@ -76,8 +76,8 @@ def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
 
 def define_instrument() -> LETWithRotatingLa2Ni7:
     """Return the instrument of this diagnostic: :class:`LETWithRotatingLa2Ni7` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return LETWithRotatingLa2Ni7(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return LETWithRotatingLa2Ni7(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -103,7 +103,7 @@ def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
         per angle.
     """
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     scan = Simulation(instrument).scan_from_arm(
         instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
     )
@@ -136,7 +136,7 @@ def reduce_angles(
         If the scan has no angles.
     """
     instrument, still = define_instrument(), plane.define_instrument()
-    beam_instrument = runs.beam_instrument(instrument.params)
+    beam_instrument = runs.beam_instrument(instrument.ctrl_params)
     _, scan = run_folders(instrument, beam_instrument, SCAN, None, scan)
     _, from_sample = run_folders(still, beam_instrument, plane.FROM_SAMPLE, None, from_sample)
     # the beam of the scan is that of diffraction, which its instrument ran

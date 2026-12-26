@@ -11,11 +11,11 @@ from mcdgs.tof import chopper_cascade
 @pytest.mark.parametrize("mode", ["FF", "RR"])
 def test_trex_cascade_accepts_a_band_around_lambda0(mode):
     trex = TRex(Params())
-    trex.update_params(mode=mode)
+    trex.update_ctrl_params(mode=mode)
     frames, names = chopper_cascade(trex)
     assert names == ["source", "bw1", "bw2", "ps1", "ps2", "mc1", "mc2"]
     accepted = frames.frames[-1].subframes
-    lambda0 = trex.params.lambda0
+    lambda0 = trex.ctrl_params.lambda0
     assert any(s.wavelength.min().value < lambda0 < s.wavelength.max().value for s in accepted)
 
 

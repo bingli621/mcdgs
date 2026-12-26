@@ -4,11 +4,11 @@ An instrument is two things:
 
 - its components, one attribute each, in beam order. The attribute name is the McStas instance
   name and the name a component's ``relative`` refers to.
-- its control parameters, ``params``. This is a frozen dataclass, whose fields carry a unit and a
-  comment in their metadata (see :func:`.params.param`).
+- its control parameters, ``ctrl_params``. This is a frozen dataclass, whose fields carry a unit and
+  a comment in their metadata (see :func:`.params.param`).
 
-The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``params``,
-``update_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
+The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
+``update_ctrl_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
 (``repr``). ``add_components`` sets several components at once, in order.
 ``running_conditions`` and ``chopper_frequencies`` describe the settings of a run in one line,
 such as the title of a figure. ``choppers`` gives the disk choppers, and ``upstream_guides`` the
@@ -34,7 +34,7 @@ class Instrument:
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters, a frozen dataclass.
 
     Notes
@@ -45,7 +45,7 @@ class Instrument:
       chopper spectrometer at ESS"``, and :attr:`facility`, where it is, unless their defaults
       are right;
     - create its components in ``__init__`` in beam order, after calling
-      ``super().__init__(params)``;
+      ``super().__init__(ctrl_params)``;
     - implement :attr:`instr_params`, if it has McStas instrument parameters.
 
     A subclass may also set :attr:`user_vars`, the McStas user variables of every neutron, such
@@ -68,7 +68,7 @@ class Instrument:
         ValueError
             If ``value`` is a component and ``attr`` is already taken by something that is not
             a component: a method, a property or another attribute of the instrument (e.g.
-            ``positions``, ``name``, ``_params``). The component would replace it.
+            ``positions``, ``name``, ``_ctrl_params``). The component would replace it.
         """
         if isinstance(value, Component):
             current = vars(self).get(attr)
@@ -81,35 +81,35 @@ class Instrument:
             value.name = attr
         super().__setattr__(attr, value)
 
-    def __init__(self, params: Any) -> None:
-        self._params = params
+    def __init__(self, ctrl_params: Any) -> None:
+        self._ctrl_params = ctrl_params
 
     @property
-    def params(self) -> Any:
+    def ctrl_params(self) -> Any:
         """Control parameters, a frozen dataclass.
 
-        They are frozen; use :meth:`update_params` to change them.
+        They are frozen; use :meth:`update_ctrl_params` to change them.
         """
-        return self._params
+        return self._ctrl_params
 
-    def update_params(self, **values: Any) -> None:
+    def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters.
 
         Parameters
         ----------
         **values:
-            New values by parameter name, e.g. ``update_params(ei=25)``.
+            New values by parameter name, e.g. ``update_ctrl_params(ei=25)``.
 
         Raises
         ------
         TypeError
-            If a name is not a field of :attr:`params`.
+            If a name is not a field of :attr:`ctrl_params`.
         """
-        self._params = replace(self._params, **values)
+        self._ctrl_params = replace(self._ctrl_params, **values)
 
     @property
     def instr_params(self) -> list[InstrParam]:
-        """McStas instrument parameters, computed from :attr:`params`.
+        """McStas instrument parameters, computed from :attr:`ctrl_params`.
 
         There are none here: a subclass that has them implements this.
         """
@@ -248,16 +248,16 @@ class Instrument:
     def __repr__(self) -> str:
         """Summarize the instrument as tables.
 
-        The tables show the params, the McStas instrument parameters, and the components in beam
-        order with their placement and lab-frame position. A component's own ``repr`` shows its
-        values.
+        The tables show the control parameters, the McStas instrument parameters, and the components
+        in beam order with their placement and lab-frame position. A component's own ``repr`` shows
+        its values.
         """
         from tabulate import tabulate  # only when printed: importing does not need it
 
-        values = asdict(self._params)
+        values = asdict(self._ctrl_params)
         params = [
             (f.name, format_value(values[f.name]), f.metadata["unit"], f.metadata["comment"])
-            for f in fields(self._params)
+            for f in fields(self._ctrl_params)
         ]
         instr_params = [
             (p.name, format_value(p.value), p.unit, p.comment) for p in self.instr_params
@@ -292,5 +292,5 @@ class Instrument:
     def __eq__(self, other: object) -> bool:  # also makes it unhashable: its components change
         if type(other) is not type(self):
             return False
-        mine = (self.name, self._params, self.components)
-        return mine == (other.name, other._params, other.components)
+        mine = (self.name, self._ctrl_params, self.components)
+        return mine == (other.name, other._ctrl_params, other.components)

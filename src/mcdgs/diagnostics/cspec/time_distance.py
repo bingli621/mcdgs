@@ -27,8 +27,8 @@ BLOCKED_RAYS = 5000
 # --8<-- [start:instrument]
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: :class:`.CSPEC` at its default parameters."""
-    params = Params()  # the default control parameters
-    return CSPEC(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return CSPEC(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -48,7 +48,7 @@ def control_parameters(cspec: CSPEC) -> list[tuple[str, str]]:
         ``lambda0``, ``nu_mc``, ``n``, ``t0_offset`` and ``bw3_delay``, each with its value and
         unit.
     """
-    p = cspec.params
+    p = cspec.ctrl_params
     return [
         ("`lambda0`", f"{p.lambda0:g} Å"),
         ("`nu_mc`", f"{p.nu_mc:g} Hz"),

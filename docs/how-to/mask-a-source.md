@@ -32,8 +32,8 @@ The control parameter `source_masked` sets it:
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 
-params = Params(lambda0=2.0, source_masked=True)
-trex = TRex(params=params)
+ctrl_params = Params(lambda0=2.0, source_masked=True)
+trex = TRex(ctrl_params=ctrl_params)
 run = Simulation(trex).run(ncount=1e7, seed=1)
 ```
 
@@ -49,10 +49,11 @@ stands in for both.
 | `LET` | `Commodus_I3` | `Polygon_Commodus_I3` | `ei`, `de`, `res` | |
 
 Nothing else changes: the source keeps every value of the plain one, its band and its focusing, and
-gains the description of the disks. It stays masked or not when `update_params` changes the
+gains the description of the disks. It stays masked or not when `update_ctrl_params` changes the
 parameters the train follows. Parked choppers have no windows to mask with: T-Rex and CSPEC, whose
 choppers can be parked, refuse `source_masked` with them, with a `ValueError`, when the instrument
-is made and when `update_params` parks them or masks the source. Parked choppers take the mask off.
+is made and when `update_ctrl_params` parks them or masks the source. Parked choppers take the mask
+off.
 
 ## Mask the source of another instrument
 

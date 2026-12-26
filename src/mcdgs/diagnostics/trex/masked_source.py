@@ -46,9 +46,9 @@ def define_instrument(
     lambda_resolution, time_resolution:
         As in :class:`.TRexToSampleMonitor`.
     """
-    params = Params(source_masked=source_masked)  # the defaults otherwise
+    ctrl_params = Params(source_masked=source_masked)  # the defaults otherwise
     instrument = TRexToSampleMonitor(
-        params=params,
+        ctrl_params=ctrl_params,
         lambda_resolution=lambda_resolution,
         time_resolution=time_resolution,
     )

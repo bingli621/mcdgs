@@ -40,11 +40,11 @@ the disks.
 ```python
 from mcdgs.instruments.let.model import LET, Params
 
-params = Params(source_masked=True)
-let = LET(params=params)
+ctrl_params = Params(source_masked=True)
+let = LET(ctrl_params=ctrl_params)
 ```
 
-The source stays masked when `update_params` changes `ei`, `de` or `res`, with the new slits of
+The source stays masked when `update_ctrl_params` changes `ei`, `de` or `res`, with the new slits of
 the resolution choppers for a new `res`. With the masked source, `monitor1`, before the first
 disk, sees only the neutrons the choppers will let through.
 

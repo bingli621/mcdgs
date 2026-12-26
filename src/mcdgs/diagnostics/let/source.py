@@ -59,7 +59,7 @@ class LETSource(Instrument):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters.
     """
 
@@ -70,9 +70,9 @@ class LETSource(Instrument):
     source: Commodus_I3
     source_monitor: Monitor_nD
 
-    def __init__(self, params: LETSourceParams) -> None:
-        super().__init__(params)
-        ei, de = self.params.ei, self.params.de
+    def __init__(self, ctrl_params: LETSourceParams) -> None:
+        super().__init__(ctrl_params)
+        ei, de = self.ctrl_params.ei, self.ctrl_params.de
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source(*energy_band(ei, de))
         self.source_monitor = shutter_monitor(ei, de)

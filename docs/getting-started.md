@@ -29,8 +29,8 @@ parameters and its components in beam order:
 ```python
 from mcdgs.instruments.trex.model import Params, TRex
 
-params = Params()  # the default control parameters
-trex = TRex(params)
+ctrl_params = Params()  # the default control parameters
+trex = TRex(ctrl_params)
 print(trex)
 ```
 
@@ -66,8 +66,8 @@ from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 
-params = Params()  # the default control parameters
-trex = TRex(params)
+ctrl_params = Params()  # the default control parameters
+trex = TRex(ctrl_params)
 simulation = Simulation(trex)
 run = simulation.run(ncount=1e7, bender_in=1)
 print(run.data_file)

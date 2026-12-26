@@ -54,8 +54,8 @@ def test_the_chopper_train_is_the_choppers_of_trex():
 
 
 def test_masking_the_source_changes_only_the_instrument_parameter():
-    params = Params(source_masked=True)
-    plain, masked = TRex(Params()), TRex(params=params)
+    ctrl_params = Params(source_masked=True)
+    plain, masked = TRex(Params()), TRex(ctrl_params=ctrl_params)
     train = chopper_train([(getattr(plain, name), disk.distance) for name, disk in DISKS.items()])
     mask = source(*wavelength_band(2.0), choppers=train, mask="source_masked")
     assert masked.source == plain.source == mask
@@ -68,9 +68,9 @@ def test_masking_the_source_changes_only_the_instrument_parameter():
 def test_a_new_lambda0_moves_the_band_of_the_source_and_the_time_and_wavelength_monitors():
     trex = TRex(Params())
     names = list(trex.components)
-    trex.update_params(lambda0=4.0)
+    trex.update_ctrl_params(lambda0=4.0)
     assert (trex.source.Lmin, trex.source.Lmax) == pytest.approx((4.0 - HALF_BAND, 4.0 + HALF_BAND))
-    fresh = TRex(params=trex.params)
+    fresh = TRex(ctrl_params=trex.ctrl_params)
     for name in ("beam_monitor", "pre_sample_monitor", "sample_monitor", "beamstop_monitor"):
         assert getattr(trex, name) == getattr(fresh, name)
         assert getattr(trex, name).bin_limits["lambda"][0] == pytest.approx(4.0 - HALF_BAND)
@@ -144,11 +144,11 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
     trex = TRex(Params())
     instr_param_dict = {p.name: p.value for p in trex.instr_params}
     timings = chopper_timings(
-        trex.params.lambda0,
-        trex.params.rrm,
+        trex.ctrl_params.lambda0,
+        trex.ctrl_params.rrm,
         trex.source.frequency,
-        trex.params.mode,
-        trex.params.t0_offset,
+        trex.ctrl_params.mode,
+        trex.ctrl_params.t0_offset,
     )
     for name, timing in timings.items():
         chopper = getattr(trex, name)
@@ -162,8 +162,8 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
 
 
 def test_the_white_beam_parks_every_chopper_with_rrm_0():
-    params = Params(lambda0=None, rrm=0)
-    trex = TRex(params=params)
+    ctrl_params = Params(lambda0=None, rrm=0)
+    trex = TRex(ctrl_params=ctrl_params)
     instr_param_dict = {p.name: p.value for p in trex.instr_params}
     for name, disk in DISKS.items():
         assert (instr_param_dict[f"nu_{name}"], instr_param_dict[f"delay_{name}"]) == (0, 0)
@@ -172,9 +172,9 @@ def test_the_white_beam_parks_every_chopper_with_rrm_0():
 
 def test_the_default_mode_is_ff_and_rr_moves_only_the_pulse_shaping_and_monochromatic_choppers():
     trex = TRex(Params())
-    assert trex.params.mode == "FF"
+    assert trex.ctrl_params.mode == "FF"
     ff = {p.name: p.value for p in trex.instr_params}
-    trex.update_params(mode="RR")
+    trex.update_ctrl_params(mode="RR")
     rr = {p.name: p.value for p in trex.instr_params}
     changed = {name for name in ff if ff[name] != rr[name]}
     assert changed == {"delay_ps1", "delay_ps2", "delay_mc1", "delay_mc2"}
@@ -312,15 +312,15 @@ def test_running_conditions_give_the_settings_and_the_chopper_frequencies():
     assert trex.running_conditions() == (
         "TRex · FF · λ0 = 2 Å · RRM = 18 · PS 189/-189 Hz · MC 252/252 Hz"
     )
-    trex.update_params(mode="RR", lambda0=4.0, rrm=12)
+    trex.update_ctrl_params(mode="RR", lambda0=4.0, rrm=12)
     assert trex.running_conditions() == (
         "TRex · RR · λ0 = 4 Å · RRM = 12 · PS 126/-126 Hz · MC 168/168 Hz"
     )
 
 
 def test_running_conditions_say_the_choppers_are_parked_with_rrm_0():
-    params = Params(lambda0=None, rrm=0)
-    trex = TRex(params=params)
+    ctrl_params = Params(lambda0=None, rrm=0)
+    trex = TRex(ctrl_params=ctrl_params)
     assert trex.running_conditions() == "TRex · FF · white beam · choppers parked"
-    trex.update_params(lambda0=2.0)
+    trex.update_ctrl_params(lambda0=2.0)
     assert trex.running_conditions() == "TRex · FF · λ0 = 2 Å · choppers parked"

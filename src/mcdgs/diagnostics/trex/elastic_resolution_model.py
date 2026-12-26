@@ -137,7 +137,7 @@ def read_pair(instrument: TRex, names: tuple[str, str]) -> ChopperPair:
     Returns
     -------
     :
-        The pair, with the slit of the mode of ``instrument.params``.
+        The pair, with the slit of the mode of ``instrument.ctrl_params``.
 
     Raises
     ------
@@ -145,9 +145,13 @@ def read_pair(instrument: TRex, names: tuple[str, str]) -> ChopperPair:
         If a disk is parked, if the disks turn at different speeds, or if their rims do not move
         across the beam in opposite directions.
     """
-    params = instrument.params
+    ctrl_params = instrument.ctrl_params
     timings = chopper_timings(
-        params.lambda0, params.rrm, instrument.source.frequency, params.mode, params.t0_offset
+        ctrl_params.lambda0,
+        ctrl_params.rrm,
+        instrument.source.frequency,
+        ctrl_params.mode,
+        ctrl_params.t0_offset,
     )  # as the instrument computes them for McStas
     nu = {f"nu_{name}": timing.nu for name, timing in timings.items()}
     first, second = (DISKS[name] for name in names)
@@ -164,7 +168,7 @@ def read_pair(instrument: TRex, names: tuple[str, str]) -> ChopperPair:
         raise ValueError(
             f"{names}: the rims move across the beam the same way, not counter-rotating"
         )
-    mode = params.mode
+    mode = ctrl_params.mode
     _, slit_deg = first.slits[first.mode_slit[mode]]
     _, second_deg = second.slits[second.mode_slit[mode]]
     if slit_deg != second_deg:
@@ -200,7 +204,7 @@ def geometry_of(
     pairs = {name: read_pair(instrument, disks) for name, disks in PAIRS.items()}
     positions = instrument.positions()
     monochromatic = np.mean([positions[name] for name in PAIRS["monochromatic"]], axis=0)
-    lambda0 = instrument.params.lambda0
+    lambda0 = instrument.ctrl_params.lambda0
     if lambda0 is None:
         raise ValueError("lambda0 is None: the white beam has no sub-pulses")
     return ResolutionGeometry(

@@ -50,7 +50,7 @@ class CSPECSource(Instrument):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters.
     """
 
@@ -60,9 +60,9 @@ class CSPECSource(Instrument):
     arm_iscs: Arm
     source_monitor: Monitor_nD
 
-    def __init__(self, params: CSPECSourceParams) -> None:
-        super().__init__(params)
-        lambda0 = self.params.lambda0
+    def __init__(self, ctrl_params: CSPECSourceParams) -> None:
+        super().__init__(ctrl_params)
+        lambda0 = self.ctrl_params.lambda0
         self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))
         self.arm_iscs = arm_iscs()  # the frame the entrance of the guide system is placed in
         self.source_monitor = source_monitor()

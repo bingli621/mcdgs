@@ -50,8 +50,8 @@ The instrument parameters of LET_vanad.instr, with its defaults.
 `monitors_on`, `movable_monitors` and `omega` reach McStas as they are, and `source_masked` as 1 or
 0. The others reach it through the frequency and delay of each disk, the band of the source, the
 limits of the monitors, the slits of the resolution choppers and the length of the snout. A new
-value, through `update_params`, gives each of these its new value, and keeps any other change made
-to the components.
+value, through `update_ctrl_params`, gives each of these its new value, and keeps any other change
+made to the components.
 
 ## Instrument layout
 

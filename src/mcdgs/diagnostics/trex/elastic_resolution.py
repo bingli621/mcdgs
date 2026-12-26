@@ -81,8 +81,8 @@ class TRexElasticResolution(TRex):
 
     name = "trex_elastic_resolution"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(sample=sample(), params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(sample=sample(), ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -137,7 +137,7 @@ class ElasticResolutionPage:
 
         The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
         """
-        beam = runs.beam_name(self.define_instrument(mode).params)
+        beam = runs.beam_name(self.define_instrument(mode).ctrl_params)
         return beam, f"{self.name}_{mode.lower()}_run_from_sample"
 
     def simulate(
@@ -163,7 +163,7 @@ class ElasticResolutionPage:
         folders = {}
         for mode in modes:
             instrument = self.define_instrument(mode)
-            beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+            beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
             # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
             from_sample = Simulation(instrument).run_from_arm(
                 instrument.sample_pos,
@@ -200,7 +200,7 @@ class ElasticResolutionPage:
         instrument = self.define_instrument(mode)
         to_sample, from_sample = run_folders(
             instrument,
-            runs.beam_instrument(instrument.params),
+            runs.beam_instrument(instrument.ctrl_params),
             self.run_names(mode)[1],
             to_sample,
             from_sample,

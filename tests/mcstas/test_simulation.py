@@ -118,15 +118,17 @@ def test_only_a_run_to_an_arm_is_a_beam_run_and_it_is_not_replaced(tmp_path, fin
 
 
 @pytest.mark.parametrize(
-    ("cls", "params"), [(TRex, TRexParams()), (CSPEC, CSPECParams()), (LET, LETParams())]
+    ("cls", "ctrl_params"), [(TRex, TRexParams()), (CSPEC, CSPECParams()), (LET, LETParams())]
 )
-def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(tmp_path, cls, params):
+def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(
+    tmp_path, cls, ctrl_params
+):
     class Variant(cls):
         name = "variant"
 
-    variant = Variant(params)
+    variant = Variant(ctrl_params)
     variant.name = "renamed"  # an instance may change its own name
-    assert model_name(cls(params)) == model_name(variant) == cls.name
+    assert model_name(cls(ctrl_params)) == model_name(variant) == cls.name
     assert Simulation(variant, Workspace(tmp_path)).workfolder == cls.name
 
 

@@ -114,12 +114,12 @@ def detector_window() -> dict[str, float]:
     }
 
 
-def timing_monitor(params: Params) -> Monitor_nD:
+def timing_monitor(ctrl_params: Params) -> Monitor_nD:
     """Create ``mc_monitor`` with time bins of ``MC_MONITOR_TIME_RESOLUTION``.
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters of the instrument: the monitor spans the band of ``lambda0``.
 
     Returns
@@ -128,11 +128,12 @@ def timing_monitor(params: Params) -> Monitor_nD:
         A new monitor, in the place of ``mc_monitor``.
     """
     return mc_monitor(
-        lambda_limits=wavelength_band(params.lambda0), time_resolution=MC_MONITOR_TIME_RESOLUTION
+        lambda_limits=wavelength_band(ctrl_params.lambda0),
+        time_resolution=MC_MONITOR_TIME_RESOLUTION,
     )
 
 
-def beam_instrument(params: Params) -> CSPEC:
+def beam_instrument(ctrl_params: Params) -> CSPEC:
     """Return the instrument the beams at ``SAMPLE`` are made with: CSPEC, masked, no sample.
 
     Its ``mc_monitor`` is :func:`timing_monitor`, as in every diagnostic with a sample, so they
@@ -140,18 +141,18 @@ def beam_instrument(params: Params) -> CSPEC:
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults, and
         ``source_masked`` is True, as :func:`.beam_params`.
     """
-    params = beam_params(params, SAMPLE_PARAMS)
-    instrument = CSPEC(params=params)
-    instrument.mc_monitor = timing_monitor(params)  # in its place, with finer time bins
+    ctrl_params = beam_params(ctrl_params, SAMPLE_PARAMS)
+    instrument = CSPEC(ctrl_params=ctrl_params)
+    instrument.mc_monitor = timing_monitor(ctrl_params)  # in its place, with finer time bins
     return instrument
 
 
-def beam_name(params: Params) -> str:
-    """Return the run folder of the beam of ``params``: its wavelength.
+def beam_name(ctrl_params: Params) -> str:
+    """Return the run folder of the beam of ``ctrl_params``: its wavelength.
 
     The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
     ``SAMPLE_PARAMS`` are not, since the beam does not depend on them.
@@ -163,30 +164,30 @@ def beam_name(params: Params) -> str:
     >>> beam_name(Params(focused=True))
     'cspec_beam_3A_focused_True'
     """
-    params = sample_free(params, SAMPLE_PARAMS)
-    return f"cspec_beam_{params.lambda0:g}A" + name_suffix(params, ("lambda0",))
+    ctrl_params = sample_free(ctrl_params, SAMPLE_PARAMS)
+    return f"cspec_beam_{ctrl_params.lambda0:g}A" + name_suffix(ctrl_params, ("lambda0",))
 
 
-def beam_ncount(params: Params) -> float:
-    """Return the number of McStas rays of the beam of ``params``.
+def beam_ncount(ctrl_params: Params) -> float:
+    """Return the number of McStas rays of the beam of ``ctrl_params``.
 
     Examples
     --------
     >>> beam_ncount(Params()), beam_ncount(Params(lambda0=8.0))
     (5000000000.0, 1000000000.0)
     """
-    return BEAM_NCOUNTS.get(beam_name(params), BEAM_NCOUNT)
+    return BEAM_NCOUNTS.get(beam_name(ctrl_params), BEAM_NCOUNT)
 
 
-def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
-    """Return the beam at ``SAMPLE`` of ``params``, and run McStas only if it is not there yet.
+def beam_run(ctrl_params: Params, mpi: int | str | None = "auto") -> Run:
+    """Return the beam at ``SAMPLE`` of ``ctrl_params``, and run McStas only if it is not there yet.
 
     The beam is that of :func:`beam_instrument`, with :func:`beam_ncount` rays and ``BEAM_SEED``,
     in the run folder of :func:`beam_name`, as :func:`.run_beam` gives it.
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters of the run that starts from the beam.
     mpi:
         Number of MPI processes, or ``"auto"``, if McStas runs.
@@ -196,9 +197,14 @@ def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
     :
         The run to ``SAMPLE``, with its beam file.
     """
-    instrument = beam_instrument(params)
+    instrument = beam_instrument(ctrl_params)
     return run_beam(
-        instrument, instrument.sample_pos, beam_name(params), beam_ncount(params), BEAM_SEED, mpi
+        instrument,
+        instrument.sample_pos,
+        beam_name(ctrl_params),
+        beam_ncount(ctrl_params),
+        BEAM_SEED,
+        mpi,
     )
 
 
@@ -233,7 +239,7 @@ def subpulse_timing(
     at_monitor = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
     flight = incident_flight(
         sc.vector(positions["source"], unit="m"),
-        sc.scalar(instrument.params.t0_offset, unit="s").to(unit="ms"),
+        sc.scalar(instrument.ctrl_params.t0_offset, unit="s").to(unit="ms"),
         monitor_position,
         at_monitor,
     )

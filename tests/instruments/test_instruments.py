@@ -75,8 +75,8 @@ def test_the_instr_file_of_the_docs_matches_the_default_model(cls, defaults, _, 
 
 @pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
 def test_the_params_must_be_given(cls, defaults):
-    assert cls(defaults).params is defaults
-    with pytest.raises(TypeError, match="params"):
+    assert cls(defaults).ctrl_params is defaults
+    with pytest.raises(TypeError, match="ctrl_params"):
         cls()
 
 
@@ -118,20 +118,20 @@ def test_the_source_is_masked_by_the_instrument_parameter_off_by_default(cls, de
     instrument = cls(defaults)
     assert type(instrument.source) is Polygon_ESS_butterfly
     assert instrument.source.use_region == instrument.source.resample == "source_masked"
-    assert not instrument.params.source_masked
+    assert not instrument.ctrl_params.source_masked
     assert instrument.numeric_instr_params()["source_masked"] == 0
-    params = replace(instrument.params, source_masked=True)
-    assert cls(params=params).numeric_instr_params()["source_masked"] == 1
+    ctrl_params = replace(instrument.ctrl_params, source_masked=True)
+    assert cls(ctrl_params=ctrl_params).numeric_instr_params()["source_masked"] == 1
 
 
 @pytest.mark.parametrize("masked", [False, True])
 @pytest.mark.parametrize(("cls", "defaults"), ESS_INSTRUMENT_CLASSES)
 def test_a_new_lambda0_keeps_the_source_masked_or_not(cls, defaults, masked):
-    params = replace(defaults, source_masked=masked)
-    instrument = cls(params=params)
-    instrument.update_params(lambda0=4.0)
-    assert instrument.params.source_masked == masked
-    assert instrument.source == cls(params=instrument.params).source
+    ctrl_params = replace(defaults, source_masked=masked)
+    instrument = cls(ctrl_params=ctrl_params)
+    instrument.update_ctrl_params(lambda0=4.0)
+    assert instrument.ctrl_params.source_masked == masked
+    assert instrument.source == cls(ctrl_params=instrument.ctrl_params).source
 
 
 @pytest.mark.parametrize(("cls", "defaults"), ESS_INSTRUMENT_CLASSES)
@@ -175,11 +175,11 @@ def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(cls, d
 )
 def test_the_masked_source_needs_the_choppers_turning(cls, defaults, parked):
     with pytest.raises(ValueError, match="masked source"):
-        cls(params=replace(defaults, source_masked=True, **parked))
+        cls(ctrl_params=replace(defaults, source_masked=True, **parked))
     # nor by an update, which leaves the parameters as they were
     for start, update in (({"source_masked": True}, parked), (parked, {"source_masked": True})):
-        params = replace(defaults, **start)
-        instrument = cls(params=params)
+        ctrl_params = replace(defaults, **start)
+        instrument = cls(ctrl_params=ctrl_params)
         with pytest.raises(ValueError, match="masked source"):
-            instrument.update_params(**update)
-        assert instrument.params == params
+            instrument.update_ctrl_params(**update)
+        assert instrument.ctrl_params == ctrl_params

@@ -33,14 +33,14 @@ def define_instrument(mode: Mode = "FF") -> TRexElasticResolution:
 
     Examples
     --------
-    >>> define_instrument().params.lambda0
+    >>> define_instrument().ctrl_params.lambda0
     3.0
-    >>> define_instrument().params.bender_in
+    >>> define_instrument().ctrl_params.bender_in
     True
     """
     # the defaults otherwise, in the mode
-    params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
-    return TRexElasticResolution(params=params)
+    ctrl_params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
+    return TRexElasticResolution(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

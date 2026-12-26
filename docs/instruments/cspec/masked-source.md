@@ -35,8 +35,8 @@ each opening a little in time. Each disk is also allowed a flight path up to
 ```python
 from mcdgs.instruments.cspec.model import CSPEC, Params
 
-params = Params(source_masked=True)
-cspec = CSPEC(params=params)
+ctrl_params = Params(source_masked=True)
+cspec = CSPEC(ctrl_params=ctrl_params)
 ```
 
 It does not take `nu_mc` 0, which parks the choppers: see

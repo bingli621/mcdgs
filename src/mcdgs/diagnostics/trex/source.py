@@ -54,7 +54,7 @@ class TRexSource(Instrument):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters.
     """
 
@@ -63,9 +63,9 @@ class TRexSource(Instrument):
     source: ESS_butterfly
     source_monitor: Monitor_nD
 
-    def __init__(self, params: TRexSourceParams) -> None:
-        super().__init__(params)
-        lambda0 = self.params.lambda0
+    def __init__(self, ctrl_params: TRexSourceParams) -> None:
+        super().__init__(ctrl_params)
+        lambda0 = self.ctrl_params.lambda0
         self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))
         self.source_monitor = source_monitor()
 

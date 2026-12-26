@@ -54,7 +54,7 @@ def to_dict(instrument: Instrument) -> dict[str, Any]:
     return {
         "instrument": type(instrument).__name__,
         "name": instrument.name,
-        "params": _params_to_dict(instrument.params),
+        "params": _params_to_dict(instrument.ctrl_params),
         "instr_params": {
             p.name: {"value": p.value, "unit": p.unit, "comment": p.comment}
             for p in instrument.instr_params

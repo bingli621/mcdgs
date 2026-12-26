@@ -32,8 +32,8 @@ class LETToSampleMonitor(LET):
 
     name = "let_to_sample_monitor"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         del self.detector_arm
         del self.banana_detector
@@ -54,8 +54,8 @@ def define_instrument(source_masked: bool = False) -> LETToSampleMonitor:
     :
         The instrument, at the default control parameters.
     """
-    params = Params(source_masked=source_masked)  # the defaults otherwise
-    instrument = LETToSampleMonitor(params=params)
+    ctrl_params = Params(source_masked=source_masked)  # the defaults otherwise
+    instrument = LETToSampleMonitor(ctrl_params=ctrl_params)
     if source_masked:
         instrument.name = "let_to_sample_monitor_masked"
     return instrument

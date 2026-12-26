@@ -70,7 +70,7 @@ def test_main_runs_the_moderator_then_trex_on_each_path_and_saves_the_figures(
 
     def run(self, folder_name, **kwargs):
         instrument = self.simulation.instrument
-        bender_in = getattr(instrument.params, "bender_in", None)
+        bender_in = getattr(instrument.ctrl_params, "bender_in", None)
         runs.append((instrument.name, bender_in, folder_name, kwargs, list(self._points)))
         return SimpleNamespace(folder=tmp_path / folder_name)
 

@@ -78,7 +78,7 @@ $$
 $$
 
 centered on `lambda0` and cut to 0.1 to 10 Å, the widest band of `ESS_butterfly`. A new
-`lambda0`, through `update_params`, gives the source its band.
+`lambda0`, through `update_ctrl_params`, gives the source its band.
 
 The entrance of the guide system, the opening of W03-01-011, is 45 mm wide and 43 mm high, and
 16.3 mm off the axis of the source. The focusing rectangle is centered on the axis, so it is
@@ -256,7 +256,7 @@ trajectory, from the moderator.
 
 `source_monitor` spans the widest band the source simulates, 0.1 to 10 Å, whatever `lambda0`.
 The others span the band the source simulates for `lambda0`, and the time in which that band
-reaches them. A new `lambda0` in `update_params` creates them again with the new band. The bins
+reaches them. A new `lambda0` in `update_ctrl_params` creates them again with the new band. The bins
 are those of the monitors of T-Rex (FIXME):
 
 | Monitors | Time bin | Wavelength bin |

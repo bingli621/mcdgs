@@ -74,7 +74,7 @@ BEAM_NCOUNTS = {
 SAMPLE_PARAMS = ("omega",)
 
 
-def beam_instrument(params: Params) -> TRex:
+def beam_instrument(ctrl_params: Params) -> TRex:
     """Return the instrument the beams at ``SAMPLE`` are made with: T-Rex, masked, no sample.
 
     Every diagnostic with a sample has these components up to ``SAMPLE``, so its second part can
@@ -82,15 +82,15 @@ def beam_instrument(params: Params) -> TRex:
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults, and
         ``source_masked`` is True, as :func:`.beam_params`.
     """
-    return TRex(params=beam_params(params, SAMPLE_PARAMS))
+    return TRex(ctrl_params=beam_params(ctrl_params, SAMPLE_PARAMS))
 
 
-def beam_name(params: Params) -> str:
-    """Return the run folder of the beam of ``params``: its wavelength, mode and bender.
+def beam_name(ctrl_params: Params) -> str:
+    """Return the run folder of the beam of ``ctrl_params``: its wavelength, mode and bender.
 
     The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
     ``SAMPLE_PARAMS`` are not, since the beam does not depend on them.
@@ -102,32 +102,32 @@ def beam_name(params: Params) -> str:
     >>> beam_name(Params(bender_in=True, b_rot=-0.5))
     'trex_beam_2A_ff_bender_in_b_rot_-0.5'
     """
-    params = sample_free(params, SAMPLE_PARAMS)
-    bender = "in" if params.bender_in else "out"
-    name = f"trex_beam_{params.lambda0:g}A_{params.mode.lower()}_bender_{bender}"
-    return name + name_suffix(params, ("lambda0", "mode", "bender_in"))
+    ctrl_params = sample_free(ctrl_params, SAMPLE_PARAMS)
+    bender = "in" if ctrl_params.bender_in else "out"
+    name = f"trex_beam_{ctrl_params.lambda0:g}A_{ctrl_params.mode.lower()}_bender_{bender}"
+    return name + name_suffix(ctrl_params, ("lambda0", "mode", "bender_in"))
 
 
-def beam_ncount(params: Params) -> float:
-    """Return the number of McStas rays of the beam of ``params``.
+def beam_ncount(ctrl_params: Params) -> float:
+    """Return the number of McStas rays of the beam of ``ctrl_params``.
 
     Examples
     --------
     >>> beam_ncount(Params(mode="FF")), beam_ncount(Params(mode="RR"))
     (5000000000.0, 1000000000.0)
     """
-    return BEAM_NCOUNTS.get(beam_name(params), BEAM_NCOUNT)
+    return BEAM_NCOUNTS.get(beam_name(ctrl_params), BEAM_NCOUNT)
 
 
-def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
-    """Return the beam at ``SAMPLE`` of ``params``, and run McStas only if it is not there yet.
+def beam_run(ctrl_params: Params, mpi: int | str | None = "auto") -> Run:
+    """Return the beam at ``SAMPLE`` of ``ctrl_params``, and run McStas only if it is not there yet.
 
     The beam is that of :func:`beam_instrument`, with :func:`beam_ncount` rays and ``BEAM_SEED``,
     in the run folder of :func:`beam_name`, as :func:`.run_beam` gives it.
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters of the run that starts from the beam.
     mpi:
         Number of MPI processes, or ``"auto"``, if McStas runs.
@@ -137,12 +137,12 @@ def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
     :
         The run to ``SAMPLE``, with its beam file.
     """
-    instrument = beam_instrument(params)
+    instrument = beam_instrument(ctrl_params)
     return run_beam(
         instrument,
         instrument.sample_pos,
-        beam_name(params),
-        beam_ncount(params),
+        beam_name(ctrl_params),
+        beam_ncount(ctrl_params),
         BEAM_SEED,
         mpi,
     )

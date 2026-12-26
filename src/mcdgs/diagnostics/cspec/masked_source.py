@@ -48,16 +48,16 @@ class CSPECToSampleMonitor(CSPEC):
 
     def __init__(
         self,
-        params: Params,
+        ctrl_params: Params,
         lambda_resolution: float = LAMBDA_RESOLUTION,
         time_resolution: float = TIME_RESOLUTION,
     ) -> None:
-        super().__init__(params=params)
+        super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         for name in detector_panels():
             delattr(self, name)
         self.sample_monitor = sample_monitor(  # in its place, with finer bins
-            lambda_limits=wavelength_band(params.lambda0),
+            lambda_limits=wavelength_band(ctrl_params.lambda0),
             lambda_resolution=lambda_resolution,
             time_resolution=time_resolution,
         )
@@ -79,9 +79,9 @@ def define_instrument(
     lambda_resolution, time_resolution:
         As in :class:`CSPECToSampleMonitor`.
     """
-    params = Params(source_masked=source_masked)  # the defaults otherwise
+    ctrl_params = Params(source_masked=source_masked)  # the defaults otherwise
     instrument = CSPECToSampleMonitor(
-        params=params,
+        ctrl_params=ctrl_params,
         lambda_resolution=lambda_resolution,
         time_resolution=time_resolution,
     )

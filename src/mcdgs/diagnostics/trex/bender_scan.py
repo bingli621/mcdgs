@@ -44,31 +44,31 @@ class TRexBenderScan(TRex):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters, as in :class:`.TRex`.
     """
 
     name = "trex_bender_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(ctrl_params=ctrl_params)
         # after the sample monitor
         del self.beamstop
         del self.banana_detector
         self.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
 
-    def update_params(self, **values: Any) -> None:
-        """Change control parameters, as :meth:`.TRex.update_params`, keeping the bands.
+    def update_ctrl_params(self, **values: Any) -> None:
+        """Change control parameters, as :meth:`.TRex.update_ctrl_params`, keeping the bands.
 
         A new ``lambda0`` gives the sample monitor the band of the source in
-        :meth:`.TRex.update_params`; it is set back to :data:`BAND_LIMITS` here.
+        :meth:`.TRex.update_ctrl_params`; it is set back to :data:`BAND_LIMITS` here.
 
         Parameters
         ----------
         **values:
             New values by parameter name.
         """
-        super().update_params(**values)
+        super().update_ctrl_params(**values)
         self.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)
 
 
@@ -80,8 +80,8 @@ def define_instrument() -> TRexBenderScan:
     in, the run without it with it out.
     """
     # the white beam, every chopper parked, the bender in; the rest as default
-    params = Params(lambda0=None, rrm=0, bender_in=True)
-    return TRexBenderScan(params)
+    ctrl_params = Params(lambda0=None, rrm=0, bender_in=True)
+    return TRexBenderScan(ctrl_params)
 
 
 # --8<-- [end:instrument]

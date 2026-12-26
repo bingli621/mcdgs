@@ -40,15 +40,15 @@ class LETWithLa2Ni7(LET):
 
     name = "let_la2ni7"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
+    def __init__(self, ctrl_params: Params) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT, extend=runs.ABSORB_UNSCATTERED)
-        super().__init__(sample=sample, params=params)
+        super().__init__(sample=sample, ctrl_params=ctrl_params)
 
 
 def define_instrument() -> LETWithLa2Ni7:
     """Return the instrument of this diagnostic: :class:`LETWithLa2Ni7` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return LETWithLa2Ni7(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return LETWithLa2Ni7(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -74,7 +74,7 @@ def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
         The folders of the first and the second part.
     """
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
     from_sample = Simulation(instrument).run_from_arm(
         instrument.sample_pos, folder_name=FROM_SAMPLE, beam_run=beam.name, seed=seed
@@ -102,7 +102,7 @@ def reduce_runs(from_sample: str | Path | None = None) -> tuple[sc.DataArray, sc
     """
     instrument = define_instrument()
     _, from_sample = run_folders(
-        instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE, None, from_sample
+        instrument, runs.beam_instrument(instrument.ctrl_params), FROM_SAMPLE, None, from_sample
     )
     pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)

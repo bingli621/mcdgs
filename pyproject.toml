@@ -100,7 +100,7 @@ line-length = 100
 # numpydoc docstrings and type hints, for the package (not the tests, scripts and notebooks)
 extend-select = ["D", "ANN"]
 ignore = [
-    "ANN401",  # Any: params is any params_class, values may be anything
+    "ANN401",  # Any: ctrl_params is any dataclass, values may be anything
     "D105",  # magic methods: a docstring only where they do something unusual
 ]
 

@@ -74,8 +74,8 @@ $$
 
 centered on `lambda0` and cut to 0.1 to 10 Å, the widest band of `ESS_butterfly`. The 3.5 ms is
 longer than the 2.857 ms of the ESS pulse in McStas, to keep its tail. A new `lambda0`, through
-`update_params`, gives the source its band, and creates the monitors after it again with that band,
-but for `source_monitor`, which spans the widest.
+`update_ctrl_params`, gives the source its band, and creates the monitors after it again with that
+band, but for `source_monitor`, which spans the widest.
 
 The source sends each ray from the moderator towards the focusing rectangle, and weights it by
 the solid angle of the rectangle. The flux into guide 1 is right only if the rectangle covers the

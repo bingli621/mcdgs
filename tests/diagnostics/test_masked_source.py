@@ -20,8 +20,8 @@ def test_run_source_needs_a_time_and_wavelength_monitor():
 
         name = "no_monitor"
 
-        def __init__(self, params: NoParams) -> None:
-            super().__init__(params)
+        def __init__(self, ctrl_params: NoParams) -> None:
+            super().__init__(ctrl_params)
             self.source = Arm()
             self.sample_monitor = Arm()
 

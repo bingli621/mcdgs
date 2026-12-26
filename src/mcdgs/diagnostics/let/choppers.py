@@ -21,8 +21,8 @@ from mcdgs.tof import acceptance_diagram, get_choppers
 # --8<-- [start:instrument]
 def define_instrument() -> LET:
     """Return the instrument of this diagnostic: :class:`.LET` at its default parameters."""
-    params = Params()  # the default control parameters
-    return LET(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return LET(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -50,7 +50,7 @@ def main(out: Path | None = None) -> list[Path]:
     # --8<-- [start:acceptance]
     figure = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(figure, folder / "let_acceptance.png"))
-    let.update_params(de=FILE_DE)  # the band of LET_vanad.instr, the choppers as they were
+    let.update_ctrl_params(de=FILE_DE)  # the band of LET_vanad.instr, the choppers as they were
     narrow = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(narrow, folder / "let_acceptance_de_1.1.png"))
     # --8<-- [end:acceptance]

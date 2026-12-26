@@ -48,10 +48,10 @@ class CSPECToMcMonitor(CSPEC):
 
     name = "cspec_to_mc_monitor"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(ctrl_params=ctrl_params)
         self.mc_monitor = mc_monitor(  # in its place, with finer time bins
-            lambda_limits=wavelength_band(params.lambda0),
+            lambda_limits=wavelength_band(ctrl_params.lambda0),
             time_resolution=MC_MONITOR_TIME_RESOLUTION,
         )
         # after mc_monitor: it is the last monitor that counts
@@ -68,8 +68,8 @@ class CSPECToMcMonitor(CSPEC):
 
 def define_instrument() -> CSPECToMcMonitor:
     """Return the instrument of this diagnostic: :class:`CSPECToMcMonitor` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return CSPECToMcMonitor(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return CSPECToMcMonitor(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -209,7 +209,7 @@ def main(
     # the incident energy of each sub-pulse, from its flight from the source to mc_monitor,
     # every sub-pulse leaving the source when the choppers are phased to
     positions = instrument.positions()
-    time_on_source = sc.scalar(instrument.params.t0_offset, unit="s")
+    time_on_source = sc.scalar(instrument.ctrl_params.t0_offset, unit="s")
     flights = {
         label: subpulse_flights(comparison, positions, time_on_source, model)
         for label, model in (("McStas", "first"), ("tof", "second"))

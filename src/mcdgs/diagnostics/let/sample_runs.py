@@ -71,7 +71,7 @@ BEAM_NCOUNT = 1e9  # McStas rays of every beam, from the masked source
 SAMPLE_PARAMS = ("omega",)
 
 
-def beam_instrument(params: Params) -> LET:
+def beam_instrument(ctrl_params: Params) -> LET:
     """Return the instrument the beams at ``SAMPLE`` are made with: LET, masked, no sample.
 
     Every diagnostic with a sample has these components up to ``SAMPLE``, so its second part can
@@ -79,15 +79,15 @@ def beam_instrument(params: Params) -> LET:
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters; those of ``SAMPLE_PARAMS`` are left at their defaults, and
         ``source_masked`` is True, as :func:`.beam_params`.
     """
-    return LET(params=beam_params(params, SAMPLE_PARAMS))
+    return LET(ctrl_params=beam_params(ctrl_params, SAMPLE_PARAMS))
 
 
-def beam_name(params: Params) -> str:
-    """Return the run folder of the beam of ``params``: its incident energy.
+def beam_name(ctrl_params: Params) -> str:
+    """Return the run folder of the beam of ``ctrl_params``: its incident energy.
 
     The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
     ``SAMPLE_PARAMS`` are not, since the beam does not depend on them.
@@ -99,19 +99,19 @@ def beam_name(params: Params) -> str:
     >>> beam_name(Params(ei=8.0, res="HR"))
     'let_beam_8meV_res_HR'
     """
-    params = sample_free(params, SAMPLE_PARAMS)
-    return f"let_beam_{params.ei:g}meV" + name_suffix(params, ("ei",))
+    ctrl_params = sample_free(ctrl_params, SAMPLE_PARAMS)
+    return f"let_beam_{ctrl_params.ei:g}meV" + name_suffix(ctrl_params, ("ei",))
 
 
-def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
-    """Return the beam at ``SAMPLE`` of ``params``, and run McStas only if it is not there yet.
+def beam_run(ctrl_params: Params, mpi: int | str | None = "auto") -> Run:
+    """Return the beam at ``SAMPLE`` of ``ctrl_params``, and run McStas only if it is not there yet.
 
     The beam is that of :func:`beam_instrument`, with ``BEAM_NCOUNT`` rays and ``BEAM_SEED``, in
     the run folder of :func:`beam_name`, as :func:`.run_beam` gives it.
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters of the run that starts from the beam.
     mpi:
         Number of MPI processes, or ``"auto"``, if McStas runs.
@@ -121,9 +121,9 @@ def beam_run(params: Params, mpi: int | str | None = "auto") -> Run:
     :
         The run to ``SAMPLE``, with its beam file.
     """
-    instrument = beam_instrument(params)
+    instrument = beam_instrument(ctrl_params)
     return run_beam(
-        instrument, instrument.sample_pos, beam_name(params), BEAM_NCOUNT, BEAM_SEED, mpi
+        instrument, instrument.sample_pos, beam_name(ctrl_params), BEAM_NCOUNT, BEAM_SEED, mpi
     )
 
 
@@ -166,7 +166,7 @@ def subpulse_timing(run: Run, instrument: LET, min_fraction: float = MIN_FRACTIO
     at_sample = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
     flight = incident_flight(
         sc.vector(positions["source"], unit="m"),
-        sc.scalar(instrument.params.pha_offset, unit="s").to(unit="ms"),
+        sc.scalar(instrument.ctrl_params.pha_offset, unit="s").to(unit="ms"),
         sc.vector(positions[SAMPLE], unit="m"),
         at_sample,
     )

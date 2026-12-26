@@ -163,8 +163,8 @@ class _Isis(Instrument):
 
     name = "isis"
 
-    def __init__(self, params, face):
-        super().__init__(params)
+    def __init__(self, ctrl_params, face):
+        super().__init__(ctrl_params)
         self.origin = Progress_bar()
         self.source = Commodus_I3(Face=face, E0=2.0, E1=4.0, dist=1.0, xw=0.04, yh=0.09)
         self.sample_pos = Arm(at=[0, 0, 1])

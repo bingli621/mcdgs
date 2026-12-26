@@ -33,8 +33,8 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def __init__(self, params):
-        super().__init__(params)
+    def __init__(self, ctrl_params):
+        super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0])
         self.guide = Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source")
@@ -166,7 +166,7 @@ def _tof_open(chopper, t):
 
 def _trex(mode):
     trex = TRex(TRexParams())
-    trex.update_params(mode=mode)
+    trex.update_ctrl_params(mode=mode)
     return trex
 
 

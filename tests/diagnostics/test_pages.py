@@ -70,7 +70,7 @@ def test_the_masked_source_page_ends_at_the_sample_monitor_with_a_build_for_each
     assert plain.name != masked.name
     # one source, its mask switched by the instrument parameter source_masked
     assert type(plain.source) is type(masked.source)
-    assert (plain.params.source_masked, masked.params.source_masked) == (False, True)
+    assert (plain.ctrl_params.source_masked, masked.ctrl_params.source_masked) == (False, True)
 
 
 @pytest.mark.parametrize(("name", "main"), [("trex", "TREX_main"), ("cspec", "CSPEC_main")])
@@ -88,7 +88,7 @@ def test_the_repository_instr_is_the_model_with_a_test_of_the_sample_monitor(
     assert overview.write_repository_instr(tmp_path) == tmp_path / f"{main}.instr"
     ((instrument, folder, monitor, ncount, parameters),) = calls
     cls, defaults = INSTRUMENTS[name]
-    assert isinstance(instrument, cls) and instrument.params == defaults
+    assert isinstance(instrument, cls) and instrument.ctrl_params == defaults
     assert (folder, monitor, ncount) == (tmp_path, "sample_monitor", 1e7)
     assert parameters == {"source_masked": 1}  # the choppers turning, the source masked by them
     assert cls.name != main  # the model keeps its own name

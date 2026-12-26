@@ -21,8 +21,8 @@ from mcdgs.tof import acceptance_diagram, get_choppers
 # --8<-- [start:instrument]
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: :class:`.TRex` at its default parameters."""
-    params = Params()  # the default control parameters
-    return TRex(params=params)
+    ctrl_params = Params()  # the default control parameters
+    return TRex(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

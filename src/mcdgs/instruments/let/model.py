@@ -43,7 +43,7 @@ from .sources import energy_band, source
 class Params:
     """Control parameters of LET, the instrument parameters of LET_vanad.instr.
 
-    Frozen: change them with ``LET.update_params``. Each field's unit and comment are in its
+    Frozen: change them with ``LET.update_ctrl_params``. Each field's unit and comment are in its
     metadata.
 
     Parameters
@@ -113,7 +113,7 @@ class LET(Instrument):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters.
     sample:
         The sample, if any: any component, such as :func:`.samples.vanadium_tube`, relative to
@@ -145,12 +145,12 @@ class LET(Instrument):
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
-    def __init__(self, params: Params, sample: Component | None = None) -> None:
+    def __init__(self, ctrl_params: Params, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
-        super().__init__(params)
-        p = self.params
+        super().__init__(ctrl_params)
+        p = self.ctrl_params
         e_min, e_max = energy_band(p.ei, p.de)
         designs = disks(p.res)  # checks res
         movable = movable_monitors()
@@ -196,7 +196,7 @@ class LET(Instrument):
         assert list(designs) == list(self.choppers)  # every disk, in beam order
         self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
 
-    def update_params(self, **values: Any) -> None:
+    def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters, and what they set.
 
         A new ``ei`` or ``de`` gives the source its band, and creates ``sample_monitor`` again
@@ -208,7 +208,7 @@ class LET(Instrument):
         Parameters
         ----------
         **values:
-            New values by parameter name, e.g. ``update_params(ei=5.0)``.
+            New values by parameter name, e.g. ``update_ctrl_params(ei=5.0)``.
 
         Raises
         ------
@@ -217,11 +217,11 @@ class LET(Instrument):
         ValueError
             If a value is one :class:`LET` refuses; the parameters are then left as they were.
         """
-        new = replace(self.params, **values)
+        new = replace(self.ctrl_params, **values)
         e_min, e_max = energy_band(new.ei, new.de)
         designs = disks(new.res)
         new_snout = snout(new.snout)
-        super().update_params(**values)
+        super().update_ctrl_params(**values)
         if BAND_PARAMS & values.keys():
             self.source = replace(self.source, E0=e_min, E1=e_max)
             self.sample_monitor = sample_monitors(new.ei, new.de)["sample_monitor"]
@@ -272,7 +272,7 @@ class LET(Instrument):
             Such as ``"LET · Ei = 3.7 meV · HF · PS 50/50 Hz · FO 10 Hz · PR 100 Hz · CR 100 Hz
             · RES 200/200 Hz"``.
         """
-        parts = [self.name, f"Ei = {self.params.ei:g} meV", self.params.res]
+        parts = [self.name, f"Ei = {self.ctrl_params.ei:g} meV", self.ctrl_params.res]
         for group in CHOPPER_GROUPS:
             frequencies = "/".join(f"{nu:g}" for nu in self.chopper_frequencies(group).values())
             parts.append(f"{group.upper()} {frequencies} Hz")
@@ -286,7 +286,7 @@ class LET(Instrument):
         each disk, from :func:`.chopper_timings`, and whether the monitors record,
         ``monitors_on`` and ``movable_monitors``.
         """
-        p = self.params
+        p = self.ctrl_params
         sources = [
             InstrParam("source_masked", int(p.source_masked), "", "source masked = 1, not = 0")
         ]

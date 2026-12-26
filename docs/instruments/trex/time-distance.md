@@ -58,11 +58,11 @@ frequencies of the pulse-shaping (PS) and monochromatic (MC) choppers. tof draws
 
 ## Other settings
 
-Change the control parameters with `update_params` and draw again. The other settings are
+Change the control parameters with `update_ctrl_params` and draw again. The other settings are
 keyword arguments; `figsize` and `cmap` set the size of the figure and the colormap:
 
 ```python
-trex.update_params(mode="RR", rrm=12)
+trex.update_ctrl_params(mode="RR", rrm=12)
 time_distance_diagram(trex, 100_000, seed=1, n_pulses=1, blocked_rays=0)  # no gray lines
 ```
 

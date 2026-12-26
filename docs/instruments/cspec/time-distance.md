@@ -72,12 +72,12 @@ time in µs.
 
 ## Other settings
 
-Change the control parameters with `update_params` and draw again. `bw3_delay`, in s, delays
+Change the control parameters with `update_ctrl_params` and draw again. `bw3_delay`, in s, delays
 `bw3` alone. The other settings are keyword arguments; `figsize` and `cmap` set the size of the
 figure and the colormap:
 
 ```python
-cspec.update_params(nu_mc=112.0, n=2, bw3_delay=0.002)
+cspec.update_ctrl_params(nu_mc=112.0, n=2, bw3_delay=0.002)
 time_distance_diagram(cspec, 100_000, seed=1, n_pulses=1, blocked_rays=0)  # no gray lines
 ```
 

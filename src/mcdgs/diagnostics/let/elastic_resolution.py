@@ -58,14 +58,14 @@ class LETElasticResolution(LET):
 
     name = "let_elastic_resolution"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        super().__init__(sample=sample(), params=params)
+    def __init__(self, ctrl_params: Params) -> None:
+        super().__init__(sample=sample(), ctrl_params=ctrl_params)
 
 
 def define_instrument() -> LETElasticResolution:
     """Return the instrument of this diagnostic: :class:`LETElasticResolution` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return LETElasticResolution(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return LETElasticResolution(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -89,7 +89,7 @@ def run_names() -> tuple[str, str]:
     >>> run_names()
     ('let_beam_3.7meV', 'let_elastic_resolution_run_from_sample')
     """
-    return runs.beam_name(define_instrument().params), f"{NAME}_run_from_sample"
+    return runs.beam_name(define_instrument().ctrl_params), f"{NAME}_run_from_sample"
 
 
 def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
@@ -112,7 +112,7 @@ def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
         The folders of the first and the second part.
     """
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
     from_sample = Simulation(instrument).run_from_arm(
         instrument.sample_pos, folder_name=run_names()[1], beam_run=beam.name, seed=seed
@@ -261,7 +261,7 @@ def reduce_runs(from_sample: str | Path | None = None) -> Reduction:
     """
     instrument = define_instrument()
     _, from_sample = run_folders(
-        instrument, runs.beam_instrument(instrument.params), run_names()[1], None, from_sample
+        instrument, runs.beam_instrument(instrument.ctrl_params), run_names()[1], None, from_sample
     )
     pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
     binned = runs.read_detector(from_sample)

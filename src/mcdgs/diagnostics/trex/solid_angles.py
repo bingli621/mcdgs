@@ -103,7 +103,7 @@ class TRexWithVanadium(TRex):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters. ``lambda0`` gives the band of the beam, ``None`` for the white
         beam, and ``mode`` the slit each disk is parked on. ``rrm`` must be 0, which parks the
         choppers.
@@ -116,14 +116,14 @@ class TRexWithVanadium(TRex):
 
     name = "trex_vanadium"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
-        if params.rrm != 0:
-            raise ValueError(f"rrm {params.rrm} is not 0: the choppers would turn")
+    def __init__(self, ctrl_params: Params) -> None:
+        if ctrl_params.rrm != 0:
+            raise ValueError(f"rrm {ctrl_params.rrm} is not 0: the choppers would turn")
         sample = vanadium(
             name="sample", radius=SAMPLE_RADIUS, split=SAMPLE_SPLIT, **detector_window()
         )
-        super().__init__(sample=sample, params=params)
-        band = wavelength_band(params.lambda0)
+        super().__init__(sample=sample, ctrl_params=ctrl_params)
+        band = wavelength_band(ctrl_params.lambda0)
         for monitor in (pre_sample_monitor, beamstop_monitor, sample_monitor):
             wide = monitor(lambda_limits=band, time_resolution=MONITOR_TIME_RESOLUTION)
             setattr(self, monitor.__name__, wide)
@@ -131,8 +131,8 @@ class TRexWithVanadium(TRex):
 
 def define_instrument() -> TRexWithVanadium:
     """Return the instrument of this diagnostic: :class:`TRexWithVanadium`, in the white beam."""
-    params = WHITE_BEAM  # no central wavelength, every chopper parked
-    return TRexWithVanadium(params=params)
+    ctrl_params = WHITE_BEAM  # no central wavelength, every chopper parked
+    return TRexWithVanadium(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -361,7 +361,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
     )
     l_min, l_max = instrument.source.Lmin, instrument.source.Lmax
     conditions = (
-        f"{instrument.name} · {instrument.params.mode} · choppers parked open · "
+        f"{instrument.name} · {instrument.ctrl_params.mode} · choppers parked open · "
         f"λ = {l_min:.3f} to {l_max:.3f} Å"
     )
     folder = cli.output_folder(out, NAME, TRex.name)

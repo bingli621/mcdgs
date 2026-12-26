@@ -61,17 +61,17 @@ class TRexWithAl2O3(TRex):
 
     name = "trex_al2o3"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
+    def __init__(self, ctrl_params: Params) -> None:
         sample = al2o3(name="sample", d_phi=detector_window()["focus_ah"], split=SAMPLE_SPLIT)
-        super().__init__(sample=sample, params=params)
+        super().__init__(sample=sample, ctrl_params=ctrl_params)
         self.slit_mc.xwidth = 2 * sample.radius  # the slit, closed to the size of the powder
         self.slit_mc.yheight = sample.yheight
 
 
 def define_instrument() -> TRexWithAl2O3:
     """Return the instrument of this diagnostic: :class:`TRexWithAl2O3` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return TRexWithAl2O3(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return TRexWithAl2O3(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

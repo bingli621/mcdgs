@@ -43,16 +43,16 @@ class CSPECWithLa2Ni7(CSPEC):
 
     name = "cspec_la2ni7"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
+    def __init__(self, ctrl_params: Params) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT)
-        super().__init__(sample=sample, params=params)
-        self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
+        super().__init__(sample=sample, ctrl_params=ctrl_params)
+        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECWithLa2Ni7:
     """Return the instrument of this diagnostic: :class:`CSPECWithLa2Ni7` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return CSPECWithLa2Ni7(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return CSPECWithLa2Ni7(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -78,7 +78,7 @@ def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
         The folders of the first and the second part.
     """
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
     from_sample = Simulation(instrument).run_from_arm(
         instrument.sample_pos, folder_name=FROM_SAMPLE, beam_run=beam.name, seed=seed
@@ -108,7 +108,11 @@ def reduce_runs(
     """
     instrument = define_instrument()
     to_sample, from_sample = run_folders(
-        instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE, to_sample, from_sample
+        instrument,
+        runs.beam_instrument(instrument.ctrl_params),
+        FROM_SAMPLE,
+        to_sample,
+        from_sample,
     )
     # the first part: the incident energy and the time at the sample of each sub-pulse
     pulses = runs.subpulse_timing_of_run(to_sample, instrument)  # as simulate runs it

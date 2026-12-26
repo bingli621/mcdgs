@@ -204,7 +204,7 @@ class ModeratorView(Instrument):
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         Control parameters.
     """
 
@@ -214,8 +214,8 @@ class ModeratorView(Instrument):
     source: ESS_butterfly
     plane: Arm
 
-    def __init__(self, params: ModeratorViewParams) -> None:
-        super().__init__(params)
+    def __init__(self, ctrl_params: ModeratorViewParams) -> None:
+        super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = replace(
             source(), dist=REFERENCE_DISTANCE, focus_xw=REFERENCE_WIDTH, focus_yh=REFERENCE_HEIGHT
@@ -225,16 +225,16 @@ class ModeratorView(Instrument):
 
 def define_moderator_view() -> ModeratorView:
     """Return the instrument of the reference: :class:`ModeratorView`."""
-    params = ModeratorViewParams()  # the default control parameters: there are none
-    return ModeratorView(params)
+    ctrl_params = ModeratorViewParams()  # the default control parameters: there are none
+    return ModeratorView(ctrl_params)
 
 
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: T-Rex in the white beam, its choppers parked."""
     # the white beam, 0.1 to 10 Å, every chopper parked on its wide slit (FF), the bender out;
     # the rest as default, as in guides_diagnostics
-    params = Params(lambda0=None, rrm=0)
-    return TRex(params=params)
+    ctrl_params = Params(lambda0=None, rrm=0)
+    return TRex(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -424,7 +424,7 @@ def main(
     for bender_in in (False, True):
         run_name = f"{NAME}_bender_in" if bender_in else NAME
         instrument = define_instrument()
-        instrument.update_params(bender_in=bender_in)
+        instrument.update_ctrl_params(bender_in=bender_in)
         # --8<-- [start:trex]
         diag = McStasScriptDiagnostics(instrument)
         for label in POINT_NAMES:  # before each component: in its frame, on its axis

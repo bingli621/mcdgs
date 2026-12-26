@@ -21,12 +21,12 @@ from mcdgs.mcstas import Run, Simulation
 MASKED = "source_masked"  # the control parameter of the masked source, True for every beam
 
 
-def sample_free[P](params: P, sample_params: Iterable[str]) -> P:
-    """Return ``params`` with those of ``sample_params`` at their defaults.
+def sample_free[P](ctrl_params: P, sample_params: Iterable[str]) -> P:
+    """Return ``ctrl_params`` with those of ``sample_params`` at their defaults.
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters, a frozen dataclass whose fields all have defaults.
     sample_params:
         The names of the parameters that act on the sample alone.
@@ -37,11 +37,11 @@ def sample_free[P](params: P, sample_params: Iterable[str]) -> P:
     >>> sample_free(Params(omega=30.0, mode="RR"), ["omega"]) == Params(mode="RR")
     True
     """
-    defaults: Any = type(params)()
-    return replace(params, **{name: getattr(defaults, name) for name in sample_params})  # type: ignore[type-var]
+    defaults: Any = type(ctrl_params)()
+    return replace(ctrl_params, **{name: getattr(defaults, name) for name in sample_params})  # type: ignore[type-var]
 
 
-def beam_params[P](params: P, sample_params: Iterable[str]) -> P:
+def beam_params[P](ctrl_params: P, sample_params: Iterable[str]) -> P:
     """Return the control parameters a beam is made with: those of :func:`sample_free`, masked.
 
     Every beam comes from the masked source, which spends the rays where the choppers let
@@ -49,7 +49,7 @@ def beam_params[P](params: P, sample_params: Iterable[str]) -> P:
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters, a frozen dataclass whose fields all have defaults, with
         ``source_masked``.
     sample_params:
@@ -61,15 +61,15 @@ def beam_params[P](params: P, sample_params: Iterable[str]) -> P:
     >>> beam_params(Params(omega=30.0), ["omega"]) == Params(source_masked=True)
     True
     """
-    return replace(sample_free(params, sample_params), **{MASKED: True})  # type: ignore[type-var]
+    return replace(sample_free(ctrl_params, sample_params), **{MASKED: True})  # type: ignore[type-var]
 
 
-def name_suffix(params: object, named: Iterable[str]) -> str:
+def name_suffix(ctrl_params: object, named: Iterable[str]) -> str:
     """Name the parameters away from their defaults that a beam name does not give already.
 
     Parameters
     ----------
-    params:
+    ctrl_params:
         The control parameters, a frozen dataclass whose fields all have defaults.
     named:
         The names of the parameters the beam name gives. ``MASKED`` is always left out: every
@@ -89,11 +89,11 @@ def name_suffix(params: object, named: Iterable[str]) -> str:
     >>> name_suffix(Params(mode="RR"), ["mode"])
     ''
     """
-    defaults: Any = type(params)()
+    defaults: Any = type(ctrl_params)()
     named = {*named, MASKED}
     suffix = ""
-    for field in fields(params):  # type: ignore[arg-type]
-        value = getattr(params, field.name)
+    for field in fields(ctrl_params):  # type: ignore[arg-type]
+        value = getattr(ctrl_params, field.name)
         if field.name in named or value == getattr(defaults, field.name):
             continue
         suffix += (

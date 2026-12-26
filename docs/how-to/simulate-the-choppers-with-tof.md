@@ -15,8 +15,8 @@ model, with no change to the instrument.
 from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.tof import build_tof
 
-params = Params()  # the default control parameters
-trex = TRex(params)
+ctrl_params = Params()  # the default control parameters
+trex = TRex(ctrl_params)
 model = build_tof(trex, neutrons=1_000_000, seed=1)
 tof_run = model.run()
 print(tof_run)
@@ -78,7 +78,7 @@ Building a model is cheap, so change the control parameters and build again:
 
 ```python
 for mode in ("FF", "RR"):
-    trex.update_params(mode=mode)
+    trex.update_ctrl_params(mode=mode)
     reading = build_tof(trex, seed=1).run()["sample_monitor"]
     print(mode, reading)
 ```

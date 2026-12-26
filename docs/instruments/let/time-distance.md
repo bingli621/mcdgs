@@ -91,11 +91,11 @@ The title is `let.running_conditions()`, under `de` for the second diagram. tof 
 
 ## Other settings
 
-Change the control parameters with `update_params` and draw again. The other settings are
+Change the control parameters with `update_ctrl_params` and draw again. The other settings are
 keyword arguments; `figsize` and `cmap` set the size of the figure and the colormap:
 
 ```python
-let.update_params(ei=8.0, res="HR")
+let.update_ctrl_params(ei=8.0, res="HR")
 time_distance_diagram(let, 100_000, seed=1, blocked_rays=0)  # no gray lines
 ```
 

@@ -96,14 +96,14 @@ def define_instrument(mode: Mode = "RR") -> TRexPowderMagnon:
 
     Examples
     --------
-    >>> define_instrument().params.lambda0
+    >>> define_instrument().ctrl_params.lambda0
     1.0
-    >>> define_instrument().params.bender_in
+    >>> define_instrument().ctrl_params.bender_in
     False
     """
     # the defaults otherwise, in the mode
-    params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
-    return TRexPowderMagnon(params, sqw_path())
+    ctrl_params = Params(mode=mode, lambda0=LAMBDA0, bender_in=BENDER_IN, source_masked=True)
+    return TRexPowderMagnon(ctrl_params, sqw_path())
 
 
 # --8<-- [end:instrument]

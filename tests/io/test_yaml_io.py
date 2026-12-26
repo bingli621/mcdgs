@@ -18,7 +18,7 @@ def _read(path):
 
 def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
     trex = TRex(Params(), sample=la2ni7(mosaic=60))
-    trex.update_params(lambda0=4.0, bender_in=True, mode="RR")
+    trex.update_ctrl_params(lambda0=4.0, bender_in=True, mode="RR")
     save(trex, tmp_path / "trex.yaml")
     data = _read(tmp_path / "trex.yaml")
     assert data == to_dict(trex)
@@ -26,8 +26,8 @@ def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
 
 
 def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
-    params = Params(source_masked=True)
-    trex = TRex(params=params)
+    ctrl_params = Params(source_masked=True)
+    trex = TRex(ctrl_params=ctrl_params)
     save(trex, tmp_path / "trex.yaml")
     section = _read(tmp_path / "trex.yaml")["source"]
     assert section["component"] == "Polygon_ESS_butterfly"
@@ -63,19 +63,19 @@ class _Tiny(Instrument):
 
     name = "tiny"
 
-    def __init__(self, params):
-        super().__init__(params)
+    def __init__(self, ctrl_params):
+        super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.slit = Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin")
 
     @property
     def instr_params(self):
-        return [InstrParam("gap", self.params.gap, "m", "slit opening")]
+        return [InstrParam("gap", self.ctrl_params.gap, "m", "slit opening")]
 
 
 def test_another_instrument_goes_through_the_same_io(tmp_path):
-    params = _TinyParams(gap=0.05)
-    tiny = _Tiny(params)
+    ctrl_params = _TinyParams(gap=0.05)
+    tiny = _Tiny(ctrl_params)
     save(tiny, tmp_path / "tiny.yaml")
     data = _read(tmp_path / "tiny.yaml")
     assert data == to_dict(tiny)

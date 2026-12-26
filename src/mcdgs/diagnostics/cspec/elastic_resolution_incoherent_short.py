@@ -20,8 +20,8 @@ NAME = "cspec_elastic_resolution_incoherent_short"
 # --8<-- [start:instrument]
 def define_instrument() -> CSPECElasticResolution:
     """Return the instrument of this diagnostic: :class:`.CSPECElasticResolution` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return CSPECElasticResolution(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return CSPECElasticResolution(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

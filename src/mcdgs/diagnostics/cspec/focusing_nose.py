@@ -43,8 +43,8 @@ def define_instrument(focused: bool = True) -> CSPEC:
     focused:
         The focusing nose if ``True``, the unfocused guide W03-10-01 if ``False``.
     """
-    params = Params(focused=focused)  # the end in the guide exchanger
-    cspec = CSPEC(params=params)
+    ctrl_params = Params(focused=focused)  # the end in the guide exchanger
+    cspec = CSPEC(ctrl_params=ctrl_params)
     if focused:  # the other end, drawn whatever focused is
         del cspec.guide_10_01
     else:

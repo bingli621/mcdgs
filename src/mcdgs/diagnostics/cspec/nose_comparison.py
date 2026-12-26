@@ -314,7 +314,7 @@ class CSPECNoseComparison(CSPEC):
 
     def __init__(
         self,
-        params: Params,
+        ctrl_params: Params,
         slit: bool = False,
         vanadium: bool = False,
     ) -> None:
@@ -322,16 +322,16 @@ class CSPECNoseComparison(CSPEC):
             sample=al2o3(
                 name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT
             ),
-            params=params,
+            ctrl_params=ctrl_params,
         )
-        self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
+        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
         # in the same place, but hanging off the guide exchanger, where the beam is cut
         self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
         # the monitors go before the powder: the powder and the panels are set again after them
         after = {name: getattr(self, name) for name in ("sample", *detector_panels())}
         for name in after:
             delattr(self, name)
-        band = wavelength_band(self.params.lambda0)
+        band = wavelength_band(self.ctrl_params.lambda0)
         self.sample_divergence_monitor = sample_divergence_monitor()
         self.sample_lambda_monitor = sample_lambda_monitor(band)
         self.sample_xy_monitor = sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION)
@@ -377,8 +377,8 @@ def define_instrument(
         The central wavelength, in Å: the choppers are phased to it, and the source simulates
         its band.
     """
-    params = Params(lambda0=lambda0, source_masked=True)  # each run sets focused
-    return CSPECNoseComparison(params=params, slit=slit, vanadium=vanadium)
+    ctrl_params = Params(lambda0=lambda0, source_masked=True)  # each run sets focused
+    return CSPECNoseComparison(ctrl_params=ctrl_params, slit=slit, vanadium=vanadium)
 
 
 # --8<-- [end:instrument]

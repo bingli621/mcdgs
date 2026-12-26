@@ -23,5 +23,5 @@ def test_every_edge_of_a_band_is_an_edge_of_a_bin_of_the_sample_monitor():
 
 def test_the_sample_monitor_keeps_the_bands_when_lambda0_changes():
     instrument = define_instrument()
-    instrument.update_params(lambda0=3.0)
+    instrument.update_ctrl_params(lambda0=3.0)
     assert_bands_on_bin_edges(instrument)

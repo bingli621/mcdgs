@@ -59,16 +59,16 @@ class CSPECWithAl2O3(CSPEC):
 
     name = "cspec_al2o3"  # the McStas instrument name
 
-    def __init__(self, params: Params) -> None:
+    def __init__(self, ctrl_params: Params) -> None:
         sample = al2o3(name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT)
-        super().__init__(sample=sample, params=params)
-        self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
+        super().__init__(sample=sample, ctrl_params=ctrl_params)
+        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECWithAl2O3:
     """Return the instrument of this diagnostic: :class:`CSPECWithAl2O3` at its defaults."""
-    params = Params(source_masked=True)  # the defaults, with the masked source
-    return CSPECWithAl2O3(params=params)
+    ctrl_params = Params(source_masked=True)  # the defaults, with the masked source
+    return CSPECWithAl2O3(ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -94,7 +94,7 @@ def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
         The folders of the first and the second part.
     """
     instrument = define_instrument()
-    beam = runs.beam_run(instrument.params)  # made only if it is not there yet
+    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
     # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
     from_sample = Simulation(instrument).run_from_arm(
         instrument.sample_pos, folder_name=FROM_SAMPLE, beam_run=beam.name, seed=seed
@@ -125,7 +125,11 @@ def reduce_runs(
     """
     instrument = define_instrument()
     to_sample, from_sample = run_folders(
-        instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE, to_sample, from_sample
+        instrument,
+        runs.beam_instrument(instrument.ctrl_params),
+        FROM_SAMPLE,
+        to_sample,
+        from_sample,
     )
     # the first part: the incident energy and the time at the sample of each sub-pulse
     pulses = runs.subpulse_timing_of_run(to_sample, instrument)
@@ -156,7 +160,9 @@ def bragg_intensities(
     """
     instrument = define_instrument()
     if to_sample is None:
-        to_sample, _ = run_folders(instrument, runs.beam_instrument(instrument.params), FROM_SAMPLE)
+        to_sample, _ = run_folders(
+            instrument, runs.beam_instrument(instrument.ctrl_params), FROM_SAMPLE
+        )
     return bragg_lines_of_run(instrument.sample, to_sample, pulses, patterns)
 
 

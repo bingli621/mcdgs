@@ -38,8 +38,8 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def __init__(self, params):
-        super().__init__(params)
+    def __init__(self, ctrl_params):
+        super().__init__(ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.axis = Arm(at=[0, 0, 1], rotated=[0, "2.0*omega", 0], relative="origin")
         self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 0.5], relative="axis")
@@ -71,7 +71,7 @@ def test_by_default_the_input_folder_is_the_build_folder_of_the_workspace(tmp_pa
 
 def test_the_instrument_parameters_follow_the_params(tmp_path):
     trex = TRex(Params())
-    trex.update_params(bender_in=True, omega=30.0)
+    trex.update_ctrl_params(bender_in=True, omega=30.0)
     params = {p.name: p.value for p in build_mcstas(trex, input_path=tmp_path).parameters}
     assert params == {p.name: p.value for p in trex.instr_params}
     assert (params["bender_in"], params["omega"]) == (1, 30.0)
