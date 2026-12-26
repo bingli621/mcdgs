@@ -67,8 +67,8 @@ def test_each_detector_panel_faces_the_sample_at_its_angle_in_the_horizontal_pla
     x, y, z = (
         a - b
         for a, b in zip(
-            cspec.positions()[f"detector_panel_{index}"],
-            cspec.positions()["sample_pos"],
+            cspec.get_position_of(f"detector_panel_{index}"),
+            cspec.get_position_of("sample_pos"),
             strict=True,
         )
     )

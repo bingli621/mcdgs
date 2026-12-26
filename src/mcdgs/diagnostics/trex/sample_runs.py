@@ -165,7 +165,7 @@ def subpulse_timing(
     bins:
         The bin edges of the map of each monitor, by name, as :func:`.monitor_bins`.
     positions:
-        The position of every component, in m, by name, as :meth:`.Instrument.positions`.
+        The position of every component, in m, by name, as :meth:`.Instrument.get_positions`.
     min_fraction:
         The weakest patch that counts as a sub-pulse, as a fraction of the strongest.
 
@@ -220,7 +220,7 @@ def subpulse_timing_of_run(to_sample: str | Path, instrument: TRex) -> sc.DataAr
         The sub-pulses of :func:`subpulse_timing`.
     """
     bins = {monitor: monitor_bins(getattr(instrument, monitor).bin_limits) for monitor in MONITORS}
-    return subpulse_timing(Run.load(Path(to_sample)), bins, instrument.positions())
+    return subpulse_timing(Run.load(Path(to_sample)), bins, instrument.get_positions())
 
 
 def read_detector(from_sample: str | Path, entry: int = 1) -> sc.DataArray:

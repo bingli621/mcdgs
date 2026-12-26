@@ -51,7 +51,7 @@ Each component is an attribute, and printing one shows all of its values:
 
 ```python
 print(trex.guide_1)
-print(trex.positions()["sample_pos"])  # [x, y, z] in m
+print(trex.get_position_of("sample_pos"))  # [x, y, z] in m
 ```
 
 ## Run it

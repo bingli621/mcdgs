@@ -8,8 +8,8 @@ from mcdgs.instruments.cspec.model import CtrlParams
 
 
 def test_the_monitors_and_the_guides_are_where_they_are_in_cspec():
-    positions = define_instrument().positions()
-    cspec_positions = CSPEC(CtrlParams()).positions()
+    positions = define_instrument().get_positions()
+    cspec_positions = CSPEC(CtrlParams()).get_positions()
     names = ["source_monitor", "guide_01_011", "guide_02_01", "arm_gap_bbg", "beam_monitor"]
     for name in names:
         np.testing.assert_allclose(positions[name], cspec_positions[name])

@@ -20,7 +20,7 @@ PAIR_HALFGAP = 0.005  # m, from the place of a pair to each of its disks
 SMIDGE = 0.001  # m, from a disk to the monitor after it, or to the one before ps1
 CHANNEL_X = 0.010  # m, from the beam axis to the middle of each channel of the double funnel
 
-NM_DIGITS = 9  # a distance is kept to 1 nm, in m, as Instrument.positions gives them
+NM_DIGITS = 9  # a distance is kept to 1 nm, in m, as get_positions gives them
 
 
 def distance(*parts: float) -> float:

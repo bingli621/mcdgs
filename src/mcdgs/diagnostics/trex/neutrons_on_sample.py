@@ -87,7 +87,7 @@ def subpulse_windows(
         coordinates of :func:`.subpulse_flight`; ``time_at_sample``; and ``earliest_arrival``,
         ``elastic_arrival`` and ``latest_arrival`` at the detector, in ms.
     """
-    positions = {name: sc.vector(xyz, unit="m") for name, xyz in instrument.positions().items()}
+    positions = {name: sc.vector(xyz, unit="m") for name, xyz in instrument.get_positions().items()}
     bins = {name: monitor_bins(getattr(instrument, name).bin_limits) for name in MONITORS}
     tof_maps = read_tof_maps(tof_run, bins)
     start, end = (find_patches(tof_maps[name].values, bins[name]) for name in MONITORS)

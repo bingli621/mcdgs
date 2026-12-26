@@ -17,7 +17,7 @@ def test_the_flight_from_the_source_gives_the_energy_of_the_mean_wavelength():
     counts = read_tof_maps(build_tof(cspec, neutrons=200_000, seed=1).run(), bins)[MONITOR]
     comparison = compare.mcstas_vs_tof(MONITOR, counts, counts, 1, 200_000, 1.0)
     time_on_source = sc.scalar(cspec.ctrl_params.t0_offset, unit="s")
-    flights = subpulse_flights(comparison, cspec.positions(), time_on_source, "second")
+    flights = subpulse_flights(comparison, cspec.get_positions(), time_on_source, "second")
     assert flights.sizes["subpulse"] >= 13
     assert np.all(np.diff(flights.coords["time_at_mc_monitor"].values) > 0)
     energy = flights.coords["from_single_monitor_incident_energy"].to(unit="meV").values

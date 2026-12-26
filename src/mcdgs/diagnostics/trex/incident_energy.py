@@ -90,7 +90,7 @@ def subpulse_flights(
     pre_sample, beamstop:
         Both monitors, in both models.
     positions:
-        The position of every component, in m, by name, as :meth:`.Instrument.positions`.
+        The position of every component, in m, by name, as :meth:`.Instrument.get_positions`.
     time_on_source:
         When every sub-pulse leaves the source.
     model:
@@ -237,7 +237,7 @@ def main(
 
     # the incident energy of each sub-pulse, from its flight between the monitors and from the
     # source to the pre-sample monitor
-    positions = instrument.positions()
+    positions = instrument.get_positions()
     # every sub-pulse leaves the source when the choppers are phased to, for the pre-sample
     # monitor alone
     time_on_source = sc.scalar(instrument.ctrl_params.t0_offset, unit="s")

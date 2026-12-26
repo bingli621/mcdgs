@@ -96,7 +96,7 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
     fields start with it (from ``Component``). That way a section reads as what the component
     is, then where it sits.
     """
-    positions = instrument.positions()
+    positions = instrument.get_positions()
     sections = {}
     for name, component in instrument.components.items():
         placement = component.placement()  # moved last

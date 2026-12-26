@@ -24,7 +24,7 @@ def test_a_section_is_the_component_then_where_it_sits():
     assert section["when"] == "bender_in==1"
     assert "name" not in section and "group" not in section  # the key; unset
     assert not any(key.startswith("_") for key in section)
-    assert section["position"] == trex.positions()["bender"]
+    assert section["position"] == trex.get_position_of("bender")
 
 
 def test_the_references_are_written_as_read():

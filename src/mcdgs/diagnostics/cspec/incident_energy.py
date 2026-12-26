@@ -80,7 +80,7 @@ def subpulse_flights(
     comparison:
         ``mc_monitor``, in both models.
     positions:
-        The position of every component, in m, by name, as :meth:`.Instrument.positions`.
+        The position of every component, in m, by name, as :meth:`.Instrument.get_positions`.
     time_on_source:
         When every sub-pulse leaves the source.
     model:
@@ -199,7 +199,7 @@ def main(
 
     # the incident energy of each sub-pulse, from its flight from the source to mc_monitor,
     # every sub-pulse leaving the source when the choppers are phased to
-    positions = instrument.positions()
+    positions = instrument.get_positions()
     time_on_source = sc.scalar(instrument.ctrl_params.t0_offset, unit="s")
     flights = {
         label: subpulse_flights(comparison, positions, time_on_source, model)

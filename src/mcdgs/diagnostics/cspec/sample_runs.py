@@ -234,7 +234,7 @@ def subpulse_timing(
     bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
     intensity = read_mcstas_maps(run, bins)[MONITOR]
     subpulses = find_patches(intensity.values, bins[MONITOR]).strongest(min_fraction)
-    positions = instrument.positions()
+    positions = instrument.get_positions()
     monitor_position = sc.vector(positions[MONITOR], unit="m")
     at_monitor = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
     flight = incident_flight(

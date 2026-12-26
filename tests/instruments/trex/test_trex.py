@@ -187,7 +187,7 @@ def test_a_cut_keeps_every_component_in_order():
 
 
 def test_the_guides_start_at_the_lab_z_of_the_sheet():
-    positions = TRex(CtrlParams()).positions()
+    positions = TRex(CtrlParams()).get_positions()
     assert positions["guide_1"][2] == pytest.approx(1.895927, abs=1e-9)
     assert positions["guide_2"][2] == pytest.approx(2.896327, abs=1e-9)
     assert positions["guide_3"][2] == pytest.approx(3.896727, abs=1e-9)
@@ -222,8 +222,8 @@ def test_the_minus_x_wall_of_guide_4_is_the_fixed_wall(name):
 def test_guides_4a_and_4b_share_their_exit():
     trex = TRex(CtrlParams())
     assert (trex.guide_4a.w2, trex.guide_4a.h2) == (trex.guide_4b.w2, trex.guide_4b.h2)
-    guide_4a_exit = trex.positions()["guide_4a"][2] + trex.guide_4a.l
-    guide_4b_exit = trex.positions()["guide_4b"][2] + trex.guide_4b.l
+    guide_4a_exit = trex.get_position_of("guide_4a")[2] + trex.guide_4a.l
+    guide_4b_exit = trex.get_position_of("guide_4b")[2] + trex.guide_4b.l
     assert guide_4a_exit == pytest.approx(guide_4b_exit, abs=1e-9)
 
 
@@ -285,7 +285,7 @@ def test_the_sample_position_agrees_with_the_design_model():
 def test_the_banana_detector_is_around_the_sample_and_lists_its_pixels():
     trex = TRex(CtrlParams(), sample=aluminum())
     banana = trex.banana_detector
-    positions = trex.positions()
+    positions = trex.get_positions()
     x, y, z = np.subtract(positions["banana_detector"], positions["sample"])
     assert (x, z) == pytest.approx((0, 0), abs=1e-9)  # its axis is through the sample
     # lowered: seen from the sample, 25 deg below the beam to 15 deg above

@@ -209,7 +209,7 @@ def test_a_parked_disk_raises():
 
 def test_trex_disks_lie_within_1_mm_of_the_distances_the_choppers_are_phased_to():
     trex = TRex(TRexCtrlParams())
-    positions = trex.positions()
+    positions = trex.get_positions()
     source = np.array(positions["source"])
     for name, disk in DISKS.items():
         straight = np.linalg.norm(np.array(positions[name]) - source)

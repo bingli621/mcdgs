@@ -103,7 +103,7 @@ def subpulse_windows(
         :func:`.incident_flight`; ``time_at_sample``; and ``earliest_arrival``, ``elastic_arrival``
         and ``latest_arrival`` at the detector, in ms.
     """
-    positions = instrument.positions()
+    positions = instrument.get_positions()
     bins = {MONITOR: monitor_bins(instrument.sample_monitor.bin_limits)}
     tof_map = read_tof_maps(tof_run, bins)[MONITOR]
     subpulses = find_patches(tof_map.values, bins[MONITOR]).strongest(min_fraction)

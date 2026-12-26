@@ -202,7 +202,7 @@ def geometry_of(
         The scattering angles the detector sees, as (start, stop) in deg.
     """
     pairs = {name: read_pair(instrument, disks) for name, disks in PAIRS.items()}
-    positions = instrument.positions()
+    positions = instrument.get_positions()
     monochromatic = np.mean([positions[name] for name in PAIRS["monochromatic"]], axis=0)
     lambda0 = instrument.ctrl_params.lambda0
     if lambda0 is None:

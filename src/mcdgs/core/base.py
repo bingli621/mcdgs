@@ -8,13 +8,12 @@ An instrument is two things:
   a comment in their metadata (see :func:`.params.param`).
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
-``update_ctrl_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
-(``repr``). ``append_components`` sets several components at once at the end
-of the beam, ``insert_components_after`` after another component, ``remove_components`` takes
-several out, and ``get_components`` gives those of a stretch of the beam.
-``running_conditions`` and ``chopper_frequencies`` describe the settings of a run in one line,
-such as the title of a figure. ``choppers`` gives the disk choppers, and ``upstream_guides`` the
-guide in front of each.
+``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, equality and the
+summary (``repr``). ``append_components`` sets several components at once at the end of the beam,
+``insert_components_after`` after another component, ``remove_components`` takes several out, and
+``get_components`` gives those of a stretch of the beam. ``running_conditions`` and
+``chopper_frequencies`` describe the settings of a run in one line, such as the title of a figure.
+``choppers`` gives the disk choppers, and ``upstream_guides`` the guide in front of each.
 """
 
 from collections.abc import Mapping
@@ -70,7 +69,7 @@ class Instrument:
         ValueError
             If ``value`` is a component and ``attr`` is already taken by something that is not
             a component: a method, a property or another attribute of the instrument (e.g.
-            ``positions``, ``name``, ``_ctrl_params``). The component would replace it.
+            ``components``, ``name``, ``_ctrl_params``). The component would replace it.
         """
         if isinstance(value, Component):
             current = vars(self).get(attr)
@@ -218,7 +217,7 @@ class Instrument:
         for name in names:
             delattr(self, name)
 
-    def positions(self) -> dict[str, list[float]]:
+    def get_positions(self) -> dict[str, list[float]]:
         """Compute the position of every component in the lab frame.
 
         Returns
@@ -229,6 +228,28 @@ class Instrument:
         """
         placed = place_absolute(self.components, self.numeric_instr_params())
         return {name: (position.round(9) + 0.0).tolist() for name, (position, _) in placed.items()}
+
+    def get_position_of(self, name: str) -> list[float]:
+        """Compute the position of one component in the lab frame.
+
+        Parameters
+        ----------
+        name:
+            Name of the component.
+
+        Returns
+        -------
+        :
+            ``[x, y, z]`` in m, as :meth:`get_positions` gives it.
+
+        Raises
+        ------
+        ValueError
+            If ``name`` is not the name of a component.
+        """
+        if name not in self.components:
+            raise ValueError(f"{self.name} has no component {name!r}")
+        return self.get_positions()[name]
 
     @property
     def choppers(self) -> dict[str, NXdisk_chopper]:
@@ -345,7 +366,7 @@ class Instrument:
         instr_params = [
             (p.name, format_value(p.value), p.unit, p.comment) for p in self.instr_params
         ]
-        positions = self.positions()
+        positions = self.get_positions()
         components = []
         for name, c in self.components.items():
             # four fixed columns, whether or not the references differ; "-": the lab frame

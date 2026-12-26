@@ -42,7 +42,7 @@ tof has no pulse of ISIS: a ``Commodus_I3`` gets the one it draws from its own t
 :func:`.isis.isis_source`, at 0 m where McStas emits it.
 
 Distances: a component's distance is the straight line from the source to its position
-(:meth:`.Instrument.positions`). For T-Rex this is within 1 mm of the path along the curved
+(:meth:`.Instrument.get_positions`). For T-Rex this is within 1 mm of the path along the curved
 guide, under 1 % of the shortest chopper opening at 2 Å. McStas has the moderator at 0 m, and
 the tof source stays where tof sampled its pulse, 5 cm from it: its times are those of the
 neutrons there, so putting it at 0 m would add the flight over those 5 cm twice.
@@ -340,7 +340,7 @@ def beamline(
         )
     ((source_name, source),) = sources.items()
 
-    positions = {name: np.array(xyz) for name, xyz in instrument.positions().items()}
+    positions = {name: np.array(xyz) for name, xyz in instrument.get_positions().items()}
     origin = positions[source_name]
     return source, [
         (name, component, float(np.linalg.norm(positions[name] - origin)))

@@ -84,7 +84,7 @@ def test_the_params_must_be_given(cls, defaults):
 def test_a_sample_is_at_the_sample_position(cls, defaults):
     instrument = cls(defaults, sample=aluminum())
     assert instrument.sample.at_relative == "sample_pos"
-    assert instrument.positions()["sample"] == instrument.positions()["sample_pos"]
+    assert instrument.get_position_of("sample") == instrument.get_position_of("sample_pos")
 
 
 @pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)

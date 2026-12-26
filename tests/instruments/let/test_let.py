@@ -93,7 +93,7 @@ def _file_delay(name, ei=3.7, pha_offset=8e-5):
 def test_the_components_are_those_of_the_file_in_its_order_and_places():
     let = LET(CtrlParams(), sample=vanadium_tube())
     assert list(let.components) == list(FILE_ORDER)
-    positions = let.positions()
+    positions = let.get_positions()
     for name, z in FILE_ORDER.items():
         assert positions[name] == pytest.approx([CHANNELS_X.get(name, 0), 0, z], abs=1e-12), name
 

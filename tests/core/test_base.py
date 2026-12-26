@@ -104,7 +104,7 @@ def test_appending_or_inserting_a_component_already_there_changes_nothing():
 
 def test_removing_what_is_not_a_component_removes_none():
     toy = Toy(ToyCtrlParams())
-    for wrong in ("missing", "name", "positions"):
+    for wrong in ("missing", "name", "get_positions"):
         with pytest.raises(ValueError, match=wrong):
             toy.remove_components("sample", wrong)
     assert toy == Toy(ToyCtrlParams())
@@ -114,17 +114,20 @@ def test_removing_what_is_not_a_component_removes_none():
 
 def test_a_component_cannot_take_a_reserved_name():
     toy = Toy(ToyCtrlParams())
-    with pytest.raises(ValueError, match="positions: reserved name"):
-        toy.positions = Arm()
+    with pytest.raises(ValueError, match="get_positions: reserved name"):
+        toy.get_positions = Arm()
     with pytest.raises(ValueError, match="_ctrl_params: reserved name"):
         toy._ctrl_params = Arm()
 
 
 def test_positions_follow_the_instrument_parameters():
     toy = Toy(ToyCtrlParams())
-    assert toy.positions()["detector"] == [0.0, 0.0, 3.0]
+    assert toy.get_position_of("detector") == [0.0, 0.0, 3.0]
     toy.update_ctrl_params(omega=90)
-    assert toy.positions()["detector"] == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
+    assert toy.get_position_of("detector") == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
+    assert toy.get_positions()["detector"] == [2.0, 0.0, 1.0]
+    with pytest.raises(ValueError, match="no component 'missing'"):
+        toy.get_position_of("missing")
 
 
 def test_equality_compares_name_params_and_components():
