@@ -27,10 +27,10 @@ A component value that an instrument parameter provides is the parameter's name,
 expression of them, as in McStas (``rotated: [0, b_rot, 0]``).
 """
 
-from dataclasses import asdict, fields
+from dataclasses import asdict
 from typing import Any
 
-from mcdgs.core import Instrument
+from mcdgs.core import Instrument, ParamDict
 
 FILE_KEYS = ("instrument", "name", "params", "instr_params")  # the keys that are no component
 
@@ -54,11 +54,8 @@ def to_dict(instrument: Instrument) -> dict[str, Any]:
     return {
         "instrument": type(instrument).__name__,
         "name": instrument.name,
-        "params": _params_to_dict(instrument.ctrl_params),
-        "instr_params": {
-            p.name: {"value": p.value, "unit": p.unit, "comment": p.comment}
-            for p in instrument.instr_params
-        },
+        "params": _params_to_dict(instrument.ctrl_params.to_dict()),
+        "instr_params": _params_to_dict(instrument.instr_params),
         **_components_to_dict(instrument),
     }
 
@@ -66,15 +63,10 @@ def to_dict(instrument: Instrument) -> dict[str, Any]:
 # the params section
 
 
-def _params_to_dict(params: Any) -> dict[str, dict[str, Any]]:
-    """Convert a params dataclass to ``{name: {"value", "unit", "comment"}}``."""
+def _params_to_dict(params: ParamDict) -> dict[str, dict[str, Any]]:
+    """Convert parameters to ``{name: {"value", "unit", "comment"}}``."""
     return {
-        f.name: {
-            "value": getattr(params, f.name),
-            "unit": f.metadata["unit"],
-            "comment": f.metadata["comment"],
-        }
-        for f in fields(params)
+        name: {"value": p.value, "unit": p.unit, "comment": p.comment} for name, p in params.items()
     }
 
 

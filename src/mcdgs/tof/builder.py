@@ -174,7 +174,7 @@ def get_choppers(instrument: Instrument) -> dict[str, DiskChopper]:
         ``Commodus_I3``, or more than one; or if a chopper is parked.
     """
     _, after_source = beamline(instrument)
-    params = instrument.numeric_instr_params()
+    params = instrument.instr_params.numbers()
     return {
         name: disk_chopper(component, distance, params)
         for name, component, distance in after_source
@@ -220,7 +220,7 @@ def build_tof(
     """
     source, after_source = beamline(instrument)
     distances = {name: distance for name, _, distance in after_source}
-    params = instrument.numeric_instr_params()
+    params = instrument.instr_params.numbers()
     model = tof.Model(source=_tof_source(source, params, neutrons, n_pulses, seed))
     detector: float | None = None  # where the detector is, once its first component is found
     for name, component, distance in after_source:

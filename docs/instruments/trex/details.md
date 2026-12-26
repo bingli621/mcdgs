@@ -35,8 +35,9 @@ each chopper.
 `print(trex)` lists the control parameters, the McStas instrument parameters they give, and every
 component in the order of the beam. For each component, `at` and `rotated` are its
 placement in the `.instr` file, `at` relative to the component named under `at_relative` and
-`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. `position` is
-where it ends up in the lab frame. Lengths are in m and angles in deg.
+`rotated` to the one under `rotated_relative`, or to the origin where that is `-`. Lengths
+are in m and angles in deg. `trex.get_positions()` gives where each ends up in the lab frame, and
+`print(trex.components)`, `print(trex.instr_params)` or `print(trex.ctrl_params)` prints one table.
 
 ???+ abstract "print(trex)"
 

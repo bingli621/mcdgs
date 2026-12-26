@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import InstrParam, Instrument, evaluate
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, evaluate
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -24,7 +24,7 @@ from mcdgs.tof.builder import DETECTOR
 
 
 @dataclass(frozen=True)
-class _NoCtrlParams:
+class _NoCtrlParams(BaseCtrlParams):
     pass
 
 
@@ -45,7 +45,7 @@ class _Beamline(Instrument):
 
     @property
     def instr_params(self):
-        return [InstrParam("lmin", 1.0, "Å", "shortest wavelength")]
+        return ParamDict([Param("lmin", 1.0, "Å", "shortest wavelength")])
 
 
 def test_source_takes_the_band_of_the_moderator_and_the_pulses_given():
@@ -175,7 +175,7 @@ def test_tof_choppers_open_when_the_mcstas_disks_do(mode):
     # every 0.5 us over two pulses: under 2 % of the shortest opening, 28 us, that of the
     # monochromatic choppers
     trex = _trex(mode)
-    params = trex.numeric_instr_params()
+    params = trex.instr_params.numbers()
     t = np.arange(0, 2 / 14, 0.5e-6)
     for name, chopper in build_tof(trex, neutrons=1000, seed=1).choppers.items():
         mcstas = _mcstas_open(trex.components[name], params, t)
@@ -185,7 +185,7 @@ def test_tof_choppers_open_when_the_mcstas_disks_do(mode):
 
 def test_neutrons_reach_the_sample_exactly_when_every_mcstas_disk_lets_them_through():
     trex = TRex(TRexCtrlParams())
-    params = trex.numeric_instr_params()
+    params = trex.instr_params.numbers()
     model = build_tof(trex, neutrons=200_000, seed=1)
     neutrons = model.run()["sample_monitor"].data["pulse", 0]
     birth = neutrons.coords["birth_time"].to(unit="s").values

@@ -25,14 +25,14 @@ read from its record, never from the name of its folder.
 
 import json
 import shutil
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, fields, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 from numbers import Real
 from pathlib import Path
 
-from mcdgs.core import InstrParam
+from mcdgs.core import Param
 
 RUN_FILE = "run.json"  # the record of a run, in its folder
 DATA_FILE = "mccode.h5"  # the McStas NeXus file of a run
@@ -236,14 +236,14 @@ class Run:
 
 
 def recorded_instr_params(
-    defaults: Iterable[InstrParam], given: Mapping[str, object], variable: str | None = None
+    defaults: Mapping[str, Param], given: Mapping[str, object], variable: str | None = None
 ) -> dict[str, float | str]:
     """Return the value of every instrument parameter in a run, as its record keeps them.
 
     Parameters
     ----------
     defaults:
-        The instrument parameters of the instrument, with the values it has.
+        The instrument parameters of the instrument, by McStas name, with the values it has.
     given:
         The instrument parameters given to the run, by McStas name.
     variable:
@@ -257,13 +257,13 @@ def recorded_instr_params(
 
     Examples
     --------
-    >>> defaults = [InstrParam("omega", 0), InstrParam("b_rot", -0.4), InstrParam("mode", "FF")]
+    >>> defaults = {"omega": Param("omega", 0), "mode": Param("mode", "FF")}
     >>> recorded_instr_params(defaults, {"omega": 30})
-    {'omega': 30.0, 'b_rot': -0.4, 'mode': 'FF'}
+    {'omega': 30.0, 'mode': 'FF'}
     >>> recorded_instr_params(defaults, {}, variable="omega")
-    {'b_rot': -0.4, 'mode': 'FF'}
+    {'mode': 'FF'}
     """
-    used = {param.name: param.value for param in defaults} | dict(given)
+    used = {name: param.value for name, param in defaults.items()} | dict(given)
     return {
         name: float(value) if isinstance(value, Real) else str(value)
         for name, value in used.items()

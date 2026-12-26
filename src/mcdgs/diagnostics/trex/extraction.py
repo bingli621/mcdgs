@@ -18,7 +18,7 @@ Run it::
 from dataclasses import dataclass
 from pathlib import Path
 
-from mcdgs.core import InstrParam, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
 from mcdgs.core.components import (
     Arm,
     ESS_butterfly,
@@ -62,7 +62,7 @@ TOP_VIEW_LIMITS = (0.0, 5.916, -0.15, 0.15)
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class ExtractionCtrlParams:
+class ExtractionCtrlParams(BaseCtrlParams):
     """Control parameters of the extraction section.
 
     Frozen: change them with ``Extraction.update_ctrl_params``. Each field's unit and comment are in
@@ -111,14 +111,15 @@ class Extraction(Instrument):
         self.beam_monitor = beam_monitor()
 
     @property
-    def instr_params(self) -> list[InstrParam]:
+    def instr_params(self) -> ParamDict:
         """The McStas instrument parameters: ``bender_in`` as 0 or 1, and ``b_rot``."""
-        return [
-            InstrParam("bender_in", int(self.ctrl_params.bender_in), "", "bender in = 1, out = 0"),
-            InstrParam(
-                "b_rot", self.ctrl_params.b_rot, "deg", "rotation of the cold neutron bender"
-            ),
-        ]
+        p = self.ctrl_params
+        return ParamDict(
+            [
+                Param("bender_in", int(p.bender_in), "", "bender in = 1, out = 0"),
+                Param("b_rot", p.b_rot, "deg", "rotation of the cold neutron bender"),
+            ]
+        )
 
 
 def define_instrument(bender_in: bool = False) -> Extraction:

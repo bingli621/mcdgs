@@ -68,7 +68,7 @@ RESOLUTION_DISKS = ["res1", "res2"]
 
 
 def _instr_params(instrument):
-    return {p.name: p.value for p in instrument.instr_params}
+    return {name: p.value for name, p in instrument.instr_params.items()}
 
 
 def _file_delay(name, ei=3.7, pha_offset=8e-5):
@@ -205,7 +205,7 @@ def test_masking_the_source_changes_only_the_instrument_parameter():
     assert masked.source == plain.source == mask
     assert mask.path_spread_fraction == PATH_SPREAD_FRACTION
     assert masked.components == plain.components
-    plain_values, masked_values = plain.numeric_instr_params(), masked.numeric_instr_params()
+    plain_values, masked_values = plain.instr_params.numbers(), masked.instr_params.numbers()
     assert (plain_values.pop("source_masked"), masked_values.pop("source_masked")) == (0, 1)
     assert masked_values == plain_values
 

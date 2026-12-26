@@ -60,7 +60,7 @@ def test_masking_the_source_changes_only_the_instrument_parameter():
     mask = source(*wavelength_band(2.0), choppers=train, mask="source_masked")
     assert masked.source == plain.source == mask
     assert masked.components == plain.components
-    plain_values, masked_values = plain.numeric_instr_params(), masked.numeric_instr_params()
+    plain_values, masked_values = plain.instr_params.numbers(), masked.instr_params.numbers()
     assert (plain_values.pop("source_masked"), masked_values.pop("source_masked")) == (0, 1)
     assert masked_values == plain_values
 
@@ -142,7 +142,7 @@ def test_an_unknown_mode_raises():
 
 def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
     trex = TRex(CtrlParams())
-    instr_param_dict = {p.name: p.value for p in trex.instr_params}
+    instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
     timings = chopper_timings(
         trex.ctrl_params.lambda0,
         trex.ctrl_params.rrm,
@@ -164,7 +164,7 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
 def test_the_white_beam_parks_every_chopper_with_rrm_0():
     ctrl_params = CtrlParams(lambda0=None, rrm=0)
     trex = TRex(ctrl_params=ctrl_params)
-    instr_param_dict = {p.name: p.value for p in trex.instr_params}
+    instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
     for name, disk in DISKS.items():
         assert (instr_param_dict[f"nu_{name}"], instr_param_dict[f"delay_{name}"]) == (0, 0)
         assert instr_param_dict[f"park_{name}"] == disk.phase_from_mode("FF")
@@ -173,9 +173,9 @@ def test_the_white_beam_parks_every_chopper_with_rrm_0():
 def test_the_default_mode_is_ff_and_rr_moves_only_the_pulse_shaping_and_monochromatic_choppers():
     trex = TRex(CtrlParams())
     assert trex.ctrl_params.mode == "FF"
-    ff = {p.name: p.value for p in trex.instr_params}
+    ff = {name: p.value for name, p in trex.instr_params.items()}
     trex.update_ctrl_params(mode="RR")
-    rr = {p.name: p.value for p in trex.instr_params}
+    rr = {name: p.value for name, p in trex.instr_params.items()}
     changed = {name for name in ff if ff[name] != rr[name]}
     assert changed == {"delay_ps1", "delay_ps2", "delay_mc1", "delay_mc2"}
 
@@ -198,7 +198,7 @@ def test_the_guides_start_at_the_lab_z_of_the_sheet():
 
 def test_the_center_line_tilts_toward_minus_x():
     trex = TRex(CtrlParams())
-    instr_param_dict = {p.name: p.value for p in trex.instr_params}
+    instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
     (position, rot) = place_absolute(trex.components, instr_param_dict)["guide_1"]
     axis = rot[2]  # the guide's z axis in the lab frame
     at_exit = position + axis / axis[2] * (5.375927 - 1.895927)
@@ -209,7 +209,7 @@ def test_the_center_line_tilts_toward_minus_x():
 @pytest.mark.parametrize("name", ["guide_4a", "guide_4b"])
 def test_the_minus_x_wall_of_guide_4_is_the_fixed_wall(name):
     trex = TRex(CtrlParams())
-    instr_param_dict = {p.name: p.value for p in trex.instr_params}
+    instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
     (position, rot) = place_absolute(trex.components, instr_param_dict)[name]
     guide = getattr(trex, name)
     # the rows of rot are the guide's axes in the lab frame
@@ -228,7 +228,7 @@ def test_guides_4a_and_4b_share_their_exit():
 
 
 def lab_placement(trex: TRex) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    instr_param_dict = {p.name: p.value for p in trex.instr_params}
+    instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
     return place_absolute(trex.components, instr_param_dict)
 
 

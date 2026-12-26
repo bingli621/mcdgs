@@ -68,7 +68,7 @@ def chopper_cascade(
         ``Commodus_I3`` and ``time_max`` is not given; or if the pulse ends before it starts.
     """
     source, _ = beamline(instrument)
-    params = instrument.numeric_instr_params()
+    params = instrument.instr_params.numbers()
     band = wavelength_band(source, params)
     l_min = band[0] if wavelength_min is None else float(wavelength_min)
     l_max = band[1] if wavelength_max is None else float(wavelength_max)

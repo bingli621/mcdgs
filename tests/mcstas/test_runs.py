@@ -85,6 +85,6 @@ def test_a_run_from_an_arm_without_its_beam_run_raises(tmp_path, finished_run):
 
 
 def test_a_numpy_number_is_recorded_as_a_float():
-    recorded = recorded_instr_params([], {"omega": np.float64(2.5), "n": np.int64(3)})
+    recorded = recorded_instr_params({}, {"omega": np.float64(2.5), "n": np.int64(3)})
     assert recorded == {"omega": 2.5, "n": 3.0}
     assert all(type(value) is float for value in recorded.values())  # JSON takes them

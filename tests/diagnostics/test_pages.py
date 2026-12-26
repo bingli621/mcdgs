@@ -105,7 +105,7 @@ def test_a_page_with_a_sample_has_it_between_the_sample_position_and_the_detecto
     assert instrument.sample.at_relative == "sample_pos"
     if module.endswith("_scan") or module.startswith("single_crystal"):
         assert list(instrument.sample.rotated) == [0, "omega", 0]
-        assert "omega" in {param.name for param in instrument.instr_params}
+        assert "omega" in set(instrument.instr_params)
 
 
 def test_each_powder_magnon_page_has_a_table_of_its_own_in_the_inputs_folder():

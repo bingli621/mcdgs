@@ -49,7 +49,7 @@ def parameters_table(
         The tables, separated by blank lines.
     """
     source, after_source = beamline(instrument)
-    params = instrument.numeric_instr_params()
+    params = instrument.instr_params.numbers()
     lmin, lmax = wavelength_band(source, params)
     if isinstance(source, Commodus_I3):
         table = Path(source.Face).name  # the name of its table, without the folder

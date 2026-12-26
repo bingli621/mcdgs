@@ -16,7 +16,7 @@ Run it::
 from dataclasses import dataclass
 from pathlib import Path
 
-from mcdgs.core import Instrument
+from mcdgs.core import BaseCtrlParams, Instrument
 from mcdgs.core.components import Arm, ESS_butterfly, Guide_gravity, Monitor_nD, Progress_bar
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
@@ -32,7 +32,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class TRexBeamMonitorCtrlParams:
+class TRexBeamMonitorCtrlParams(BaseCtrlParams):
     """Control parameters of :class:`TRexBeamMonitor`: there are none."""
 
 

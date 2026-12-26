@@ -146,7 +146,7 @@ def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
 def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):
     sim = Simulation(TRex(TRexCtrlParams()), Workspace(tmp_path))
     run, _ = sim._prepare("mine", RunType.RUN, {"bender_in": 1, "omega": 30}, ncount=1e4, seed=3)
-    defaults = {p.name: p.value for p in TRex(TRexCtrlParams()).instr_params}
+    defaults = {name: p.value for name, p in TRex(TRexCtrlParams()).instr_params.items()}
     assert run.instr_params.keys() == defaults.keys()
     assert (run.instr_params["bender_in"], run.instr_params["omega"]) == (1.0, 30.0)  # as given
     assert run.instr_params["b_rot"] == defaults["b_rot"]  # not given: as the instrument has it

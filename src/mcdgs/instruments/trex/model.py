@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
-from mcdgs.core import InstrParam, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -37,7 +37,7 @@ from .sources import source, wavelength_band
 
 
 @dataclass(frozen=True)
-class CtrlParams:
+class CtrlParams(BaseCtrlParams):
     """Control parameters of T-Rex.
 
     Frozen: change them with ``TRex.update_ctrl_params``. Each field's unit and comment are in its
@@ -240,7 +240,7 @@ class TRex(Instrument):
             self.sample_monitor = sample_monitor(lambda_limits=band)
 
     @property
-    def instr_params(self) -> list[InstrParam]:
+    def instr_params(self) -> ParamDict:
         """McStas instrument parameters.
 
         Whether the source is masked, the choice of guide 4, the rotation of the bender and of
@@ -248,7 +248,7 @@ class TRex(Instrument):
         :meth:`_chopper_instr_params`.
         """
         source_params = [
-            InstrParam(
+            Param(
                 "source_masked",
                 int(self.ctrl_params.source_masked),
                 "",
@@ -256,20 +256,18 @@ class TRex(Instrument):
             ),
         ]
         bender_params = [
-            InstrParam("bender_in", int(self.ctrl_params.bender_in), "", "bender in = 1, out = 0"),
-            InstrParam(
-                "b_rot", self.ctrl_params.b_rot, "deg", "rotation of the cold neutron bender"
-            ),
+            Param("bender_in", int(self.ctrl_params.bender_in), "", "bender in = 1, out = 0"),
+            Param("b_rot", self.ctrl_params.b_rot, "deg", "rotation of the cold neutron bender"),
         ]
         gonio_params = [
-            InstrParam(
-                "omega", self.ctrl_params.omega, "deg", "rotation of the goniometer about +Y"
-            ),
+            Param("omega", self.ctrl_params.omega, "deg", "rotation of the goniometer about +Y"),
         ]
 
-        return source_params + bender_params + gonio_params + self._chopper_instr_params()
+        return ParamDict(
+            source_params + bender_params + gonio_params + self._chopper_instr_params()
+        )
 
-    def _chopper_instr_params(self) -> list[InstrParam]:
+    def _chopper_instr_params(self) -> list[Param]:
         """Return the McStas instrument parameters of the choppers.
 
         The frequency, delay and park angle of each chopper, computed from ``lambda0``,
@@ -297,10 +295,8 @@ class TRex(Instrument):
             p
             for name, timing in timings.items()
             for p in (
-                InstrParam(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of chopper {name}"),
-                InstrParam(f"delay_{name}", timing.delay, "s", f"delay of chopper {name}"),
-                InstrParam(
-                    f"park_{name}", timing.park_angle, "deg", f"park angle of chopper {name}"
-                ),
+                Param(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of chopper {name}"),
+                Param(f"delay_{name}", timing.delay, "s", f"delay of chopper {name}"),
+                Param(f"park_{name}", timing.park_angle, "deg", f"park angle of chopper {name}"),
             )
         ]

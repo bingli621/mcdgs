@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
-from mcdgs.core import InstrParam, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -40,7 +40,7 @@ from .sources import energy_band, source
 
 
 @dataclass(frozen=True)
-class CtrlParams:
+class CtrlParams(BaseCtrlParams):
     """Control parameters of LET, the instrument parameters of ISIS_LET.instr.
 
     Frozen: change them with ``LET.update_ctrl_params``. Each field's unit and comment are in its
@@ -242,7 +242,7 @@ class LET(Instrument):
             self.snout = replace(self.snout, l=SNOUT_LENGTHS[p.snout])
 
     @property
-    def instr_params(self) -> list[InstrParam]:
+    def instr_params(self) -> ParamDict:
         """McStas instrument parameters.
 
         Whether the source is masked, the rotation of the goniometer, the frequency and delay of
@@ -250,26 +250,24 @@ class LET(Instrument):
         ``monitors_on`` and ``movable_monitors``.
         """
         p = self.ctrl_params
-        sources = [
-            InstrParam("source_masked", int(p.source_masked), "", "source masked = 1, not = 0")
-        ]
-        gonio = [InstrParam("omega", p.omega, "deg", "rotation of the goniometer about +Y")]
+        sources = [Param("source_masked", int(p.source_masked), "", "source masked = 1, not = 0")]
+        gonio = [Param("omega", p.omega, "deg", "rotation of the goniometer about +Y")]
         timings = chopper_timings(p.ei, p.res, p.pr_speed, p.res_speed, p.fo_phase, p.pha_offset)
         choppers = [
             instr_param
             for name, timing in timings.items()
             for instr_param in (
-                InstrParam(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of {name}"),
-                InstrParam(f"delay_{name}", timing.delay, "s", f"delay of {name}"),
+                Param(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of {name}"),
+                Param(f"delay_{name}", timing.delay, "s", f"delay of {name}"),
             )
         ]
         monitors = [
-            InstrParam("monitors_on", p.monitors_on, "", "1 records monitor1 to monitor6"),
-            InstrParam(
+            Param("monitors_on", p.monitors_on, "", "1 records monitor1 to monitor6"),
+            Param(
                 "movable_monitors",
                 p.movable_monitors,
                 "",
                 "1 records the monitors at the movable guide",
             ),
         ]
-        return sources + gonio + choppers + monitors
+        return ParamDict(sources + gonio + choppers + monitors)

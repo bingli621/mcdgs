@@ -251,7 +251,7 @@ class Simulation:
         input_path = self.workspace.build_folder(self.instrument.name)
         inst = build_mcstas(self.instrument, input_path=input_path)
         inst.set_parameters(**instr_params)  # the rest keep the instrument's values
-        units = {param.name: param.unit for param in self.instrument.instr_params}
+        units = {name: param.unit for name, param in self.instrument.instr_params.items()}
         run = Run(
             folder=folder,
             instrument=self.instrument.name,
@@ -566,7 +566,7 @@ class Simulation:
         KeyError
             If a name is not an instrument parameter, before any run.
         """
-        names = {p.name for p in self.instrument.instr_params}
+        names = set(self.instrument.instr_params)
         if unknown := sorted({variable, *instr_params} - names):
             raise KeyError(f"no instrument parameter {unknown}, only {sorted(names)}")
         return [

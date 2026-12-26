@@ -18,7 +18,7 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
 from dataclasses import dataclass
 from pathlib import Path
 
-from mcdgs.core import Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, param
 from mcdgs.core.components import ESS_butterfly, Monitor_nD
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.trex.model import TRex
@@ -31,7 +31,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class TRexSourceCtrlParams:
+class TRexSourceCtrlParams(BaseCtrlParams):
     """Control parameters of :class:`TRexSource`.
 
     Parameters

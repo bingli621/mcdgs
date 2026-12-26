@@ -54,7 +54,7 @@ def numeric_train(instrument: TRexToSampleMonitor) -> list[ChopperTrainParameter
     train = instrument.source.choppers
     if not train:
         raise TypeError(f"{instrument.name}: the source has no chopper train")
-    values = instrument.numeric_instr_params()
+    values = instrument.instr_params.numbers()
     return [
         {  # type: ignore[typeddict-item]  # every key of the disk, two of them replaced
             **disk,

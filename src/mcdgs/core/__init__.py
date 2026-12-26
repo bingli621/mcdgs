@@ -9,7 +9,7 @@ from :mod:`.components`.
 
 from .base import Instrument
 from .geometry import place_absolute, rotation
-from .params import InstrParam, param
+from .params import BaseCtrlParams, Param, ParamDict, param
 from .utils import (
     SE2V,
     bins_from_limits,
@@ -21,8 +21,10 @@ from .utils import (
 
 __all__ = [
     "SE2V",
-    "InstrParam",
+    "BaseCtrlParams",
     "Instrument",
+    "Param",
+    "ParamDict",
     "bins_from_limits",
     "evaluate",
     "format_value",

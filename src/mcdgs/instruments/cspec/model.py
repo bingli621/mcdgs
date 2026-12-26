@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
-from mcdgs.core import InstrParam, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -32,7 +32,7 @@ from .sources import source, wavelength_band
 
 
 @dataclass(frozen=True)
-class CtrlParams:
+class CtrlParams(BaseCtrlParams):
     """Control parameters of CSPEC.
 
     Frozen: change them with ``CSPEC.update_ctrl_params``. Each field's unit and comment are in its
@@ -232,7 +232,7 @@ class CSPEC(Instrument):
             self.sample_monitor = sample_monitor(lambda_limits=band)
 
     @property
-    def instr_params(self) -> list[InstrParam]:
+    def instr_params(self) -> ParamDict:
         """McStas instrument parameters.
 
         Whether the source is masked, the choice of guide exchanger, the rotation of the
@@ -240,7 +240,7 @@ class CSPEC(Instrument):
         :meth:`_chopper_instr_params`.
         """
         source_params = [
-            InstrParam(
+            Param(
                 "source_masked",
                 int(self.ctrl_params.source_masked),
                 "",
@@ -248,7 +248,7 @@ class CSPEC(Instrument):
             ),
         ]
         nose_params = [
-            InstrParam(
+            Param(
                 "focused",
                 int(self.ctrl_params.focused),
                 "",
@@ -256,13 +256,11 @@ class CSPEC(Instrument):
             ),
         ]
         gonio_params = [
-            InstrParam(
-                "omega", self.ctrl_params.omega, "deg", "rotation of the goniometer about +Y"
-            ),
+            Param("omega", self.ctrl_params.omega, "deg", "rotation of the goniometer about +Y"),
         ]
-        return source_params + nose_params + gonio_params + self._chopper_instr_params()
+        return ParamDict(source_params + nose_params + gonio_params + self._chopper_instr_params())
 
-    def _chopper_instr_params(self) -> list[InstrParam]:
+    def _chopper_instr_params(self) -> list[Param]:
         """Return the McStas instrument parameters of the choppers.
 
         The frequency, delay and park angle of each chopper, computed from ``lambda0``,
@@ -291,10 +289,8 @@ class CSPEC(Instrument):
             p
             for name, timing in timings.items()
             for p in (
-                InstrParam(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of chopper {name}"),
-                InstrParam(f"delay_{name}", timing.delay, "s", f"delay of chopper {name}"),
-                InstrParam(
-                    f"park_{name}", timing.park_angle, "deg", f"park angle of chopper {name}"
-                ),
+                Param(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of chopper {name}"),
+                Param(f"delay_{name}", timing.delay, "s", f"delay of chopper {name}"),
+                Param(f"park_{name}", timing.park_angle, "deg", f"park angle of chopper {name}"),
             )
         ]

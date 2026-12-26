@@ -46,7 +46,7 @@ def test_every_parameter_has_its_unit_and_comment(tmp_path):
     cspec = CSPEC(CSPECCtrlParams())
     header = _header(_written(cspec, tmp_path))
     params = header[header.index("* %Parameters\n") : header.index("* %Link\n")]
-    lines = [f"* {p.name}: [{p.unit}] {p.comment}" for p in cspec.instr_params]
+    lines = [f"* {p.name}: [{p.unit}] {p.comment}" for p in cspec.instr_params.values()]
     assert params.splitlines()[1:-1] == lines
     assert "* omega: [deg] rotation of the goniometer about +Y" in lines
 

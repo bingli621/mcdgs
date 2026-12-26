@@ -15,7 +15,7 @@ around the default ``ei``, 3.7 meV::
 from dataclasses import dataclass
 from pathlib import Path
 
-from mcdgs.core import Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, param
 from mcdgs.core.components import Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.let.model import LET
@@ -33,7 +33,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class LETSourceCtrlParams:
+class LETSourceCtrlParams(BaseCtrlParams):
     """Control parameters of :class:`LETSource`, those of ``LET`` that set its source.
 
     Parameters

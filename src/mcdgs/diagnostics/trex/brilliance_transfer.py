@@ -26,7 +26,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from mcdgs.core import Instrument
+from mcdgs.core import BaseCtrlParams, Instrument
 from mcdgs.core.components import Arm, ESS_butterfly, Progress_bar
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.phase_space import (
@@ -192,7 +192,7 @@ def lambda0_flux(
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class ModeratorViewCtrlParams:
+class ModeratorViewCtrlParams(BaseCtrlParams):
     """Control parameters of :class:`ModeratorView`: there are none."""
 
 

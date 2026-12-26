@@ -12,7 +12,7 @@
 import ast
 import math
 import operator
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from scipy.constants import h, m_n
@@ -141,6 +141,21 @@ def format_value(value: Any) -> str:
     if isinstance(value, float | int) and not isinstance(value, bool):
         return f"{value:.6g}"
     return str(value)
+
+
+def format_table(headers: Sequence[str], rows: Iterable[Sequence[str]]) -> str:
+    """Format rows of text as a table, for display.
+
+    Parameters
+    ----------
+    headers:
+        The name of each column.
+    rows:
+        The text of each row, one per column, shown as it is given.
+    """
+    from tabulate import tabulate  # only when printed: importing does not need it
+
+    return tabulate(rows, headers, disable_numparse=True)
 
 
 def speed_from_wavelength(wavelength: float) -> float:

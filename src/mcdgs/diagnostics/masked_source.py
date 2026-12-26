@@ -147,7 +147,7 @@ def run_source(instrument: Instrument, folder_name: str, ncount: float, seed: in
     seconds = time.perf_counter() - start
     bins = {MONITOR: monitor_bins(monitor.bin_limits)}
     sample_map = read_mcstas_maps(run, bins)[MONITOR]
-    if instrument.numeric_instr_params().get("source_masked", 1):
+    if instrument.instr_params.numbers().get("source_masked", 1):
         name, acceptance = source.component_name, read_acceptance(run.folder, source)
     else:  # the mask off: every ray that of the source it masks
         name, acceptance = source.component_name.removeprefix("Polygon_"), None

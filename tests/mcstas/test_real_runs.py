@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import InstrParam, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -45,7 +45,7 @@ DETECTOR_AT = 1.0  # m from sample_pos
 
 
 @dataclass(frozen=True)
-class _CtrlParams:
+class _CtrlParams(BaseCtrlParams):
     width: float = param(0.1, "m", "width of the detector")
 
 
@@ -77,7 +77,7 @@ class _Small(Instrument):
 
     @property
     def instr_params(self):
-        return [InstrParam("width", self.ctrl_params.width, "m", "width of the detector")]
+        return ParamDict([Param("width", self.ctrl_params.width, "m", "width of the detector")])
 
 
 @pytest.fixture
@@ -352,7 +352,7 @@ def test_trex_runs_through_with_its_choppers_turning(tmp_path, mode):
 
 
 @dataclass(frozen=True)
-class _NoCtrlParams:
+class _NoCtrlParams(BaseCtrlParams):
     pass
 
 

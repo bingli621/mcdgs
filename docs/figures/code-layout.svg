@@ -45,8 +45,8 @@
 <text class="code mid" x="483" y="90">Instrument</text>
 <text class="note mid" x="483" y="103">in beam order</text>
 <rect class="in" x="428" y="14" width="110" height="34" rx="5"/>
-<text class="code mid" x="483" y="28">InstrParam</text>
-<text class="note mid" x="483" y="41">a McStas parameter</text>
+<text class="code mid" x="483" y="28">ParamDict</text>
+<text class="note mid" x="483" y="41">its parameters</text>
 <text class="note" x="210" y="130">its subclasses, among them:</text>
 <text class="code" x="210" y="146">ESS_butterfly, Guide_gravity,</text>
 <text class="code" x="210" y="160">NXdisk_chopper, Monitor_nD,</text>

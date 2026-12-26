@@ -3,14 +3,14 @@ from dataclasses import dataclass
 
 import pytest
 
-from mcdgs.core import Instrument
+from mcdgs.core import BaseCtrlParams, Instrument
 from mcdgs.core.components import Arm, Polygon_Commodus_I3
 from mcdgs.diagnostics.let.masked_source import define_instrument
 from mcdgs.diagnostics.masked_source import read_acceptance, run_source
 
 
 @dataclass(frozen=True)
-class NoCtrlParams:
+class NoCtrlParams(BaseCtrlParams):
     """No control parameters."""
 
 

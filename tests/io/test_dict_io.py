@@ -12,7 +12,7 @@ def test_the_dict_names_the_class_then_holds_the_params_and_the_instr_params():
     assert (data["instrument"], data["name"]) == ("TRex", "TRex")
     assert data["params"]["lambda0"] == {"value": 2.0, "unit": "Å", "comment": "central wavelength"}
     assert {name: entry["value"] for name, entry in data["instr_params"].items()} == {
-        p.name: p.value for p in trex.instr_params
+        name: p.value for name, p in trex.instr_params.items()
     }
 
 

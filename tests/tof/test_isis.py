@@ -5,7 +5,7 @@ from itertools import pairwise
 import numpy as np
 import pytest
 
-from mcdgs.core import SE2V, Instrument, speed_from_wavelength
+from mcdgs.core import SE2V, BaseCtrlParams, Instrument, speed_from_wavelength
 from mcdgs.core.components import Arm, Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.tof import beamline, build_tof, wavelength_band
 from mcdgs.tof.acceptance import chopper_cascade
@@ -154,7 +154,7 @@ def test_a_table_that_is_nowhere_raises():
 
 
 @dataclass(frozen=True)
-class _NoCtrlParams:
+class _NoCtrlParams(BaseCtrlParams):
     pass
 
 
@@ -194,7 +194,7 @@ def test_the_tof_source_of_an_isis_moderator_is_its_pulse_at_its_frequency(isis)
 
 def test_the_band_of_an_isis_moderator_is_that_of_the_speeds_mcstas_gives_its_energies(isis):
     source, _ = beamline(isis)
-    l_min, l_max = wavelength_band(source, isis.numeric_instr_params())
+    l_min, l_max = wavelength_band(source, isis.instr_params.numbers())
     h_over_m_n = speed_from_wavelength(1.0)
     assert l_min == pytest.approx(h_over_m_n / (SE2V * np.sqrt(4.0)), rel=1e-12)
     assert l_max == pytest.approx(h_over_m_n / (SE2V * np.sqrt(2.0)), rel=1e-12)
@@ -207,5 +207,5 @@ def test_the_acceptance_diagram_of_an_isis_moderator_needs_the_end_of_its_pulse(
     assert names == ["source"]  # no choppers
     band = frames.frames[0].subframes[0].wavelength.to(unit="angstrom").values
     assert [band.min(), band.max()] == pytest.approx(
-        list(wavelength_band(isis.source, isis.numeric_instr_params()))
+        list(wavelength_band(isis.source, isis.instr_params.numbers()))
     )

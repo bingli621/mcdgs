@@ -129,7 +129,7 @@ def describe(d: Drawing, top: float) -> None:
     d.start("core", core, top, 352, height, "what every instrument is made of", main=True)
     d.box(core + 12, top + 72, 130, "Component", "one McStas component")
     d.box(core + 230, top + 72, 110, "Instrument", "in beam order")
-    d.box(core + 230, top + 10, 110, "InstrParam", "a McStas parameter")
+    d.box(core + 230, top + 10, 110, "ParamDict", "its parameters")
     d.text("note", core + 12, top + 126, "its subclasses, among them:")
     subclasses = (
         "ESS_butterfly, Guide_gravity,",

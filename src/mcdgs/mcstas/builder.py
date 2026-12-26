@@ -36,7 +36,7 @@ from typing import Any
 
 from mcstasscript.interface import instr
 
-from mcdgs.core import InstrParam, Instrument
+from mcdgs.core import Instrument, Param
 from mcdgs.core.components import Component
 from mcdgs.core.components.sources import MaskedSource
 from mcdgs.mcstas.instr_file import McdgsInstr
@@ -45,7 +45,7 @@ from mcdgs.mcstas.workspace import Workspace
 LOCAL_COMPONENTS = Path(__file__).parent / "comps"  # the .comp files of mcdgs
 
 
-def _instr_parameter(param: InstrParam) -> dict[str, Any]:
+def _instr_parameter(param: Param) -> dict[str, Any]:
     """Return the keyword arguments of McStasScript's ``add_parameter`` for a parameter.
 
     McStasScript writes a number as it is, as a ``double``, but a string needs its type and C
@@ -264,11 +264,11 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
         instrument.name,
         summary=instrument.summary,
         facility=instrument.facility,
-        units={p.name: p.unit for p in instrument.instr_params},
+        units={name: p.unit for name, p in instrument.instr_params.items()},
         input_path=str(input_path),
     )
     # a run sets its own values with `set_parameters`
-    for param in instrument.instr_params:
+    for param in instrument.instr_params.values():
         mcstas_instr.add_parameter(**_instr_parameter(param))
     for c_type, name in instrument.user_vars:  # USERVARS, carried by every neutron
         mcstas_instr.add_user_var(c_type, name)

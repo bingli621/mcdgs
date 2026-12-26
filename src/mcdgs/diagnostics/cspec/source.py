@@ -13,7 +13,7 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
 from dataclasses import dataclass
 from pathlib import Path
 
-from mcdgs.core import Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, param
 from mcdgs.core.components import Arm, ESS_butterfly, Monitor_nD
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.cspec.guides.frame import arm_iscs
@@ -27,7 +27,7 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class CSPECSourceCtrlParams:
+class CSPECSourceCtrlParams(BaseCtrlParams):
     """Control parameters of :class:`CSPECSource`.
 
     Parameters

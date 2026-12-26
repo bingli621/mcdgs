@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from mcdgs.core import InstrParam, Instrument
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -29,7 +29,7 @@ from mcdgs.samples import aluminum
 
 
 @dataclass(frozen=True)
-class _NoCtrlParams:
+class _NoCtrlParams(BaseCtrlParams):
     pass
 
 
@@ -46,7 +46,7 @@ class _Beamline(Instrument):
 
     @property
     def instr_params(self):
-        return [InstrParam("omega", 30.0, "deg", "sample rotation")]
+        return ParamDict([Param("omega", 30.0, "deg", "sample rotation")])
 
 
 def test_components_are_added_in_order_with_their_mcstas_names(tmp_path):
@@ -73,13 +73,13 @@ def test_the_instrument_parameters_follow_the_params(tmp_path):
     trex = TRex(CtrlParams())
     trex.update_ctrl_params(bender_in=True, omega=30.0)
     params = {p.name: p.value for p in build_mcstas(trex, input_path=tmp_path).parameters}
-    assert params == {p.name: p.value for p in trex.instr_params}
+    assert params == {name: p.value for name, p in trex.instr_params.items()}
     assert (params["bender_in"], params["omega"]) == (1, 30.0)
 
 
 def test_a_string_instrument_parameter_is_declared_as_a_string(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        _Beamline, "instr_params", [InstrParam("mode", "HF", "", "resolution setting")]
+        _Beamline, "instr_params", ParamDict([Param("mode", "HF", "", "resolution setting")])
     )
     inst = build_mcstas(_Beamline(_NoCtrlParams()), input_path=tmp_path)
     assert (inst.parameters["mode"].type, inst.parameters["mode"].value) == ("string", '"HF"')

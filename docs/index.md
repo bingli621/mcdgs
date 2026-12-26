@@ -22,7 +22,7 @@ from mcdgs.instruments.trex.model import CtrlParams, TRex
 
 ctrl_params = CtrlParams()  # the default control parameters
 trex = TRex(ctrl_params)
-print(trex)  # every parameter and component, with its position in the lab frame
+print(trex)  # every parameter and component
 ```
 
 ## Status

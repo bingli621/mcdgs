@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import pytest
 import yaml
 
-from mcdgs.core import InstrParam, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
 from mcdgs.core.components import Progress_bar, Slit
 from mcdgs.instruments import TRex
 from mcdgs.instruments.trex.model import CtrlParams
@@ -54,7 +54,7 @@ def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
 
 
 @dataclass(frozen=True)
-class _TinyCtrlParams:
+class _TinyCtrlParams(BaseCtrlParams):
     gap: float = param(0.01, "m", "slit opening")
 
 
@@ -70,7 +70,7 @@ class _Tiny(Instrument):
 
     @property
     def instr_params(self):
-        return [InstrParam("gap", self.ctrl_params.gap, "m", "slit opening")]
+        return ParamDict([Param("gap", self.ctrl_params.gap, "m", "slit opening")])
 
 
 def test_another_instrument_goes_through_the_same_io(tmp_path):

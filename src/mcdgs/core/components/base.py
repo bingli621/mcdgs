@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar
 
-from mcdgs.core.utils import format_value
+from mcdgs.core.utils import format_table, format_value
 
 
 @dataclass(kw_only=True, repr=False)  # repr: its own, below; each subclass keeps it
@@ -181,8 +181,6 @@ class Component:
         keywords only when they are set. The protected fields behind the references are not
         shown.
         """
-        from tabulate import tabulate  # only when printed: importing does not need it
-
         title = self.component_name if self.name is None else f"{self.name} ({self.component_name})"
         placement = self.placement()
         exclude = {"name", "relative", *placement}  # relative: only as placement gives it
@@ -193,4 +191,24 @@ class Component:
         }
         shown = placement | keywords | self.mcstas_parameters()
         rows = [(key, format_value(value)) for key, value in shown.items()]
-        return f"{title}:\n{tabulate(rows, ('parameter', 'value'), disable_numparse=True)}"
+        return f"{title}:\n{format_table(('parameter', 'value'), rows)}"
+
+
+class Components(dict[str, Component]):
+    """Components by name, in beam order. ``print`` shows where each is, as a table."""
+
+    def __str__(self) -> str:
+        rows = [
+            # four fixed columns, whether or not the references differ; "-": the lab frame
+            (
+                name,
+                c.component_name,
+                format_value(c.at),
+                c.at_relative or "-",
+                format_value(c.rotated),
+                c.rotated_relative or "-",
+            )
+            for name, c in self.items()
+        ]
+        headers = ("name", "component", "at", "at_relative", "rotated", "rotated_relative")
+        return format_table(headers, rows)

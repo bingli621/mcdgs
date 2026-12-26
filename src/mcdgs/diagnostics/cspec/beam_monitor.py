@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import scipp as sc
 
-from mcdgs.core import Instrument
+from mcdgs.core import BaseCtrlParams, Instrument
 from mcdgs.core.components import Arm, ESS_butterfly, Guide_gravity, Monitor_nD, Progress_bar
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
@@ -40,7 +40,7 @@ MATCH_HALF_WIDTH = 0.05
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class CSPECBeamMonitorCtrlParams:
+class CSPECBeamMonitorCtrlParams(BaseCtrlParams):
     """Control parameters of :class:`CSPECBeamMonitor`: there are none."""
 
 

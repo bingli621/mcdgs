@@ -119,9 +119,9 @@ def test_the_source_is_masked_by_the_instrument_parameter_off_by_default(cls, de
     assert type(instrument.source) is Polygon_ESS_butterfly
     assert instrument.source.use_region == instrument.source.resample == "source_masked"
     assert not instrument.ctrl_params.source_masked
-    assert instrument.numeric_instr_params()["source_masked"] == 0
+    assert instrument.instr_params.numbers()["source_masked"] == 0
     ctrl_params = replace(instrument.ctrl_params, source_masked=True)
-    assert cls(ctrl_params=ctrl_params).numeric_instr_params()["source_masked"] == 1
+    assert cls(ctrl_params=ctrl_params).instr_params.numbers()["source_masked"] == 1
 
 
 @pytest.mark.parametrize("masked", [False, True])
@@ -141,7 +141,7 @@ def test_the_disks_of_a_pair_cross_the_beam_in_opposite_directions(cls, defaults
     # it a slit moves across the beam as sign(nu) cos(beam_angle): to +x with the axle below
     # (0 deg) and nu positive, to -x with the axle above (180 deg)
     instrument = cls(defaults)
-    values = {p.name: p.value for p in instrument.instr_params}
+    values = {name: p.value for name, p in instrument.instr_params.items()}
     directions = [
         math.copysign(1, values[f"nu_{name}"])
         * round(math.cos(math.radians(instrument.components[name].beam_angle)))
@@ -153,7 +153,7 @@ def test_the_disks_of_a_pair_cross_the_beam_in_opposite_directions(cls, defaults
 @pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
 def test_every_when_names_an_instrument_parameter(cls, defaults):
     instrument = cls(defaults)
-    names = {p.name for p in instrument.instr_params}
+    names = set(instrument.instr_params)
     whens = [c.when for c in instrument.components.values() if c.when is not None]
     assert whens
     assert all(when.split("==")[0].strip() in names for when in whens)

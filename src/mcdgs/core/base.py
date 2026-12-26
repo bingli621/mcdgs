@@ -17,12 +17,13 @@ control parameters of a run, such as for the title of a figure.
 """
 
 from collections.abc import Mapping
-from dataclasses import asdict, fields, replace
+from dataclasses import replace
 from typing import Any
 
 from .components import Component, Guide_gravity, NXdisk_chopper
+from .components.base import Components
 from .geometry import place_absolute
-from .params import InstrParam
+from .params import ParamDict
 from .utils import format_value
 
 
@@ -36,7 +37,7 @@ class Instrument:
     Parameters
     ----------
     ctrl_params:
-        Control parameters, a frozen dataclass.
+        Control parameters, a frozen dataclass that extends :class:`.BaseCtrlParams`.
 
     Notes
     -----
@@ -109,25 +110,23 @@ class Instrument:
         self._ctrl_params = replace(self._ctrl_params, **values)
 
     @property
-    def instr_params(self) -> list[InstrParam]:
-        """McStas instrument parameters, computed from :attr:`ctrl_params`.
+    def instr_params(self) -> ParamDict:
+        """McStas instrument parameters by name, computed from :attr:`ctrl_params`.
 
         There are none here: a subclass that has them implements this.
         """
-        return []
+        return ParamDict()
 
     @property
-    def components(self) -> dict[str, Component]:
+    def components(self) -> Components:
         """Components by name, in beam order.
 
         These are the attributes that hold a component, in the order ``__init__`` first sets
         them. An attribute set to ``None`` is left out.
         """
-        return {n: v for n, v in vars(self).items() if isinstance(v, Component)}
+        return Components({n: v for n, v in vars(self).items() if isinstance(v, Component)})
 
-    def get_components(
-        self, *, after: str | None = None, before: str | None = None
-    ) -> dict[str, Component]:
+    def get_components(self, *, after: str | None = None, before: str | None = None) -> Components:
         """Return the components of a stretch of the beam, by name, in beam order.
 
         Parameters
@@ -156,7 +155,7 @@ class Instrument:
                 raise ValueError(f"{self.name} has no component {name!r}")
         start = 0 if after is None else names.index(after) + 1
         stop = None if before is None else names.index(before)
-        return {name: components[name] for name in names[start:stop]}
+        return Components({name: components[name] for name in names[start:stop]})
 
     def append_components(self, components: Mapping[str, Component]) -> None:
         """Set components as attributes under their names, after those there are, in their order.
@@ -226,7 +225,7 @@ class Instrument:
             ``[x, y, z]`` in m by component name, at the current angles. Values are rounded to
             1 nm so that rotation noise reads ``0.0``, never ``-0.0``.
         """
-        placed = place_absolute(self.components, self.numeric_instr_params())
+        placed = place_absolute(self.components, self.instr_params.numbers())
         return {name: (position.round(9) + 0.0).tolist() for name, (position, _) in placed.items()}
 
     def get_position_of(self, name: str) -> list[float]:
@@ -301,68 +300,23 @@ class Instrument:
             ``"TRex · t0_offset = 0.0017 s · lambda0 = 2 Å · rrm = 18"``.
         """
         parts = [self.name]
-        for field in fields(self._ctrl_params):
-            if field.name in leave_out:
-                continue
-            value = getattr(self._ctrl_params, field.name)
-            unit = "" if value is None else field.metadata["unit"]
-            parts.append(f"{field.name} = {format_value(value)} {unit}".rstrip())
+        for name, param in self.ctrl_params.to_dict().items():
+            if name not in leave_out:
+                unit = "" if param.value is None else param.unit
+                parts.append(f"{name} = {format_value(param.value)} {unit}".rstrip())
         return " · ".join(parts)
 
-    def numeric_instr_params(self) -> dict[str, float]:
-        """Return the McStas instrument parameters that are numbers, by name.
-
-        Only numbers can stand in a component's values; a string parameter cannot. These are
-        the values to evaluate a component's expressions with, such as ``nu="nu_ps1"``.
-
-        Returns
-        -------
-        :
-            Value by McStas name.
-        """
-        return {p.name: p.value for p in self.instr_params if isinstance(p.value, int | float)}
-
     def __repr__(self) -> str:
-        """Summarize the instrument as tables.
+        """Summarize the instrument as the tables of its parameters and its components.
 
-        The tables show the control parameters, the McStas instrument parameters, and the components
-        in beam order with their placement and lab-frame position. A component's own ``repr`` shows
-        its values.
+        Each is also printed on its own, such as ``print(trex.instr_params)``.
         """
-        from tabulate import tabulate  # only when printed: importing does not need it
-
-        values = asdict(self._ctrl_params)
-        params = [
-            (f.name, format_value(values[f.name]), f.metadata["unit"], f.metadata["comment"])
-            for f in fields(self._ctrl_params)
-        ]
-        instr_params = [
-            (p.name, format_value(p.value), p.unit, p.comment) for p in self.instr_params
-        ]
-        positions = self.get_positions()
-        components = []
-        for name, c in self.components.items():
-            # four fixed columns, whether or not the references differ; "-": the lab frame
-            where = [c.at, c.at_relative or "-", c.rotated, c.rotated_relative or "-"]
-            components.append(
-                (name, c.component_name, *map(format_value, where), format_value(positions[name]))
-            )
-        return "\n".join(
+        return "\n\n".join(
             [
                 f"{type(self).__name__} {self.name!r}",
-                "",
-                "Control parameters:",
-                tabulate(params, ("param", "value", "unit", "comment"), disable_numparse=True),
-                "",
-                "Instrument parameters (McStas):",
-                tabulate(instr_params, ("name", "value", "unit", "comment"), disable_numparse=True),
-                "",
-                "Components, in the order of the beam (m, deg):",
-                tabulate(
-                    components,
-                    ("name", "component", "at", "at_relative", "rotated", "rotated_relative")
-                    + ("position",),
-                ),
+                f"Control parameters:\n{self.ctrl_params}",
+                f"Instrument parameters (McStas):\n{self.instr_params}",
+                f"Components, in the order of the beam (m, deg):\n{self.components}",
             ]
         )
 

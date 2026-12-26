@@ -129,7 +129,7 @@ def test_the_first_slit_is_on_the_beam_when_the_central_wavelength_arrives(name)
 
 def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
     cspec = CSPEC(CtrlParams())
-    values = {p.name: p.value for p in cspec.instr_params}
+    values = {name: p.value for name, p in cspec.instr_params.items()}
     for name, timing in chopper_timings(3.0, 224.0, 1, 14, 0.0017).items():
         assert cspec.components[name].nu == f"nu_{name}"
         assert cspec.components[name].park_angle == f"park_{name}"
@@ -141,7 +141,7 @@ def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
 def test_bw3_delay_delays_bw3_alone_by_as_much():
     timings = chopper_timings(3.0, 224.0, 1, 14, 0.0017)
     cspec = CSPEC(ctrl_params=CtrlParams(bw3_delay=0.0025))
-    values = {p.name: p.value for p in cspec.instr_params}
+    values = {name: p.value for name, p in cspec.instr_params.items()}
     for name, timing in timings.items():
         shift = 0.0025 if name == "bw3" else 0.0
         assert values[f"delay_{name}"] == pytest.approx(timing.delay + shift, rel=1e-12)
@@ -170,6 +170,6 @@ def test_a_negative_nu_mc_is_refused():
 
 def test_the_white_beam_with_the_choppers_parked_runs():
     cspec = CSPEC(ctrl_params=CtrlParams(lambda0=None, nu_mc=0.0))
-    values = {p.name: p.value for p in cspec.instr_params}
+    values = {name: p.value for name, p in cspec.instr_params.items()}
     assert {values[f"nu_{name}"] for name in DISKS} == {0}
     assert (cspec.source.Lmin, cspec.source.Lmax) == (L_MIN, L_MAX)
