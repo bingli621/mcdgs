@@ -1,11 +1,12 @@
 import pytest
 
 from mcdgs.instruments import TRex
+from mcdgs.instruments.trex.model import Params
 from mcdgs.io.dict_io import to_dict
 
 
 def test_the_dict_names_the_class_then_holds_the_params_and_the_instr_params():
-    trex = TRex()
+    trex = TRex(Params())
     data = to_dict(trex)
     assert list(data)[:5] == ["instrument", "name", "params", "instr_params", "origin"]
     assert (data["instrument"], data["name"]) == ("TRex", "TRex")
@@ -16,7 +17,7 @@ def test_the_dict_names_the_class_then_holds_the_params_and_the_instr_params():
 
 
 def test_a_section_is_the_component_then_where_it_sits():
-    trex = TRex()
+    trex = TRex(Params())
     section = to_dict(trex)["bender"]
     assert next(iter(section)) == "component" and section["component"] == "Pol_bender"
     assert list(section)[-4:] == ["at", "rotated", "relative", "position"]
@@ -27,7 +28,7 @@ def test_a_section_is_the_component_then_where_it_sits():
 
 
 def test_the_references_are_written_as_read():
-    trex = TRex()
+    trex = TRex(Params())
     trex.bender.rotated_relative = "origin"
     section = to_dict(trex)["bender"]
     assert list(section)[-5:] == ["at", "at_relative", "rotated", "rotated_relative", "position"]
@@ -37,7 +38,7 @@ def test_the_references_are_written_as_read():
 
 
 def test_a_component_named_like_a_key_of_the_file_is_refused():
-    trex = TRex()
+    trex = TRex(Params())
     trex.instrument = trex.origin
     with pytest.raises(ValueError, match="instrument: reserved name in a file"):
         to_dict(trex)

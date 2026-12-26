@@ -116,7 +116,7 @@ class TRexWithVanadium(TRex):
 
     name = "trex_vanadium"  # the McStas instrument name
 
-    def __init__(self, params: Params = WHITE_BEAM) -> None:
+    def __init__(self, params: Params) -> None:
         if params.rrm != 0:
             raise ValueError(f"rrm {params.rrm} is not 0: the choppers would turn")
         sample = vanadium(

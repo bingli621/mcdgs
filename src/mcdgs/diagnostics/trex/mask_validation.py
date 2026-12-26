@@ -74,7 +74,7 @@ class TRexMaskValidation(TRexToSampleMonitor):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults with ``lambda0`` = ``LAMBDA0``.
+        Control parameters.
     path_spread_fraction:
         The path spread of the mask, as ``Polygon_ESS_butterfly`` takes it.
     """
@@ -82,10 +82,7 @@ class TRexMaskValidation(TRexToSampleMonitor):
     name = "trex_mask_validation"  # the McStas instrument name
     user_vars = tuple((c_type, name) for c_type, name, _ in USER_VARS)
 
-    def __init__(
-        self, params: Params | None = None, path_spread_fraction: float = WIDE_SPREAD
-    ) -> None:
-        params = Params(lambda0=LAMBDA0) if params is None else params
+    def __init__(self, params: Params, path_spread_fraction: float = WIDE_SPREAD) -> None:
         super().__init__(params=replace(params, source_masked=True))
         self.source = replace(
             self.source, path_spread_fraction=path_spread_fraction, extend=SOURCE_EXTEND

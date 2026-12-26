@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import build_mcstas
 from mcdgs.mcstas.mcrun import (
     LOG_FILE,
@@ -80,7 +80,7 @@ def test_a_scan_that_misses_a_value_raises():
 
 
 def test_the_parameters_are_those_mcstasscript_would_give_mcrun(tmp_path):
-    inst = build_mcstas(TRex(), input_path=tmp_path)
+    inst = build_mcstas(TRex(Params()), input_path=tmp_path)
     inst.set_parameters(omega=30)
     inst.run_to("sample_pos", filename='"beam.mcpl"')
     parameters = instrument_parameters(inst)

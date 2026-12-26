@@ -292,7 +292,7 @@ as `<name>_slit_edges`. McStas sizes a list written in place by its first use, s
 
 ## Parameters file
 
-This is the default T-Rex saved as a parameters file, `save(TRex(), PARAMS_FILE)`, a
+This is the default T-Rex saved as a parameters file, `save(TRex(Params()), PARAMS_FILE)`, a
 record of the instrument for reading only. `PARAMS_FILE` is `src/mcdgs/instruments/trex/params.yaml`,
 and a test checks that it stays the instrument the code makes.
 

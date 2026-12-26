@@ -60,17 +60,16 @@ class LETSource(Instrument):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults of :class:`LETSourceParams`.
+        Control parameters.
     """
 
-    params_class = LETSourceParams
     name = "let_source"  # the McStas instrument name
 
     origin: Progress_bar
     source: Commodus_I3
     source_monitor: Monitor_nD
 
-    def __init__(self, params: LETSourceParams | None = None) -> None:
+    def __init__(self, params: LETSourceParams) -> None:
         super().__init__(params)
         ei, de = self.params.ei, self.params.de
         self.origin = Progress_bar(at=[0, 0, 0])

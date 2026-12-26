@@ -43,7 +43,7 @@ from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution import MIN_TWO_THETA
 from mcdgs.diagnostics.trex.solid_angles import detector_window
-from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation, numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
@@ -136,7 +136,7 @@ class TRexWithRotatingMagnonCrystal(TRex):
 
     name = "trex_magnon_crystal_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(sample=crystal(), params=params)
 
 

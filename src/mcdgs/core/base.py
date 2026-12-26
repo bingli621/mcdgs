@@ -4,8 +4,8 @@ An instrument is two things:
 
 - its components, one attribute each, in beam order. The attribute name is the McStas instance
   name and the name a component's ``relative`` refers to.
-- its control parameters, ``params``. This is a frozen dataclass, the class's ``params_class``,
-  whose fields carry a unit and a comment in their metadata (see :func:`.params.param`).
+- its control parameters, ``params``. This is a frozen dataclass, whose fields carry a unit and a
+  comment in their metadata (see :func:`.params.param`).
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``params``,
 ``update_params``, ``components``, ``instr_params``, ``positions``, equality and the summary
@@ -35,16 +35,15 @@ class Instrument:
     Parameters
     ----------
     params:
-        Control parameters, an instance of :attr:`params_class`.
-        If ``None``, the defaults of :attr:`params_class` are used.
+        Control parameters, a frozen dataclass.
 
     Notes
     -----
     A subclass must:
 
-    - set the class attributes :attr:`params_class` and :attr:`name`, and may set
-      :attr:`summary`, what it is, such as ``"the cold chopper spectrometer at ESS"``, and
-      :attr:`site`, where it is, such as ``"ESS"``;
+    - set the class attribute :attr:`name`, and may set :attr:`summary`, what it is, such as
+      ``"the cold chopper spectrometer at ESS"``, and :attr:`site`, where it is, such as
+      ``"ESS"``;
     - create its components in ``__init__`` in beam order, after calling
       ``super().__init__(params)``;
     - implement :attr:`instr_params`, if it has McStas instrument parameters.
@@ -54,7 +53,6 @@ class Instrument:
     records them.
     """
 
-    params_class: type  # the frozen dataclass of the control parameters: a subclass sets it
     name: str  # the McStas instrument name: a subclass sets it (an instance may change its own)
     # what the instrument is, after its name in the header of the .instr file: a subclass sets it
     summary: str = ""
@@ -84,12 +82,12 @@ class Instrument:
             value.name = attr
         super().__setattr__(attr, value)
 
-    def __init__(self, params: Any | None = None) -> None:
-        self._params = self.params_class() if params is None else params
+    def __init__(self, params: Any) -> None:
+        self._params = params
 
     @property
     def params(self) -> Any:
-        """Control parameters, an instance of :attr:`params_class`.
+        """Control parameters, a frozen dataclass.
 
         They are frozen; use :meth:`update_params` to change them.
         """
@@ -106,7 +104,7 @@ class Instrument:
         Raises
         ------
         TypeError
-            If a name is not a field of :attr:`params_class`.
+            If a name is not a field of :attr:`params`.
         """
         self._params = replace(self._params, **values)
 

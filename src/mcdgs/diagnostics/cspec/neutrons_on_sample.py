@@ -27,7 +27,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     save_figures,
 )
 from mcdgs.instruments.cspec.detectors import PANEL_DISTANCE, detector_panels
-from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
+from mcdgs.instruments.cspec.model import CSPEC, Params
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.incident_energy import incident_flight
@@ -48,7 +48,7 @@ class CSPECToSample(CSPEC):
 
     name = "cspec_to_sample"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(params=params)
         # after the sample monitor
         for name in detector_panels():

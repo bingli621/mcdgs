@@ -17,7 +17,7 @@ def _read(path):
 
 
 def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
-    trex = TRex(sample=la2ni7(mosaic=60))
+    trex = TRex(Params(), sample=la2ni7(mosaic=60))
     trex.update_params(lambda0=4.0, bender_in=True, mode="RR")
     save(trex, tmp_path / "trex.yaml")
     data = _read(tmp_path / "trex.yaml")
@@ -35,7 +35,7 @@ def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
 
 
 def test_an_entry_is_written_on_one_line_however_long(tmp_path):
-    save(TRex(), tmp_path / "trex.yaml")
+    save(TRex(Params()), tmp_path / "trex.yaml")
     text = (tmp_path / "trex.yaml").read_text(encoding="utf-8")
     assert "  t0_offset: {value: 0.0017, unit: s, comment: time added to choppers" in text
     assert "unit: Å" in text  # not escaped
@@ -46,7 +46,7 @@ def test_an_entry_is_written_on_one_line_however_long(tmp_path):
 def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
     path = tmp_path / "trex.yaml"
     path.write_text("kept")
-    trex = TRex()
+    trex = TRex(Params())
     trex.instrument = trex.origin
     with pytest.raises(ValueError, match="reserved name in a file"):
         save(trex, path)
@@ -61,10 +61,9 @@ class _TinyParams:
 class _Tiny(Instrument):
     """Another instrument: io/ works with it unchanged."""
 
-    params_class = _TinyParams
     name = "tiny"
 
-    def __init__(self, params=None):
+    def __init__(self, params):
         super().__init__(params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.slit = Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin")

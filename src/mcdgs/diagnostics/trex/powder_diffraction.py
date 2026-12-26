@@ -36,7 +36,7 @@ from mcdgs.diagnostics.powder_intensities import (
 from mcdgs.diagnostics.sample_beams import run_beam, run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.solid_angles import detector_window
-from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import al2o3
 
@@ -61,7 +61,7 @@ class TRexWithAl2O3(TRex):
 
     name = "trex_al2o3"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         sample = al2o3(name="sample", d_phi=detector_window()["focus_ah"], split=SAMPLE_SPLIT)
         super().__init__(sample=sample, params=params)
         self.slit_mc.xwidth = 2 * sample.radius  # the slit, closed to the size of the powder

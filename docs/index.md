@@ -18,9 +18,10 @@ it to momentum and energy transfer, with the kernels of [Scipp](https://scipp.gi
 [ScippNeutron](https://scipp.github.io/scippneutron).
 
 ```python
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 
-trex = TRex()
+params = Params()  # the default control parameters
+trex = TRex(params)
 print(trex)  # every parameter and component, with its position in the lab frame
 ```
 

@@ -8,10 +8,12 @@ A [`Simulation`](../reference/mcstas.md) holds an instrument and the
 ```python
 import numpy as np
 
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 
-simulation = Simulation(TRex())
+params = Params()  # the default control parameters
+trex = TRex(params)
+simulation = Simulation(trex)
 ```
 
 ## One run
@@ -87,7 +89,7 @@ folder, or give the simulation a workspace:
 from mcdgs.mcstas import Workspace
 
 workspace = Workspace.find("~/my_workspace")
-simulation = Simulation(TRex(), workspace)
+simulation = Simulation(trex, workspace)
 simulation.workspace.root  # ~/my_workspace/TRex, the folder of T-Rex in it
 ```
 
@@ -177,10 +179,11 @@ needs a detector after it for the second part, as T-Rex has. For a scan from the
 monitors after it must be a histogram, as `sample_monitor` of T-Rex is: see [A scan](#a-scan).
 
 ```python
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.samples import aluminum
 
-trex = TRex(sample=aluminum())
+params = Params()
+trex = TRex(params, sample=aluminum())
 simulation = Simulation(trex)
 to_sample = simulation.run_to_arm(trex.sample_pos, "to_sample", ncount=1e8)  # once, many neutrons
 to_sample.beam_file  # beam.mcpl.gz, in its run folder
@@ -193,7 +196,8 @@ A later session names the run to the arm whose beam it starts from, which must b
 workspace:
 
 ```python
-trex = TRex(sample=aluminum())
+params = Params()
+trex = TRex(params, sample=aluminum())
 simulation = Simulation(trex)
 simulation.scan_from_arm(trex.sample_pos, "omega", [0, 10, 20], beam_run="to_sample")
 ```

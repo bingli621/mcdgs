@@ -20,7 +20,7 @@ from mcdgs.diagnostics.masked_source import (
     run_source,
     summary_table,
 )
-from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
+from mcdgs.instruments.let.model import LET, Params
 
 
 # --8<-- [start:instrument]
@@ -32,7 +32,7 @@ class LETToSampleMonitor(LET):
 
     name = "let_to_sample_monitor"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(params=params)
         # after the sample monitor
         del self.detector_arm

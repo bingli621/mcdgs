@@ -41,7 +41,7 @@ from mcdgs.diagnostics.powder_magnon import (
     reduce_magnon,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
+from mcdgs.instruments.cspec.model import CSPEC, Params
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import powder_magnon
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
@@ -102,7 +102,7 @@ class CSPECPowderMagnon(CSPEC):
 
     def __init__(
         self,
-        params: Params = DEFAULT_PARAMS,
+        params: Params,
         sqw_file: str | Path | None = None,
     ) -> None:
         super().__init__(sample=sample(sqw_file), params=params)

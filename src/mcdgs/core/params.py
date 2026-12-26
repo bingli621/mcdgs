@@ -1,7 +1,7 @@
 """Parameter types shared by all instruments.
 
 - :func:`param` declares a field of a control-parameters dataclass, with a unit and a comment
-  that io/ writes next to its value. Every instrument's ``params_class`` is built from them.
+  that io/ writes next to its value. Every instrument's control parameters are built from them.
 - :class:`InstrParam` is one McStas instrument parameter, which a run may set. An instrument's
   ``instr_params`` is a list of them, computed from its control parameters.
 
@@ -39,7 +39,7 @@ class InstrParam:
 
 
 def param(default: Any, unit: str, comment: str) -> Any:
-    """Declare a field of a ``params_class``.
+    """Declare a field of the control parameters of an instrument.
 
     Parameters
     ----------

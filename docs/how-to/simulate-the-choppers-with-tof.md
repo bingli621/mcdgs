@@ -12,10 +12,11 @@ model, with no change to the instrument.
 ## Build and run
 
 ```python
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.tof import build_tof
 
-trex = TRex()
+params = Params()  # the default control parameters
+trex = TRex(params)
 model = build_tof(trex, neutrons=1_000_000, seed=1)
 tof_run = model.run()
 print(tof_run)

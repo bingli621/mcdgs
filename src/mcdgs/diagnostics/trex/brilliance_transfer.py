@@ -205,17 +205,16 @@ class ModeratorView(Instrument):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults of :class:`ModeratorViewParams`.
+        Control parameters.
     """
 
-    params_class = ModeratorViewParams
     name = "trex_moderator_view"  # the McStas instrument name
 
     origin: Progress_bar
     source: ESS_butterfly
     plane: Arm
 
-    def __init__(self, params: ModeratorViewParams | None = None) -> None:
+    def __init__(self, params: ModeratorViewParams) -> None:
         super().__init__(params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = replace(

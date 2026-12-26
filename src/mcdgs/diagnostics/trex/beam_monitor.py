@@ -42,10 +42,9 @@ class TRexBeamMonitor(Instrument):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults of :class:`TRexBeamMonitorParams`.
+        Control parameters.
     """
 
-    params_class = TRexBeamMonitorParams
     name = "trex_beam_monitor"  # the McStas instrument name
 
     origin: Progress_bar
@@ -59,7 +58,7 @@ class TRexBeamMonitor(Instrument):
     guide_4a: Guide_gravity
     beam_monitor: Monitor_nD
 
-    def __init__(self, params: TRexBeamMonitorParams | None = None) -> None:
+    def __init__(self, params: TRexBeamMonitorParams) -> None:
         super().__init__(params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source()  # the widest band, as the beam monitor's default limits

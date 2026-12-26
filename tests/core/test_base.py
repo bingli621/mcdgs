@@ -13,10 +13,9 @@ class ToyParams:
 
 
 class Toy(Instrument):
-    params_class = ToyParams
     name = "toy"
 
-    def __init__(self, params: ToyParams | None = None) -> None:
+    def __init__(self, params: ToyParams) -> None:
         super().__init__(params)
         self.progress = Progress_bar()
         self.origin = Arm()
@@ -28,14 +27,15 @@ class Toy(Instrument):
         return [InstrParam("omega", self.params.omega, "deg", "sample rotation")]
 
 
-def test_the_params_default_to_those_of_the_params_class():
-    assert Toy().params == ToyParams()
+def test_the_params_are_those_given():
     params = ToyParams(omega=5)
-    assert Toy(params=params).params.omega == 5
+    assert Toy(params).params is params
+    with pytest.raises(TypeError, match="params"):
+        Toy()
 
 
 def test_update_params_replaces_the_frozen_params():
-    toy = Toy()
+    toy = Toy(ToyParams())
     toy.update_params(omega=30)
     assert toy.params == ToyParams(omega=30)
     with pytest.raises(TypeError):
@@ -43,13 +43,13 @@ def test_update_params_replaces_the_frozen_params():
 
 
 def test_components_are_named_after_their_attribute_in_beam_order():
-    toy = Toy()
+    toy = Toy(ToyParams())
     assert list(toy.components) == ["progress", "origin", "sample", "detector"]
     assert toy.sample.name == "sample"
 
 
 def test_the_choppers_are_the_disk_choppers_in_beam_order():
-    toy = Toy()
+    toy = Toy(ToyParams())
     toy.first = NXdisk_chopper()
     toy.second = NXdisk_chopper()
     assert toy.choppers == {"first": toy.first, "second": toy.second}
@@ -57,7 +57,7 @@ def test_the_choppers_are_the_disk_choppers_in_beam_order():
 
 
 def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
-    toy = Toy()
+    toy = Toy(ToyParams())
     toy.unguided = NXdisk_chopper()
     toy.guide_1 = Guide_gravity(w1=0.03, h1=0.1, l=1)
     toy.guide_2 = Guide_gravity(w1=0.03, h1=0.1, l=1)
@@ -68,7 +68,7 @@ def test_the_upstream_guide_of_a_chopper_is_the_last_guide_before_it():
 
 
 def test_a_component_cannot_take_a_reserved_name():
-    toy = Toy()
+    toy = Toy(ToyParams())
     with pytest.raises(ValueError, match="positions: reserved name"):
         toy.positions = Arm()
     with pytest.raises(ValueError, match="_params: reserved name"):
@@ -76,26 +76,26 @@ def test_a_component_cannot_take_a_reserved_name():
 
 
 def test_positions_follow_the_instrument_parameters():
-    toy = Toy()
+    toy = Toy(ToyParams())
     assert toy.positions()["detector"] == [0.0, 0.0, 3.0]
     toy.update_params(omega=90)
     assert toy.positions()["detector"] == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
 
 
 def test_equality_compares_name_params_and_components():
-    assert Toy() == Toy()
+    assert Toy(ToyParams()) == Toy(ToyParams())
     params = ToyParams(omega=1)
-    assert Toy() != Toy(params=params)
-    other = Toy()
+    assert Toy(ToyParams()) != Toy(params=params)
+    other = Toy(ToyParams())
     other.detector = Arm(at=[0, 0, 4], relative="sample")
-    assert Toy() != other
-    renamed = Toy()
+    assert Toy(ToyParams()) != other
+    renamed = Toy(ToyParams())
     renamed.name = "other"
-    assert Toy() != renamed
+    assert Toy(ToyParams()) != renamed
 
 
 def test_the_summary_shows_params_instr_params_and_components():
-    text = repr(Toy())
+    text = repr(Toy(ToyParams()))
     assert text.startswith("Toy 'toy'")
     assert "incident energy" in text
     assert "Instrument parameters (McStas):" in text
@@ -103,7 +103,7 @@ def test_the_summary_shows_params_instr_params_and_components():
 
 
 def test_chopper_frequencies_are_signed_by_name_in_beam_order():
-    toy = Toy()
+    toy = Toy(ToyParams())
     toy.slow = NXdisk_chopper(slit_edges=[0, 10], nu=14, at=[0, 0, 3])
     toy.fast_1 = NXdisk_chopper(slit_edges=[0, 10], nu="omega", at=[0, 0, 4])
     toy.fast_2 = NXdisk_chopper(slit_edges=[0, 10], nu="-2*omega", at=[0, 0, 5])

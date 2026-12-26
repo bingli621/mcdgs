@@ -44,7 +44,7 @@ GAP_MONITORS = {
 @pytest.mark.parametrize("name", GAP_MONITORS)
 def test_each_gap_monitor_is_between_its_neighbors_in_order_and_in_space(name):
     before, after, path = GAP_MONITORS[name]
-    cspec = CSPEC()
+    cspec = CSPEC(Params())
     names = list(cspec.components)
     assert names.index(before) < names.index(name) < names.index(after)
     _, after_source = beamline(cspec)
@@ -57,7 +57,7 @@ def test_each_gap_monitor_is_between_its_neighbors_in_order_and_in_space(name):
 
 @pytest.mark.parametrize("index", range(12))
 def test_each_detector_panel_faces_the_sample_at_its_angle_in_the_horizontal_plane(index):
-    cspec = CSPEC()
+    cspec = CSPEC(Params())
     panel = cspec.components[f"detector_panel_{index}"]
     angle = detectors.PANEL_ARM_ANGLES[index] + 90  # the module is on +x of its arm
     phi = math.radians(angle)
@@ -91,7 +91,7 @@ def test_the_detector_panels_are_those_of_drcspec_and_leave_the_direct_beam_out(
 
 @pytest.mark.parametrize("index", range(12))
 def test_each_detector_panel_lists_its_own_pixels(index):
-    panel = CSPEC().components[f"detector_panel_{index}"]
+    panel = CSPEC(Params()).components[f"detector_panel_{index}"]
     assert panel.filename == f"detector_panel_{index}"
     assert panel.restore_neutron == 1
     assert "mantid square" in panel.options
@@ -109,7 +109,7 @@ def _covers_the_band(monitor, lambda0):
 
 @pytest.mark.parametrize("name", MONITORS[1:])
 def test_the_monitors_span_the_band_of_lambda0_also_after_an_update(name):
-    cspec = CSPEC()
+    cspec = CSPEC(Params())
     assert _covers_the_band(cspec.components[name], 3.0)
     order = list(cspec.components)
     cspec.update_params(lambda0=4.0)
@@ -128,7 +128,7 @@ def test_the_first_slit_is_on_the_beam_when_the_central_wavelength_arrives(name)
 
 
 def test_each_chopper_takes_its_timing_from_the_instrument_parameters():
-    cspec = CSPEC()
+    cspec = CSPEC(Params())
     values = {p.name: p.value for p in cspec.instr_params}
     for name, timing in chopper_timings(3.0, 224.0, 1, 14, 0.0017).items():
         assert cspec.components[name].nu == f"nu_{name}"

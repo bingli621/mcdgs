@@ -80,13 +80,9 @@ class ExtractionParams:
     b_rot: float = param(BENDER_ROTATION, "deg", "rotation of the cold neutron bender")
 
 
-DEFAULT_PARAMS = ExtractionParams()  # frozen, so one shared default is safe
-
-
 class Extraction(Instrument):
     """T-Rex up to guide 4, the thermal and the cold path, and the beam monitor after it."""
 
-    params_class = ExtractionParams
     name = "trex_extraction"  # the McStas instrument name
 
     origin: Progress_bar
@@ -102,7 +98,7 @@ class Extraction(Instrument):
     guide_4b: Guide_gravity
     beam_monitor: Monitor_nD
 
-    def __init__(self, params: ExtractionParams = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: ExtractionParams) -> None:
         super().__init__(params)
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source()  # the widest band, as the beam monitor's default limits

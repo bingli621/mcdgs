@@ -47,7 +47,7 @@ def test_the_reference_is_the_brighter_face_in_each_bin():
 
 
 def test_the_moderator_view_is_the_source_of_trex_aimed_at_its_plane():
-    view = bt.ModeratorView()
+    view = bt.ModeratorView(bt.ModeratorViewParams())
     assert list(view.components) == ["origin", "source", "plane"]
     assert view.source == replace(
         source(),

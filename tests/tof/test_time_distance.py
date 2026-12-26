@@ -4,13 +4,13 @@ matplotlib.use("Agg")
 
 import pytest
 
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.tof import build_tof, time_distance_diagram
 from mcdgs.tof.time_distance import ZOOM_MARGIN, wavelength_range, zoom_between
 
 
 def test_between_zooms_in_on_the_flight_from_one_component_to_the_next():
-    trex = TRex()
+    trex = TRex(Params())
     figure = time_distance_diagram(
         trex, 100_000, seed=1, blocked_rays=0, between=("pre_sample_monitor", "detector")
     )
@@ -23,7 +23,7 @@ def test_between_zooms_in_on_the_flight_from_one_component_to_the_next():
 
 
 def test_zoom_between_spans_the_neutrons_that_reach_the_second():
-    result = build_tof(TRex(), neutrons=100_000, seed=1).run()
+    result = build_tof(TRex(Params()), neutrons=100_000, seed=1).run()
     limits = zoom_between(result, "pre_sample_monitor", "detector")
     reached = result["detector"].data
     through = ~reached.masks["blocked_by_others"].values
@@ -42,13 +42,13 @@ def test_zoom_between_spans_the_neutrons_that_reach_the_second():
     ],
 )
 def test_zoom_between_raises_for_names_it_cannot_zoom_on(first, second, match):
-    result = build_tof(TRex(), neutrons=1000, seed=1).run()
+    result = build_tof(TRex(Params()), neutrons=1000, seed=1).run()
     with pytest.raises(ValueError, match=match):
         zoom_between(result, first, second)
 
 
 def test_color_by_spans_the_color_scale_over_the_wavelengths_at_a_component():
-    trex = TRex()
+    trex = TRex(Params())
     figure = time_distance_diagram(
         trex, 100_000, seed=1, blocked_rays=0, color_by="pre_sample_monitor"
     )
@@ -62,19 +62,19 @@ def test_color_by_spans_the_color_scale_over_the_wavelengths_at_a_component():
 
 
 def test_wavelength_range_raises_for_an_unknown_component():
-    result = build_tof(TRex(), neutrons=1000, seed=1).run()
+    result = build_tof(TRex(Params()), neutrons=1000, seed=1).run()
     with pytest.raises(ValueError, match="not a component"):
         wavelength_range(result, "nowhere", "detector")
 
 
 def test_a_title_goes_above_the_running_conditions():
-    trex = TRex()
+    trex = TRex(Params())
     figure = time_distance_diagram(trex, 10_000, seed=1, title="Zoomed")
     assert figure.axes[0].get_title() == f"Zoomed\n{trex.running_conditions()}"
 
 
 def test_a_percentile_ends_the_time_axis_before_the_slowest_neutrons():
-    result = build_tof(TRex(), neutrons=100_000, seed=1).run()
+    result = build_tof(TRex(Params()), neutrons=100_000, seed=1).run()
     full = zoom_between(result, "pre_sample_monitor", "detector")
     shorter = zoom_between(result, "pre_sample_monitor", "detector", percentile=50)
     assert shorter["xlim"][1] < full["xlim"][1]

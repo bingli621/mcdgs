@@ -56,7 +56,7 @@ from mcdgs.diagnostics.trex.elastic_resolution_modes import (
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.detectors import BANANA_RADIUS, BANANA_THETA_LIMITS
-from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import vanadium
@@ -81,7 +81,7 @@ class TRexElasticResolution(TRex):
 
     name = "trex_elastic_resolution"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(sample=sample(), params=params)
 
 

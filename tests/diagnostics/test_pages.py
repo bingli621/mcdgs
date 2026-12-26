@@ -10,8 +10,16 @@ import pytest
 
 from mcdgs.diagnostics import docs
 from mcdgs.instruments import CSPEC, LET, TRex
+from mcdgs.instruments.cspec.model import Params as CSPECParams
+from mcdgs.instruments.let.model import Params as LETParams
+from mcdgs.instruments.trex.model import Params as TRexParams
 
-INSTRUMENTS = {"trex": TRex, "cspec": CSPEC, "let": LET}
+# each instrument with its default parameters
+INSTRUMENTS = {
+    "trex": (TRex, TRexParams()),
+    "cspec": (CSPEC, CSPECParams()),
+    "let": (LET, LETParams()),
+}
 SAMPLE_PAGES = [  # the pages with a sample of their own
     (name, module)
     for name, package in docs.INSTRUMENTS.items()
@@ -21,6 +29,11 @@ SAMPLE_PAGES = [  # the pages with a sample of their own
 ]
 
 
+def _default(name):
+    cls, defaults = INSTRUMENTS[name]
+    return cls(defaults)
+
+
 def _page(name, module):
     return importlib.import_module(f"mcdgs.diagnostics.{name}.{module}")
 
@@ -28,7 +41,7 @@ def _page(name, module):
 @pytest.mark.parametrize("name", INSTRUMENTS)
 def test_the_choppers_page_draws_every_disk_and_the_acceptance_diagram(name, tmp_path):
     paths = _page(name, "choppers").main(out=tmp_path / "figures")
-    disks = [f"chopper_{chopper}.svg" for chopper in INSTRUMENTS[name]().choppers]
+    disks = [f"chopper_{chopper}.svg" for chopper in _default(name).choppers]
     names = [p.name for p in paths]
     assert names[: len(disks) + 1] == [*disks, f"{name}_acceptance.png"]
     assert all(p.parent == tmp_path / "figures" and p.stat().st_size > 0 for p in paths)
@@ -44,14 +57,14 @@ def test_the_time_distance_page_draws_the_diagram_and_lists_its_parameters(name,
     assert all(p.parent == tmp_path / "figures" and p.stat().st_size > 0 for p in paths)
     table = paths[1].read_text()
     assert "| `neutrons`, per pulse | 10,000 |" in table
-    assert all(f"| `{chopper}` | " in table for chopper in INSTRUMENTS[name]().choppers)
+    assert all(f"| `{chopper}` | " in table for chopper in _default(name).choppers)
 
 
 @pytest.mark.parametrize("name", INSTRUMENTS)
 def test_the_masked_source_page_ends_at_the_sample_monitor_with_a_build_for_each_source(name):
     define_instrument = _page(name, "masked_source").define_instrument
     plain, masked = define_instrument(), define_instrument(source_masked=True)
-    names = list(INSTRUMENTS[name]().components)
+    names = list(_default(name).components)
     expected = names[: names.index("sample_monitor") + 1]
     assert list(plain.components) == list(masked.components) == expected
     assert plain.name != masked.name
@@ -74,8 +87,8 @@ def test_the_repository_instr_is_the_model_with_a_test_of_the_sample_monitor(
     monkeypatch.setattr(overview, "write_tested_instr", fake)
     assert overview.write_repository_instr(tmp_path) == tmp_path / f"{main}.instr"
     ((instrument, folder, monitor, ncount, parameters),) = calls
-    cls = INSTRUMENTS[name]
-    assert isinstance(instrument, cls) and instrument.params == cls().params  # at its defaults
+    cls, defaults = INSTRUMENTS[name]
+    assert isinstance(instrument, cls) and instrument.params == defaults
     assert (folder, monitor, ncount) == (tmp_path, "sample_monitor", 1e7)
     assert parameters == {"source_masked": 1}  # the choppers turning, the source masked by them
     assert cls.name != main  # the model keeps its own name

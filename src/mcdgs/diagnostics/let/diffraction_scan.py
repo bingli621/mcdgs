@@ -24,7 +24,7 @@ from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
 from mcdgs.diagnostics.let import diffraction as plane
 from mcdgs.diagnostics.let import sample_runs as runs
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
+from mcdgs.instruments.let.model import LET, Params
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import la2ni7
 
@@ -46,7 +46,7 @@ class LETWithRotatingLa2Ni7(LET):
 
     name = "let_la2ni7_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(sample=crystal(), params=params)
 
 

@@ -10,26 +10,32 @@ import yaml
 
 from mcdgs.core.components import Polygon_ESS_butterfly
 from mcdgs.instruments import CSPEC, LET, TRex, cspec, let, trex
+from mcdgs.instruments.cspec.model import Params as CSPECParams
+from mcdgs.instruments.let.model import Params as LETParams
+from mcdgs.instruments.trex.model import Params as TRexParams
 from mcdgs.io.dict_io import to_dict
 from mcdgs.mcstas import build_mcstas
 from mcdgs.samples import aluminum
 
 DOCS = Path(__file__).resolve().parents[2] / "docs" / "instruments"
 
-# each instrument with its parameters file and the folder of its pages
+# each instrument with its default parameters, its parameters file and the folder of its pages
 CASES = [
-    pytest.param(TRex, trex.PARAMS_FILE, "trex", id="TRex"),
-    pytest.param(CSPEC, cspec.PARAMS_FILE, "cspec", id="CSPEC"),
-    pytest.param(LET, let.PARAMS_FILE, "let", id="LET"),
+    pytest.param(TRex, TRexParams(), trex.PARAMS_FILE, "trex", id="TRex"),
+    pytest.param(CSPEC, CSPECParams(), cspec.PARAMS_FILE, "cspec", id="CSPEC"),
+    pytest.param(LET, LETParams(), let.PARAMS_FILE, "let", id="LET"),
 ]
 INSTRUMENT_CLASSES = [
-    pytest.param(TRex, id="TRex"),
-    pytest.param(CSPEC, id="CSPEC"),
-    pytest.param(LET, id="LET"),
+    pytest.param(TRex, TRexParams(), id="TRex"),
+    pytest.param(CSPEC, CSPECParams(), id="CSPEC"),
+    pytest.param(LET, LETParams(), id="LET"),
 ]
 # the instruments of ESS: a source that the choppers can mask, a central wavelength lambda0, and
 # pairs of disks ps1 and ps2, and mc1 and mc2
-ESS_INSTRUMENT_CLASSES = [pytest.param(TRex, id="TRex"), pytest.param(CSPEC, id="CSPEC")]
+ESS_INSTRUMENT_CLASSES = [
+    pytest.param(TRex, TRexParams(), id="TRex"),
+    pytest.param(CSPEC, CSPECParams(), id="CSPEC"),
+]
 
 
 def _close(a, b):
@@ -50,41 +56,48 @@ def _without_date(text: str) -> list[str]:
     return [line for line in text.splitlines() if not line.startswith("* Date:")]
 
 
-@pytest.mark.parametrize(("cls", "params_file", "_"), CASES)
-def test_params_yaml_is_the_default_instrument_saved(cls, params_file, _):
-    # if this fails after a change to the model: save(cls(), params_file) and review the diff
-    assert _close(yaml.safe_load(params_file.read_text(encoding="utf-8")), to_dict(cls()))
+@pytest.mark.parametrize(("cls", "defaults", "params_file", "_"), CASES)
+def test_params_yaml_is_the_default_instrument_saved(cls, defaults, params_file, _):
+    # if this fails after a change to the model: save(cls(defaults), params_file) and review the diff
+    assert _close(yaml.safe_load(params_file.read_text(encoding="utf-8")), to_dict(cls(defaults)))
 
 
-@pytest.mark.parametrize(("cls", "_", "folder"), CASES)
-def test_the_instr_file_of_the_docs_matches_the_default_model(cls, _, folder, tmp_path):
+@pytest.mark.parametrize(("cls", "defaults", "_", "folder"), CASES)
+def test_the_instr_file_of_the_docs_matches_the_default_model(cls, defaults, _, folder, tmp_path):
     # the files of the documentation are committed: if this fails, run
     # `pixi run docs-diagnostics` and commit what it changes
-    instrument = cls()
+    instrument = cls(defaults)
     build_mcstas(instrument, input_path=tmp_path).write_full_instrument()
     fresh = (tmp_path / f"{instrument.name}.instr").read_text()
     committed = (DOCS / folder / "figures" / "overview" / f"{instrument.name}.instr").read_text()
     assert _without_date(fresh) == _without_date(committed), "run `pixi run docs-diagnostics`"
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
-def test_a_sample_is_at_the_sample_position(cls):
-    instrument = cls(sample=aluminum())
+@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
+def test_the_params_must_be_given(cls, defaults):
+    assert cls(defaults).params is defaults
+    with pytest.raises(TypeError, match="params"):
+        cls()
+
+
+@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
+def test_a_sample_is_at_the_sample_position(cls, defaults):
+    instrument = cls(defaults, sample=aluminum())
     assert instrument.sample.at_relative == "sample_pos"
     assert instrument.positions()["sample"] == instrument.positions()["sample_pos"]
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
-def test_a_sample_relative_to_another_component_is_refused(cls):
+@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
+def test_a_sample_relative_to_another_component_is_refused(cls, defaults):
     with pytest.raises(ValueError, match="'source', not to 'sample_pos'"):
-        cls(sample=aluminum(relative="source"))
+        cls(defaults, sample=aluminum(relative="source"))
     with pytest.raises(ValueError, match="'source', not to 'sample_pos'"):
-        cls(sample=aluminum(_rotated_reference="source"))
+        cls(defaults, sample=aluminum(_rotated_reference="source"))
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
-def test_a_sample_placed_or_turned_from_the_sample_position_is_relative_to_it(cls):
-    sample = cls(sample=aluminum(_at_reference="sample_pos")).sample
+@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
+def test_a_sample_placed_or_turned_from_the_sample_position_is_relative_to_it(cls, defaults):
+    sample = cls(defaults, sample=aluminum(_at_reference="sample_pos")).sample
     assert (sample.at_relative, sample._at_reference, sample._rotated_reference) == (
         "sample_pos",
         None,
@@ -92,17 +105,17 @@ def test_a_sample_placed_or_turned_from_the_sample_position_is_relative_to_it(cl
     )
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
-def test_the_given_sample_is_not_changed(cls):
+@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
+def test_the_given_sample_is_not_changed(cls, defaults):
     crystal = aluminum()
-    instrument = cls(sample=crystal)
+    instrument = cls(defaults, sample=crystal)
     assert instrument.sample is not crystal
     assert (crystal.name, crystal.at_relative) == (None, None)
 
 
-@pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
-def test_the_source_is_masked_by_the_instrument_parameter_off_by_default(cls):
-    instrument = cls()
+@pytest.mark.parametrize(("cls", "defaults"), ESS_INSTRUMENT_CLASSES)
+def test_the_source_is_masked_by_the_instrument_parameter_off_by_default(cls, defaults):
+    instrument = cls(defaults)
     assert type(instrument.source) is Polygon_ESS_butterfly
     assert instrument.source.use_region == instrument.source.resample == "source_masked"
     assert not instrument.params.source_masked
@@ -112,22 +125,22 @@ def test_the_source_is_masked_by_the_instrument_parameter_off_by_default(cls):
 
 
 @pytest.mark.parametrize("masked", [False, True])
-@pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
-def test_a_new_lambda0_keeps_the_source_masked_or_not(cls, masked):
-    params = replace(cls.params_class(), source_masked=masked)
+@pytest.mark.parametrize(("cls", "defaults"), ESS_INSTRUMENT_CLASSES)
+def test_a_new_lambda0_keeps_the_source_masked_or_not(cls, defaults, masked):
+    params = replace(defaults, source_masked=masked)
     instrument = cls(params=params)
     instrument.update_params(lambda0=4.0)
     assert instrument.params.source_masked == masked
     assert instrument.source == cls(params=instrument.params).source
 
 
-@pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
+@pytest.mark.parametrize(("cls", "defaults"), ESS_INSTRUMENT_CLASSES)
 @pytest.mark.parametrize("pair", [("ps1", "ps2"), ("mc1", "mc2")])
-def test_the_disks_of_a_pair_cross_the_beam_in_opposite_directions(cls, pair):
+def test_the_disks_of_a_pair_cross_the_beam_in_opposite_directions(cls, defaults, pair):
     # NXdisk_chopper turns every disk in one sense about its spindle, so where the beam crosses
     # it a slit moves across the beam as sign(nu) cos(beam_angle): to +x with the axle below
     # (0 deg) and nu positive, to -x with the axle above (180 deg)
-    instrument = cls()
+    instrument = cls(defaults)
     values = {p.name: p.value for p in instrument.instr_params}
     directions = [
         math.copysign(1, values[f"nu_{name}"])
@@ -137,28 +150,30 @@ def test_the_disks_of_a_pair_cross_the_beam_in_opposite_directions(cls, pair):
     assert directions[0] == -directions[1]
 
 
-@pytest.mark.parametrize("cls", INSTRUMENT_CLASSES)
-def test_every_when_names_an_instrument_parameter(cls):
-    instrument = cls()
+@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
+def test_every_when_names_an_instrument_parameter(cls, defaults):
+    instrument = cls(defaults)
     names = {p.name for p in instrument.instr_params}
     whens = [c.when for c in instrument.components.values() if c.when is not None]
     assert whens
     assert all(when.split("==")[0].strip() in names for when in whens)
 
 
-@pytest.mark.parametrize("cls", ESS_INSTRUMENT_CLASSES)
-def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(cls):
-    instrument = cls()
+@pytest.mark.parametrize(("cls", "defaults"), ESS_INSTRUMENT_CLASSES)
+def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(cls, defaults):
+    instrument = cls(defaults)
     for name, guide in instrument.upstream_guides.items():
         assert instrument.components[name].xwidth == guide.w2
 
 
 @pytest.mark.parametrize(
-    ("cls", "parked"),
-    [pytest.param(TRex, {"rrm": 0}, id="TRex"), pytest.param(CSPEC, {"nu_mc": 0.0}, id="CSPEC")],
+    ("cls", "defaults", "parked"),
+    [
+        pytest.param(TRex, TRexParams(), {"rrm": 0}, id="TRex"),
+        pytest.param(CSPEC, CSPECParams(), {"nu_mc": 0.0}, id="CSPEC"),
+    ],
 )
-def test_the_masked_source_needs_the_choppers_turning(cls, parked):
-    defaults = cls.params_class()
+def test_the_masked_source_needs_the_choppers_turning(cls, defaults, parked):
     with pytest.raises(ValueError, match="masked source"):
         cls(params=replace(defaults, source_masked=True, **parked))
     # nor by an update, which leaves the parameters as they were

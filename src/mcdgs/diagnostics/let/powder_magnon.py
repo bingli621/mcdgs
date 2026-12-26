@@ -29,7 +29,7 @@ from mcdgs.diagnostics.powder_magnon import (
     reduce_magnon,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
+from mcdgs.instruments.let.model import LET, Params
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.samples import powder_magnon, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
@@ -134,7 +134,7 @@ class LETPowderMagnon(LET):
 
     def __init__(
         self,
-        params: Params = DEFAULT_PARAMS,
+        params: Params,
         sqw_file: str | Path | None = None,
     ) -> None:
         super().__init__(sample=sample(sqw_file), params=params)

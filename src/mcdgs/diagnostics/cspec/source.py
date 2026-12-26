@@ -51,17 +51,16 @@ class CSPECSource(Instrument):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults of :class:`CSPECSourceParams`.
+        Control parameters.
     """
 
-    params_class = CSPECSourceParams
     name = "cspec_source"  # the McStas instrument name
 
     source: ESS_butterfly
     arm_iscs: Arm
     source_monitor: Monitor_nD
 
-    def __init__(self, params: CSPECSourceParams | None = None) -> None:
+    def __init__(self, params: CSPECSourceParams) -> None:
         super().__init__(params)
         lambda0 = self.params.lambda0
         self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))

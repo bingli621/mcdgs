@@ -4,11 +4,12 @@ import scipp as sc
 
 from mcdgs.diagnostics.cspec.beam_monitor import define_instrument, intensity_near
 from mcdgs.instruments import CSPEC
+from mcdgs.instruments.cspec.model import Params
 
 
 def test_the_monitors_and_the_guides_are_where_they_are_in_cspec():
     positions = define_instrument().positions()
-    cspec_positions = CSPEC().positions()
+    cspec_positions = CSPEC(Params()).positions()
     names = ["source_monitor", "guide_01_011", "guide_02_01", "arm_gap_bbg", "beam_monitor"]
     for name in names:
         np.testing.assert_allclose(positions[name], cspec_positions[name])

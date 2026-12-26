@@ -16,11 +16,12 @@ monitor: a single run it loads once, as McStasScript loads it, a scan entry by e
 mcstastox.
 
 ```python
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 
-trex = TRex()
+params = Params()  # the default control parameters
+trex = TRex(params)
 bins = {  # "toa" in s, "wavelength" in Å
     name: monitor_bins(getattr(trex, name).bin_limits)
     for name in ("pre_sample_monitor", "sample_monitor")

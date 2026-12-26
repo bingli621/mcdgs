@@ -32,7 +32,7 @@ from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
-from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import powder_magnon
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
@@ -72,13 +72,15 @@ class TRexPowderMagnon(TRex):
 
     Parameters
     ----------
+    params:
+        Control parameters.
     sqw_file:
         As :func:`sample`.
     """
 
     name = "trex_powder_magnon"  # the McStas instrument name
 
-    def __init__(self, sqw_file: str | Path, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params, sqw_file: str | Path) -> None:
         super().__init__(sample=sample(sqw_file), params=params)
 
 

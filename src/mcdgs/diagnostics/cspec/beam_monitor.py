@@ -50,10 +50,9 @@ class CSPECBeamMonitor(Instrument):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults of :class:`CSPECBeamMonitorParams`.
+        Control parameters.
     """
 
-    params_class = CSPECBeamMonitorParams
     name = "cspec_beam_monitor"  # the McStas instrument name
 
     origin: Progress_bar
@@ -68,7 +67,7 @@ class CSPECBeamMonitor(Instrument):
     arm_gap_bbg: Arm
     beam_monitor: Monitor_nD
 
-    def __init__(self, params: CSPECBeamMonitorParams | None = None) -> None:
+    def __init__(self, params: CSPECBeamMonitorParams) -> None:
         super().__init__(params)
         to_gap_bbg, *_ = guides_bender()
         self.origin = Progress_bar(at=[0, 0, 0])

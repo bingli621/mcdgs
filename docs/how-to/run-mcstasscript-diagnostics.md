@@ -53,7 +53,7 @@ would need a wavelength to be phased to.
     with them parked.
 
 - A point is just `before` or just `after` a component, by its name in the instrument:
-  `list(TRex().components)` gives them all. A name the instrument does not have raises a
+  `list(define_instrument().components)` gives them all. A name the instrument does not have raises a
   `KeyError` at once.
 - A view is a histogram of one ray variable, or of one against another: `x`, `y`, `z` in m;
   `vx`, `vy`, `vz` and `speed` in m/s; `dx`, `dy`, the divergence in deg; `t` in s; `l`, the

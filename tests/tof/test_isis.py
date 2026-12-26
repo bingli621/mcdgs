@@ -161,10 +161,9 @@ class _NoParams:
 class _Isis(Instrument):
     """An ISIS moderator, of the table ``face``, and a monitor 1 m from it."""
 
-    params_class = _NoParams
     name = "isis"
 
-    def __init__(self, face, params=None):
+    def __init__(self, params, face):
         super().__init__(params)
         self.origin = Progress_bar()
         self.source = Commodus_I3(Face=face, E0=2.0, E1=4.0, dist=1.0, xw=0.04, yh=0.09)
@@ -174,9 +173,8 @@ class _Isis(Instrument):
 
 @pytest.fixture
 def isis(tmp_path):
-    return _Isis(
-        str(_write_table(tmp_path / "TS2.mcstas", [1.0, 2.0, 4.0, 8.0], TIMES, INTENSITIES))
-    )
+    face = _write_table(tmp_path / "TS2.mcstas", [1.0, 2.0, 4.0, 8.0], TIMES, INTENSITIES)
+    return _Isis(_NoParams(), str(face))
 
 
 def test_the_tof_source_of_an_isis_moderator_is_its_pulse_at_its_frequency(isis):

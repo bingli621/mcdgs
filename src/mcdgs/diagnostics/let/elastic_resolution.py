@@ -27,7 +27,7 @@ from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
 from mcdgs.diagnostics.let import sample_runs as runs
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.let.model import DEFAULT_PARAMS, LET, Params
+from mcdgs.instruments.let.model import LET, Params
 from mcdgs.instruments.let.samples import vanadium_tube
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.binning import bins_title
@@ -58,7 +58,7 @@ class LETElasticResolution(LET):
 
     name = "let_elastic_resolution"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(sample=sample(), params=params)
 
 

@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import McStasScriptDiagnostics, RunType, Workspace
 
 
@@ -37,7 +37,7 @@ def fake_diagnostics(monkeypatch):
 def test_a_run_gives_the_points_and_views_to_mcstasscript_and_records_it(
     tmp_path, fake_diagnostics
 ):
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
+    diag = McStasScriptDiagnostics(TRex(Params()), Workspace(tmp_path))
     diag.add_point(after="source")
     diag.add_view("x", "y", bins=50)
     diag.add_view("l")
@@ -52,7 +52,7 @@ def test_a_run_gives_the_points_and_views_to_mcstasscript_and_records_it(
 
 
 def test_every_run_gets_new_diagnostics_with_the_same_points_and_views(tmp_path, fake_diagnostics):
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
+    diag = McStasScriptDiagnostics(TRex(Params()), Workspace(tmp_path))
     diag.add_point(before="source")
     diag.add_view("l", colormap="jet")
     first = (diag.run("a"), diag.diagnostics)
@@ -62,7 +62,7 @@ def test_every_run_gets_new_diagnostics_with_the_same_points_and_views(tmp_path,
 
 
 def test_a_point_at_an_unknown_component_raises():
-    diag = McStasScriptDiagnostics(TRex())
+    diag = McStasScriptDiagnostics(TRex(Params()))
     with pytest.raises(KeyError, match="no_such_component"):
         diag.add_point(after="no_such_component")
     with pytest.raises(ValueError):
@@ -70,7 +70,7 @@ def test_a_point_at_an_unknown_component_raises():
 
 
 def test_nothing_runs_or_plots_without_points_and_views(tmp_path):
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
+    diag = McStasScriptDiagnostics(TRex(Params()), Workspace(tmp_path))
     with pytest.raises(RuntimeError):
         diag.plot()
     diag.add_point(after="source")
@@ -82,13 +82,13 @@ def test_nothing_runs_or_plots_without_points_and_views(tmp_path):
 def test_plot_returns_the_figure_mcstasscript_draws_titled_with_the_running_conditions(
     tmp_path, fake_diagnostics
 ):
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
+    diag = McStasScriptDiagnostics(TRex(Params()), Workspace(tmp_path))
     diag.add_point(after="source")
     diag.add_view("l")
     diag.run()
     fig = diag.plot()
     assert fig is plt.gcf()
-    assert fig.get_suptitle() == TRex().running_conditions()
+    assert fig.get_suptitle() == TRex(Params()).running_conditions()
     plt.close(fig)
 
 
@@ -103,7 +103,7 @@ class FakeRays:
 
 
 def test_histogram_sums_the_weights_or_counts_the_rays_at_each_point(tmp_path):
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
+    diag = McStasScriptDiagnostics(TRex(Params()), Workspace(tmp_path))
     with pytest.raises(RuntimeError):
         diag.histogram("l", [0, 1])
     points = [
@@ -123,7 +123,7 @@ def test_histogram_sums_the_weights_or_counts_the_rays_at_each_point(tmp_path):
 
 
 def test_rays_gives_the_variables_of_every_ray_at_each_point(tmp_path):
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
+    diag = McStasScriptDiagnostics(TRex(Params()), Workspace(tmp_path))
     with pytest.raises(RuntimeError):
         diag.rays("x")
     points = [
@@ -156,7 +156,7 @@ def test_run_analysis_is_a_run_of_its_own_with_the_intensity_zoomed(tmp_path, mo
 
     monkeypatch.setattr("mcstasscript.interface.instr.McStas_instr.show_diagram", show_diagram)
     monkeypatch.setattr(plt, "show", lambda: pytest.fail("shown"), raising=True)
-    diag = McStasScriptDiagnostics(TRex(), Workspace(tmp_path))
+    diag = McStasScriptDiagnostics(TRex(Params()), Workspace(tmp_path))
     run, fig = diag.run_analysis("a", ncount=1e4, intensity_limits=(1e10, 1e11))
     assert run.run_type is RunType.ANALYSIS and (run.folder / "run.json").is_file()
     _, intensity, rays = fig.axes

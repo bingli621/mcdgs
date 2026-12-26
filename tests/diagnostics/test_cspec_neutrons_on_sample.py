@@ -3,11 +3,12 @@ import pytest
 
 from mcdgs.diagnostics.cspec.neutrons_on_sample import CSPECToSample, subpulse_windows
 from mcdgs.diagnostics.neutrons_on_sample import windows_table
+from mcdgs.instruments.cspec.model import Params
 from mcdgs.tof import build_tof
 
 
 def test_each_window_holds_the_elastic_arrival_and_its_energy_that_of_lambda():
-    cspec = CSPECToSample()
+    cspec = CSPECToSample(Params())
     windows = subpulse_windows(cspec, build_tof(cspec, neutrons=100_000, seed=1).run())
     assert windows.sizes["subpulse"] >= 13
     at_sample = windows.coords["time_at_sample"].to(unit="ms").values

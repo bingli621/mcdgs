@@ -18,13 +18,13 @@ from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction import save_crystal_figures
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import la2ni7
 
 NAME = "trex_diffraction"
-TO_SAMPLE = runs.beam_name(DEFAULT_PARAMS)  # the beam the diagnostics share: the first part
+TO_SAMPLE = runs.beam_name(Params())  # the beam the diagnostics share: the first part
 FROM_SAMPLE = f"{NAME}_run_from_sample"  # that of the second part, sample_pos -> detector
 SAMPLE_SPLIT = 10  # McStas SPLIT on the crystal: each neutron reaching it is repeated this often
 
@@ -38,7 +38,7 @@ class TRexWithLa2Ni7(TRex):
 
     name = "trex_la2ni7"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT)
         super().__init__(sample=sample, params=params)
 

@@ -24,7 +24,7 @@ from mcdgs.diagnostics import diffraction_scan as rotation_scan
 from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import la2ni7
 
@@ -47,7 +47,7 @@ class TRexWithRotatingLa2Ni7(TRex):
 
     name = "trex_la2ni7_scan"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(sample=crystal(), params=params)
 
 

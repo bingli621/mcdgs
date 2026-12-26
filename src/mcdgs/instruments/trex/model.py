@@ -89,8 +89,6 @@ class Params:
     source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
 
 
-DEFAULT_PARAMS = Params()  # frozen, so one shared default is safe
-
 # the masked source emits where the choppers open as they turn: parked, they do not
 MASKED_PARKED = "rrm 0 parks the choppers, and the masked source needs them turning"
 
@@ -106,6 +104,8 @@ class TRex(Instrument):
 
     Parameters
     ----------
+    params:
+        Control parameters.
     sample:
         The sample, if any: any component, such as those of :mod:`mcdgs.samples`, a
         ``Single_crystal`` or a ``Phonon_simple``, relative to ``sample_pos`` or to nothing
@@ -127,7 +127,6 @@ class TRex(Instrument):
         ``source_masked`` is True while ``rrm`` is 0.
     """
 
-    params_class = Params
     name = "TRex"  # the McStas instrument name
     summary = "the bispectral chopper spectrometer at ESS"
     site = "ESS"
@@ -138,11 +137,7 @@ class TRex(Instrument):
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
-    def __init__(
-        self,
-        sample: Component | None = None,
-        params: Params = DEFAULT_PARAMS,
-    ) -> None:
+    def __init__(self, params: Params, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")

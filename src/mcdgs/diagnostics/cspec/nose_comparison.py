@@ -52,7 +52,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
 from mcdgs.diagnostics.powder_diffraction import powder_patterns
 from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
-from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
+from mcdgs.instruments.cspec.model import CSPEC, Params
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_LAMBDA_RESOLUTION
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
@@ -314,7 +314,7 @@ class CSPECNoseComparison(CSPEC):
 
     def __init__(
         self,
-        params: Params = DEFAULT_PARAMS,
+        params: Params,
         slit: bool = False,
         vanadium: bool = False,
     ) -> None:

@@ -78,15 +78,13 @@ class TRexMaskASource(TRexToSampleMonitor):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults with ``lambda0`` = ``LAMBDA0``: the plain
-        source. A masked one has a name of its own, so that each is compiled in a build folder
-        of its own.
+        Control parameters. An instrument with the masked source has a name of its own, so that
+        each is compiled in a build folder of its own.
     """
 
     name = "trex_mask_a_source"  # the McStas instrument name
 
-    def __init__(self, params: Params | None = None) -> None:
-        params = Params(lambda0=LAMBDA0) if params is None else params
+    def __init__(self, params: Params) -> None:
         super().__init__(params=params)
         band = wavelength_band(params.lambda0)
         slowest = band[1] / H_OVER_M_N  # s/m

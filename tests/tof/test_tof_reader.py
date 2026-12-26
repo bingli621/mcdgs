@@ -3,13 +3,13 @@ import pytest
 import scipp as sc
 import tof
 
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.tof import build_tof, read_tof_maps
 
 
 @pytest.fixture(scope="module")
 def tof_run() -> tof.Result:
-    return build_tof(TRex(), neutrons=20_000, seed=1).run()
+    return build_tof(TRex(Params()), neutrons=20_000, seed=1).run()
 
 
 @pytest.fixture(scope="module")

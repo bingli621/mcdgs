@@ -1,8 +1,8 @@
 from dataclasses import replace
 
-from mcdgs.diagnostics.trex.extraction import Extraction
-from mcdgs.diagnostics.trex.source import TRexSource
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.diagnostics.trex.extraction import Extraction, ExtractionParams
+from mcdgs.diagnostics.trex.source import TRexSource, TRexSourceParams
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.instruments.trex.sources import source
 
 UP_TO_THE_BEAM_MONITOR = [
@@ -12,15 +12,15 @@ UP_TO_THE_BEAM_MONITOR = [
 
 
 def test_the_extraction_is_trex_up_to_the_beam_monitor():
-    extraction = Extraction()
+    extraction = Extraction(ExtractionParams())
     assert list(extraction.components) == UP_TO_THE_BEAM_MONITOR
-    trex = TRex()
+    trex = TRex(Params())
     for name, component in extraction.components.items():
         if name not in ("source", "source_monitor", "beam_monitor"):
             assert component == trex.components[name], name
     # the extraction has no choppers, so the plain source, in the widest band, as the beam monitor
     assert extraction.source == source(0.1, 10.0)
-    assert extraction.source_monitor == TRexSource().source_monitor
+    assert extraction.source_monitor == TRexSource(TRexSourceParams()).source_monitor
     assert extraction.beam_monitor == replace(
         trex.beam_monitor, options=extraction.beam_monitor.options
     )

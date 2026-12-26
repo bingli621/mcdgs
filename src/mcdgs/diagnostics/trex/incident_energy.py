@@ -22,7 +22,7 @@ from scippneutron.conversion import tof as tof_kernels
 
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles, save_graph
-from mcdgs.instruments.trex.model import DEFAULT_PARAMS, Params, TRex
+from mcdgs.instruments.trex.model import Params, TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.incident_energy import incident_flight
@@ -56,7 +56,7 @@ class TRexToBeamstopMonitor(TRex):
 
     name = "trex_to_beamstop_monitor"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         super().__init__(sample=la2ni7(name="sample"), params=params)
         # after the sample: the beamstop monitor is the last one that counts
         del self.beamstop

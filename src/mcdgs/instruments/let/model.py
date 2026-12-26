@@ -99,8 +99,6 @@ class Params:
     source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
 
 
-DEFAULT_PARAMS = Params()  # frozen, so one shared default is safe
-
 BAND_PARAMS = {"ei", "de"}  # change the band of the source and the axes of sample_monitor
 TIME_PARAMS = {"ei", "de", "pha_offset"}  # change the limits of monitor1 to monitor6
 CHOPPER_GROUPS = ("ps", "fo", "pr", "cr", "res")  # the start of the disk names, in beam order
@@ -115,6 +113,8 @@ class LET(Instrument):
 
     Parameters
     ----------
+    params:
+        Control parameters.
     sample:
         The sample, if any: any component, such as :func:`.samples.vanadium_tube`, relative to
         ``sample_pos`` or to nothing (``relative`` ``None``). A copy goes in the instrument,
@@ -135,7 +135,6 @@ class LET(Instrument):
         ``res`` or ``snout`` not one of those of LET_vanad.instr.
     """
 
-    params_class = Params
     name = "LET"  # the McStas instrument name
     summary = "the cold multi-chopper spectrometer at ISIS"
     site = "ISIS"
@@ -146,11 +145,7 @@ class LET(Instrument):
             """Type the attributes that ``__init__`` sets by name."""
             ...
 
-    def __init__(
-        self,
-        sample: Component | None = None,
-        params: Params = DEFAULT_PARAMS,
-    ) -> None:
+    def __init__(self, params: Params, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")

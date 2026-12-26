@@ -55,16 +55,15 @@ class TRexSource(Instrument):
     Parameters
     ----------
     params:
-        Control parameters. If ``None``, the defaults of :class:`TRexSourceParams`.
+        Control parameters.
     """
 
-    params_class = TRexSourceParams
     name = "trex_source"  # the McStas instrument name
 
     source: ESS_butterfly
     source_monitor: Monitor_nD
 
-    def __init__(self, params: TRexSourceParams | None = None) -> None:
+    def __init__(self, params: TRexSourceParams) -> None:
         super().__init__(params)
         lambda0 = self.params.lambda0
         self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))

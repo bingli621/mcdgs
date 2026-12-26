@@ -33,7 +33,7 @@ from mcdgs.diagnostics.powder_intensities import (
     ratio_summary,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.cspec.model import CSPEC, DEFAULT_PARAMS, Params
+from mcdgs.instruments.cspec.model import CSPEC, Params
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import al2o3
 
@@ -59,7 +59,7 @@ class CSPECWithAl2O3(CSPEC):
 
     name = "cspec_al2o3"  # the McStas instrument name
 
-    def __init__(self, params: Params = DEFAULT_PARAMS) -> None:
+    def __init__(self, params: Params) -> None:
         sample = al2o3(name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT)
         super().__init__(sample=sample, params=params)
         self.mc_monitor = runs.timing_monitor(params)  # in its place, with finer time bins
