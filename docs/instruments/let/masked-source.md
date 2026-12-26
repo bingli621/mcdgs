@@ -111,7 +111,7 @@ bins.
 - **Dearer per ray.** The masked run takes 20 s and the plain one 8 s, compiling included. Each
   masked ray draws about seven energies and goes all the way to the sample, where most plain rays
   stop at the first disk. The figure of merit, one over the relative error squared times the time,
-  is 21 times higher with the masked source.
+  is about 20 times higher with the masked source.
 
 ## The figures
 
