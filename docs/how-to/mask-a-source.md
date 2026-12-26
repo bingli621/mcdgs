@@ -1,17 +1,16 @@
 # Mask a source
 
 A chopper spectrometer throws away almost every neutron its source emits: at their defaults, the
-disks of T-Rex let through 0.7 % of what the source draws in time and wavelength, those of CSPEC
-1.9 %, and those of LET 0.8 % of the intensity of its moderator's table. A McStas run with the
-plain source spends the other 98 to 99 % of its rays on neutrons a disk stops long before the
-sample. Masking the source makes it emit only the neutrons the choppers can let through, so the
-same rays give a far smaller error, with the same intensity.
+disks of T-Rex let through 0.7 % of what the source draws in time and wavelength, and those of
+CSPEC 1.9 %. A McStas run with the plain source spends the other 98 to 99 % of its rays on
+neutrons a disk stops long before the sample. Masking the source makes it emit only the neutrons
+the choppers can let through, so the same rays give a far smaller error, with the same intensity.
 
 This page shows how to mask a source, how the masked source works, and what to watch out for,
 with T-Rex at `lambda0` = 2 Å as the worked example. The Masked source page of each instrument
 compares both sources at its sample, sub-pulse by sub-pulse:
-[T-Rex](../instruments/trex/masked-source.md), [CSPEC](../instruments/cspec/masked-source.md)
-and [LET](../instruments/let/masked-source.md).
+[T-Rex](../instruments/trex/masked-source.md) and
+[CSPEC](../instruments/cspec/masked-source.md).
 
 !!! note "Credit"
 
@@ -19,8 +18,7 @@ and [LET](../instruments/let/masked-source.md).
     [`Polygon_ESS_butterfly`](https://github.com/mcdotstar/mcstas-chopper-lib/blob/main/Polygon_ESS_butterfly.comp),
     written by Gregory Tucker (ESS), with the exact transmitted region of his
     [chopper-lib](https://github.com/mcdotstar/mcstas-chopper-lib). It ships with McStas as a
-    contributed component. mcdgs only describes the chopper train to it. mcdgs's own
-    `Polygon_Commodus_I3`, for the ISIS moderator of LET, is written after it.
+    contributed component. mcdgs only describes the chopper train to it.
 
 ## Mask the source of an instrument
 
@@ -46,7 +44,6 @@ stands in for both.
 | ---------- | ------------ | ------------- | ----------------- | ------- |
 | `TRex` | `ESS_butterfly` | `Polygon_ESS_butterfly` | `lambda0`, `rrm`, the mode | `rrm` 0 |
 | `CSPEC` | `ESS_butterfly` | `Polygon_ESS_butterfly` | `lambda0`, `nu_mc`, `n` | `nu_mc` 0 |
-| `LET` | `Commodus_I3` | `Polygon_Commodus_I3` | `ei`, `de`, `res` | |
 
 Nothing else changes: the source keeps every value of the plain one, its band and its focusing, and
 gains the description of the disks. It stays masked or not when `update_ctrl_params` changes the
@@ -109,8 +106,7 @@ chopper-lib widens each band in three ways:
   source's origin, from which `path` is measured, so the path is anything from $L$ to
   $L + 47$ mm (`emission_depth` = 1).
 - **The guides.** A ray bouncing along a guide flies further than the guide axis, by up to
-  `path_spread_fraction` of $L$: 1e-4 for T-Rex, CSPEC and LET. On LET this also covers the
-  jitter of the disks.
+  `path_spread_fraction` of $L$: 1e-4 for T-Rex and CSPEC.
 
 The last two make the path a range, $[L_\mathrm{short}, L_\mathrm{long}]$, so the neutron passes
 if some path in it gets it there while the disk is open: the band opens into a wedge,
@@ -177,40 +173,6 @@ as the uniform draw over the rectangle; outside it, the disks would have stopped
 The acceptance is exact, from the areas of the polygons, and is one number for the whole run.
 Only the rays are spent differently.
 
-### A source drawn from a table: `Polygon_Commodus_I3`
-
-McStas has no masked `Commodus_I3`, the ISIS moderator, so mcdgs has its own component,
-`Polygon_Commodus_I3`, in `mcdgs/mcstas/comps`. A build copies it next to the instrument, where
-McStas finds it. It extends `Commodus_I3` as `Polygon_ESS_butterfly` extends `ESS_butterfly`, and
-computes the same region before the run, with the inverse velocity along the beam, $1/v_z$.
-
-`Commodus_I3` does not draw $a$ and $t$ uniformly, but from the table of the moderator: an
-energy bin by its intensity, an energy within the bin, and an emission time from the time
-profile of the bin. So `Polygon_Commodus_I3` keeps the point and the direction `Commodus_I3`
-draws for a ray, and draws again, as `Commodus_I3` draws:
-
-1. an energy bin, among the bins whose energies can reach the region, and an energy within it;
-2. the emission times the region has at the ray's $1/v_z$: a few windows. If the bin has no
-   intensity in them, the energy is drawn again;
-3. an emission time from the time profile of the bin, inside the windows only.
-
-Each ray's weight is that of `Commodus_I3` times three factors:
-
-$$
-f = f_\text{bins} \, f_\text{region} \, f_\text{windows},
-$$
-
-where $f_\text{bins}$ is the share of the intensity of the table in those bins,
-$f_\text{windows}$ the share of the bin's intensity inside the windows, and $f_\text{region}$
-the probability that an energy drawn has windows where its bin has intensity. The first two are
-exact. $f_\text{region}$ depends on the energy within the bin, which `Commodus_I3` interpolates,
-and on the direction, so the component estimates it before the run, from $10^6$ rays drawn the
-same way. Its error is a systematic error of the intensity, which McStas prints.
-
-The mean of $f$ over the rays is the share of the table's intensity the source emits, what the
-choppers let through: the acceptance. Each ray may draw several energies before one lands in a
-window, so a masked ray costs more than a plain one; on LET, about seven energies per ray.
-
 ## What the rays look like
 
 On T-Rex at 2 Å:
@@ -256,10 +218,6 @@ The gain is largest where the choppers pass least. At their defaults, at 1e8 ray
 | ---------- | ---------- | ------------------------ | ---------------------------------- |
 | [T-Rex](../instruments/trex/masked-source.md) | 0.0069 | 12 | about 140 |
 | [CSPEC](../instruments/cspec/masked-source.md) | 0.019 | 7 | about 44 |
-| [LET](../instruments/let/masked-source.md) | 0.0079 | 7 | about 21 |
-
-On LET the gain is smaller still: two thirds of the rays are lost in the guides before the first
-disk, with either source, and each masked ray draws several energies.
 
 ## Check a run
 
@@ -279,8 +237,7 @@ source: region acceptance 0.00688148; sampled 0.006876 over 1e+06 draws; 29 poly
 
 It also writes the region to `source.json` in the run folder: the sampled rectangle, the
 acceptance, the inverse velocity bands and the vertices of every polygon, in s/m and s.
-`read_region` in `mcdgs.diagnostics.trex.source_region` reads it. `Polygon_Commodus_I3` writes
-`source.json` too, and `source_sampling.json`, the factors of its weights and the acceptance.
+`read_region` in `mcdgs.diagnostics.trex.source_region` reads it.
 
 ## What to watch out for
 

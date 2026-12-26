@@ -12,13 +12,11 @@ Both give the same intensity, and the masked source's error is seven times small
 ## The mask of LET
 
 McStas has no masked `Commodus_I3`, so mcdgs has its own component, `Polygon_Commodus_I3`,
-written after `Polygon_ESS_butterfly`. [Mask a source](../../how-to/mask-a-source.md) shows how
-both work: the region of (inverse velocity, emission time) the disks pass, and, for
-`Polygon_Commodus_I3`, how it draws from the table of the moderator inside that region, with
-three factors in each ray's weight (see
-[A source drawn from a table](../../how-to/mask-a-source.md#a-source-drawn-from-a-table-polygon_commodus_i3)).
-It also covers what holds for any masked source: which components see the masked beam, and what
-to watch out for.
+written after `Polygon_ESS_butterfly`, the masked source of the ESS.
+[Mask a source](../../how-to/mask-a-source.md) shows how that one works, with T-Rex as the
+example: the region of (inverse velocity, emission time) the disks pass, which components see the
+masked beam, and what to watch out for. All of it holds for LET too. What differs is how the
+source draws from the region (see [Drawing from the table](#drawing-from-the-table)).
 
 For LET at its defaults (`ei` = 3.7 meV, `res` = `HF`, the widest band, 0.1 to 10 Å), the region
 is 186 polygons, over the 1 s of emission of the table. The source draws from 23 of the 74
@@ -47,6 +45,39 @@ let = LET(ctrl_params=ctrl_params)
 The source stays masked when `update_ctrl_params` changes `ei`, `de` or `res`, with the new slit of
 the resolution choppers for a new `res`. With the masked source, `monitor1`, before the first
 disk, sees only the neutrons the choppers will let through.
+
+### Drawing from the table
+
+`Polygon_Commodus_I3` is in `mcdgs/mcstas/comps`. A build copies it next to the instrument, where
+McStas finds it. It extends `Commodus_I3` as `Polygon_ESS_butterfly` extends `ESS_butterfly`, and
+computes the same region before the run, with the inverse velocity along the beam, $a = 1/v_z$.
+
+`Commodus_I3` does not draw $a$ and the emission time $t$ uniformly, but from the
+table of the moderator: an energy bin by its intensity, an energy within the bin, and an emission
+time from the time profile of the bin. So `Polygon_Commodus_I3` keeps the point and the direction `Commodus_I3`
+draws for a ray, and draws again, as `Commodus_I3` draws:
+
+1. an energy bin, among the bins whose energies can reach the region, and an energy within it;
+2. the emission times the region has at the ray's $1/v_z$: a few windows. If the bin has no
+   intensity in them, the energy is drawn again;
+3. an emission time from the time profile of the bin, inside the windows only.
+
+Each ray's weight is that of `Commodus_I3` times three factors:
+
+$$
+f = f_\text{bins} \, f_\text{region} \, f_\text{windows},
+$$
+
+where $f_\text{bins}$ is the share of the intensity of the table in those bins,
+$f_\text{windows}$ the share of the bin's intensity inside the windows, and $f_\text{region}$
+the probability that an energy drawn has windows where its bin has intensity. The first two are
+exact. $f_\text{region}$ depends on the energy within the bin, which `Commodus_I3` interpolates,
+and on the direction, so the component estimates it before the run, from $10^6$ rays drawn the
+same way. Its error is a systematic error of the intensity, which McStas prints.
+
+The mean of $f$ over the rays is the share of the table's intensity the source emits, what the
+choppers let through: the acceptance. Each ray may draw several energies before one lands in a
+window, so a masked ray costs more than a plain one.
 
 ## The setup
 
