@@ -175,7 +175,7 @@ def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(cls, d
 )
 def test_the_masked_source_needs_the_choppers_turning(cls, defaults, parked):
     with pytest.raises(ValueError, match="masked source"):
-        cls(ctrl_params=replace(defaults, source_masked=True, **parked))
+        type(defaults)(source_masked=True, **parked)
     # nor by an update, which leaves the parameters as they were
     for start, update in (({"source_masked": True}, parked), (parked, {"source_masked": True})):
         ctrl_params = replace(defaults, **start)

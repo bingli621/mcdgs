@@ -62,6 +62,11 @@ class CtrlParams:
         True masks the source, :func:`.sources.source`, by the eight choppers, for many
         more neutrons through them per ray; False emits every ray of ``ESS_butterfly``. Not with
         ``nu_mc`` 0: the mask needs the choppers turning.
+
+    Raises
+    ------
+    ValueError
+        If ``source_masked`` is True while ``nu_mc`` is 0.
     """
 
     t0_offset: float = param(
@@ -78,15 +83,10 @@ class CtrlParams:
 
     source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
 
-
-# the masked source emits where the choppers open as they turn: parked, they do not
-MASKED_PARKED = "nu_mc 0 parks the choppers, and the masked source needs them turning"
-
-
-def _check_masked(ctrl_params: CtrlParams) -> None:
-    """Raise a ValueError if ``ctrl_params`` mask the source with the choppers parked."""
-    if ctrl_params.source_masked and ctrl_params.nu_mc == 0:
-        raise ValueError(MASKED_PARKED)
+    def __post_init__(self) -> None:
+        # the masked source emits where the choppers open as they turn: parked, they do not
+        if self.source_masked and self.nu_mc == 0:
+            raise ValueError("nu_mc 0 parks the choppers, and the masked source needs them turning")
 
 
 class CSPEC(Instrument):
@@ -112,8 +112,7 @@ class CSPEC(Instrument):
     Raises
     ------
     ValueError
-        If ``sample`` is relative to a component other than ``sample_pos``, or if
-        ``source_masked`` is True while ``nu_mc`` is 0.
+        If ``sample`` is relative to a component other than ``sample_pos``.
     """
 
     name = "CSPEC"  # the McStas instrument name
@@ -129,7 +128,6 @@ class CSPEC(Instrument):
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
-        _check_masked(ctrl_params)
         super().__init__(ctrl_params)
 
         to_gap_bbg, to_bwc1, to_bwc2, to_gap_bwfa, to_end_of_bender = guides_bender()
@@ -223,7 +221,6 @@ class CSPEC(Instrument):
             If ``nu_mc`` 0 and ``source_masked`` True would come together; the parameters are
             then left as they were.
         """
-        _check_masked(replace(self.ctrl_params, **values))
         super().update_ctrl_params(**values)
         if "lambda0" in values:
             band = wavelength_band(self.ctrl_params.lambda0)

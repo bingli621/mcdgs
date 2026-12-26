@@ -48,10 +48,9 @@ ctrl_params = CtrlParams(source_masked=True)
 trex = TRex(ctrl_params=ctrl_params)
 ```
 
-It does not take `rrm` 0, which parks the choppers: `TRex(ctrl_params=CtrlParams(rrm=0,
-source_masked=True))` and `update_ctrl_params(rrm=0)` raise a `ValueError`. With the masked source,
-the source monitor and the beam monitor, before the choppers, see only the neutrons the choppers
-will let through.
+It does not take `rrm` 0, which parks the choppers: `CtrlParams(rrm=0, source_masked=True)` and
+`update_ctrl_params(rrm=0)` raise a `ValueError`. With the masked source, the source monitor and the
+beam monitor, before the choppers, see only the neutrons the choppers will let through.
 
 ## The setup
 

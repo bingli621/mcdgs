@@ -51,9 +51,9 @@ stands in for both.
 Nothing else changes: the source keeps every value of the plain one, its band and its focusing, and
 gains the description of the disks. It stays masked or not when `update_ctrl_params` changes the
 parameters the train follows. Parked choppers have no windows to mask with: T-Rex and CSPEC, whose
-choppers can be parked, refuse `source_masked` with them, with a `ValueError`, when the instrument
-is made and when `update_ctrl_params` parks them or masks the source. Parked choppers take the mask
-off.
+choppers can be parked, refuse `source_masked` with them: their `CtrlParams` raise a `ValueError`,
+when they are made and when `update_ctrl_params` parks the choppers or masks the source. Parked
+choppers take the mask off.
 
 ## Mask the source of another instrument
 
