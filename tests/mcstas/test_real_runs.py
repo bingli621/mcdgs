@@ -3,6 +3,7 @@
 import json
 import shutil
 from dataclasses import dataclass, replace
+from typing import Annotated
 
 import h5py
 import mcstasscript as ms
@@ -10,7 +11,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -46,7 +47,7 @@ DETECTOR_AT = 1.0  # m from sample_pos
 
 @dataclass(frozen=True)
 class _CtrlParams(BaseCtrlParams):
-    width: float = param(0.1, "m", "width of the detector")
+    width: Annotated[float, "m", "width of the detector"] = 0.1
 
 
 class _Small(Instrument):
@@ -77,7 +78,7 @@ class _Small(Instrument):
 
     @property
     def instr_params(self):
-        return ParamDict([Param("width", self.ctrl_params.width, "m", "width of the detector")])
+        return ParamDict(width=Param(self.ctrl_params.width, "m", "width of the detector"))
 
 
 @pytest.fixture

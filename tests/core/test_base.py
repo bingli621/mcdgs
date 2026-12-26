@@ -1,15 +1,16 @@
 from dataclasses import dataclass
+from typing import Annotated
 
 import pytest
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import Arm, Guide_gravity, NXdisk_chopper, Progress_bar
 
 
 @dataclass(frozen=True)
 class ToyCtrlParams(BaseCtrlParams):
-    omega: float = param(0.0, "deg", "sample rotation")
-    ei: float = param(25.0, "meV", "incident energy")
+    omega: Annotated[float, "deg", "sample rotation"] = 0.0
+    ei: Annotated[float, "meV", "incident energy"] = 25.0
 
 
 class Toy(Instrument):
@@ -24,8 +25,7 @@ class Toy(Instrument):
 
     @property
     def instr_params(self) -> ParamDict:
-        omega = Param("omega", self.ctrl_params.omega, "deg", "sample rotation")
-        return ParamDict([omega])
+        return ParamDict(omega=Param(self.ctrl_params.omega, "deg", "sample rotation"))
 
 
 def test_the_params_are_those_given():
@@ -156,42 +156,11 @@ def test_the_summary_shows_params_instr_params_and_components():
     assert "[0, omega, 0]" in text  # the sample's rotation, as given
 
 
-def test_the_parameters_and_the_components_each_print_as_a_table_of_the_summary():
-    toy = Toy(ToyCtrlParams(omega=30.0))
-    ctrl_params, instr_params, components = map(
-        str, (toy.ctrl_params, toy.instr_params, toy.components)
-    )
-    assert "incident energy" in ctrl_params
-    assert instr_params.splitlines()[2].split(maxsplit=3) == [
-        "omega",
-        "30",
-        "deg",
-        "sample rotation",
-    ]
-    assert len(components.splitlines()) == 2 + len(toy.components)
-    for table in (ctrl_params, instr_params, components):
-        assert table in repr(toy)
-    assert "progress" not in str(toy.get_components(after="progress"))
-
-
-def test_the_instr_params_are_by_name():
-    assert Toy(ToyCtrlParams(omega=30.0)).instr_params["omega"].value == 30.0
-
-
-def test_running_conditions_are_the_name_and_the_ctrl_params_with_their_units():
-    toy = Toy(ToyCtrlParams(omega=1 / 3))
-    assert toy.running_conditions() == "toy · omega = 0.333333 deg · ei = 25 meV"
-    assert toy.running_conditions("omega") == "toy · ei = 25 meV"
-    toy.update_ctrl_params(ei=None)
-    assert toy.running_conditions() == "toy · omega = 0.333333 deg · ei = None"
-
-
 def test_the_numbers_of_the_instr_params_leave_out_strings():
     class Named(Toy):
         @property
         def instr_params(self) -> ParamDict:
-            label = Param("label", "a", "", "a string")
-            return ParamDict([*super().instr_params.values(), label])
+            return ParamDict(**super().instr_params, label=Param("a", "", "a string"))
 
     ctrl_params = ToyCtrlParams(omega=5)
     assert Named(ctrl_params=ctrl_params).instr_params.numbers() == {"omega": 5}

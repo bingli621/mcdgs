@@ -257,7 +257,7 @@ def recorded_instr_params(
 
     Examples
     --------
-    >>> defaults = {"omega": Param("omega", 0), "mode": Param("mode", "FF")}
+    >>> defaults = {"omega": Param(0), "mode": Param("FF")}
     >>> recorded_instr_params(defaults, {"omega": 30})
     {'omega': 30.0, 'mode': 'FF'}
     >>> recorded_instr_params(defaults, {}, variable="omega")

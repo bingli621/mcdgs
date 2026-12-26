@@ -7,7 +7,7 @@ Layout, for T-Rex::
 
     instrument: TRex          # the class
     name: TRex                # the McStas instrument name
-    params:                   # each param: its value, unit and comment (its field's metadata)
+    params:                   # each param: its value, unit and comment
       lambda0: {value: 2.0, unit: Å, comment: central wavelength}
       ...
     instr_params:             # the McStas instrument parameters, computed from the params

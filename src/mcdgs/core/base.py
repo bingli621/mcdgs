@@ -4,8 +4,8 @@ An instrument is two things:
 
 - its components, one attribute each, in beam order. The attribute name is the McStas instance
   name and the name a component's ``relative`` refers to.
-- its control parameters, ``ctrl_params``. This is a frozen dataclass, whose fields carry a unit and
-  a comment in their metadata (see :func:`.params.param`).
+- its control parameters, ``ctrl_params``. This is a frozen dataclass, whose fields are annotated
+  with a unit and a comment (see :class:`.params.BaseCtrlParams`).
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, equality and the

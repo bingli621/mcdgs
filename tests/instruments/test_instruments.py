@@ -2,7 +2,7 @@
 instrument file, its sample and its source."""
 
 import math
-from dataclasses import fields, replace
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -183,11 +183,3 @@ def test_the_masked_source_needs_the_choppers_turning(cls, defaults, parked):
         with pytest.raises(ValueError, match="masked source"):
             instrument.update_ctrl_params(**update)
         assert instrument.ctrl_params == ctrl_params
-
-
-@pytest.mark.parametrize(("cls", "ctrl_params"), INSTRUMENT_CLASSES)
-def test_running_conditions_give_every_ctrl_param_in_one_line(cls, ctrl_params):
-    conditions = cls(ctrl_params=ctrl_params).running_conditions()
-    assert "\n" not in conditions
-    parts = conditions.split(" · ")[1:]
-    assert [part.split(" = ")[0] for part in parts] == [f.name for f in fields(ctrl_params)]

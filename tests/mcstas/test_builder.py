@@ -46,7 +46,7 @@ class _Beamline(Instrument):
 
     @property
     def instr_params(self):
-        return ParamDict([Param("omega", 30.0, "deg", "sample rotation")])
+        return ParamDict(omega=Param(30.0, "deg", "sample rotation"))
 
 
 def test_components_are_added_in_order_with_their_mcstas_names(tmp_path):
@@ -79,7 +79,7 @@ def test_the_instrument_parameters_follow_the_params(tmp_path):
 
 def test_a_string_instrument_parameter_is_declared_as_a_string(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        _Beamline, "instr_params", ParamDict([Param("mode", "HF", "", "resolution setting")])
+        _Beamline, "instr_params", ParamDict(mode=Param("HF", "", "resolution setting"))
     )
     inst = build_mcstas(_Beamline(_NoCtrlParams()), input_path=tmp_path)
     assert (inst.parameters["mode"].type, inst.parameters["mode"].value) == ("string", '"HF"')

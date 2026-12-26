@@ -1,9 +1,9 @@
 """The LET instrument of ISIS and its control parameters, as ISIS_LET.instr has them."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -43,8 +43,8 @@ from .sources import energy_band, source
 class CtrlParams(BaseCtrlParams):
     """Control parameters of LET, the instrument parameters of ISIS_LET.instr.
 
-    Frozen: change them with ``LET.update_ctrl_params``. Each field's unit and comment are in its
-    metadata.
+    Frozen: change them with ``LET.update_ctrl_params``. Each field is annotated with its unit
+    and comment.
 
     Parameters
     ----------
@@ -87,22 +87,24 @@ class CtrlParams(BaseCtrlParams):
         above 1, or ``res`` or ``snout`` not one of those of ISIS_LET.instr.
     """
 
-    ei: float = param(3.7, "meV", "incident energy the choppers are phased to")
-    de: float | None = param(
-        None, "", "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å"
-    )
-    pr_speed: float = param(100.0, "Hz", "frequency of the pulse-removal chopper")
-    res_speed: float = param(200.0, "Hz", "frequency of the resolution choppers")
-    fo_phase: float = param(95000.0, "µs", "phase of the frame-overlap chopper")
-    pha_offset: float = param(8e-05, "s", "time the neutrons of ei leave the moderator")
-    res: str = param("HF", "", "resolution: HR, I or HF")
-    snout: str = param("out", "", "the snout in or out")
-    monitors_on: int = param(1, "", "1 records monitor1 to monitor6")
-    movable_monitors: int = param(0, "", "1 records the monitors at the movable guide")
+    ei: Annotated[float, "meV", "incident energy the choppers are phased to"] = 3.7
+    de: Annotated[
+        float | None,
+        "",
+        "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å",
+    ] = None
+    pr_speed: Annotated[float, "Hz", "frequency of the pulse-removal chopper"] = 100.0
+    res_speed: Annotated[float, "Hz", "frequency of the resolution choppers"] = 200.0
+    fo_phase: Annotated[float, "µs", "phase of the frame-overlap chopper"] = 95000.0
+    pha_offset: Annotated[float, "s", "time the neutrons of ei leave the moderator"] = 8e-05
+    res: Annotated[str, "", "resolution: HR, I or HF"] = "HF"
+    snout: Annotated[str, "", "the snout in or out"] = "out"
+    monitors_on: Annotated[int, "", "1 records monitor1 to monitor6"] = 1
+    movable_monitors: Annotated[int, "", "1 records the monitors at the movable guide"] = 0
 
-    omega: float = param(0.0, "deg", "goniometer rotation about +Y")
+    omega: Annotated[float, "deg", "goniometer rotation about +Y"] = 0.0
 
-    source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
+    source_masked: Annotated[bool, "", "True = source masked by the choppers, False = not"] = False
 
     def __post_init__(self) -> None:
         energy_band(self.ei, self.de)  # raises if they give no band
@@ -250,24 +252,16 @@ class LET(Instrument):
         ``monitors_on`` and ``movable_monitors``.
         """
         p = self.ctrl_params
-        sources = [Param("source_masked", int(p.source_masked), "", "source masked = 1, not = 0")]
-        gonio = [Param("omega", p.omega, "deg", "rotation of the goniometer about +Y")]
+        params = ParamDict(
+            source_masked=Param(int(p.source_masked), "", "source masked = 1, not = 0"),
+            omega=Param(p.omega, "deg", "rotation of the goniometer about +Y"),
+        )
         timings = chopper_timings(p.ei, p.res, p.pr_speed, p.res_speed, p.fo_phase, p.pha_offset)
-        choppers = [
-            instr_param
-            for name, timing in timings.items()
-            for instr_param in (
-                Param(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of {name}"),
-                Param(f"delay_{name}", timing.delay, "s", f"delay of {name}"),
-            )
-        ]
-        monitors = [
-            Param("monitors_on", p.monitors_on, "", "1 records monitor1 to monitor6"),
-            Param(
-                "movable_monitors",
-                p.movable_monitors,
-                "",
-                "1 records the monitors at the movable guide",
-            ),
-        ]
-        return ParamDict(sources + gonio + choppers + monitors)
+        for name, timing in timings.items():
+            params[f"nu_{name}"] = Param(timing.nu, "Hz", f"rotation frequency of {name}")
+            params[f"delay_{name}"] = Param(timing.delay, "s", f"delay of {name}")
+        params["monitors_on"] = Param(p.monitors_on, "", "1 records monitor1 to monitor6")
+        params["movable_monitors"] = Param(
+            p.movable_monitors, "", "1 records the monitors at the movable guide"
+        )
+        return params

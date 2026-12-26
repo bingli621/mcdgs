@@ -45,7 +45,7 @@ class _Beamline(Instrument):
 
     @property
     def instr_params(self):
-        return ParamDict([Param("lmin", 1.0, "Å", "shortest wavelength")])
+        return ParamDict(lmin=Param(1.0, "Å", "shortest wavelength"))
 
 
 def test_source_takes_the_band_of_the_moderator_and_the_pulses_given():

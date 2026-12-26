@@ -1,9 +1,9 @@
 """The T-Rex instrument and its control parameters."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -40,8 +40,8 @@ from .sources import source, wavelength_band
 class CtrlParams(BaseCtrlParams):
     """Control parameters of T-Rex.
 
-    Frozen: change them with ``TRex.update_ctrl_params``. Each field's unit and comment are in its
-    metadata.
+    Frozen: change them with ``TRex.update_ctrl_params``. Each field is annotated with its unit
+    and comment.
 
     Parameters
     ----------
@@ -77,21 +77,21 @@ class CtrlParams(BaseCtrlParams):
         If ``source_masked`` is True while ``rrm`` is 0.
     """
 
-    t0_offset: float = param(
-        0.0017, "s", "time added to choppers shifting to middle of the long pulse"
-    )
+    t0_offset: Annotated[
+        float, "s", "time added to choppers shifting to middle of the long pulse"
+    ] = 0.0017
 
-    lambda0: float | None = param(2.0, "Å", "central wavelength")
-    rrm: int = param(18, "", "repetition rate multiplication factor")
-    mode: Mode = param(
-        "FF", "", "slits of PS then MC: F = wide, high flux, R = narrow, high resolution"
-    )
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = 2.0
+    rrm: Annotated[int, "", "repetition rate multiplication factor"] = 18
+    mode: Annotated[
+        Mode, "", "slits of PS then MC: F = wide, high flux, R = narrow, high resolution"
+    ] = "FF"
 
-    omega: float = param(0.0, "deg", "goniometer rotation about +Y")
-    bender_in: bool = param(False, "", "True = bender in, False = bender out")
-    b_rot: float = param(BENDER_ROTATION, "deg", "rotation of the cold neutron bender")
+    omega: Annotated[float, "deg", "goniometer rotation about +Y"] = 0.0
+    bender_in: Annotated[bool, "", "True = bender in, False = bender out"] = False
+    b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
 
-    source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
+    source_masked: Annotated[bool, "", "True = source masked by the choppers, False = not"] = False
 
     def __post_init__(self) -> None:
         # the masked source emits where the choppers open as they turn: parked, they do not
@@ -247,27 +247,16 @@ class TRex(Instrument):
         the goniometer, and the frequency and delay of each chopper, from
         :meth:`_chopper_instr_params`.
         """
-        source_params = [
-            Param(
-                "source_masked",
-                int(self.ctrl_params.source_masked),
-                "",
-                "source masked = 1, not = 0",
-            ),
-        ]
-        bender_params = [
-            Param("bender_in", int(self.ctrl_params.bender_in), "", "bender in = 1, out = 0"),
-            Param("b_rot", self.ctrl_params.b_rot, "deg", "rotation of the cold neutron bender"),
-        ]
-        gonio_params = [
-            Param("omega", self.ctrl_params.omega, "deg", "rotation of the goniometer about +Y"),
-        ]
-
+        p = self.ctrl_params
         return ParamDict(
-            source_params + bender_params + gonio_params + self._chopper_instr_params()
+            source_masked=Param(int(p.source_masked), "", "source masked = 1, not = 0"),
+            bender_in=Param(int(p.bender_in), "", "bender in = 1, out = 0"),
+            b_rot=Param(p.b_rot, "deg", "rotation of the cold neutron bender"),
+            omega=Param(p.omega, "deg", "rotation of the goniometer about +Y"),
+            **self._chopper_instr_params(),
         )
 
-    def _chopper_instr_params(self) -> list[Param]:
+    def _chopper_instr_params(self) -> ParamDict:
         """Return the McStas instrument parameters of the choppers.
 
         The frequency, delay and park angle of each chopper, computed from ``lambda0``,
@@ -291,12 +280,11 @@ class TRex(Instrument):
             self.ctrl_params.mode,
             self.ctrl_params.t0_offset,
         )
-        return [
-            p
-            for name, timing in timings.items()
-            for p in (
-                Param(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of chopper {name}"),
-                Param(f"delay_{name}", timing.delay, "s", f"delay of chopper {name}"),
-                Param(f"park_{name}", timing.park_angle, "deg", f"park angle of chopper {name}"),
+        params = ParamDict()
+        for name, timing in timings.items():
+            params[f"nu_{name}"] = Param(timing.nu, "Hz", f"rotation frequency of chopper {name}")
+            params[f"delay_{name}"] = Param(timing.delay, "s", f"delay of chopper {name}")
+            params[f"park_{name}"] = Param(
+                timing.park_angle, "deg", f"park angle of chopper {name}"
             )
-        ]
+        return params

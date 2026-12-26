@@ -14,8 +14,9 @@ around the default ``ei``, 3.7 meV::
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument
 from mcdgs.core.components import Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.let.model import LET
@@ -45,10 +46,12 @@ class LETSourceCtrlParams(BaseCtrlParams):
         in ``LET``.
     """
 
-    ei: float = param(3.7, "meV", "incident energy")
-    de: float | None = param(
-        None, "", "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å"
-    )
+    ei: Annotated[float, "meV", "incident energy"] = 3.7
+    de: Annotated[
+        float | None,
+        "",
+        "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å",
+    ] = None
 
 
 class LETSource(Instrument):

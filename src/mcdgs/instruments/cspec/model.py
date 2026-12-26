@@ -1,9 +1,9 @@
 """The CSPEC instrument and its control parameters."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, param
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -35,8 +35,8 @@ from .sources import source, wavelength_band
 class CtrlParams(BaseCtrlParams):
     """Control parameters of CSPEC.
 
-    Frozen: change them with ``CSPEC.update_ctrl_params``. Each field's unit and comment are in its
-    metadata.
+    Frozen: change them with ``CSPEC.update_ctrl_params``. Each field is annotated with its unit
+    and comment.
 
     Parameters
     ----------
@@ -69,19 +69,19 @@ class CtrlParams(BaseCtrlParams):
         If ``source_masked`` is True while ``nu_mc`` is 0.
     """
 
-    t0_offset: float = param(
-        1.7e-3, "s", "time added to choppers shifting to middle of the long pulse"
-    )
+    t0_offset: Annotated[
+        float, "s", "time added to choppers shifting to middle of the long pulse"
+    ] = 1.7e-3
 
-    lambda0: float | None = param(3.0, "Å", "central wavelength")
-    nu_mc: float = param(224.0, "Hz", "frequency of the monochromatic choppers")
-    n: int = param(1, "", "the RRM chopper turns at nu_mc / n")
-    bw3_delay: float = param(0.0, "s", "delay added to that of chopper bw3")
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = 3.0
+    nu_mc: Annotated[float, "Hz", "frequency of the monochromatic choppers"] = 224.0
+    n: Annotated[int, "", "the RRM chopper turns at nu_mc / n"] = 1
+    bw3_delay: Annotated[float, "s", "delay added to that of chopper bw3"] = 0.0
 
-    omega: float = param(0.0, "deg", "goniometer rotation about +Y")
-    focused: bool = param(False, "", "True = focusing nose, False = unfocused guide")
+    omega: Annotated[float, "deg", "goniometer rotation about +Y"] = 0.0
+    focused: Annotated[bool, "", "True = focusing nose, False = unfocused guide"] = False
 
-    source_masked: bool = param(False, "", "True = source masked by the choppers, False = not")
+    source_masked: Annotated[bool, "", "True = source masked by the choppers, False = not"] = False
 
     def __post_init__(self) -> None:
         # the masked source emits where the choppers open as they turn: parked, they do not
@@ -239,28 +239,15 @@ class CSPEC(Instrument):
         goniometer, and the frequency and delay of each chopper, from
         :meth:`_chopper_instr_params`.
         """
-        source_params = [
-            Param(
-                "source_masked",
-                int(self.ctrl_params.source_masked),
-                "",
-                "source masked = 1, not = 0",
-            ),
-        ]
-        nose_params = [
-            Param(
-                "focused",
-                int(self.ctrl_params.focused),
-                "",
-                "focusing nose = 1, unfocused guide = 0",
-            ),
-        ]
-        gonio_params = [
-            Param("omega", self.ctrl_params.omega, "deg", "rotation of the goniometer about +Y"),
-        ]
-        return ParamDict(source_params + nose_params + gonio_params + self._chopper_instr_params())
+        p = self.ctrl_params
+        return ParamDict(
+            source_masked=Param(int(p.source_masked), "", "source masked = 1, not = 0"),
+            focused=Param(int(p.focused), "", "focusing nose = 1, unfocused guide = 0"),
+            omega=Param(p.omega, "deg", "rotation of the goniometer about +Y"),
+            **self._chopper_instr_params(),
+        )
 
-    def _chopper_instr_params(self) -> list[Param]:
+    def _chopper_instr_params(self) -> ParamDict:
         """Return the McStas instrument parameters of the choppers.
 
         The frequency, delay and park angle of each chopper, computed from ``lambda0``,
@@ -285,12 +272,11 @@ class CSPEC(Instrument):
             self.ctrl_params.t0_offset,
             self.ctrl_params.bw3_delay,
         )
-        return [
-            p
-            for name, timing in timings.items()
-            for p in (
-                Param(f"nu_{name}", timing.nu, "Hz", f"rotation frequency of chopper {name}"),
-                Param(f"delay_{name}", timing.delay, "s", f"delay of chopper {name}"),
-                Param(f"park_{name}", timing.park_angle, "deg", f"park angle of chopper {name}"),
+        params = ParamDict()
+        for name, timing in timings.items():
+            params[f"nu_{name}"] = Param(timing.nu, "Hz", f"rotation frequency of chopper {name}")
+            params[f"delay_{name}"] = Param(timing.delay, "s", f"delay of chopper {name}")
+            params[f"park_{name}"] = Param(
+                timing.park_angle, "deg", f"park angle of chopper {name}"
             )
-        ]
+        return params

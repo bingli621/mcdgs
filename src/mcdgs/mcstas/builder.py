@@ -30,7 +30,7 @@ Coordinate system: McStas, z along the beam, y up, x to the left of the beam.
 """
 
 import shutil
-from dataclasses import asdict, fields
+from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +45,7 @@ from mcdgs.mcstas.workspace import Workspace
 LOCAL_COMPONENTS = Path(__file__).parent / "comps"  # the .comp files of mcdgs
 
 
-def _instr_parameter(param: Param) -> dict[str, Any]:
+def _instr_parameter(name: str, param: Param) -> dict[str, Any]:
     """Return the keyword arguments of McStasScript's ``add_parameter`` for a parameter.
 
     McStasScript writes a number as it is, as a ``double``, but a string needs its type and C
@@ -53,6 +53,8 @@ def _instr_parameter(param: Param) -> dict[str, Any]:
 
     Parameters
     ----------
+    name:
+        Its McStas name.
     param:
         The instrument parameter.
 
@@ -61,9 +63,10 @@ def _instr_parameter(param: Param) -> dict[str, Any]:
     :
         Its ``name``, ``value``, ``unit`` and ``comment``, and ``type`` if it is a string.
     """
+    keywords = {"name": name, **param._asdict()}
     if isinstance(param.value, str):
-        return asdict(param) | {"type": "string", "value": f'"{param.value}"'}
-    return asdict(param)
+        keywords |= {"type": "string", "value": f'"{param.value}"'}
+    return keywords
 
 
 def _copy_local_components(instrument: Instrument, input_path: Path) -> None:
@@ -268,8 +271,8 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
         input_path=str(input_path),
     )
     # a run sets its own values with `set_parameters`
-    for param in instrument.instr_params.values():
-        mcstas_instr.add_parameter(**_instr_parameter(param))
+    for name, param in instrument.instr_params.items():
+        mcstas_instr.add_parameter(**_instr_parameter(name, param))
     for c_type, name in instrument.user_vars:  # USERVARS, carried by every neutron
         mcstas_instr.add_user_var(c_type, name)
 

@@ -12,8 +12,9 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument, param
+from mcdgs.core import BaseCtrlParams, Instrument
 from mcdgs.core.components import Arm, ESS_butterfly, Monitor_nD
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.cspec.guides.frame import arm_iscs
@@ -38,7 +39,7 @@ class CSPECSourceCtrlParams(BaseCtrlParams):
         band, ``L_MIN`` to ``L_MAX``.
     """
 
-    lambda0: float | None = param(None, "Å", "central wavelength, None for the widest band")
+    lambda0: Annotated[float | None, "Å", "central wavelength, None for the widest band"] = None
 
 
 class CSPECSource(Instrument):
