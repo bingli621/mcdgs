@@ -26,7 +26,8 @@ from mcdgs.core import speed_from_energy
 from mcdgs.core.components import Monitor_nD
 from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
 
-from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, L_SAMPLE, PAIR_HALFGAP, SMIDGE, distance
+from .choppers import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
+from .detectors import L_SAMPLE
 from .sources import (
     EMISSION_TIME,
     FOCUS_DISTANCE,
@@ -35,6 +36,7 @@ from .sources import (
     wavelength_band,
 )
 
+SMIDGE = 0.001  # m, from a disk to the monitor after it, or from monitor1 to ps1
 TIME_BINS = 100  # of every time monitor
 TOF_WIDTH = 0.06  # m, of monitor1 to monitor6
 MOVABLE_FRONT = 21.485  # m, the monitors at the entrance of the movable guide

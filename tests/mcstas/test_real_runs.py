@@ -21,7 +21,7 @@ from mcdgs.core.components import (
     Progress_bar,
 )
 from mcdgs.instruments import LET
-from mcdgs.instruments.let import layout as let_layout
+from mcdgs.instruments.let import detectors as let_detectors
 from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
 from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
 from mcdgs.instruments.trex.model import TRex
@@ -425,7 +425,7 @@ def _let_on_the_axis():
         modZsize=1e-4,
         xw=1e-4,
         yh=1e-4,
-        dist=let_layout.L_SAMPLE,
+        dist=let_detectors.L_SAMPLE,
     )
     for name, disk in let.choppers.items():
         setattr(let, name, replace(disk, jitter=0.0))

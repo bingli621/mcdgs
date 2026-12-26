@@ -15,5 +15,3 @@ See the [technical details of LET](../instruments/let/details.md) for the descri
 ::: mcdgs.instruments.let.detectors
 
 ::: mcdgs.instruments.let.samples
-
-::: mcdgs.instruments.let.layout

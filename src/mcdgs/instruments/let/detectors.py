@@ -13,8 +13,7 @@ reach it near 0°. It lists every neutron that reaches it, with its pixel and ti
 
 from mcdgs.core.components import Arm, Monitor_nD
 
-from .layout import L_SAMPLE
-
+L_SAMPLE = 25.0  # m, the sample, from the moderator
 BANANA_RADIUS = 3.5  # m
 BANANA_HEIGHT = 4.0  # m
 BANANA_THETA_LIMITS = (-40, 140)  # deg, from the beam, positive toward +x

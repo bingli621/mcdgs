@@ -41,7 +41,14 @@ from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
 
-from .layout import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
+# where the choppers are, from the moderator, as ISIS_LET.instr declares
+L_PS = 7.833  # m, the pulse-shaping choppers, between the two disks
+L_FO = 8.200  # m, the frame-overlap chopper
+L_PR = 11.749  # m, the pulse-removal chopper
+L_CR = 15.664  # m, the contaminant-removal chopper
+L_RES = 23.499  # m, the resolution choppers, between the two disks
+PAIR_HALFGAP = 0.005  # m, from the place of a pair to each of its disks
+NM_DIGITS = 9  # a distance is kept to 1 nm, in m, as get_positions gives them
 
 JITTER = 7e-7  # s, of every disk
 RESOLUTION_CHOPPERS = ("res1", "res2")
@@ -61,6 +68,30 @@ BEAM_WIDTHS = {
     "res1": FUNNEL_EXIT_WIDTH,
     "res2": FUNNEL_EXIT_WIDTH,
 }
+
+
+def distance(*parts: float) -> float:
+    """Add up distances along the beam, to 1 nm.
+
+    The sum of decimal distances in floating point can miss by 1e-15 m, such as
+    ``8.200 + 0.001`` giving ``8.200999999999999``: rounded, it is the distance the file means.
+
+    Parameters
+    ----------
+    *parts:
+        The distances, in m, each signed.
+
+    Returns
+    -------
+    :
+        Their sum, rounded to ``NM_DIGITS`` decimals.
+
+    Examples
+    --------
+    >>> distance(L_FO, 0.001), distance(L_RES, PAIR_HALFGAP)
+    (8.201, 23.504)
+    """
+    return round(sum(parts), NM_DIGITS)
 
 
 class Resolution(NamedTuple):
