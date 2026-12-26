@@ -41,9 +41,9 @@ class Instrument:
     -----
     A subclass must:
 
-    - set the class attribute :attr:`name`, and may set :attr:`summary`, what it is, such as
-      ``"the cold chopper spectrometer at ESS"``, and :attr:`site`, where it is, such as
-      ``"ESS"``;
+    - set the class attributes :attr:`name`, :attr:`summary`, what it is, such as ``"the cold
+      chopper spectrometer at ESS"``, and :attr:`facility`, where it is, unless their defaults
+      are right;
     - create its components in ``__init__`` in beam order, after calling
       ``super().__init__(params)``;
     - implement :attr:`instr_params`, if it has McStas instrument parameters.
@@ -53,11 +53,10 @@ class Instrument:
     records them.
     """
 
-    name: str  # the McStas instrument name: a subclass sets it (an instance may change its own)
-    # what the instrument is, after its name in the header of the .instr file: a subclass sets it
-    summary: str = ""
-    # its %INSTRUMENT_SITE in the .instr file, such as "ESS": none, unless a subclass sets it
-    site: str = ""
+    name: str = "DGS"  # the McStas instrument name: an instance may change its own
+    # what the instrument is, after its name in the header of the .instr file
+    summary: str = "a disk chopper spectrometer"
+    facility: str = "ESS"  # where the instrument is, its %INSTRUMENT_SITE in the .instr file
     # the McStas USERVARS, (C type, name) each: none, unless a subclass sets them
     user_vars: tuple[tuple[str, str], ...] = ()
 

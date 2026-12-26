@@ -75,7 +75,7 @@ def author() -> str:
 def instr_header(
     name: str,
     summary: str,
-    site: str,
+    facility: str,
     parameters: Iterable[tuple[str, str, str]],
     date: datetime.datetime | None = None,
     *,
@@ -89,10 +89,8 @@ def instr_header(
         The McStas instrument name.
     summary:
         What the instrument is, after its name: ``"the cold chopper spectrometer at ESS"``.
-        If empty, the one-line description is only the name.
-    site:
-        Where the instrument is, its ``%INSTRUMENT_SITE``: ``"ESS"``. If empty, the header has
-        no ``%INSTRUMENT_SITE``.
+    facility:
+        Where the instrument is, its ``%INSTRUMENT_SITE``: ``"ESS"``.
     parameters:
         ``(name, unit, comment)`` of each instrument parameter, in the order of
         ``DEFINE INSTRUMENT``. A parameter without a unit, such as a switch, has ``""``.
@@ -110,7 +108,6 @@ def instr_header(
     """
     date = date or datetime.datetime.now()
     tests = list(tests)  # read twice
-    what = f"{name}, {summary}" if summary else name
     lines = [
         f"/{BORDER}",
         *CREDIT,
@@ -120,9 +117,9 @@ def instr_header(
         f"* Written by: {author()}",
         f"* Date: {date:%H:%M:%S on %B %d, %Y}",  # as McStasScript writes it
         f"* Origin: {ORIGIN}",
-        *([f"* %INSTRUMENT_SITE: {site}"] if site else []),
+        f"* %INSTRUMENT_SITE: {facility}",
         "* ",
-        f"* {what}, as built by mcdgs.",
+        f"* {name}, {summary}, as built by mcdgs.",
         "* ",
         "* %Description",
         *(f"* {line}" for line in DESCRIPTION),
@@ -219,7 +216,7 @@ class McdgsInstr(instr.McStas_instr):
         The McStas instrument name.
     summary:
         What the instrument is, as :func:`instr_header` takes it.
-    site:
+    facility:
         Where the instrument is, as :func:`instr_header` takes it.
     units:
         The unit of each instrument parameter, by name. McStasScript keeps a unit only as a
@@ -229,11 +226,11 @@ class McdgsInstr(instr.McStas_instr):
     """
 
     def __init__(
-        self, name: str, summary: str, site: str, units: Mapping[str, str], **kwargs: Any
+        self, name: str, summary: str, facility: str, units: Mapping[str, str], **kwargs: Any
     ) -> None:
         super().__init__(name, **kwargs)
         self.summary = summary
-        self.site = site
+        self.facility = facility
         self.units = dict(units)
 
     def write_full_instrument(self) -> None:
@@ -248,5 +245,5 @@ class McdgsInstr(instr.McStas_instr):
         ]
         # McStasScript keeps the tests and formats their lines only in private members
         tests = [self._format_test(test) for test in getattr(self, "_test_list", [])]
-        header = instr_header(self.name, self.summary, self.site, parameters, tests=tests)
+        header = instr_header(self.name, self.summary, self.facility, parameters, tests=tests)
         path.write_text(replace_header(path.read_text(), header))

@@ -1,5 +1,6 @@
 import pytest
 
+from mcdgs.diagnostics.let.source import LETSource, LETSourceParams
 from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.instruments.cspec.model import Params as CSPECParams
 from mcdgs.instruments.let.model import LET
@@ -28,12 +29,17 @@ def test_the_credit_of_mcstas_and_mcstasscript_is_kept_word_for_word(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("instrument", "site"),
-    [(CSPEC(CSPECParams()), "ESS"), (TRex(TRexParams()), "ESS"), (LET(LETParams()), "ISIS")],
+    ("instrument", "facility"),
+    [
+        (CSPEC(CSPECParams()), "ESS"),
+        (TRex(TRexParams()), "ESS"),
+        (LET(LETParams()), "ISIS"),
+        (LETSource(LETSourceParams()), "ISIS"),
+    ],
 )
-def test_the_site_is_where_the_instrument_is(tmp_path, instrument, site):
+def test_the_site_is_the_facility_of_the_instrument(tmp_path, instrument, facility):
     header = _header(_written(instrument, tmp_path))
-    assert f"* Origin: ESS DMSC\n* %INSTRUMENT_SITE: {site}\n" in header
+    assert f"* Origin: ESS DMSC\n* %INSTRUMENT_SITE: {facility}\n" in header
 
 
 def test_every_parameter_has_its_unit_and_comment(tmp_path):

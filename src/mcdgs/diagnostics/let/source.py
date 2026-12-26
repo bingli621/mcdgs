@@ -64,6 +64,7 @@ class LETSource(Instrument):
     """
 
     name = "let_source"  # the McStas instrument name
+    facility = "ISIS"
 
     origin: Progress_bar
     source: Commodus_I3
