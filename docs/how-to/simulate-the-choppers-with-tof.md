@@ -1,34 +1,224 @@
 # Simulate the choppers with tof
 
-[tof](https://scipp.github.io/tof) follows neutrons from the source through the choppers along a
-single flight path. It knows nothing of guides or benders, so a million neutrons through T-Rex
-take well under a second, with nothing to compile. It answers timing questions: which wavelengths
-reach the sample, when they arrive, and how the mode or `rrm` changes that. For intensities, divergence or anything the
-optics do, use [McStas](run-a-simulation.md).
+Before a McStas simulation, check that the choppers let through the neutrons they should. This
+page shows how to do so with two diagrams, of `SimpleDGS` of
+[Build an instrument](build-an-instrument.md) at `lambda0` = 2 Å:
 
-The same instrument object feeds both. [`build_tof`](../reference/tof.md) turns it into a tof
-model, with no change to the instrument.
+| Diagram | Shows | Made from |
+| ------- | ----- | --------- |
+| [Chopper acceptance diagram](#the-chopper-acceptance-diagram) | When the neutrons that pass leave the source, and with which wavelengths | The opening times of the choppers alone: no neutrons, so it is exact |
+| [Time-distance diagram](#the-time-distance-diagram) | The flight of the neutrons, from the source to the detector | A [tof](https://scipp.github.io/tof) run |
 
-## Build and run
+tof follows neutrons from the source through the choppers along a single flight path. It knows
+nothing of guides or benders, so a million neutrons take well under a second, with nothing to
+compile. For intensities, divergence or anything the optics do, use
+[McStas](run-a-simulation.md).
+
+Both diagrams take the same instrument object as McStas, with no change to it:
 
 ```python
-from mcdgs.instruments.trex.model import CtrlParams, TRex
-from mcdgs.tof import build_tof
+from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
 
-ctrl_params = CtrlParams()  # the default control parameters
-trex = TRex(ctrl_params)
-model = build_tof(trex, neutrons=1_000_000, seed=1)
-tof_run = model.run()
-print(tof_run)
+ctrl_params = CtrlParams(lambda0=2.0, nu=56.0)
+instrument = SimpleDGS(ctrl_params)
 ```
 
-The result says how many neutrons each chopper lets through and how many it stops.
+## The chopper acceptance diagram
 
-`tof_run.plot()` draws the time-distance diagram of the run: the path of each neutron, time across
-and distance up, with the choppers where they stop it.
-`time_distance_diagram(trex)`, from `mcdgs.tof.time_distance`, builds, runs and draws it in one
-call; see
-[Time-distance diagram](../instruments/trex/time-distance.md).
+<!-- fmt:off -->
+```python
+from mcdgs.tof import acceptance_diagram
+
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:acceptance"
+```
+<!-- fmt:on -->
+
+![The chopper acceptance diagram of SimpleDGS at 56 Hz: a rectangle, two slanted stripes across it, and a thin piece in the middle of the lower one](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_acceptance.png)
+
+Each point is a neutron, by the time it leaves the source and its wavelength. Each chopper is drawn
+over the ones before it, so the last color, that of `mc`, is what reaches the sample.
+
+### How it is made
+
+1. **The source is a rectangle**: from 0 to the pulse length of the source, 3.5 ms, over its
+   wavelength band, 0.1 to 4.47 Å.
+2. **Each opening of a chopper is a slanted stripe.** A neutron of wavelength $\lambda$ that leaves
+   the source at $t$ reaches a chopper at the distance $L$ at $t + m_n L \lambda / h$. It passes if
+   the chopper is open then, from $t_\mathrm{open}$ to $t_\mathrm{close}$:
+
+    $$t_\mathrm{open} \le t + \frac{m_n L}{h} \lambda \le t_\mathrm{close}.$$
+
+    So a neutron that leaves later must be faster, and the stripe falls to the right. The farther
+    the chopper, the flatter and the narrower its stripes.
+
+3. **What passes all the choppers is where their stripes overlap.** The stripes of `ps` and `mc` have
+   different slopes, so they cross, and only a short piece is left.
+
+`acceptance_diagram` does this with the chopper cascade of
+[scippneutron](https://scipp.github.io/scippneutron/). It cuts the rectangle at each chopper in
+turn, then moves what is left back to the source. The method is that of J.R.D. Copley, [An
+acceptance diagram analysis of the contaminant pulse removal problem with direct geometry neutron
+chopper spectrometers](https://doi.org/10.1016/S0168-9002(03)01731-5).
+
+### Read it
+
+`ps` opens twice for neutrons of this band, so there are two stripes, 2.21 Å apart. `mc` keeps
+a piece of the lower one, and nothing of the upper one. To see that piece, draw a narrower band:
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:acceptance_zoom"
+```
+<!-- fmt:on -->
+
+![The chopper acceptance diagram of SimpleDGS at 56 Hz, from 1.7 to 2.3 Å: the piece that mc keeps is a parallelogram in the stripe of ps](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_acceptance_zoom.png)
+
+The center of the piece is at 1.7 ms and 2 Å: `t0_offset` and `lambda0`, to which the choppers are
+phased. If it is not there, a delay is wrong. `chopper_cascade` gives the same polygons as numbers:
+
+<!-- fmt:off -->
+```python
+from mcdgs.tof import chopper_cascade
+
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:cascade"
+```
+<!-- fmt:on -->
+
+```text
+source: 0.00 to 3.50 ms, 0.100 to 4.470 Å
+ps: 0.00 to 3.50 ms, 1.747 to 2.241 Å
+ps: 0.00 to 3.50 ms, 3.954 to 4.448 Å
+mc: 0.84 to 2.56 ms, 1.925 to 2.075 Å
+```
+
+So the neutrons on the sample have 1.925 to 2.075 Å, and leave the source from 0.84 to 2.56 ms.
+
+An ISIS moderator has no pulse length: give the end of the rectangle, `time_max`, in s, as for
+[LET](../instruments/let/choppers.md#acceptance-diagrams).
+
+## The time-distance diagram
+
+<!-- fmt:off -->
+```python
+from mcdgs.tof import time_distance_diagram
+
+N_PULSES = 2  # pulses of the source
+neutrons, seed = 1_000_000, 1  # neutrons per pulse
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:time_distance"
+```
+<!-- fmt:on -->
+
+![The time-distance diagram of SimpleDGS at 56 Hz, two pulses: from each, one bundle of colored lines from the source to the detector](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_time_distance.png)
+
+Time runs across, in µs, and distance from the source up. The diagram shows two pulses of the source,
+71.4 ms apart at 14 Hz; without `n_pulses`, it shows one.
+
+- **Colored lines** are neutrons that reach the detector, colored by wavelength.
+- **Gray lines** are neutrons that a chopper stops. Each ends at the chopper that stops it.
+- **Black lines** are the choppers. Each gap in a line is a time when that chopper is open.
+- **Thick gray lines** are the pulse of the source, the monitors and the detector.
+
+### How it is made
+
+1. **Build the tof model** from the instrument, with [`build_tof`](../reference/tof.md):
+   the source, the choppers, the monitors and the detector, each at its distance
+   ([What goes into the model](#what-goes-into-the-model)).
+2. **Run it.** tof draws neutrons from the pulse of the source, each with a time $t$ and a wavelength
+   $\lambda$. A chopper stops those that reach it while it is closed.
+3. **Draw each neutron as a straight line**, from the source at $t$, with its speed
+   $h / (m_n \lambda)$ as the slope. So long wavelengths lean further to the right.
+
+`time_distance_diagram` does all three. To have the results as well, take the steps yourself, here with
+one pulse:
+
+<!-- fmt:off -->
+```python
+from mcdgs.tof import build_tof
+
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:run"
+```
+<!-- fmt:on -->
+
+```text
+Result:
+  Source: 1 pulses, 1000000 neutrons per pulse.
+  Choppers:
+    ps: visible=19661, blocked=980339
+    mc: visible=2863, blocked=16798
+  Detectors:
+    pre_sample_monitor: visible=2863
+    sample_monitor: visible=2863
+    beamstop_monitor: visible=2863
+    detector: visible=2863
+```
+
+`visible` neutrons pass, and `blocked` ones are stopped. `tof_run.plot()` then draws the diagram, with
+the settings of tof.
+
+### Read it
+
+`ps` cuts a short pulse out of the long one. Behind it the neutrons spread out again, the short
+wavelengths ahead, and `mc` cuts one wavelength out of them. One bundle of each pulse reaches the
+detector: one incident energy.
+
+The second pulse shows whether the pulses overlap. Here they do not: the neutrons of the first arrive
+at the detector at 33 to 34 ms, long before the second pulse leaves the source.
+
+The diagram draws only some of the neutrons of each pulse, at most 2000 that
+reach the detector and 5000 that do not.
+`visible_rays` and `blocked_rays` change that; `blocked_rays=0` leaves out the gray lines. To zoom in
+on the end of the instrument, name two components:
+
+```python
+time_distance_diagram(instrument, seed=1, between=("pre_sample_monitor", "detector"))
+```
+
+## Find unwanted wavelengths
+
+The choppers open again every turn, so at a higher frequency the pair can pass other
+wavelengths too. The diagrams show it at once. Here both choppers turn at 168 Hz:
+
+<!-- fmt:off -->
+```python
+FAST_NU = 168.0  # Hz
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:fast"
+```
+<!-- fmt:on -->
+
+![The chopper acceptance diagram of SimpleDGS at 168 Hz: six stripes, with a short piece left on three of them](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_acceptance_fast.png)
+
+`ps` now has six stripes, and `mc` keeps a piece of three. Their centers are
+$h / (m_n\, \nu\, \Delta L)$ = 0.906 Å apart, with $\Delta L$ = 26 m between the choppers:
+
+| Wavelength | Leaves the source |
+| ---------- | ----------------- |
+| 1.069 to 1.119 Å | 2.79 to 3.36 ms |
+| 1.975 to 2.025 Å, `lambda0` | 1.41 to 1.99 ms |
+| 2.881 to 2.931 Å | 0.04 to 0.61 ms |
+
+![The time-distance diagram of SimpleDGS at 168 Hz, two pulses: from each, three bundles of colored lines from the source to the detector, and from the second also a single dark red line](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_time_distance_fast.png)
+
+Three bundles of each pulse reach the detector, each of another incident energy. A
+narrower line at `lambda0` is what the higher frequency is for, but `SimpleDGS` has no chopper to remove the other two. Some
+instruments want them: T-Rex and CSPEC measure with
+[several incident energies](determine-the-incident-energy.md#several-sub-pulses) in each pulse.
+
+The dark red line in the second pulse, at 3.8 Å, is not in the acceptance diagram. It is two
+neutrons of the million in that pulse, from the tail of the source: they left 5 ms after the pulse
+began, and the rectangle ends at 3.5 ms. With a longer rectangle, the acceptance diagram shows them
+too:
+
+```python
+acceptance_diagram(instrument, time_max=0.006)  # s
+```
+
+## Which diagram to use
+
+| | Acceptance diagram | Time-distance diagram |
+| - | ------------------ | --------------------- |
+| The pulse of the source | A rectangle: every time counts the same | Its real shape, with its tail |
+| Result | Exact limits | Neutrons, with Monte Carlo noise |
+| Best for | Which wavelengths pass, and which part of the pulse they come from | When the neutrons arrive, and which chopper stops the others |
 
 ## What goes into the model
 
@@ -60,30 +250,51 @@ carried over:
 
 ## Read the neutrons
 
-Each detector holds every neutron of the source, with a mask for those stopped on the way:
+Each detector of the tof run holds every neutron of the source, with a mask for those stopped on
+the way. With `tof_run` at 56 Hz, from [above](#the-time-distance-diagram):
 
+<!-- fmt:off -->
 ```python
-neutrons = tof_run["sample_monitor"].data["pulse", 0]
-reached = neutrons[~neutrons.masks["blocked_by_others"]]
-print(reached.coords["wavelength"].min(), reached.coords["wavelength"].max())
-print(reached.coords["toa"].to(unit="ms"))  # time of arrival
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:neutrons"
+```
+<!-- fmt:on -->
+
+```text
+1.927 to 2.072 Å
+31.75 to 32.32 ms
 ```
 
-The coordinates also hold the `birth_time` and the `speed` of each neutron. The neutrons arrive
-in sub-pulses, told apart by the gaps of about 4 ms between them.
+The wavelengths are within the limits of the acceptance diagram. The coordinates also hold the
+`birth_time` and the `speed` of each neutron.
 
 ## Compare settings
 
 Building a model is cheap, so change the control parameters and build again:
 
 ```python
-for mode in ("FF", "RR"):
-    trex.update_ctrl_params(mode=mode)
-    reading = build_tof(trex, seed=1).run()["sample_monitor"]
-    print(mode, reading)
+for nu in (56.0, 112.0, 168.0):
+    instrument.update_ctrl_params(nu=nu)
+    print(nu, build_tof(instrument, seed=1).run()["sample_monitor"])
 ```
 
-With the same seed, both runs start from the same neutrons.
+With the same seed, all runs start from the same neutrons.
 
-Without neutrons, the [acceptance diagram](../instruments/trex/choppers.md#acceptance-diagram)
-shows the same cut of the band into sub-pulses, exactly, at the times they leave the moderator.
+## Other instruments
+
+Every instrument works the same way: put `TRex`, `CSPEC` or `LET` in place of `SimpleDGS`. Their
+diagrams, with several sub-pulses:
+
+| Instrument | Acceptance diagram | Time-distance diagram |
+| ---------- | ------------------ | --------------------- |
+| T-Rex | [Choppers](../instruments/trex/choppers.md#acceptance-diagram) | [Time-distance diagram](../instruments/trex/time-distance.md) |
+| CSPEC | [Choppers](../instruments/cspec/choppers.md#acceptance-diagram) | [Time-distance diagram](../instruments/cspec/time-distance.md) |
+| LET | [Choppers](../instruments/let/choppers.md#acceptance-diagrams) | [Time-distance diagram](../instruments/let/time-distance.md) |
+
+## Making the figures
+
+The figures are not made with the site: `pixi run docs-diagnostics simple_dgs` makes them again, with
+those of the other pages about `SimpleDGS`. To make them alone, which needs no McStas, run:
+
+```bash
+pixi run python -m mcdgs.diagnostics.simple_dgs.simulate_the_choppers_with_tof
+```

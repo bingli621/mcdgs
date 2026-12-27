@@ -202,7 +202,9 @@ Give the sample `relative="sample_pos"`: without it, it would be at the origin, 
 
 ## Where to go from here
 
-The instrument is ready to [run](run-a-simulation.md).
+First check the timing of the choppers, in under a second:
+[Simulate the choppers with tof](simulate-the-choppers-with-tof.md). Then the instrument is ready to
+[run in McStas](run-a-simulation.md).
 
 [T-Rex](../instruments/trex/index.md), [CSPEC](../instruments/cspec/index.md) and
 [LET](../instruments/let/index.md) follow the same four steps, with more components. Their packages

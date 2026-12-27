@@ -220,4 +220,6 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.simple_dgs.build_an_instrument
 
+::: mcdgs.diagnostics.simple_dgs.simulate_the_choppers_with_tof
+
 ::: mcdgs.diagnostics.simple_dgs.determine_the_incident_energy
