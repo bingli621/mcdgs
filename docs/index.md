@@ -44,6 +44,8 @@ print(trex)  # every parameter and component, with its position in the lab frame
 - [Install and first run](getting-started.md): set up the environment and run T-Rex to the sample
   position.
 - [Core concepts](concepts.md): how instruments, components and parameters fit together.
+- [How-to guides](how-to/run-a-simulation.md): run a McStas scan, simulate the choppers with tof,
+  read the output.
 - [T-Rex](instruments/trex/details.md) and its results so far: the
   [source](instruments/trex/source.md), the [extraction guides](instruments/trex/extraction.md),
   the [bender](instruments/trex/bender-scan.md), the
@@ -73,6 +75,4 @@ print(trex)  # every parameter and component, with its position in the lab frame
   [McStas instrument file](instruments/let/instr-file.md), and its results, from the
   [source](instruments/let/source.md) to the
   [powder magnon](instruments/let/powder-magnon.md).
-- [How-to guides](how-to/run-a-simulation.md): run a McStas scan, simulate the choppers with tof,
-  read the output.
 - [Reference](reference/core.md): the Python API, generated from the source.

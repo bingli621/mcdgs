@@ -19,6 +19,13 @@ nav = [
     { "Core concepts" = "concepts.md" },
     { "Code layout" = "code-layout.md" },
   ] },
+  { "How-to guides" = [
+    { "Run a McStas simulation" = "how-to/run-a-simulation.md" },
+    { "Run McStasScript's diagnostics" = "how-to/run-mcstasscript-diagnostics.md" },
+    { "Simulate the choppers with tof" = "how-to/simulate-the-choppers-with-tof.md" },
+    { "Mask a source" = "how-to/mask-a-source.md" },
+    { "Read the output" = "how-to/read-the-output.md" },
+  ] },
   { "T-Rex" = [
     { "Overview" = "instruments/trex/index.md" },
     { "Technical details" = "instruments/trex/details.md" },
@@ -79,13 +86,6 @@ nav = [
     { "Diffraction (single-crystal)" = "instruments/let/diffraction.md" },
     { "Diffraction scan" = "instruments/let/diffraction-scan.md" },
     { "Powder magnon" = "instruments/let/powder-magnon.md" },
-  ] },
-  { "How-to guides" = [
-    { "Run a McStas simulation" = "how-to/run-a-simulation.md" },
-    { "Run McStasScript's diagnostics" = "how-to/run-mcstasscript-diagnostics.md" },
-    { "Simulate the choppers with tof" = "how-to/simulate-the-choppers-with-tof.md" },
-    { "Mask a source" = "how-to/mask-a-source.md" },
-    { "Read the output" = "how-to/read-the-output.md" },
   ] },
   { "Reference" = [
     { "Instrument and geometry" = "reference/core.md" },
