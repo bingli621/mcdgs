@@ -114,8 +114,8 @@ def test_removing_what_is_not_a_component_removes_none():
         with pytest.raises(ValueError, match=wrong):
             toy.remove_components("sample", wrong)
     assert toy == Toy(ToyCtrlParams())
-    toy.remove_components("origin", "detector")
-    assert list(toy.components) == ["progress", "sample"]
+    toy.remove_components("sample", "detector")
+    assert list(toy.components) == ["progress", "origin"]
 
 
 def test_a_component_cannot_take_a_reserved_name():

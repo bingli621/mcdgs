@@ -14,7 +14,8 @@ summary (``repr``). ``append_components`` sets several components at once at the
 are, ``remove_components`` takes several out, and ``get_components`` gives those of a stretch of
 the beam. The class method ``section`` creates the instrument with that stretch only.
 ``running_conditions`` describes the control parameters of a run, such as for the title of a
-figure.
+figure. ``validate`` checks that every component is placed relative to one before it in the beam, each
+time the components change.
 ``choppers`` gives the disk choppers, and ``get_upstream_guide_of`` the guide in front of one.
 """
 
@@ -74,16 +75,22 @@ class Instrument:
         ValueError
             If ``value`` is a component and ``attr`` is already taken by something that is not
             a component: a method, a property or another attribute of the instrument (e.g.
-            ``components``, ``name``, ``_ctrl_params``). The component would replace it.
+            ``components``, ``name``, ``_ctrl_params``). The component would replace it. Or if
+            the components would not be valid with it (:meth:`validate`). The instrument is then
+            as it was.
         """
+        current = vars(self).get(attr)
         if isinstance(value, Component):
-            current = vars(self).get(attr)
             taken = hasattr(type(self), attr) or not isinstance(current, Component | None)
             if taken:
                 raise ValueError(
                     f"{attr}: reserved name, already used by {type(self).__name__}; "
                     "give the component another name"
                 )
+        if isinstance(value, Component) or isinstance(current, Component):
+            after = {**vars(self), attr: value}  # in its place, or at the end if it is new
+            self.validate({n: v for n, v in after.items() if isinstance(v, Component)})
+        if isinstance(value, Component):
             value.name = attr
         super().__setattr__(attr, value)
 
@@ -201,6 +208,34 @@ class Instrument:
         """
         return Components({n: v for n, v in vars(self).items() if isinstance(v, Component)})
 
+    def validate(self, components: Mapping[str, Component] | None = None) -> None:
+        """Check that every component is placed relative to one before it in the beam.
+
+        McStas knows a component only once it is listed. This runs before any change to the
+        components of the instrument, and before its positions are computed or its ``.instr`` file
+        is written, as the ``relative`` of a component can change on its own.
+
+        Parameters
+        ----------
+        components:
+            Components by name, in beam order. If ``None``, those of the instrument.
+
+        Raises
+        ------
+        ValueError
+            If a component is placed relative to one that is not there, or that comes after it.
+        """
+        components = self.components if components is None else components
+        before: set[str | None] = {None}  # None: the lab frame
+        for name, component in components.items():
+            for reference in (component.at_relative, component.rotated_relative):
+                if reference not in before:
+                    where = "comes after it" if reference in components else "is not there"
+                    raise ValueError(
+                        f"{self.name}: {name} is placed relative to {reference!r}, which {where}"
+                    )
+            before.add(name)
+
     def get_components(self, *, after: str | None = None, before: str | None = None) -> Components:
         """Return the components of a stretch of the beam, by name, in beam order.
 
@@ -243,11 +278,13 @@ class Instrument:
         Raises
         ------
         ValueError
-            If a name is already that of a component; none is then set. To replace a component, in
-            its place, set its attribute.
+            If a name is already that of a component, or the components would not be valid with
+            them (:meth:`validate`); none is then set. To replace a component, in its place, set
+            its attribute.
         """
         if taken := [name for name in components if name in self.components]:
             raise ValueError(f"{self.name} already has the components {taken}")
+        self.validate({**self.components, **components})
         for name, component in components.items():
             setattr(self, name, component)
 
@@ -264,16 +301,16 @@ class Instrument:
         Raises
         ------
         ValueError
-            If the instrument has no component ``name``, or already has one of ``components``;
-            none is then set.
+            If the instrument has no component ``name``, or already has one of ``components``, or
+            the components would not be valid with them (:meth:`validate`); none is then set.
         """
-        self.get_components(after=name)  # raises if there is no component of this name
-        attributes = list(vars(self))  # also a sample of None, which keeps its place in the beam
-        downstream = attributes[attributes.index(name) + 1 :]
+        downstream = self.get_components(after=name)
+        upstream = {n: c for n, c in self.components.items() if n not in downstream}
+        self.validate({**upstream, **components, **downstream})
         self.append_components(components)
         # what followed goes back to the end, after them
-        for attr in downstream:
-            vars(self)[attr] = vars(self).pop(attr)
+        self.remove_components(*downstream)
+        self.append_components(downstream)
 
     def replace_components(self, **components: Component) -> None:
         """Replace components, each in its place, leaving out those the instrument does not have.
@@ -302,10 +339,12 @@ class Instrument:
         Raises
         ------
         ValueError
-            If a name is not that of a component; none is then removed.
+            If a name is not that of a component, or one that stays is placed relative to one of
+            them (:meth:`validate`); none is then removed.
         """
         if missing := [name for name in names if name not in self.components]:
             raise ValueError(f"{self.name} has no components {missing}")
+        self.validate({n: c for n, c in self.components.items() if n not in names})
         for name in names:
             delattr(self, name)
 
@@ -317,7 +356,13 @@ class Instrument:
         :
             ``[x, y, z]`` in m by component name, at the current angles. Values are rounded to
             1 nm so that rotation noise reads ``0.0``, never ``-0.0``.
+
+        Raises
+        ------
+        ValueError
+            If the components are not valid (:meth:`validate`).
         """
+        self.validate()
         placed = place_absolute(self.components, self.instr_params.numbers())
         return {name: (position.round(9) + 0.0).tolist() for name, (position, _) in placed.items()}
 

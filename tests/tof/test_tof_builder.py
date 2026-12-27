@@ -136,7 +136,7 @@ def test_the_same_seed_gives_the_same_source():
 def test_the_instrument_needs_one_source(second_source):
     beamline = _Beamline(_NoCtrlParams())
     if second_source is None:
-        beamline.source = None
+        beamline.remove_components(*beamline.components)  # all are placed from the source
     else:
         beamline.second_source = second_source
     with pytest.raises(ValueError, match="tof needs one source, ESS_butterfly, Polygon_ESS_butt"):

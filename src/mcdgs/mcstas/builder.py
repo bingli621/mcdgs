@@ -257,7 +257,13 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
     :
         The McStasScript instrument, with the instrument parameters, the user variables and all
         components. Its ``.instr`` file has the header of mcdgs: see :mod:`.instr_file`.
+
+    Raises
+    ------
+    ValueError
+        If a component is placed relative to one that is not before it (:meth:`.Instrument.validate`).
     """
+    instrument.validate()  # before anything is written
     workspace = Workspace.find(instrument=model_name(instrument))
     input_path = Path(input_path or workspace.build_folder(instrument.name))
     input_path.mkdir(parents=True, exist_ok=True)
