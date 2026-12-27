@@ -1,7 +1,7 @@
 """The beam at the entrance of guide 1 of T-Rex, from McStas and from tof.
 
-:class:`TRexSource` is the source and a time and wavelength monitor at the entrance of guide 1,
-1.895927 m from the source, with the opening of that guide. Nothing stands between the two, so McStas
+The instrument is the section of :class:`.TRex` up to its source monitor, a time and wavelength
+monitor at the entrance of guide 1, 1.895927 m from the source, with the opening of that guide. Nothing stands between the two, so McStas
 and tof should see the same pulse there: only their models of the ESS moderator differ.
 
 Each simulated neutron stands for some of the real flux, its weight: intensity = counts × weight, in
@@ -15,78 +15,29 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
     pixi run python -m mcdgs.diagnostics.trex.source
 """
 
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument
-from mcdgs.core.components import ESS_butterfly, Monitor_nD
 from mcdgs.diagnostics import cli, compare
-from mcdgs.instruments.trex.model import TRex
-from mcdgs.instruments.trex.monitors import source_monitor
-from mcdgs.instruments.trex.sources import source, wavelength_band
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
 
 # --8<-- [start:instrument]
-@dataclass(frozen=True)
-class TRexSourceCtrlParams(BaseCtrlParams):
-    """Control parameters of :class:`TRexSource`.
+def define_instrument(lambda0: float | None = None) -> TRex:
+    """Return the instrument of this diagnostic: T-Rex up to its source monitor.
+
+    ``rrm`` is 0, which the white beam needs, also without a chopper in the section.
 
     Parameters
     ----------
     lambda0:
-        Central wavelength, in Å: the source simulates the band of
-        :func:`.sources.wavelength_band` around it, as in ``TRex``. If ``None``, the widest band,
-        ``L_MIN`` to ``L_MAX``.
-    """
-
-    lambda0: Annotated[float | None, "Å", "central wavelength, None for the widest band"] = None
-
-
-class TRexSource(Instrument):
-    """The source of T-Rex and a time and wavelength monitor at the entrance of guide 1.
-
-    The monitor is the entrance of guide 1: its opening, where guide 1 begins, 2.0 mm off the axis
-    of the source and turned with the guide. Its window is the widest band, whatever the band of
-    the source.
-
-    Parameters
-    ----------
-    ctrl_params:
-        Control parameters.
-    """
-
-    name = "trex_source"  # the McStas instrument name
-
-    source: ESS_butterfly
-    source_monitor: Monitor_nD
-
-    def __init__(self, ctrl_params: TRexSourceCtrlParams) -> None:
-        super().__init__(ctrl_params)
-        lambda0 = self.ctrl_params.lambda0
-        self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))
-        self.source_monitor = source_monitor()
-
-
-def define_instrument(lambda0: float | None = None) -> TRexSource:
-    """Return the instrument of this diagnostic.
-
-    Parameters
-    ----------
-    lambda0:
-        Central wavelength of the band of the source, in Å. If ``None``, the widest band, 0.1
+        Central wavelength of the band of the source, in Å. If ``None``, the white beam, 0.1
         to 10 Å.
-
-    Returns
-    -------
-    :
-        :class:`TRexSource` with that band.
     """
-    source_params = TRexSourceCtrlParams(lambda0=lambda0)
-    return TRexSource(source_params)
+    ctrl_params = CtrlParams(lambda0=lambda0, rrm=0)
+    return TRex.section(ctrl_params, before="arm_nboa", name="trex_source")
 
 
 # --8<-- [end:instrument]
@@ -100,7 +51,7 @@ def main(
     lambda0: float | None = None,
     folder_name: str = "trex_source",
 ) -> Path:
-    """Run both models of :class:`TRexSource`, print their means and save the figure.
+    """Run both models of :func:`define_instrument`, print their means and save the figure.
 
     Parameters
     ----------
@@ -115,7 +66,7 @@ def main(
     instrument = define_instrument(lambda0)
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument, workfolder=TRex.name)  # the source of T-Rex: in its folder
+    sim = Simulation(instrument)
     mcstas_run = sim.run(folder_name=folder_name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
     # --8<-- [start:run_tof]
@@ -144,7 +95,8 @@ def main(
 
     # top row: the time and wavelength map of each model, on one color scale; bottom row: the
     # wavelength spectrum and the time profile of both, with their error bars
-    fig = compare.plot_comparison(comparison, "T-Rex flux at the entrance of guide 1")
+    title = "T-Rex flux at the entrance of guide 1"
+    fig = compare.plot_comparison(comparison, f"{title}\n{instrument.running_conditions()}")
 
     return cli.save_figure(
         fig, cli.output_folder(out, "trex_source", TRex.name) / f"{mcstas_run.name}.png"

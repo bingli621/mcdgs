@@ -1,7 +1,7 @@
 """T-Rex up to guide 4, the thermal and the cold path, to study the extraction guides.
 
 :class:`Extraction` is :class:`.TRex` from the source to the beam monitor after guide 4, at 5.9 m,
-over the widest band, 0.1 to 10 Å, with the source monitor of :class:`.TRexSource`.
+over the widest band, 0.1 to 10 Å, with the source monitor of :class:`.TRex`.
 
 :func:`main` compares McStas and tof at the beam monitor on each path: without the bender, through
 guide 4a, and with it, through the bender and guide 4b. tof has no guides: it is scaled to McStas at

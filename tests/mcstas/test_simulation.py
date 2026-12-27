@@ -134,9 +134,9 @@ def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(
 
 
 def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
-    from mcdgs.diagnostics.trex.source import TRexSource, TRexSourceCtrlParams
+    from mcdgs.diagnostics.trex.source import define_instrument
 
-    sim = Simulation(TRexSource(TRexSourceCtrlParams()), Workspace(tmp_path), workfolder=TRex.name)
+    sim = Simulation(define_instrument(), Workspace(tmp_path), workfolder=TRex.name)
     assert (sim.workfolder, sim.workspace.root) == ("TRex", tmp_path / "TRex")
     run, inst = sim._prepare("source")
     assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_source"

@@ -1,18 +1,18 @@
 # Source
 
-`TRexSource`, in
-[`mcdgs.diagnostics.trex.source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/source.py),
+The diagnostic
+[`mcdgs.diagnostics.trex.source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/source.py)
 compares McStas and [tof](../../how-to/simulate-the-choppers-with-tof.md) at the entrance of
 guide 1, the first optics of T-Rex. Nothing stands between the source and that point, so the two
 should see the same pulse there: what differs is only how each models the ESS moderator.
 
 ## The setup
 
-It is the smallest T-Rex: two components and no McStas instrument parameters.
+The instrument is a section of `TRex`, cut right after its source monitor:
 
 | Component | What it is |
 | --------- | ---------- |
-| `source` | The T-Rex source, `ESS_butterfly` on beam port W7, one pulse at 2 MW, as in `TRex`. By default it has the widest band, 0.1 to 10 Å; with `lambda0`, the band of `TRex` around it. |
+| `source` | The T-Rex source on beam port W7, one pulse at 2 MW. Its mask is off, so it emits as `ESS_butterfly`. By default it has the widest band, 0.1 to 10 Å; with `lambda0`, the band of `TRex` around it. |
 | `source_monitor` | `source_monitor()` of [`mcdgs.instruments.trex.monitors`](../../reference/trex.md), a `Monitor_nD` that is the entrance of guide 1: its opening, 0.089955 m wide and 0.029992 m high, 1.895927 m from the source, 2.0 mm off its axis towards −x and turned by −0.215°, the place and rotation of `arm_nboa` in `TRex`. |
 
 The monitor records one 2D map of time against wavelength:
@@ -27,10 +27,10 @@ that band, 0.1 Å leaving at the start of the pulse, to the slowest, 10 Å leavi
 holds every neutron of the source. Each axis has the fewest bins of its width that cover it. The
 monitor has `restore_neutron=1`, so it does not change the beam.
 
-`TRexSource` has one control parameter, `lambda0`, and no McStas parameters. Left at `None`,
-the source has the widest band; set, it has the band of `TRex` around `lambda0`, and the monitor
-keeps its window, so the two figures share their axes. It is defined like any instrument of mcdgs: a parameters class, then an `Instrument` subclass that
-creates its components in beam order, with their positions.
+The control parameters of the section are those given to it, `lambda0` and `rrm`. With `lambda0`
+`None`, the source has the widest band; set, it has the band of `TRex` around `lambda0`, and the
+monitor keeps its window, so the two figures share their axes. The white beam needs `rrm` 0, which
+parks the choppers, although the section ends before the first of them:
 
 <!-- fmt:off -->
 ```python
@@ -40,7 +40,7 @@ creates its components in beam order, with their positions.
 
 ## Running both models
 
-The same `TRexSource` object runs in McStas and in tof. McStasScript writes the instrument file,
+The same object runs in McStas and in tof. McStasScript writes the instrument file,
 and McStas runs it and saves the monitor in its run folder:
 
 <!-- fmt:off -->
@@ -49,7 +49,7 @@ and McStas runs it and saves the monitor in its run folder:
 ```
 <!-- fmt:on -->
 
-tof builds its model from the same components: the `ESS_butterfly` becomes tof's pulse of beam
+tof builds its model from the same components: the source becomes tof's pulse of beam
 port W7 and the `Monitor_nD` a detector named `source_monitor`. It gives each neutron's time and
 wavelength there. `read_mcstas_maps` reads the map of McStas in n/s per bin and `read_tof_maps`
 counts the tof neutrons on the same bins:
