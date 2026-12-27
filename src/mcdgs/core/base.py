@@ -8,14 +8,14 @@ An instrument is two things:
   with a unit and a comment (see :class:`.params.BaseCtrlParams`).
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
-``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, equality and the
-summary (``repr``). ``append_components`` sets several components at once at the end of the beam,
+``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, ``get_angles``,
+equality and the summary (``repr``). ``append_components`` sets several components at once at the end of the beam,
 ``insert_components_after`` after another component, ``replace_components`` replaces those there
 are, ``remove_components`` takes several out, and ``get_components`` gives those of a stretch of
 the beam. The class method ``section`` creates the instrument with that stretch only.
 ``running_conditions`` describes the control parameters of a run, such as for the title of a
-figure. ``validate`` checks that every component is placed relative to one before it in the beam, each
-time the components change.
+figure. ``validate`` checks that every component is placed relative to one before it in the
+beam, each time the components change.
 ``choppers`` gives the disk choppers, and ``get_upstream_guide_of`` the guide in front of one.
 """
 
@@ -366,6 +366,23 @@ class Instrument:
         placed = place_absolute(self.components, self.instr_params.numbers())
         return {name: (position.round(9) + 0.0).tolist() for name, (position, _) in placed.items()}
 
+    def get_angles(self) -> dict[str, list[float]]:
+        """Compute the angles of every component in the lab frame.
+
+        Returns
+        -------
+        :
+            ``[rx, ry, rz]`` in deg by component name, as McStas ROTATED, at the current angles
+            of the instrument (:func:`.rotate_absolute`).
+
+        Raises
+        ------
+        ValueError
+            If the components are not valid (:meth:`validate`).
+        """
+        self.validate()
+        return rotate_absolute(self.components, self.instr_params.numbers())
+
     def get_position_of(self, name: str) -> list[float]:
         """Compute the position of one component in the lab frame.
 
@@ -387,6 +404,28 @@ class Instrument:
         if name not in self.components:
             raise ValueError(f"{self.name} has no component {name!r}")
         return self.get_positions()[name]
+
+    def get_angle_of(self, name: str) -> list[float]:
+        """Compute the angles of one component in the lab frame.
+
+        Parameters
+        ----------
+        name:
+            Name of the component.
+
+        Returns
+        -------
+        :
+            ``[rx, ry, rz]`` in deg, as :meth:`get_angles` gives it.
+
+        Raises
+        ------
+        ValueError
+            If ``name`` is not the name of a component.
+        """
+        if name not in self.components:
+            raise ValueError(f"{self.name} has no component {name!r}")
+        return self.get_angles()[name]
 
     @property
     def choppers(self) -> dict[str, NXdisk_chopper]:
@@ -448,9 +487,9 @@ class Instrument:
         """Summarize the instrument as the tables of its parameters and its components.
 
         Each is also printed on its own, such as ``print(trex.instr_params)``, the components then
-        without their lab-frame position.
+        without their lab-frame position and angles.
         """
-        components = self.components.table(self.get_positions())
+        components = self.components.table(self.get_positions(), self.get_angles())
         return "\n\n".join(
             [
                 f"{type(self).__name__} {self.name!r}",

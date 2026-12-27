@@ -198,14 +198,21 @@ class Component:
 class Components(dict[str, Component]):
     """Components by name, in beam order. ``print`` shows where each is, as a table."""
 
-    def table(self, positions: Mapping[str, list[float]] | None = None) -> str:
+    def table(
+        self,
+        positions: Mapping[str, list[float]] | None = None,
+        angles: Mapping[str, list[float]] | None = None,
+    ) -> str:
         """Return the placement of each component as a table.
 
         Parameters
         ----------
         positions:
-            The lab-frame position of each component, by name, shown in a last column. ``None``
-            leaves the column out.
+            The lab-frame position of each component, by name, shown in a column after its
+            placement. ``None`` leaves the column out.
+        angles:
+            Its angles in the lab frame, by name, shown in a last column. ``None`` leaves the
+            column out.
         """
         headers = ["name", "component", "at", "at_relative", "rotated", "rotated_relative"]
         rows = [
@@ -220,10 +227,11 @@ class Components(dict[str, Component]):
             ]
             for name, c in self.items()
         ]
-        if positions is not None:
-            headers.append("position")
-            for row in rows:
-                row.append(format_value(positions[row[0]]))
+        for header, values in (("position", positions), ("angles", angles)):
+            if values is not None:
+                headers.append(header)
+                for row in rows:
+                    row.append(format_value(values[row[0]]))
         return format_table(headers, rows)
 
     def __str__(self) -> str:
