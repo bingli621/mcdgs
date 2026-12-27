@@ -1,7 +1,7 @@
 # Incident energy
 
-`CSPECToMcMonitor`, in
-[`mcdgs.diagnostics.cspec.incident_energy`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/incident_energy.py),
+The diagnostic
+[`mcdgs.diagnostics.cspec.incident_energy`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/incident_energy.py)
 finds the incident energy Ei of each sub-pulse of CSPEC from when it reaches `mc_monitor`, the
 monitor after the monochromatic choppers, taking every sub-pulse to leave the source at
 `t0_offset`. Ei follows from the length of the flight and the time it takes. The calculation is
@@ -15,9 +15,9 @@ settings of the choppers rather than measuring it.
 
 ## The setup
 
-`CSPECToMcMonitor` is `CSPEC` up to `mc_monitor`, without W03-09-02, the guide exchanger,
-`sample_pos` and the sample monitor after it: `mc_monitor` is the last monitor that counts. Its control
-parameters are those of `CSPEC`, here the defaults: `lambda0` = 3 Å, `nu_mc` = 224 Hz, `n` = 1
+The instrument is a section of `CSPEC` up to `mc_monitor`, without W03-09-02, the guide exchanger,
+`sample_pos` and the sample monitor after it: `mc_monitor` is the last monitor that counts. The control
+parameters are at the defaults of `CSPEC`: `lambda0` = 3 Å, `nu_mc` = 224 Hz, `n` = 1
 and `t0_offset` = 1.7 ms. It has the [masked source](masked-source.md), which spends the rays where the choppers
 let neutrons through, so every sub-pulse is well filled.
 

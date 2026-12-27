@@ -1,7 +1,7 @@
 """The neutrons that reach the sample of CSPEC, from McStas and from tof.
 
-:class:`CSPECToSample` is :class:`.CSPEC` up to its sample monitor, with a map of x against y in the
-same place, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to McStas
+The instrument is the section of :class:`.CSPEC` up to its sample monitor, with a map of x against y
+in the same place, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to McStas
 at the source monitor, and by a transmission on top at the sample monitor, by default tuned so that
 both have the same total there.
 
@@ -19,6 +19,7 @@ from pathlib import Path
 import scipp as sc
 import tof
 
+from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.neutrons_on_sample import (
     elastic_arrival,
@@ -26,7 +27,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     sample_xy_monitor,
     save_figures,
 )
-from mcdgs.instruments.cspec.detectors import PANEL_DISTANCE, detector_panels
+from mcdgs.instruments.cspec.detectors import PANEL_DISTANCE
 from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
 from mcdgs.reduction.binning import monitor_bins
@@ -39,26 +40,25 @@ MONITOR = "sample_monitor"  # gives the incident energy, and when the sub-pulses
 
 
 # --8<-- [start:instrument]
-class CSPECToSample(CSPEC):
-    """CSPEC from the source to the sample monitor, without a sample.
+def define_instrument() -> CSPEC:
+    """Return the instrument of this diagnostic: CSPEC up to its sample monitor, without a sample.
 
     The detector panels, after the sample, are left out. In their place is
     :func:`.sample_xy_monitor`, at ``sample_pos`` as the sample monitor.
     """
-
-    name = "cspec_to_sample"  # the McStas instrument name
-
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        # after the sample monitor
-        self.remove_components(*detector_panels())
-        self.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
-
-
-def define_instrument() -> CSPECToSample:
-    """Return the instrument of this diagnostic: :class:`CSPECToSample` at its defaults."""
-    ctrl_params = CtrlParams()  # the default control parameters
-    return CSPECToSample(ctrl_params=ctrl_params)
+    ctrl_params = CtrlParams(
+        t0_offset=1.7e-3,
+        lambda0=3.0,
+        nu_mc=224.0,
+        n=1,
+        bw3_delay=0.0,
+        focused=False,
+        source_masked=False,
+    )
+    cspec = CSPEC.section(ctrl_params, before="detector_panel_0", name="cspec_to_sample")
+    xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
+    cspec.append_components({"sample_xy_monitor": xy_monitor})
+    return cspec
 
 
 # --8<-- [end:instrument]
@@ -125,7 +125,7 @@ def main(
     seed: int = 1,
     transmission: float | None = None,
 ) -> list[Path]:
-    """Run both models of :class:`CSPECToSample`, print the transmission and save the figures.
+    """Run both models of :func:`define_instrument`, print the transmission and save the figures.
 
     The figures are ``cspec_neutrons_on_sample.png``, on linear scales, and
     ``cspec_neutrons_on_sample_log.png``, on log scales, from :func:`.plot_comparison`; and
@@ -149,10 +149,12 @@ def main(
     instrument = define_instrument()
     name = "cspec_neutrons_on_sample"
     models = run_models(instrument, name, ncount, neutrons, seed, transmission)
+    xy_monitor = instrument.sample_xy_monitor
+    assert isinstance(xy_monitor, Monitor_nD)
     return save_figures(
         models,
         subpulse_windows(instrument, models.tof_run),
-        instrument.sample_xy_monitor,
+        xy_monitor,
         cli.output_folder(out, name, CSPEC.name),
         name,
         "CSPEC",

@@ -1,7 +1,7 @@
 # Neutrons on sample
 
-`CSPECToSample`, in
-[`mcdgs.diagnostics.cspec.neutrons_on_sample`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/neutrons_on_sample.py),
+The diagnostic
+[`mcdgs.diagnostics.cspec.neutrons_on_sample`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/neutrons_on_sample.py)
 compares McStas and [tof](../../how-to/simulate-the-choppers-with-tof.md) at the sample monitor of
 CSPEC, 160.0 m from the source. On the way are all the guides and all the
 [choppers](choppers.md): McStas models both, tof only the choppers. The page shows what reaches
@@ -11,9 +11,9 @@ the neutrons cross the sample position. It follows
 
 ## The setup
 
-`CSPECToSample` is `CSPEC` up to its sample monitor, at `sample_pos`: without a sample, and
-without the detector panels after it. In their place is `sample_xy_monitor`, at `sample_pos` too.
-Its control parameters are those of `CSPEC`, here the defaults: `lambda0` = 3 Å, `nu_mc` =
+The instrument is a section of `CSPEC` up to its sample monitor, at `sample_pos`: without a sample,
+and without the detector panels after it. In their place is `sample_xy_monitor`, at `sample_pos` too.
+The control parameters are at the defaults of `CSPEC`: `lambda0` = 3 Å, `nu_mc` =
 224 Hz, `n` = 1 and `t0_offset` = 1.7 ms. It has the plain source, not the
 [masked source](masked-source.md), so that the transmission below is that of the guides.
 

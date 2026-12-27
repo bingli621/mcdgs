@@ -1,7 +1,7 @@
 """The neutrons that reach the sample of CSPEC, from ESS_butterfly and from Polygon_ESS_butterfly.
 
-Both runs are :class:`CSPECToSampleMonitor`, with the same number of rays and the same seed, one
-with the plain source, one with that masked by the eight choppers.
+Both runs are the section of :class:`.CSPEC` up to its sample monitor, with the same number of rays
+and the same seed, one with the plain source, one with that masked by the eight choppers.
 :mod:`mcdgs.diagnostics.masked_source` runs and compares them.
 
 Run it::
@@ -21,72 +21,50 @@ from mcdgs.diagnostics.masked_source import (
     run_source,
     summary_table,
 )
-from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import sample_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 
 
 # --8<-- [start:instrument]
-class CSPECToSampleMonitor(CSPEC):
-    """CSPEC from the source to its sample monitor, without a sample, with finer bins there.
-
-    The detector panels, after the sample monitor, are left out.
-
-    The sample monitor spans the band of the source, with time and wavelength bins finer than
-    those of CSPEC, to show the shape of each sub-pulse.
-
-    Parameters
-    ----------
-    lambda_resolution:
-        The wavelength bin of the sample monitor, in Å.
-    time_resolution:
-        Its time bin, in s.
-    """
-
-    name = "cspec_to_sample_monitor"  # the McStas instrument name
-
-    def __init__(
-        self,
-        ctrl_params: CtrlParams,
-        lambda_resolution: float = LAMBDA_RESOLUTION,
-        time_resolution: float = TIME_RESOLUTION,
-    ) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        # after the sample monitor
-        self.remove_components(*detector_panels())
-        self.sample_monitor = sample_monitor(  # in its place, with finer bins
-            lambda_limits=wavelength_band(ctrl_params.lambda0),
-            lambda_resolution=lambda_resolution,
-            time_resolution=time_resolution,
-        )
-
-
 def define_instrument(
     source_masked: bool = False,
     lambda_resolution: float = LAMBDA_RESOLUTION,
     time_resolution: float = TIME_RESOLUTION,
-) -> CSPECToSampleMonitor:
-    """Return an instrument of this diagnostic: :class:`CSPECToSampleMonitor` with one source.
+) -> CSPEC:
+    """Return an instrument of this diagnostic: CSPEC up to its sample monitor, with one source.
 
-    The masked one has a name of its own, so that each is compiled in a build folder of its own.
+    The detector panels, after the sample monitor, are left out. The sample monitor spans the band
+    of the source, with time and wavelength bins finer than those of CSPEC, to show the shape of
+    each sub-pulse. The masked one has a name of its own, so that each is compiled in a build
+    folder of its own.
 
     Parameters
     ----------
     source_masked:
         True for the masked source, False for the plain one.
-    lambda_resolution, time_resolution:
-        As in :class:`CSPECToSampleMonitor`.
+    lambda_resolution:
+        The wavelength bin of the sample monitor, in Å.
+    time_resolution:
+        Its time bin, in s.
     """
-    ctrl_params = CtrlParams(source_masked=source_masked)  # the defaults otherwise
-    instrument = CSPECToSampleMonitor(
-        ctrl_params=ctrl_params,
+    ctrl_params = CtrlParams(
+        t0_offset=1.7e-3,
+        lambda0=3.0,
+        nu_mc=224.0,
+        n=1,
+        bw3_delay=0.0,
+        focused=False,
+        source_masked=source_masked,
+    )
+    name = "cspec_to_sample_monitor_masked" if source_masked else "cspec_to_sample_monitor"
+    cspec = CSPEC.section(ctrl_params, before="detector_panel_0", name=name)
+    cspec.sample_monitor = sample_monitor(  # in its place, with finer bins
+        lambda_limits=wavelength_band(ctrl_params.lambda0),
         lambda_resolution=lambda_resolution,
         time_resolution=time_resolution,
     )
-    if source_masked:
-        instrument.name = "cspec_to_sample_monitor_masked"
-    return instrument
+    return cspec
 
 
 # --8<-- [end:instrument]
@@ -99,7 +77,7 @@ def main(
     lambda_resolution: float = LAMBDA_RESOLUTION,
     time_resolution: float = TIME_RESOLUTION,
 ) -> list[Path]:
-    """Run both sources of :class:`CSPECToSampleMonitor`, print the table and save the files.
+    """Run both sources of :func:`define_instrument`, print the table and save the files.
 
     The figures are ``cspec_masked_source.png`` and ``cspec_masked_source_log.png``, on a linear
     and on a log intensity axis, from :func:`.plot_sources`, and

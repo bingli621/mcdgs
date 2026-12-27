@@ -1,6 +1,6 @@
 """The incident energy of CSPEC, from the direct beam at the monitor after the monochromatic choppers.
 
-:class:`CSPECToMcMonitor` is :class:`.CSPEC` up to ``mc_monitor``, with time bins fine enough to
+The instrument is the section of :class:`.CSPEC` up to ``mc_monitor``, with time bins fine enough to
 time each sub-pulse. CSPEC has no pre-sample or beamstop monitor yet, so the incident energy of each
 sub-pulse follows from its flight from the source to ``mc_monitor`` alone, leaving the source at
 ``t0_offset``, the time the choppers are phased to. The mean wavelength the monitor records gives
@@ -37,30 +37,27 @@ METHODS = {SINGLE_MONITOR: ("tab:orange", "mc_monitor alone")}  # its color and 
 
 
 # --8<-- [start:instrument]
-class CSPECToMcMonitor(CSPEC):
-    """CSPEC from the source to the monitor after the monochromatic choppers.
+def define_instrument() -> CSPEC:
+    """Return the instrument of this diagnostic: CSPEC up to ``mc_monitor``, with a masked source.
 
     W03-09-02, ``sample_pos``, the sample monitor and the detector panels, after ``mc_monitor``,
-    are left out.
-    ``mc_monitor`` has time bins of ``MC_MONITOR_TIME_RESOLUTION``, finer than those of CSPEC.
+    are left out. ``mc_monitor`` has time bins of ``MC_MONITOR_TIME_RESOLUTION``, finer than those
+    of CSPEC.
     """
-
-    name = "cspec_to_mc_monitor"  # the McStas instrument name
-
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        self.mc_monitor = mc_monitor(  # in its place, with finer time bins
-            lambda_limits=wavelength_band(ctrl_params.lambda0),
-            time_resolution=MC_MONITOR_TIME_RESOLUTION,
-        )
-        # mc_monitor is the last monitor that counts
-        self.remove_components(*self.get_components(after="mc_monitor"))
-
-
-def define_instrument() -> CSPECToMcMonitor:
-    """Return the instrument of this diagnostic: :class:`CSPECToMcMonitor` at its defaults."""
-    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
-    return CSPECToMcMonitor(ctrl_params=ctrl_params)
+    ctrl_params = CtrlParams(
+        t0_offset=1.7e-3,
+        lambda0=3.0,
+        nu_mc=224.0,
+        n=1,
+        bw3_delay=0.0,
+        source_masked=True,
+    )
+    cspec = CSPEC.section(ctrl_params, before="guide_09_02", name="cspec_to_mc_monitor")
+    cspec.mc_monitor = mc_monitor(  # in its place, with finer time bins
+        lambda_limits=wavelength_band(ctrl_params.lambda0),
+        time_resolution=MC_MONITOR_TIME_RESOLUTION,
+    )
+    return cspec
 
 
 # --8<-- [end:instrument]
@@ -152,7 +149,7 @@ def main(
     seed: int = 1,
     transmission: float | None = None,
 ) -> list[Path]:
-    """Run both models of :class:`CSPECToMcMonitor`, print Ei and save the figures.
+    """Run both models of :func:`define_instrument`, print Ei and save the figures.
 
     The figures are ``cspec_determine_ei.png``, the time profile, from
     :func:`.plot_time_profiles`; ``cspec_determine_ei_values.png``, the incident energy of each
