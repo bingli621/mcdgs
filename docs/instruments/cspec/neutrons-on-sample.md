@@ -50,17 +50,17 @@ models have the same total there:
 $$
 \begin{aligned}
 T &= \frac{\text{McStas total at the sample monitor}}{\text{tof neutrons at the sample monitor} \times \text{scale}} \\
-  &= \frac{6.576 \times 10^{7}\ \text{n/s}}{58{,}478 \times 2.049 \times 10^{4}\ \text{n/s}} = 0.0549
+  &= \frac{6.518 \times 10^{7}\ \text{n/s}}{58{,}478 \times 2.049 \times 10^{4}\ \text{n/s}} = 0.0544
 \end{aligned}
 $$
 
-In McStas, 6.576e7 n/s reach the sample, 3.21e-4 of the beam that enters W03-01-011. In tof,
+In McStas, 6.518e7 n/s reach the sample, 3.18e-4 of the beam that enters W03-01-011. In tof,
 whose choppers are the only thing in the way, 58,478 of 1e7 neutrons do, 5.85e-3. The guides
-from W03-01-011 to the sample thus pass 5.5 % of what the choppers let through, on average over
+from W03-01-011 to the sample thus pass 5.4 % of what the choppers let through, on average over
 the band: the transmission depends on the wavelength, see
 [McStas and tof](#mcstas-and-tof).
 
-Each tof neutron at the sample stands for $2.049 \times 10^{4} \times 0.0549 = 1124$ n/s, so tof
+Each tof neutron at the sample stands for $2.049 \times 10^{4} \times 0.0544 = 1115$ n/s, so tof
 cannot show anything weaker than that.
 
 ## The figures
@@ -109,13 +109,13 @@ The map of `sample_xy_monitor`, in n/s per bin, with both axes to the same scale
 profiles: the map summed over y, against x, and summed over x, against y, with the errors of
 McStas. tof has no x and y, so this figure is of McStas alone.
 
-The beam is centered on the axis, with a full width at half maximum of 19.5 mm in x and 47.0 mm
+The beam is centered on the axis, with a full width at half maximum of 19.4 mm in x and 47.0 mm
 in y, and nothing beyond about 23 mm from the axis in x and 33 mm in y. CSPEC has no slit before
 the sample: the last guide, W03-10-01, the guide exchanger, ends 0.394 m before it, 22.6 mm wide
 and 49 mm high, and the beam spreads from there, a little in x and less in y. The profile in x
 has a dip at the axis, to 0.8 of the peaks some 5 mm to each side, larger than the errors of
 McStas, about 4 % per bin; it has not been studied yet. With 1e8 McStas neutrons, a bin at the
-center of the map has an error of about 18 %, so the structure within the map is noise.
+center of the map has an error of about 19 %, so the structure within the map is noise.
 
 ## What reaches the sample
 
@@ -130,14 +130,14 @@ into two kinds:
 
 ### The main sub-pulses
 
-They hold 99.7 % of the beam at the sample, 6.556e7 of the 6.576e7 n/s, or 4.7e6 neutrons per
+They hold 99.7 % of the beam at the sample, 6.499e7 of the 6.518e7 n/s, or 4.6e6 neutrons per
 pulse at 14 Hz.
 
 - **4.50 to 4.51 ms and 0.112 Å apart.** The monochromatic choppers open every 1/224 Hz =
   4.46 ms, so the wavelengths that pass them, 158.5 m from the source, are 0.112 Å apart. Each
   wavelength then flies 1.5 m further to the sample, the longer ones more slowly, which spreads
   the arrivals to 4.50 ms.
-- **Narrow.** Each is 0.014 to 0.029 ms (RMS) in time and 0.012 Å in wavelength in McStas, 0.3 to
+- **Narrow.** Each is 0.015 to 0.029 ms (RMS) in time and 0.012 Å in wavelength in McStas, 0.3 to
   0.5 % of λ. That is a bin or less of the monitor in each, so the true widths may be smaller.
 - **From the middle of the pulse.** They all left the moderator at about 1.7 ms, the
   `t0_offset` the choppers are phased to.
@@ -145,13 +145,13 @@ pulse at 14 Hz.
 ### McStas and tof
 
 The two models agree in the time and the wavelength of every sub-pulse, but not in how the
-intensity is spread over the band. tof peaks near the short end, at 7.1e6 n/s at 2.55 Å, and
+intensity is spread over the band. tof peaks near the short end, at 7.0e6 n/s at 2.55 Å, and
 falls to 2.7e6 n/s at 3.67 Å. McStas peaks in the middle of the band,
 at 6.3e6 n/s at 3 Å, and falls to 2.4e6 n/s at 2.33 Å. The ratio of McStas to tof rises from
-0.44 at 2.33 Å to 1.44 at 3.45 Å, and drops a little after it, 1.27 at 3.67 Å. McStas has an
+0.45 at 2.33 Å to 1.44 at 3.45 Å, and drops a little after it, 1.28 at 3.67 Å. McStas has an
 error of 4 to 6 % per sub-pulse, so this is a firm result.
 
-The single transmission of 0.0549 is thus an average: the guides pass more of the long
+The single transmission of 0.0544 is thus an average: the guides pass more of the long
 wavelengths than of the short ones. That is what guides do, since the largest angle a supermirror
 reflects grows with the wavelength. Which of the guides of CSPEC cut the short wavelengths most
 has not been studied yet. On T-Rex, the two models
@@ -161,7 +161,7 @@ agree within about 12 % from 1.4 to 2.2 Å.
 
 McStas has one more sub-pulse at each end of the band, 6.8e4 n/s at 2.22 Å and 1.2e5 n/s at
 3.78 Å, 0.3 % of the beam together, with errors of 31 % and 19 %. tof has none: a neutron of it
-stands for 1124 n/s, and it has none there. They left the moderator at about 1.6 ms, as the main
+stands for 1115 n/s, and it has none there. They left the moderator at about 1.6 ms, as the main
 ones did, so they are not a part of the pulse that tof leaves out. As on
 [T-Rex](../trex/neutrons-on-sample.md#the-sub-pulses-at-the-band-edges), the bandwidth choppers
 open and close gradually across the width of the beam in McStas, and in an instant in tof, which

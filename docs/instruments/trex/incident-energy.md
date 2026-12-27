@@ -38,7 +38,7 @@ tof is scaled to McStas with `rescale_tof_to_mcstas`, as on
 [Neutrons on sample](neutrons-on-sample.md#scale-and-transmission): a scale set at the source
 monitor, and a factor on top of it, tuned so that tof has the total of McStas at the pre-sample
 monitor, and kept at the beamstop monitor. With the masked source, the source monitor sees only
-the neutrons the choppers will let through, so that factor, 0.833 here, is no longer the
+the neutrons the choppers will let through, so that factor, 0.838 here, is no longer the
 transmission of the guides: it only brings tof to the intensity of McStas. Ei does not depend on
 it.
 
@@ -204,7 +204,7 @@ gives it to 0.1 %:
 | Time bins of both monitors | Between the monitors, McStas | Between the monitors, tof | Pre-sample monitor alone, McStas |
 | -------------------------- | ---------------------------- | ------------------------- | -------------------------------- |
 | 0.05 ms | −0.86 to +1.14 % | −0.03 to +0.14 % | −0.88 to +0.27 % |
-| 0.005 ms, the default | −0.16 to +0.10 % | −0.07 to +0.08 % | −0.87 to +0.24 % |
+| 0.005 ms, the default | −0.16 to +0.11 % | −0.07 to +0.08 % | −0.87 to +0.24 % |
 
 The pre-sample monitor alone hardly changes: over 83 ms, the bins are fine enough either way.
 The cost is ten times more time bins in each of the two maps, about 16,000 by 91 wavelengths.
