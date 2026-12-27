@@ -1,6 +1,6 @@
 import pytest
 
-from mcdgs.diagnostics.let.source import LETSource, LETSourceCtrlParams
+from mcdgs.diagnostics.let.source import define_instrument
 from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
 from mcdgs.instruments.let.model import LET
@@ -34,7 +34,7 @@ def test_the_credit_of_mcstas_and_mcstasscript_is_kept_word_for_word(tmp_path):
         (CSPEC(CSPECCtrlParams()), "ESS"),
         (TRex(TRexCtrlParams()), "ESS"),
         (LET(LETCtrlParams()), "ISIS"),
-        (LETSource(LETSourceCtrlParams()), "ISIS"),
+        (define_instrument(), "ISIS"),
     ],
 )
 def test_the_site_is_the_facility_of_the_instrument(tmp_path, instrument, facility):

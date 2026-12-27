@@ -1,8 +1,9 @@
 """The beam at the entrance of guide 1 of T-Rex, from McStas and from tof.
 
 The instrument is the section of :class:`.TRex` up to its source monitor, a time and wavelength
-monitor at the entrance of guide 1, 1.895927 m from the source, with the opening of that guide. Nothing stands between the two, so McStas
-and tof should see the same pulse there: only their models of the ESS moderator differ.
+monitor at the entrance of guide 1, 1.895927 m from the source, with the opening of that guide.
+Nothing stands between the two, so McStas and tof should see the same pulse there: only their
+models of the ESS moderator differ.
 
 Each simulated neutron stands for some of the real flux, its weight: intensity = counts × weight, in
 n/s. McStas sets the weights so that the rays add up to the flux of the moderator. The pulse of tof

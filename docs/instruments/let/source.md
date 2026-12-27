@@ -1,7 +1,7 @@
 # Source
 
-`LETSource`, in
-[`mcdgs.diagnostics.let.source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/let/source.py),
+The diagnostic
+[`mcdgs.diagnostics.let.source`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/let/source.py)
 compares McStas and [tof](../../how-to/simulate-the-choppers-with-tof.md) at the entrance of the
 shutter, the first optics of LET. Nothing stands between the moderator and that point, so the two
 should see the same pulse there.
@@ -15,12 +15,12 @@ the energies within it as McStas draws them.
 
 ## The setup
 
-It is the smallest LET: three components and no McStas instrument parameters.
+The instrument is a section of `LET`, cut right after its source, with a monitor added:
 
 | Component | What it is |
 | --------- | ---------- |
 | `origin` | The origin, the moderator face. |
-| `source` | The source of `LET`, `Commodus_I3` with its table, aimed at the entrance of the shutter. Its band is that of `LET`: by default the widest, 0.1 to 10 Å, or `ei / de` to `ei * de`. |
+| `source` | The source of `LET` with its table. Its mask is off, so it emits as `Commodus_I3`, aimed at the entrance of the shutter. Its band is that of `LET`: by default the widest, 0.1 to 10 Å, or `ei / de` to `ei * de`. |
 | `source_monitor` | A `Monitor_nD` that is the entrance of the shutter, 1.68 m from the moderator, 40 mm wide and 90 mm high: the focusing rectangle of the source. |
 
 The monitor records one 2D map of time against wavelength. Its wavelength axis is the band, in
@@ -28,10 +28,10 @@ The monitor records one 2D map of time against wavelength. Its wavelength axis i
 slowest, leaving 3.2 ms late, in bins of 20 µs: the moderator emits 99.9 % of its neutrons within
 3.2 ms. The monitor has `restore_neutron=1`, so it does not change the beam.
 
-`LETSource` has the two control parameters of `LET` that set its source, `ei` and `de`, with the
-same defaults: `de` `None`, the widest band. It is
-defined like any instrument of mcdgs: a parameters class, then an `Instrument` subclass that
-creates its components in beam order, with their positions.
+The control parameters of the section are those given to it, `ei` and `de`, which set the band of the
+source. Their defaults are those of `LET`: `de` `None`, the widest band. The McStas instrument
+parameters include the frequency and delay of all seven choppers, although none of them is in the
+section: the source uses them when its mask is on.
 
 <!-- fmt:off -->
 ```python
@@ -39,7 +39,7 @@ creates its components in beam order, with their positions.
 ```
 <!-- fmt:on -->
 
-The monitor is `shutter_monitor`, which
+The added monitor is `shutter_monitor`, which
 [Neutrons on sample](neutrons-on-sample.md) uses too:
 
 <!-- fmt:off -->
@@ -50,7 +50,7 @@ The monitor is `shutter_monitor`, which
 
 ## Running both models
 
-The same `LETSource` object runs in McStas and in tof. McStasScript writes the instrument file,
+The same object runs in McStas and in tof. McStasScript writes the instrument file,
 and McStas runs it and saves the monitor in its run folder:
 
 <!-- fmt:off -->
@@ -59,7 +59,7 @@ and McStas runs it and saves the monitor in its run folder:
 ```
 <!-- fmt:on -->
 
-tof builds its model from the same components: the `Commodus_I3` becomes a tof source of the
+tof builds its model from the same components: the source becomes a tof source of the
 pulse of its table, at 10 Hz, at the moderator face, where McStas emits its neutrons; the
 `Monitor_nD` becomes a detector named `source_monitor`, 1.68 m on. `read_mcstas_maps` reads the
 map of McStas in n/s per bin and `read_tof_maps` counts the tof neutrons on the same bins:
