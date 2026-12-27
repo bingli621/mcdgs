@@ -197,7 +197,18 @@ class TRex(Instrument):
         choppers = self._create_choppers()
         for name, (nx_chopper, _) in choppers.items():
             setattr(self, name, nx_chopper)
-        self.source = replace(self.source, choppers=chopper_train(list(choppers.values())))
+        self._chopper_train = chopper_train(list(choppers.values()))
+        self._mask_source()
+
+    def _mask_source(self) -> None:
+        """Give the source the choppers that mask it: none while they are parked.
+
+        The chopper train does not say where a parked disk stands, so it only describes turning
+        ones. A :meth:`section` without the source has nothing to mask.
+        """
+        if "source" in self.components:
+            train = [] if self.ctrl_params.rrm == 0 else self._chopper_train
+            self.source = replace(self.source, choppers=train)
 
     def _create_choppers(self) -> dict[str, tuple[NXdisk_chopper, float]]:
         """Create the choppers, each with a beam window as wide as the guide in front.
@@ -216,7 +227,8 @@ class TRex(Instrument):
 
         A new ``lambda0`` also gives the source the band of :func:`.sources.wavelength_band`,
         and creates the time and wavelength monitors again (the beam, pre-sample, beamstop and
-        sample monitors) with it. The source keeps everything else, its chopper train too.
+        sample monitors) with it. The source keeps everything else. A new ``rrm`` gives the source
+        its chopper train, or none if it is 0.
 
         Parameters
         ----------
@@ -232,6 +244,8 @@ class TRex(Instrument):
             left as they were.
         """
         super().update_ctrl_params(**values)
+        if "rrm" in values:
+            self._mask_source()
         if "lambda0" in values:
             band = wavelength_band(self.ctrl_params.lambda0)
             if "source" in self.components:
