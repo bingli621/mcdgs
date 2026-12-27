@@ -14,6 +14,7 @@ the documentation. The diagnostics with a sample share their beam at the sample,
 [Masked source](../instruments/trex/masked-source.md),
 [Build an instrument](../how-to/build-an-instrument.md),
 [Mask a source](../how-to/mask-a-source.md),
+[Determine the incident energy](../how-to/determine-the-incident-energy.md),
 [Incident energy](../instruments/trex/incident-energy.md),
 [Elastic resolution (short wavelength)](../instruments/trex/elastic-resolution-incoherent-short.md),
 [Elastic resolution (middle wavelength)](../instruments/trex/elastic-resolution-incoherent-middle.md),
@@ -218,3 +219,5 @@ T-Rex, and
 ::: mcdgs.diagnostics.let.powder_magnon
 
 ::: mcdgs.diagnostics.simple_dgs.build_an_instrument
+
+::: mcdgs.diagnostics.simple_dgs.determine_the_incident_energy

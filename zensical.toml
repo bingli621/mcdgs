@@ -26,6 +26,7 @@ nav = [
     { "Simulate the choppers with tof" = "how-to/simulate-the-choppers-with-tof.md" },
     { "Mask a source" = "how-to/mask-a-source.md" },
     { "Read the output" = "how-to/read-the-output.md" },
+    { "Determine the incident energy" = "how-to/determine-the-incident-energy.md" },
   ] },
   { "T-Rex" = [
     { "Overview" = "instruments/trex/index.md" },

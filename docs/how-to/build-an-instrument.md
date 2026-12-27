@@ -13,7 +13,7 @@ choppers, three monitors and a detector.
   simulation can do with a sample in place.
 - The **beamstop monitor**, `beamstop_monitor`, is at 62.5 m, after the sample and before the
   detector. The flight of the neutrons between it and `pre_sample_monitor` gives their incident
-  energy.
+  energy (see [Determine the incident energy](determine-the-incident-energy.md)).
 - The **detector**, `banana_detector`, is part of a cylinder 3 m around the sample, from −30° to
   120° in the horizontal plane and 2 m high.
 
@@ -21,7 +21,7 @@ choppers, three monitors and a detector.
 
 ![SimpleDGS seen from above, from the source to the detector](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_top.png)
 
-The whole instrument from above, as McStas draws it: z along the beam and x across it, in m. x is
+The whole instrument from above: z along the beam and x across it, in m. x is
 stretched, so the detector does not look round. In gray on the left is the source, with the moderator
 and the beam ports around it. The guide is in green up to `ps`, in yellow, and in blue up to `mc`,
 in magenta. The short lines are `pre_sample_monitor`, in cyan, and `beamstop_monitor`, in orange. The
@@ -48,7 +48,7 @@ Before writing any code, decide what kind of parameter each value is.
 | ------------ | ------- | ---------- | -------------- |
 | is fixed when the instrument is built | Design parameter | A field of a component | The width of the guide, the slit of a chopper |
 | is chosen for an experiment | Control parameter | `CtrlParams` | `lambda0`, `nu`, `t0_offset` |
-| is what McStas needs to run at that choice | McStas instrument parameter | `_all_instr_params`, computed from the control parameters | `nu_ps`, `delay_ps`, `nu_mc`, `delay_mc` |
+| follows from that choice, such as the delay of a chopper | Instrument parameter | `_all_instr_params`, computed from the control parameters | `nu_ps`, `delay_ps`, `nu_mc`, `delay_mc` |
 | says how to simulate, not what | Simulation parameter | Not in the instrument: a keyword of the run | `ncount`, `seed` |
 
 So a user sets the wavelength, `lambda0`, and never the delay of a chopper: the instrument
@@ -111,7 +111,7 @@ The instrument sets its components in `__init__`, after calling that of `Instrum
 <!-- fmt:on -->
 
 - **The attribute is the name.** `self.ps` is the component `ps` in the `.instr` file.
-- **The order is the beam order.** McStas takes the components in the order `__init__` sets them.
+- **The order is the beam order.** The neutrons meet the components in the order `__init__` sets them.
   The straight guide is in two parts, `guide_1` and `guide_2`, since `ps` stands in a gap in it.
 - **A value can be the name of an instrument parameter.** `ps` has `nu="nu_ps"` and
   `delay="delay_ps"`, which step 3 defines.
@@ -121,13 +121,13 @@ The instrument sets its components in `__init__`, after calling that of `Instrum
 - **An `Arm` is a frame to place others in.** The detector is relative to `sample_pos`, and a
   sample would be too.
 - **The beam order need not be the order in space.** `beamstop_monitor` stands after the sample, but
-  comes before it in the beam order. McStas takes each neutron to the monitor, counts it, and
-  gives it back unchanged (`restore_neutron=1`), so the monitor records the direct beam as if there
-  were no sample.
+  comes before it in the beam order. Each neutron is taken to the monitor, counted, and given back
+  unchanged (`restore_neutron=1`), so the monitor records the direct beam as if there were no
+  sample.
 
 [Components](../reference/components.md) lists the components there are and their fields.
 
-## 3. The McStas instrument parameters
+## 3. The instrument parameters
 
 `_all_instr_params` gives the values of these names, computed from the control parameters:
 
@@ -168,8 +168,8 @@ component takes such a number does not need its own `update_ctrl_params`.
 
 The finished file is
 [`model.py`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/instruments/simple_dgs/model.py),
-in a package of its own in `mcdgs.instruments`, as every instrument. Creating an instrument does not
-start McStas, so look at it first:
+in a package of its own in `mcdgs.instruments`, as every instrument. Create the
+instrument and print it:
 
 ```python
 from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
@@ -186,36 +186,6 @@ print(simple_dgs)
 Check the `position` column, in the lab frame, against the design: a component in the wrong place
 shows there.
 
-## Run it
-
-The simulation parameters come in only now, as keywords of the run:
-
-```python
-from mcdgs.mcstas import Simulation
-
-simulation = Simulation(simple_dgs)
-run_2A = simulation.run(ncount=1e8, seed=1)
-
-simple_dgs.update_ctrl_params(lambda0=4.0)
-run_4A = simulation.run(ncount=1e8, seed=1)
-```
-
-An instrument parameter can also be a keyword of a run, such as `simulation.run(delay_mc=0.032)`.
-It holds for that run only, and the instrument keeps its own value.
-[Run a McStas simulation](run-a-simulation.md) covers runs and scans, and
-[Read the output](read-the-output.md) the monitors.
-
-![The wavelength spectrum at the sample position of SimpleDGS, at lambda0 = 2 and 4 Å](../instruments/simple_dgs/figures/build-an-instrument/build_an_instrument.png)
-
-Each run gives one line, at its `lambda0`. This checks the whole chain, from the control parameter
-to the delays of the choppers and the band of the source.
-
-!!! note "Faster choppers can pass more than one wavelength"
-
-    The choppers open again every turn, so the pair can also pass wavelengths
-    $h / (m_n\, \nu\, \Delta L)$ apart, with $\Delta L$ = 26 m between them. At 56 Hz that is
-    2.72 Å, outside the simulated band of ±2.47 Å. At a higher `nu` it falls inside it.
-
 ## Add a sample
 
 Without a sample, only the direct beam reaches the detector, near 0°. A sample goes after
@@ -226,15 +196,13 @@ from mcdgs.samples import vanadium
 
 sample = vanadium(relative="sample_pos")
 simple_dgs.insert_components_after("sample_monitor", {"sample": sample})
-run = simulation.run(ncount=1e8, seed=1)
 ```
 
 Give the sample `relative="sample_pos"`: without it, it would be at the origin, at the source.
 
-The detector lists each neutron that reaches it, with its pixel, time and wavelength.
-[Detector pixels](read-the-output.md#detector-pixels) shows how to read them.
-
 ## Where to go from here
+
+The instrument is ready to [run](run-a-simulation.md).
 
 [T-Rex](../instruments/trex/index.md), [CSPEC](../instruments/cspec/index.md) and
 [LET](../instruments/let/index.md) follow the same four steps, with more components. Their packages
@@ -244,5 +212,5 @@ have a module each for the guides, the choppers, the monitors and the detectors,
 
 ## Making the figures
 
-The figures and the printout need McStas, so they are not made with the site:
-`pixi run docs-diagnostics simple_dgs` makes them again.
+The figures and the printout are not made with the site: `pixi run docs-diagnostics simple_dgs`
+makes them again.

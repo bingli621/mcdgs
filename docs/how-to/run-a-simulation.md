@@ -33,6 +33,38 @@ McStasScript writes the instrument, and McStas's own `mcrun` compiles and runs i
 kept in `mcrun.log` in the run folder, and a run that fails raises a `RuntimeError` with the end
 of it.
 
+## Runs at different control parameters
+
+To run at another control parameter, change it with `update_ctrl_params` between the runs. The
+instrument parameters follow, and so do the components that depend on it. With `SimpleDGS`, of
+[Build an instrument](build-an-instrument.md):
+
+```python
+from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+
+ctrl_params = CtrlParams(lambda0=2.0)
+simple_dgs = SimpleDGS(ctrl_params)
+dgs_simulation = Simulation(simple_dgs)
+run_2A = dgs_simulation.run(ncount=1e8, seed=1)
+
+simple_dgs.update_ctrl_params(lambda0=4.0)
+run_4A = dgs_simulation.run(ncount=1e8, seed=1)
+```
+
+![The wavelength spectrum at the sample position of SimpleDGS, at lambda0 = 2 and 4 Å](../instruments/simple_dgs/figures/build-an-instrument/build_an_instrument.png)
+
+Each run gives one line, at its `lambda0`. This checks the whole chain, from the control parameter
+to the delays of the choppers and the band of the source.
+
+!!! note "Faster choppers can pass more than one wavelength"
+
+    The choppers open again every turn, so the pair can also pass wavelengths
+    $h / (m_n\, \nu\, \Delta L)$ apart, with $\Delta L$ = 26 m between them. At 56 Hz that is
+    2.72 Å, outside the simulated band of ±2.47 Å. At a higher `nu` it falls inside it.
+
+An instrument parameter given as a keyword of a run, such as `dgs_simulation.run(delay_mc=0.032)`, holds
+for that run only: the instrument keeps its own value.
+
 ## A scan
 
 `scan` runs once per value of an instrument parameter, into one file with one entry per value. This is the [bender scan](../instruments/trex/bender-scan.md#the-scan), with fewer

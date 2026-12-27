@@ -69,7 +69,7 @@ def guide(z_in: float, z_out: float) -> Guide_gravity:
 
 
 def chopper(name: str, z: float) -> NXdisk_chopper:
-    """Create a disk with one slit, which takes its frequency and delay from McStas."""
+    """Create a disk with one slit, whose frequency and delay are instrument parameters."""
     return NXdisk_chopper(
         slit_edges=[-5, 5],  # deg, from the zero mark of the disk
         radius=0.35,
@@ -139,7 +139,7 @@ def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
 class SimpleDGS(Instrument):
     """A source, a straight guide, two disk choppers, three monitors and a detector."""
 
-    name = "SimpleDGS"  # the McStas instrument name
+    name = "SimpleDGS"  # the name of the instrument
     summary = "a simple direct geometry spectrometer, to show how an instrument is built"
 
     def __init__(self, ctrl_params: CtrlParams) -> None:

@@ -1,5 +1,12 @@
-"""The diagnostics of SimpleDGS: :mod:`.build_an_instrument`, for the how-to page of that name."""
+"""The diagnostics of SimpleDGS, each for the how-to page of its name.
 
-# the module of the page, with the folder of docs/instruments/simple_dgs/figures/ the files its
+1. :mod:`.build_an_instrument`: the instrument, and its spectra at two central wavelengths.
+2. :mod:`.determine_the_incident_energy`: the incident energy, from two monitors and from one.
+"""
+
+# the module of each page, with the folder of docs/instruments/simple_dgs/figures/ the files its
 # page shows go to: see mcdgs.diagnostics.docs
-PAGES: tuple[tuple[str, str], ...] = (("build_an_instrument", "build-an-instrument"),)
+PAGES: tuple[tuple[str, str], ...] = (
+    ("build_an_instrument", "build-an-instrument"),
+    ("determine_the_incident_energy", "determine-the-incident-energy"),
+)
