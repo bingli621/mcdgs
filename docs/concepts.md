@@ -103,4 +103,5 @@ same object can go to both.
    [`mcdgs.diagnostics.compare`](reference/diagnostics.md) can put both maps side by side, as on
    [Source](instruments/trex/source.md).
 
+[Build an instrument](how-to/build-an-instrument.md) writes one step by step.
 [Code layout](code-layout.md) shows where each of these parts lives in the code.

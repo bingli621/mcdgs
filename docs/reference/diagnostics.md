@@ -12,6 +12,7 @@ the documentation. The diagnostics with a sample share their beam at the sample,
 [Time-distance diagram](../instruments/trex/time-distance.md),
 [Neutrons on sample](../instruments/trex/neutrons-on-sample.md),
 [Masked source](../instruments/trex/masked-source.md),
+[Build an instrument](../how-to/build-an-instrument.md),
 [Mask a source](../how-to/mask-a-source.md),
 [Incident energy](../instruments/trex/incident-energy.md),
 [Elastic resolution (short wavelength)](../instruments/trex/elastic-resolution-incoherent-short.md),
@@ -215,3 +216,5 @@ T-Rex, and
 ::: mcdgs.diagnostics.let.diffraction_scan
 
 ::: mcdgs.diagnostics.let.powder_magnon
+
+::: mcdgs.diagnostics.simple_dgs.build_an_instrument

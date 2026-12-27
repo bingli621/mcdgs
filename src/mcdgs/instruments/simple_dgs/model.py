@@ -1,0 +1,156 @@
+"""The SimpleDGS instrument and its control parameters.
+
+A chopper spectrometer reduced to its principle: a straight guide, a pulse-shaping and a
+monochromatic chopper. It is no real instrument: the how-to page Build an instrument writes it step
+by step, so its dimensions are round numbers.
+"""
+
+# --8<-- [start:imports]
+from dataclasses import dataclass
+from typing import Annotated, Any
+
+from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
+from mcdgs.core.components import (
+    Arm,
+    ESS_butterfly,
+    Guide_gravity,
+    Monitor_nD,
+    NXdisk_chopper,
+    Progress_bar,
+)
+from mcdgs.core.components.monitors import time_lambda_options
+from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ess_wavelength_band
+
+GUIDE_IN_Z = 2.0  # m, all distances from the moderator
+PS_Z = 32.0  # m, the pulse-shaping chopper
+MC_Z = 58.0  # m, the monochromatic chopper
+SAMPLE_Z = 60.0  # m
+CHOPPER_GAP = 0.02  # m, the gap in the guide, with the disk in the middle
+GUIDE_SIZE = 0.03  # m, the width and the height of the guide
+# --8<-- [end:imports]
+
+
+# --8<-- [start:ctrl_params]
+@dataclass(frozen=True)
+class CtrlParams(BaseCtrlParams):
+    """Control parameters of SimpleDGS."""
+
+    t0_offset: Annotated[float, "s", "emission time the choppers are phased to"] = 0.0017
+    lambda0: Annotated[float, "Å", "central wavelength"] = 2.0
+    nu: Annotated[float, "Hz", "frequency of both choppers"] = 56.0
+
+    def __post_init__(self) -> None:
+        if self.lambda0 <= 0:
+            raise ValueError(f"lambda0 is {self.lambda0} Å: it must be positive")
+        if self.nu <= 0 or self.nu % ESS_SOURCE_FREQUENCY != 0:
+            raise ValueError(f"nu is {self.nu} Hz: not a multiple of {ESS_SOURCE_FREQUENCY} Hz")
+
+
+# --8<-- [end:ctrl_params]
+
+
+# --8<-- [start:fixed]
+def guide(z_in: float, z_out: float) -> Guide_gravity:
+    """Create a straight guide between two distances from the moderator."""
+    return Guide_gravity(
+        w1=GUIDE_SIZE,
+        h1=GUIDE_SIZE,
+        w2=GUIDE_SIZE,
+        h2=GUIDE_SIZE,
+        l=z_out - z_in,
+        m=3,
+        at=[0, 0, z_in],
+    )
+
+
+def chopper(name: str, z: float) -> NXdisk_chopper:
+    """Create a disk with one slit, which takes its frequency and delay from McStas."""
+    return NXdisk_chopper(
+        slit_edges=[-5, 5],  # deg, from the zero mark of the disk
+        radius=0.35,
+        yheight=0.05,
+        xwidth=GUIDE_SIZE,
+        nu=f"nu_{name}",
+        delay=f"delay_{name}",
+        at=[0, 0, z],
+    )
+
+
+# --8<-- [end:fixed]
+
+
+# --8<-- [start:band]
+def source(lambda0: float) -> ESS_butterfly:
+    """Create the source, focused on the guide, with the band around ``lambda0``."""
+    l_min, l_max = ess_wavelength_band(lambda0, SAMPLE_Z)
+    return ESS_butterfly(
+        Lmin=l_min,
+        Lmax=l_max,
+        dist=GUIDE_IN_Z,
+        focus_xw=GUIDE_SIZE,
+        focus_yh=GUIDE_SIZE,
+    )
+
+
+def sample_monitor(lambda0: float) -> Monitor_nD:
+    """Create the time and wavelength monitor at the sample position, with the same band."""
+    band = ess_wavelength_band(lambda0, SAMPLE_Z)
+    return Monitor_nD(
+        xwidth=0.1,
+        yheight=0.1,
+        restore_neutron=1,
+        options=time_lambda_options(SAMPLE_Z, None, band, 0.01, 1e-4),  # bins of 0.01 Å, 0.1 ms
+        filename="sample_monitor",
+        relative="sample_pos",
+    )
+
+
+# --8<-- [end:band]
+
+
+# --8<-- [start:components]
+class SimpleDGS(Instrument):
+    """A source, a straight guide, two disk choppers and a monitor at the sample position."""
+
+    name = "SimpleDGS"  # the McStas instrument name
+    summary = "a simple direct geometry spectrometer, to show how an instrument is built"
+
+    def __init__(self, ctrl_params: CtrlParams) -> None:
+        super().__init__(ctrl_params)
+        # in beam order
+        self.origin = Progress_bar(at=[0, 0, 0])
+        self.source = source(self.ctrl_params.lambda0)
+        self.guide_1 = guide(GUIDE_IN_Z, PS_Z - CHOPPER_GAP / 2)
+        self.ps = chopper("ps", PS_Z)
+        self.guide_2 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
+        self.mc = chopper("mc", MC_Z)
+        self.sample_pos = Arm(at=[0, 0, SAMPLE_Z])
+        self.sample_monitor = sample_monitor(self.ctrl_params.lambda0)
+
+    # --8<-- [end:components]
+
+    # --8<-- [start:instr_params]
+    @property
+    def _all_instr_params(self) -> ParamDict:
+        """The frequency and the delay of each chopper, from the control parameters."""
+        speed = speed_from_wavelength(self.ctrl_params.lambda0)
+        params = ParamDict()
+        for name, z in {"ps": PS_Z, "mc": MC_Z}.items():
+            delay = self.ctrl_params.t0_offset + z / speed
+            params[f"nu_{name}"] = Param(self.ctrl_params.nu, "Hz", f"frequency of chopper {name}")
+            params[f"delay_{name}"] = Param(delay, "s", f"delay of chopper {name}")
+        return params
+
+    # --8<-- [end:instr_params]
+
+    # --8<-- [start:update]
+    def update_ctrl_params(self, **values: Any) -> None:
+        """Change control parameters; ``lambda0`` also moves the band of source and monitor."""
+        super().update_ctrl_params(**values)
+        if "lambda0" in values:
+            self.replace_components(
+                source=source(self.ctrl_params.lambda0),
+                sample_monitor=sample_monitor(self.ctrl_params.lambda0),
+            )
+
+    # --8<-- [end:update]

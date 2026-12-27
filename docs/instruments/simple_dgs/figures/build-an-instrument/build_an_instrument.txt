@@ -1,0 +1,28 @@
+SimpleDGS 'SimpleDGS'
+
+Control parameters:
+name       value    unit    comment
+---------  -------  ------  ----------------------------------------
+t0_offset  0.0017   s       emission time the choppers are phased to
+lambda0    2        Å       central wavelength
+nu         56       Hz      frequency of both choppers
+
+Instrument parameters (McStas):
+name      value      unit    comment
+--------  ---------  ------  -----------------------
+nu_ps     56         Hz      frequency of chopper ps
+delay_ps  0.0178778  s       delay of chopper ps
+nu_mc     56         Hz      frequency of chopper mc
+delay_mc  0.0310223  s       delay of chopper mc
+
+Components, in the order of the beam (m, deg):
+name            component       at             at_relative    rotated    rotated_relative    position       angles
+--------------  --------------  -------------  -------------  ---------  ------------------  -------------  ---------
+origin          Progress_bar    [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
+source          ESS_butterfly   [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
+guide_1         Guide_gravity   [0, 0, 2]      -              [0, 0, 0]  -                   [0, 0, 2]      [0, 0, 0]
+ps              NXdisk_chopper  [0, 0, 32]     -              [0, 0, 0]  -                   [0, 0, 32]     [0, 0, 0]
+guide_2         Guide_gravity   [0, 0, 32.01]  -              [0, 0, 0]  -                   [0, 0, 32.01]  [0, 0, 0]
+mc              NXdisk_chopper  [0, 0, 58]     -              [0, 0, 0]  -                   [0, 0, 58]     [0, 0, 0]
+sample_pos      Arm             [0, 0, 60]     -              [0, 0, 0]  -                   [0, 0, 60]     [0, 0, 0]
+sample_monitor  Monitor_nD      [0, 0, 0]      sample_pos     [0, 0, 0]  sample_pos          [0, 0, 60]     [0, 0, 0]

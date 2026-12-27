@@ -8,6 +8,7 @@ import pytest
 
 import mcdgs.diagnostics.cspec as cspec_diagnostics
 import mcdgs.diagnostics.let as let_diagnostics
+import mcdgs.diagnostics.simple_dgs as simple_dgs_diagnostics
 import mcdgs.diagnostics.trex as trex_diagnostics
 from mcdgs.core import Instrument
 from mcdgs.diagnostics import docs
@@ -30,7 +31,12 @@ SHARED = {  # used by the diagnostics, not one itself
 ANALYSES = {"mcdgs.diagnostics.trex.elastic_resolution_wavelengths"}
 MODULES = sorted(
     name
-    for package in (trex_diagnostics, cspec_diagnostics, let_diagnostics)
+    for package in (
+        trex_diagnostics,
+        cspec_diagnostics,
+        let_diagnostics,
+        simple_dgs_diagnostics,
+    )
     for info in pkgutil.iter_modules(package.__path__)
     if not info.ispkg and (name := f"{package.__name__}.{info.name}") not in SHARED
 )

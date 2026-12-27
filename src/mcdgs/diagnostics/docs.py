@@ -21,16 +21,23 @@ from types import ModuleType
 
 import mcdgs.diagnostics.cspec as cspec_diagnostics
 import mcdgs.diagnostics.let as let_diagnostics
+import mcdgs.diagnostics.simple_dgs as simple_dgs_diagnostics
 import mcdgs.diagnostics.trex as trex_diagnostics
-from mcdgs.instruments import CSPEC, LET, TRex
+from mcdgs.instruments import CSPEC, LET, SimpleDGS, TRex
 from mcdgs.mcstas import Workspace
 
 INSTRUMENTS: dict[str, ModuleType] = {
     "trex": trex_diagnostics,
     "cspec": cspec_diagnostics,
     "let": let_diagnostics,
+    "simple_dgs": simple_dgs_diagnostics,
 }
-WORKFOLDERS = {"trex": TRex.name, "cspec": CSPEC.name, "let": LET.name}  # in the workspace
+WORKFOLDERS = {  # in the workspace
+    "trex": TRex.name,
+    "cspec": CSPEC.name,
+    "let": LET.name,
+    "simple_dgs": SimpleDGS.name,
+}
 DOCS = Path("docs/instruments")  # from the root of the repository
 
 
