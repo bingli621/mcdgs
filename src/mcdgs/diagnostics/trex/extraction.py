@@ -1,7 +1,7 @@
 """T-Rex up to guide 4, the thermal and the cold path, to study the extraction guides.
 
-:class:`Extraction` is :class:`.TRex` from the source to the beam monitor after guide 4, at 5.9 m,
-over the widest band, 0.1 to 10 Å, with the source monitor of :class:`.TRex`.
+The instrument is the section of :class:`.TRex` up to its beam monitor after guide 4, at 5.9 m, in
+the white beam, 0.1 to 10 Å.
 
 :func:`main` compares McStas and tof at the beam monitor on each path: without the bender, through
 guide 4a, and with it, through the bender and guide 4b. tof has no guides: it is scaled to McStas at
@@ -15,32 +15,12 @@ Run it::
     pixi run python -m mcdgs.diagnostics.trex.extraction
 """
 
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument, ParamDict
-from mcdgs.core.components import (
-    Arm,
-    ESS_butterfly,
-    Guide_gravity,
-    Monitor_nD,
-    Pol_bender,
-    Progress_bar,
-)
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument
-from mcdgs.instruments.trex.guides.bispectral import (
-    BENDER_ROTATION,
-    arm_guide_4,
-    bender,
-    guide_4a,
-    guide_4b,
-)
-from mcdgs.instruments.trex.guides.extraction import guides_extraction
-from mcdgs.instruments.trex.model import TRex
-from mcdgs.instruments.trex.monitors import beam_monitor, source_monitor
-from mcdgs.instruments.trex.sources import source
+from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import (
     McStasScriptDiagnostics,
     read_mcstas_maps,
@@ -62,76 +42,19 @@ TOP_VIEW_LIMITS = (0.0, 5.916, -0.15, 0.15)
 
 
 # --8<-- [start:instrument]
-@dataclass(frozen=True)
-class ExtractionCtrlParams(BaseCtrlParams):
-    """Control parameters of the extraction section.
+def define_instrument(bender_in: bool = False) -> TRex:
+    """Return the instrument of this diagnostic: T-Rex up to its beam monitor.
 
-    Frozen: change them with ``Extraction.update_ctrl_params``. Each field is annotated with its unit
-    and comment.
-
-    Parameters
-    ----------
-    bender_in:
-        True uses the bender and the cold guide 4b, False uses the thermal guide 4a.
-    b_rot:
-        Rotation of the bender about +y, in deg.
-    """
-
-    bender_in: Annotated[bool, "", "bender in = 1, out = 0"] = False
-    b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
-
-
-class Extraction(Instrument):
-    """T-Rex up to guide 4, the thermal and the cold path, and the beam monitor after it."""
-
-    name = "trex_extraction"  # the McStas instrument name
-
-    origin: Progress_bar
-    source: ESS_butterfly
-    source_monitor: Monitor_nD
-    arm_nboa: Arm
-    guide_1: Guide_gravity
-    guide_2: Guide_gravity
-    guide_3: Guide_gravity
-    arm_guide_4: Arm
-    guide_4a: Guide_gravity
-    bender: Pol_bender
-    guide_4b: Guide_gravity
-    beam_monitor: Monitor_nD
-
-    def __init__(self, ctrl_params: ExtractionCtrlParams) -> None:
-        super().__init__(ctrl_params)
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = source()  # the widest band, as the beam monitor's default limits
-        self.source_monitor = source_monitor()
-        self.append_components(guides_extraction())
-        self.arm_guide_4 = arm_guide_4()
-        self.guide_4a = guide_4a(when="bender_in==0")
-        self.bender = bender(when="bender_in==1")
-        self.guide_4b = guide_4b(when="bender_in==1")
-        self.beam_monitor = beam_monitor()
-
-    @property
-    def instr_params(self) -> ParamDict:
-        """The McStas instrument parameters: ``bender_in`` as 0 or 1, and ``b_rot``."""
-        return self.ctrl_params.to_instr_params("bender_in", "b_rot")
-
-
-def define_instrument(bender_in: bool = False) -> Extraction:
-    """Return the instrument of this diagnostic.
+    The bender is at its nominal rotation. The white beam, 0.1 to 10 Å, needs ``rrm`` 0, also
+    without a chopper in the section.
 
     Parameters
     ----------
     bender_in:
         The path through guide 4: True for the bender and guide 4b, False for guide 4a.
-
-    Returns
-    -------
-    :
-        :class:`Extraction` on that path, at the nominal rotation of the bender.
     """
-    ctrl_params = ExtractionCtrlParams(bender_in=bender_in)
-    return Extraction(ctrl_params)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=bender_in, b_rot=BENDER_ROTATION)
+    return TRex.section(ctrl_params, before="arm_start_of_curve", name="trex_extraction")
 
 
 # --8<-- [end:instrument]
@@ -163,10 +86,10 @@ def main(
         estimate, close to the 0.17 McStas has with the bender out at the defaults, and the 0.12 with it
         in.
     """
-    figure_folder = cli.output_folder(out, Extraction.name, TRex.name)
     # from above: z along the beam, x across it, 16 x 4 in, within TOP_VIEW_LIMITS; mcdisplay
     # draws every component, whatever its WHEN
     above = define_instrument()
+    figure_folder = cli.output_folder(out, above.name, TRex.name)
     with built_to_draw(above) as mcstas_instr:
         top = draw_instrument(
             mcstas_instr,
@@ -189,7 +112,7 @@ def main(
         # --8<-- [start:diagnostics]
         # McStasScript's diagnostics: the beam after the source, guide 3 and guide 4b, its
         # profile, wavelength against x, and its spectrum
-        diag = McStasScriptDiagnostics(instrument, workfolder=TRex.name)  # a part of T-Rex
+        diag = McStasScriptDiagnostics(instrument)
         for component in ("source", "guide_3", "guide_4b"):
             diag.add_point(after=component)  # every ray
         diag.add_view("x", "y", bins=100)  # in turbo
@@ -237,9 +160,8 @@ def main(
         )
         # --8<-- [end:scale_tof]
 
-        fig = compare.plot_comparison(
-            comparison, f"T-Rex flux at the beam monitor after guide 4, {path}"
-        )
+        title = f"T-Rex flux at the beam monitor after guide 4, {path}"
+        fig = compare.plot_comparison(comparison, f"{title}\n{instrument.running_conditions()}")
         figures += [cli.save_figure(fig, figure_folder / f"{run_name}.png")]
 
         mcstas_total = mcstas_beam.sum().value

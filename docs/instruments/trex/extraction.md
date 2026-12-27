@@ -1,17 +1,16 @@
 # Extraction guides
 
-`Extraction`, in
-[`mcdgs.diagnostics.trex.extraction`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/extraction.py),
-is T-Rex up to the beam monitor after guide 4: the source, the
+The diagnostic
+[`mcdgs.diagnostics.trex.extraction`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/extraction.py)
+runs T-Rex up to the beam monitor after guide 4: the source, the
 [extraction guides](details.md#extraction-guides) 1 to 3, and guide 4 with its
 [two paths](details.md#two-paths-through-guide-4), the thermal guide 4a with the bender out and
-the bender and the cold guide 4b with it in. It has the same components as `TRex`, with the same
-values, but for the band: its source keeps the widest band, 0.1 to 10 Å, and its beam monitor
-that band too, while those of `TRex` follow `lambda0`. It also has the `source_monitor` of
-[Source](source.md), at the entrance of guide 1.
+the bender and the cold guide 4b with it in. The instrument is a section of `TRex`, cut right after
+its beam monitor, in the white beam, 0.1 to 10 Å. The mask of its source is off, so it emits as
+`ESS_butterfly`.
 
-It is defined like any instrument of mcdgs: a parameters class, then an `Instrument` subclass that
-creates its components in beam order. Its two control parameters, `bender_in` and `b_rot`, are
+The control parameters of the section are those given to it. The white beam needs `rrm` 0, which
+parks the choppers, although the section ends before the first of them. `bender_in` and `b_rot` are
 McStas instrument parameters, so one compiled instrument runs both paths: each component of guide 4
 has a McStas `WHEN` on `bender_in`, and a run uses either guide 4a or the bender and guide 4b.
 
@@ -21,7 +20,7 @@ has a McStas `WHEN` on `bender_in`, and a run uses either guide 4a or the bender
 ```
 <!-- fmt:on -->
 
-![Extraction seen from above, z along the beam from the source to the entrance of guide 5, x across it](figures/extraction/trex_extraction_top.png)
+![The section seen from above, z along the beam from the source to the entrance of guide 5, x across it](figures/extraction/trex_extraction_top.png)
 
 The view is from above, as McStas draws it: z along the beam, from the source to the entrance of
 guide 5 at 5.916 m, and x across it, ±0.15 m. The two axes have different scales, so the
