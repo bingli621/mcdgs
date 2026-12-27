@@ -1,7 +1,7 @@
 # Neutrons on sample
 
-`TRexToSample`, in
-[`mcdgs.diagnostics.trex.neutrons_on_sample`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/neutrons_on_sample.py),
+The diagnostic
+[`mcdgs.diagnostics.trex.neutrons_on_sample`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/neutrons_on_sample.py)
 compares McStas and [tof](../../how-to/simulate-the-choppers-with-tof.md) at the sample monitor of
 T-Rex, 163.8 m from the source. On the way are all the guides and all the
 [choppers](choppers.md): McStas models both, tof only the choppers. The page shows what reaches
@@ -10,9 +10,9 @@ the neutrons cross the sample position.
 
 ## The setup
 
-`TRexToSample` is `TRex` up to its sample monitor, at `sample_pos`: without a sample, and without
-the beamstop and the banana detector after it. In their place is `sample_xy_monitor`, at
-`sample_pos` too. Its control parameters are those of `TRex`, here the defaults: mode `"FF"`,
+The instrument is a section of `TRex` up to its sample monitor, at `sample_pos`: without a sample,
+and without the beamstop and the banana detector after it. In their place is `sample_xy_monitor`, at
+`sample_pos` too. The control parameters are at the defaults of `TRex`: mode `"FF"`,
 `lambda0` = 2 Å and `rrm` = 18.
 
 <!-- fmt:off -->

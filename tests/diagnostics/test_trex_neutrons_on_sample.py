@@ -2,13 +2,12 @@ import numpy as np
 import pytest
 
 from mcdgs.diagnostics.neutrons_on_sample import windows_table
-from mcdgs.diagnostics.trex.neutrons_on_sample import TRexToSample, subpulse_windows
-from mcdgs.instruments.trex.model import CtrlParams
+from mcdgs.diagnostics.trex.neutrons_on_sample import define_instrument, subpulse_windows
 from mcdgs.tof import build_tof
 
 
 def test_each_window_holds_the_elastic_arrival_and_ends_before_the_next_opens():
-    trex = TRexToSample(CtrlParams())
+    trex = define_instrument()
     windows = subpulse_windows(trex, build_tof(trex, neutrons=100_000, seed=1).run())
     opens = windows.coords["earliest_arrival"].to(unit="ms").values
     closes = windows.coords["latest_arrival"].to(unit="ms").values
