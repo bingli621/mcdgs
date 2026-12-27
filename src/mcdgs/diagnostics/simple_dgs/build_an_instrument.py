@@ -1,7 +1,7 @@
 """SimpleDGS, of the how-to page Build an instrument, run at two central wavelengths.
 
-The page shows the printout of :class:`.SimpleDGS` and the spectra at its sample position, before
-and after ``update_ctrl_params`` changes ``lambda0``.
+The page shows drawings of :class:`.SimpleDGS` and of its chopper disk, its printout, and the
+spectra at its sample position, before and after ``update_ctrl_params`` changes ``lambda0``.
 
 Run it::
 
@@ -14,10 +14,11 @@ import matplotlib.pyplot as plt
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.compare import plot_profile
-from mcdgs.diagnostics.drawing import write_printout
+from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument, write_printout
 from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bins_title, monitor_bins
+from mcdgs.tof import get_choppers
 
 WAVELENGTHS = (2.0, 4.0)  # Å, lambda0 of the runs
 
@@ -32,10 +33,42 @@ def define_instrument() -> SimpleDGS:
 # --8<-- [end:instrument]
 
 
-def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Path]:
-    """Run the instrument at each of ``WAVELENGTHS``, and save its printout and the spectra.
+def draw(instrument: SimpleDGS, folder: Path) -> list[Path]:
+    """Draw the instrument from above, whole and around the sample, and the disk of a chopper.
 
-    The files are ``build_an_instrument.txt`` and ``build_an_instrument.png``.
+    The files are ``simple_dgs_top.png``, ``simple_dgs_detector.png`` and ``chopper_ps.svg``: the
+    disk of ``mc`` is the same.
+    """
+    disk = get_choppers(instrument)["ps"].make_svg(image_size=300)
+    with built_to_draw(instrument) as mcstas_instr:
+        return [
+            cli.save_text(disk, folder / "chopper_ps.svg"),
+            # x stretched, or the guide, 3 cm wide, would be a thin line
+            draw_instrument(
+                mcstas_instr,
+                folder / "simple_dgs_top.png",
+                equal_aspect=False,
+                projection="zx",
+                limits=[-3.0, 64.0, -2.0, 3.5],  # along, then across
+                width=1400,
+                height=450,
+            ),
+            draw_instrument(
+                mcstas_instr,
+                folder / "simple_dgs_detector.png",
+                projection="zx",
+                limits=[56.0, 64.0, -2.5, 3.5],
+                width=900,
+                height=700,
+            ),
+        ]
+
+
+def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Path]:
+    """Run the instrument at each of ``WAVELENGTHS``, and save its files.
+
+    The files are its printout, ``build_an_instrument.txt``, those of :func:`draw`, and the
+    spectra, ``build_an_instrument.png``.
 
     Parameters
     ----------
@@ -48,6 +81,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
     folder = cli.output_folder(out, name, SimpleDGS.name)
     instrument = define_instrument()
     printout = write_printout(instrument, folder / f"{name}.txt")
+    drawings = draw(instrument, folder)
     simulation = Simulation(instrument)
     fig, ax = plt.subplots(figsize=(7, 4), layout="constrained")
     for lambda0 in WAVELENGTHS:
@@ -64,7 +98,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
         print(f"  from {edges[:-1][lit].min():.2f} to {edges[1:][lit].max():.2f} Å")
     ax.legend(fontsize="small")
     ax.set_title(instrument.running_conditions("lambda0"))
-    return [printout, cli.save_figure(fig, folder / f"{name}.png")]
+    return [printout, *drawings, cli.save_figure(fig, folder / f"{name}.png")]
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 """The SimpleDGS instrument and its control parameters.
 
 A chopper spectrometer reduced to its principle: a straight guide, a pulse-shaping and a
-monochromatic chopper. It is no real instrument: the how-to page Build an instrument writes it step
-by step, so its dimensions are round numbers.
+monochromatic chopper, and a banana detector around the sample position. It is no real instrument:
+the how-to page Build an instrument writes it step by step, so its dimensions are round numbers.
 """
 
 # --8<-- [start:imports]
@@ -27,6 +27,8 @@ MC_Z = 58.0  # m, the monochromatic chopper
 SAMPLE_Z = 60.0  # m
 CHOPPER_GAP = 0.02  # m, the gap in the guide, with the disk in the middle
 GUIDE_SIZE = 0.03  # m, the width and the height of the guide
+DETECTOR_RADIUS = 3.0  # m, from the sample
+DETECTOR_HEIGHT = 2.0  # m, centered on the beam: 18.4 deg up and down
 # --8<-- [end:imports]
 
 
@@ -76,6 +78,25 @@ def chopper(name: str, z: float) -> NXdisk_chopper:
     )
 
 
+def banana_detector() -> Monitor_nD:
+    """Create the detector, part of a vertical cylinder around the sample, in pixels.
+
+    It spans -30 to 120 deg in the horizontal plane, 0 along the beam and positive toward +x, in
+    300 pixels of 0.5 deg, by 128 pixels of 15.6 mm in height.
+    """
+    return Monitor_nD(
+        radius=DETECTOR_RADIUS,
+        yheight=DETECTOR_HEIGHT,
+        restore_neutron=1,
+        options=(  # the pixels, numbered from 0 as Mantid does, then what each event lists
+            "mantid banana, theta limits=[-30 120] bins=300, y bins=128, "
+            "neutron pixel min=0 t lambda, list all neutrons"
+        ),
+        filename="banana_detector",
+        relative="sample_pos",
+    )
+
+
 # --8<-- [end:fixed]
 
 
@@ -110,7 +131,7 @@ def sample_monitor(lambda0: float) -> Monitor_nD:
 
 # --8<-- [start:components]
 class SimpleDGS(Instrument):
-    """A source, a straight guide, two disk choppers and a monitor at the sample position."""
+    """A source, a straight guide, two disk choppers, a monitor at the sample and a detector."""
 
     name = "SimpleDGS"  # the McStas instrument name
     summary = "a simple direct geometry spectrometer, to show how an instrument is built"
@@ -126,6 +147,7 @@ class SimpleDGS(Instrument):
         self.mc = chopper("mc", MC_Z)
         self.sample_pos = Arm(at=[0, 0, SAMPLE_Z])
         self.sample_monitor = sample_monitor(self.ctrl_params.lambda0)
+        self.banana_detector = banana_detector()
 
     # --8<-- [end:components]
 

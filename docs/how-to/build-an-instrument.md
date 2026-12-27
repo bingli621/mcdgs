@@ -1,15 +1,37 @@
 # Build an instrument
 
 An instrument is a Python class. This page writes one step by step: `SimpleDGS`, a direct geometry
-spectrometer reduced to its principle, with a source, a straight guide and two disk choppers.
+spectrometer reduced to its principle, with a source, a straight guide, two disk
+choppers and a detector.
 
 - The **pulse-shaping chopper**, `ps`, at 32 m, cuts a short pulse out of the long one of the
   source.
 - The **monochromatic chopper**, `mc`, at 58 m, lets through the neutrons of that pulse that arrive
   at one time, so those of one wavelength.
 - The **sample position** is at 60 m, with a monitor.
+- The **detector**, `banana_detector`, is part of a cylinder 3 m around the sample, from −30° to
+  120° in the horizontal plane and 2 m high.
 
 `SimpleDGS` is no real instrument, and its dimensions are round numbers.
+
+![SimpleDGS seen from above, from the source to the detector](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_top.png)
+
+The whole instrument from above, as McStas draws it: z along the beam and x across it, in m. x is
+stretched, so the detector does not look round. In gray on the left is the source, with the moderator
+and the beam ports around it. The guide is in green up to `ps`, in yellow, and in blue up to `mc`,
+in magenta. The sample position is in cyan, and the detector in dark gray.
+
+![The end of SimpleDGS seen from above, with the detector around the sample position](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_detector.png){ width="600" }
+
+The last meters, with the same scale on both axes: the detector is 3 m from the sample position, at
+z = 60 m. Its angles are positive toward +x, so it reaches 120° at the top and −30° at the
+bottom.
+
+![The disk of both choppers, with one slit of 10°](../instruments/simple_dgs/figures/build-an-instrument/chopper_ps.svg){ width="300" }
+
+The disk of `ps`: 0.35 m in radius, with one slit, 10° wide and 5 cm high. That of `mc` is the
+same, and turns at the same frequency; only its delay is different. The beam crosses the disk at the
+top. TDC, the top dead center, is its zero mark, from which the edges of the slit are measured.
 
 ## Where each value goes
 
@@ -56,8 +78,8 @@ components share:
 
 ## 2. The components
 
-A function creates each kind of component. The guide and the choppers depend on no control
-parameter:
+A function creates each kind of component. The guide, the choppers and the detector
+depend on no control parameter:
 
 <!-- fmt:off -->
 ```python
@@ -90,8 +112,8 @@ The instrument sets its components in `__init__`, after calling that of `Instrum
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.
   Without `relative`, it is in the lab frame. A reference that does not come before it raises a
   `ValueError` at once.
-- **An `Arm` is a frame to place others in.** The monitor is relative to `sample_pos`, and a sample
-  and a detector would be too.
+- **An `Arm` is a frame to place others in.** The monitor and the detector are relative to
+  `sample_pos`, and a sample would be too.
 
 [Components](../reference/components.md) lists the components there are and their fields.
 
@@ -184,6 +206,24 @@ to the delays of the choppers and the band of the source.
     $h / (m_n\, \nu\, \Delta L)$ apart, with $\Delta L$ = 26 m between them. At 56 Hz that is
     2.72 Å, outside the simulated band of ±2.47 Å. At a higher `nu` it falls inside it.
 
+## Add a sample
+
+Without a sample, only the direct beam reaches the detector, near 0°. A sample goes after the
+monitor in beam order, and so before the detector:
+
+```python
+from mcdgs.samples import vanadium
+
+sample = vanadium(relative="sample_pos")
+simple_dgs.insert_components_after("sample_monitor", {"sample": sample})
+run = simulation.run(ncount=1e8, seed=1)
+```
+
+Give the sample `relative="sample_pos"`: without it, it would be at the origin, at the source.
+
+The detector lists each neutron that reaches it, with its pixel, time and wavelength.
+[Detector pixels](read-the-output.md#detector-pixels) shows how to read them.
+
 ## Where to go from here
 
 [T-Rex](../instruments/trex/index.md), [CSPEC](../instruments/cspec/index.md) and
@@ -192,7 +232,7 @@ have a module each for the guides, the choppers, the monitors and the detectors,
 `model.py`. To make the simulation of an instrument with choppers faster, see
 [Mask a source](mask-a-source.md).
 
-## Making the figure
+## Making the figures
 
-The figure and the printout need McStas, so they are not made with the site:
+The figures and the printout need McStas, so they are not made with the site:
 `pixi run docs-diagnostics simple_dgs` makes them again.
