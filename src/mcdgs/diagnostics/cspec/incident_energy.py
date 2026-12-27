@@ -19,7 +19,7 @@ from scippneutron.conversion import tof as tof_kernels
 
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
-from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles, save_graph
+from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
 from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
@@ -95,14 +95,12 @@ def subpulse_flights(
     patches = find_patches(getattr(comparison, model).values, comparison.bins)
     subpulses = patches.strongest(min_fraction)
     time_at_monitor = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
-    # --8<-- [start:one_flight]
     flight = incident_flight(
         sc.vector(positions["source"], unit="m"),
         time_on_source.to(unit="ms"),
         sc.vector(positions[MONITOR], unit="m"),
         time_at_monitor,
     )
-    # --8<-- [end:one_flight]
     wavelength = sc.array(dims=["subpulse"], values=subpulses.wavelength, unit="Å")
     return sc.DataArray(
         sc.array(dims=["subpulse"], values=subpulses.intensity, unit="1/s"),  # n/s
@@ -152,9 +150,8 @@ def main(
     """Run both models of :func:`define_instrument`, print Ei and save the figures.
 
     The figures are ``cspec_determine_ei.png``, the time profile, from
-    :func:`.plot_time_profiles`; ``cspec_determine_ei_values.png``, the incident energy of each
-    sub-pulse, from :func:`.plot_incident_energies`; and ``cspec_determine_ei_graph.svg``, the
-    graph of the calculation, from :func:`.save_graph`.
+    :func:`.plot_time_profiles`, and ``cspec_determine_ei_values.png``, the incident energy of each
+    sub-pulse, from :func:`.plot_incident_energies`.
 
     Parameters
     ----------
@@ -214,13 +211,10 @@ def main(
         time="time_at_mc_monitor",
         time_label="Time at mc_monitor [ms]",
     )
-    files = [
+    return [
         cli.save_figure(profiles, folder / f"{name}.png"),
         cli.save_figure(energies, folder / f"{name}_values.png"),
-        save_graph(folder / f"{name}_graph"),
     ]
-    print(f"Saved {files[-1]}")
-    return files
 
 
 if __name__ == "__main__":

@@ -3,10 +3,10 @@
 The diagnostic
 [`mcdgs.diagnostics.trex.incident_energy`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/incident_energy.py)
 finds the incident energy Ei of each sub-pulse of T-Rex from when it reaches two monitors: the
-pre-sample monitor, just before the sample, and the beamstop monitor, 3.3 m further on. Ei follows
-from the length of the flight and the time it takes. The calculation is a graph of
-[scippneutron](https://scipp.github.io/scippneutron/) functions, and it runs on McStas and on
-[tof](../../how-to/simulate-the-choppers-with-tof.md) alike.
+pre-sample monitor, just before the sample, and the beamstop monitor, 3.3 m further on. It compares
+this with Ei from the pre-sample monitor alone, in McStas and in
+[tof](../../how-to/simulate-the-choppers-with-tof.md).
+[Determine the incident energy](../../how-to/determine-the-incident-energy.md) explains both methods; this page has their results for T-Rex.
 
 !!! warning "The two monitors need 5 µs time bins"
 
@@ -59,92 +59,22 @@ scatter of the sub-pulses then.
 
 ## How Ei is calculated
 
-### Finding the sub-pulses
-
-`subpulse_flights` finds the sub-pulses at each monitor with `find_patches`, of the reduction
-package, [`mcdgs.reduction.patches`](../../reference/reduction.md), as in
-[Neutrons on sample](neutrons-on-sample.md#the-patches): a patch is a run of time bins with
-neutrons, and its time is the mean time of its neutrons, weighted by the intensity. Patches with
-less than 2 % of the intensity of the strongest are left out, so that a weak patch between the
-sub-pulses, should a setting have one, does not count as a sub-pulse.
-
-The flight between the monitors, at most 2.2 ms, is shorter than the 4 ms between sub-pulses, so
-the n-th sub-pulse at the pre-sample monitor is the n-th at the beamstop monitor. If the two
-monitors do not have as many sub-pulses, `subpulse_flight` stops with an error rather than pair
-them wrongly.
-
-### The scippneutron graph
-
-A scipp graph says how to compute each coordinate from others: each entry is a coordinate and the
-function, or kernel, that computes it from coordinates named by its arguments, or another name
-for a coordinate. `transform_coords` follows the graph from what is known to what is asked for.
-`EI_GRAPH`, in the reduction package,
-[`mcdgs.reduction.incident_energy`](../../reference/reduction.md), takes a straight flight from a
-start to an end and gives its incident energy:
-
-<!-- fmt:off -->
-```python
---8<-- "src/mcdgs/reduction/incident_energy.py:ei_graph"
-```
-<!-- fmt:on -->
-
-`sc.show_graph` draws it: the coordinates are boxes, and the kernels gray labels between them,
-with an arrow from each coordinate to the kernel that takes it. A dashed arrow gives a coordinate
-another name.
-
-![The graph of EI_GRAPH, drawn by sc.show_graph: start_position and end_position become source_position and position, which give Ltotal; time_at_start and time_at_end give tof; tof and Ltotal give incident_wavelength, which gives incident_energy](figures/incident-energy/trex_determine_ei_graph.svg)
-
-Apart from `time_of_flight`, its kernels are scippneutron's:
-
-| Coordinate | Kernel | Computes |
-| ---------- | ------ | -------- |
-| `source_position`, `position` | the names `start_position` and `end_position` | the ends of the flight |
-| `Ltotal` | `total_straight_beam_length_no_scatter` | $L = \lvert \texttt{position} - \texttt{source_position} \rvert$ |
-| `tof` | `time_of_flight` | $t = \texttt{time_at_end} - \texttt{time_at_start}$ |
-| `incident_wavelength` | `wavelength_from_tof` | $\lambda = h t / (m_n L)$ |
-| `incident_energy` | `incident_energy_from_wavelength` | $E_i = h^2 / (2 m_n \lambda^2)$ |
-
-In scippneutron the flight runs from a source to a position, as for a neutron that flies from the
-moderator to a detector without scattering. Here it runs between any two points, so the graph
-names `start_position` the source and `end_position` the position. `incident_flight` follows the
-graph for given positions and times, and returns `Ltotal`, `tof`, `incident_wavelength` and
-`incident_energy`.
-
-### Two flights
-
-`subpulse_flights` follows the graph twice for each sub-pulse, through `incident_flight`: once
-in `subpulse_flight`, which pairs the sub-pulses at the two monitors and flies them between
-these, and once from the source:
-
-<!-- fmt:off -->
-```python
---8<-- "src/mcdgs/diagnostics/trex/incident_energy.py:two_flights"
-```
-<!-- fmt:on -->
-
-The two flights differ only in what goes into the graph:
+`subpulse_flights` finds the sub-pulses at each monitor, pairs them, and computes their Ei as on
+[Determine the incident energy](../../how-to/determine-the-incident-energy.md#several-sub-pulses). The flight between the monitors, at most
+2.2 ms, is shorter than the 4 ms between sub-pulses, so the n-th sub-pulse at the pre-sample
+monitor is the n-th at the beamstop monitor. The two methods differ only in the flight:
 
 | | Between the monitors | From the source, with the pre-sample monitor alone |
 | - | -------------------- | -------------------------------------------------- |
-| `start_position` | the pre-sample monitor | the source, at the origin |
-| `end_position` | the beamstop monitor | the pre-sample monitor |
-| `time_at_start` | the mean time of the sub-pulse at the pre-sample monitor | `t0_offset`, 1.7 ms, for every sub-pulse |
-| `time_at_end` | the mean time of the sub-pulse at the beamstop monitor | the mean time of the sub-pulse at the pre-sample monitor |
-| `Ltotal` | 3.299 m | 163.499 m |
-| `tof` | 1.1 to 2.2 ms | 55 to 111 ms |
+| Starts at | the pre-sample monitor | the source, at the origin |
+| Ends at | the beamstop monitor | the pre-sample monitor |
+| Time at the start | the mean time of the sub-pulse at the pre-sample monitor | `t0_offset`, 1.7 ms, for every sub-pulse |
+| Time at the end | the mean time of the sub-pulse at the beamstop monitor | the mean time of the sub-pulse at the pre-sample monitor |
+| Length | 3.299 m | 163.499 m |
+| Time of flight | 1.1 to 2.2 ms | 55 to 111 ms |
 
-**Between the monitors**, both times are measured, and nothing about the source is assumed.
-
-**From the source**, only the pre-sample monitor is measured. For the start, every sub-pulse is
-taken to leave the moderator at `t0_offset`, the time the choppers are phased to. Its
-coordinates are kept with the prefix `from_single_monitor_`, and those between the monitors with
-`from_two_monitors_`.
-
-### The reference
-
-The monitors also record the wavelength of each neutron. The mean wavelength of a sub-pulse at the
-pre-sample monitor gives the Ei it should have, through scippneutron's `energy_from_wavelength`.
-This reference is what each method is checked against.
+Each Ei is checked against the reference, that of the mean wavelength of the sub-pulse at the
+pre-sample monitor.
 
 ## The incident energy of each sub-pulse
 
@@ -182,14 +112,8 @@ monitors needs no such assumption, which is why two monitors are the usual way t
 
 ## Why the time bins matter
 
-$E_i = \tfrac{1}{2} m_n (L / t)^2$, so a relative error in the time gives twice that in Ei:
-
-$$
-\frac{\delta E_i}{E_i} = 2\,\frac{\delta t}{t}
-$$
-
-The same timing error therefore matters some 50 times more between the monitors than from the
-source:
+A relative error in the time of the flight gives [twice that in Ei](../../how-to/determine-the-incident-energy.md#which-method-to-use). The same
+timing error therefore matters some 50 times more between the monitors than from the source:
 
 | Flight | $L$ | $t$, for sub-pulse 7 | $\delta E_i / E_i$ for $\delta t$ = 10 µs |
 | ------ | - | ------------------ | ----------------------- |
@@ -219,6 +143,5 @@ pixi run python -m mcdgs.diagnostics.trex.incident_energy
 ```
 
 At its defaults, `main` runs 1e8 McStas rays from the masked source and 1e7 tof neutrons, with seed 1, prints the
-table of each model, and saves the two figures and the graph to
-`mcdgs_workspace/TRex/results/trex_incident_energy/`, or to the folder given with `--out`. `sc.show_graph` needs graphviz, which the default pixi
-environment has.
+table of each model, and saves the two figures to
+`mcdgs_workspace/TRex/results/trex_incident_energy/`, or to the folder given with `--out`.

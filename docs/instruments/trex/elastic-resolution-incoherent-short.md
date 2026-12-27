@@ -82,7 +82,7 @@ figures below are of FF, except in [FF and RR](#ff-and-rr) and
 
 1. **The sub-pulses.** `subpulse_timing`, of `sample_runs`, finds the 12 sub-pulses at the
    pre-sample and beamstop monitors, with the Ei of each and the time it reaches the sample, as on
-   [Incident energy](incident-energy.md#finding-the-sub-pulses). It keeps the patches of the
+   [Determine the incident energy](../../how-to/determine-the-incident-energy.md#several-sub-pulses). It keeps the patches of the
    monitor with at least 2 % (`MIN_FRACTION`) of the intensity of the strongest. Four more get
    through the choppers, at 0.21, 0.32, 0.42 and 0.52 Å, with under 1 % each: see
    [Shorter sub-pulses](#shorter-sub-pulses).

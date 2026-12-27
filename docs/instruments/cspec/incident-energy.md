@@ -4,14 +4,11 @@ The diagnostic
 [`mcdgs.diagnostics.cspec.incident_energy`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/incident_energy.py)
 finds the incident energy Ei of each sub-pulse of CSPEC from when it reaches `mc_monitor`, the
 monitor after the monochromatic choppers, taking every sub-pulse to leave the source at
-`t0_offset`. Ei follows from the length of the flight and the time it takes. The calculation is
-the graph of [scippneutron](https://scipp.github.io/scippneutron/) functions of
-[Incident energy of T-Rex](../trex/incident-energy.md#the-scippneutron-graph), and it runs on
-McStas and on [tof](../../how-to/simulate-the-choppers-with-tof.md) alike.
+`t0_offset`. It runs on McStas and on [tof](../../how-to/simulate-the-choppers-with-tof.md) alike.
 
-CSPEC has no pre-sample or beamstop monitor yet, so Ei comes from one monitor alone: the second
-of the two methods of T-Rex, which takes the time the sub-pulse leaves the moderator from the
-settings of the choppers rather than measuring it.
+CSPEC has no pre-sample or beamstop monitor yet, so Ei comes from
+[one monitor alone](../../how-to/determine-the-incident-energy.md#ei-from-one-monitor), one of the two methods of
+[Determine the incident energy](../../how-to/determine-the-incident-energy.md). This page has its results for CSPEC.
 
 ## The setup
 
@@ -51,37 +48,24 @@ choppers. Each has a standard deviation in time of about 11 µs, so it spans sev
 
 ## How Ei is calculated
 
-`subpulse_flights` finds the sub-pulses at `mc_monitor` with `find_patches`, of the reduction
-package, [`mcdgs.reduction.patches`](../../reference/reduction.md): a patch is a run of time bins
-with neutrons, and its time is the mean time of its neutrons, weighted by the intensity. Patches
-with less than 2 % of the intensity of the strongest are left out.
-
-`incident_flight` then follows `EI_GRAPH`, of
-[`mcdgs.reduction.incident_energy`](../../reference/reduction.md), once for every sub-pulse:
-
-<!-- fmt:off -->
-```python
---8<-- "src/mcdgs/diagnostics/cspec/incident_energy.py:one_flight"
-```
-<!-- fmt:on -->
-
-![The graph of EI_GRAPH, drawn by sc.show_graph: start_position and end_position become source_position and position, which give Ltotal; time_at_start and time_at_end give tof; tof and Ltotal give incident_wavelength, which gives incident_energy](figures/incident-energy/cspec_determine_ei_graph.svg)
+`subpulse_flights` finds the sub-pulses at `mc_monitor`, leaving out the patches with less than 2 %
+of the intensity of the strongest, and computes the Ei of each from
+[one monitor](../../how-to/determine-the-incident-energy.md#ei-from-one-monitor). The flight is:
 
 | | From the source to `mc_monitor` |
 | - | ------------------------------- |
-| `start_position` | the source, at the origin |
-| `end_position` | `mc_monitor` |
-| `time_at_start` | `t0_offset`, 1.7 ms, for every sub-pulse |
-| `time_at_end` | the mean time of the sub-pulse at `mc_monitor` |
-| `Ltotal` | 158.518 m |
-| `tof` | 93 to 151 ms |
+| Starts at | the source, at the origin |
+| Ends at | `mc_monitor` |
+| Time at the start | `t0_offset`, 1.7 ms, for every sub-pulse |
+| Time at the end | the mean time of the sub-pulse at `mc_monitor` |
+| Length | 158.518 m |
+| Time of flight | 93 to 151 ms |
 
-`Ltotal` is the straight line from the source to the monitor. The flight path along the guide,
+The length is the straight line from the source to the monitor. The flight path along the guide,
 through the S-bender and the horizontal curve, is 2.7 mm longer, which changes Ei by $3 \times 10^{-5}$.
 
-The monitor also records the wavelength of each neutron. The mean wavelength of a sub-pulse at
-`mc_monitor` gives the Ei it should have, through scippneutron's `energy_from_wavelength`: the
-reference each Ei is checked against.
+Each Ei is checked against the reference, that of the mean wavelength of the sub-pulse at
+`mc_monitor`.
 
 ## The incident energy of each sub-pulse
 
@@ -111,7 +95,7 @@ little earlier or later.
 This is better than the same method on T-Rex, −0.87 to +0.24 % in McStas, as the flights of CSPEC
 are longer, 93 to 151 ms against 55 to 111 ms: an error $\delta t$ in the time the sub-pulse leaves
 gives an error of $2\,\delta t / t$ in Ei, smaller the longer the flight. See
-[Why the time bins matter](../trex/incident-energy.md#why-the-time-bins-matter).
+[Which method to use](../../how-to/determine-the-incident-energy.md#which-method-to-use).
 
 ## Making the figures
 
@@ -123,6 +107,5 @@ pixi run python -m mcdgs.diagnostics.cspec.incident_energy
 ```
 
 At its defaults, `main` runs 1e8 McStas rays from the masked source and 1e7 tof neutrons, with
-seed 1, prints the table of each model, and saves the two figures and the graph to
+seed 1, prints the table of each model, and saves the two figures to
 `mcdgs_workspace/CSPEC/results/cspec_incident_energy/`, or to the folder given with `--out`.
-`sc.show_graph` needs graphviz, which the default pixi environment has.

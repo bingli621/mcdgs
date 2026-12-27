@@ -55,7 +55,7 @@ The reduction is shared with the other diagnostics with a sample, in `sample_run
 
 1. **The sub-pulses.** `subpulse_timing` finds the 15 sub-pulses at the pre-sample and beamstop
    monitors of the first part with `find_patches` and `subpulse_flight`, as on
-   [Incident energy](incident-energy.md#finding-the-sub-pulses). Each gets its Ei from the
+   [Determine the incident energy](../../how-to/determine-the-incident-energy.md#several-sub-pulses). Each gets its Ei from the
    flight between the monitors, and the time it reaches the sample with `time_at_sample`.
 2. **The neutrons.** `read_detector` reads the neutrons of the banana detector of the second
    part, by pixel. The second part has no source, so the incident beam is given by its direction, z.

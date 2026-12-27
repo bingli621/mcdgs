@@ -21,7 +21,7 @@ import scipp as sc
 from scippneutron.conversion import tof as tof_kernels
 
 from mcdgs.diagnostics import cli, compare
-from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles, save_graph
+from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
 from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -117,7 +117,6 @@ def subpulse_flights(
     )
     pre_sample_position = sc.vector(positions["pre_sample_monitor"], unit="m")
     try:
-        # --8<-- [start:two_flights]
         flights = subpulse_flight(
             pre_sample_patches,
             pre_sample_position,
@@ -131,7 +130,6 @@ def subpulse_flights(
             pre_sample_position,
             flights.coords["time_at_start"],
         )
-        # --8<-- [end:two_flights]
     except ValueError as error:
         raise ValueError(f"{model}: {error}") from error
     flights.coords["time_at_pre_sample_monitor"] = flights.coords.pop("time_at_start")
@@ -190,9 +188,8 @@ def main(
     """Run both models of :func:`define_instrument`, print Ei and save the figures.
 
     The figures are ``trex_determine_ei.png``, the time profiles, from
-    :func:`.plot_time_profiles`; ``trex_determine_ei_values.png``, the incident energy of each
-    sub-pulse, from :func:`.plot_incident_energies`; and ``trex_determine_ei_graph.svg``, the graph
-    of the calculation, from :func:`.save_graph`.
+    :func:`.plot_time_profiles`, and ``trex_determine_ei_values.png``, the incident energy of each
+    sub-pulse, from :func:`.plot_incident_energies`.
 
     Parameters
     ----------
@@ -258,13 +255,10 @@ def main(
         time="time_at_pre_sample_monitor",
         time_label="Time at the pre-sample monitor [ms]",
     )
-    files = [
+    return [
         cli.save_figure(profiles, folder / f"{name}.png"),
         cli.save_figure(energies, folder / f"{name}_values.png"),
-        save_graph(folder / f"{name}_graph"),
     ]
-    print(f"Saved {files[-1]}")
-    return files
 
 
 if __name__ == "__main__":

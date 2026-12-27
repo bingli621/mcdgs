@@ -179,7 +179,7 @@ run with the same functions as the McStas data of La2Ni7, from the
 [reduction package](../../reference/reduction.md):
 
 1. `find_patches` finds the sub-pulses at the pre-sample and beamstop monitors, as on
-   [Incident energy](incident-energy.md#finding-the-sub-pulses).
+   [Determine the incident energy](../../how-to/determine-the-incident-energy.md#several-sub-pulses).
 2. `subpulse_flight` pairs them and gives each its Ei, from the flight between the monitors.
 3. `time_at_sample` adds the flight from the pre-sample monitor to the sample.
 4. `arrival_window` gives when the neutrons of each reach the detector, with Ef = Ei − E:
