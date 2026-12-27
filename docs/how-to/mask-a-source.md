@@ -190,7 +190,7 @@ bin there is the same for both; the masked source has 145 times as many rays in 
 
 ## The statistics
 
-Both sources run `TRexToSampleMonitor`, T-Rex to its sample monitor without a sample, with the
+Both sources run the section of T-Rex up to its sample monitor, without a sample, with the
 same seed, 1, at 1e6, 1e7 and 1e8 rays. The time is the wall time on 18 cores, compiling
 included.
 

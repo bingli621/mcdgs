@@ -45,7 +45,7 @@ from mcdgs.diagnostics.trex.source_region import (
     sampled_rectangle,
     transmit_train,
 )
-from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
+from mcdgs.diagnostics.trex.to_sample_monitor import cut_to_sample_monitor
 from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.sources import PATH_SPREAD_FRACTION
 
@@ -64,67 +64,52 @@ SOURCE_EXTEND = "t_emit = t; inv_v_emit = 1.0 / sqrt(vx * vx + vy * vy + vz * vz
 
 
 # --8<-- [start:instrument]
-class TRexMaskValidation(TRexToSampleMonitor):
-    """T-Rex to its sample monitor, masked, with a list monitor right after mc2.
+def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> TRex:
+    """Return an instrument of this diagnostic: T-Rex up to its sample monitor, masked.
 
     The masked source sets the user variables :data:`USER_VARS` of every neutron it emits, and
-    ``mc2_monitor``, on the plane of mc2, lists every neutron that passes it: its weight, its time
-    and wavelength there, and the user variables.
+    ``mc2_monitor``, a list monitor added right after mc2, on its plane, lists every neutron that
+    passes it: its weight, its time and wavelength there, and the user variables. Each mask has a
+    name of its own, so that each is compiled in a build folder of its own.
 
     Parameters
     ----------
-    ctrl_params:
-        Control parameters.
     path_spread_fraction:
         The path spread of the mask, as ``Polygon_ESS_butterfly`` takes it.
     """
+    ctrl_params = CtrlParams(
+        t0_offset=0.0017,
+        lambda0=LAMBDA0,
+        rrm=18,
+        mode="FF",
+        bender_in=False,
+        source_masked=True,
+    )
+    wide = path_spread_fraction == WIDE_SPREAD
+    name = "trex_mask_validation" if wide else "trex_mask_validation_default"
+    trex = cut_to_sample_monitor(ctrl_params, name)
 
-    name = "trex_mask_validation"  # the McStas instrument name
-    user_vars = tuple((c_type, name) for c_type, name, _ in USER_VARS)
-
-    def __init__(self, ctrl_params: CtrlParams, path_spread_fraction: float = WIDE_SPREAD) -> None:
-        super().__init__(ctrl_params=replace(ctrl_params, source_masked=True))
-        self.source = replace(
-            self.source, path_spread_fraction=path_spread_fraction, extend=SOURCE_EXTEND
-        )
-        mc2_monitor = Monitor_nD(
-            xwidth=0.3,  # wider and higher than the beam: it records every neutron
-            yheight=0.3,
-            restore_neutron=1,
-            options="list all t lambda user1 user2 user3",
-            filename=MC2_MONITOR,
-            user1="t_emit",
-            user2="inv_v_emit",
-            user3="z_emit",
-            username1="t_emit",
-            username2="inv_v_emit",
-            username3="z_emit",
-            at=[0, 0, 0],  # on the plane of the disk: its flight path is that of mc2
-            relative="mc2",
-        )
-        self.insert_components_after("mc2", {"mc2_monitor": mc2_monitor})
-
-
-def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> TRexMaskValidation:
-    """Return an instrument of this diagnostic: :class:`TRexMaskValidation`.
-
-    Each mask has a name of its own, so that each is compiled in a build folder of its own.
-
-    Parameters
-    ----------
-    path_spread_fraction:
-        The path spread of the mask.
-
-    Returns
-    -------
-    :
-        The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
-    """
-    ctrl_params = CtrlParams(lambda0=LAMBDA0)
-    instrument = TRexMaskValidation(ctrl_params, path_spread_fraction)
-    if path_spread_fraction != WIDE_SPREAD:
-        instrument.name = "trex_mask_validation_default"
-    return instrument
+    trex.user_vars = tuple((c_type, name) for c_type, name, _ in USER_VARS)
+    trex.source = replace(
+        trex.source, path_spread_fraction=path_spread_fraction, extend=SOURCE_EXTEND
+    )
+    mc2_monitor = Monitor_nD(
+        xwidth=0.3,  # wider and higher than the beam: it records every neutron
+        yheight=0.3,
+        restore_neutron=1,
+        options="list all t lambda user1 user2 user3",
+        filename=MC2_MONITOR,
+        user1="t_emit",
+        user2="inv_v_emit",
+        user3="z_emit",
+        username1="t_emit",
+        username2="inv_v_emit",
+        username3="z_emit",
+        at=[0, 0, 0],  # on the plane of the disk: its flight path is that of mc2
+        relative="mc2",
+    )
+    trex.insert_components_after("mc2", {MC2_MONITOR: mc2_monitor})
+    return trex
 
 
 # --8<-- [end:instrument]

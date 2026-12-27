@@ -10,8 +10,13 @@ from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 
 
-class TRexToSampleMonitor(TRex):
-    """T-Rex from the source to its sample monitor, without a sample, with finer bins there.
+def cut_to_sample_monitor(
+    ctrl_params: CtrlParams,
+    name: str,
+    lambda_resolution: float = LAMBDA_RESOLUTION,
+    time_resolution: float = TIME_RESOLUTION,
+) -> TRex:
+    """Return T-Rex from the source to its sample monitor, without a sample, with finer bins there.
 
     The beamstop and the banana detector, after the sample, are left out. The sample monitor
     spans the band of the source, with time and wavelength bins finer than those of T-Rex, to
@@ -19,25 +24,19 @@ class TRexToSampleMonitor(TRex):
 
     Parameters
     ----------
+    ctrl_params:
+        Control parameters: those given are those of the section.
+    name:
+        Its McStas instrument name, which gives it a build folder of its own.
     lambda_resolution:
         The wavelength bin of the sample monitor, in Å.
     time_resolution:
         Its time bin, in s.
     """
-
-    name = "trex_to_sample_monitor"  # the McStas instrument name
-
-    def __init__(
-        self,
-        ctrl_params: CtrlParams,
-        lambda_resolution: float = LAMBDA_RESOLUTION,
-        time_resolution: float = TIME_RESOLUTION,
-    ) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        # after the sample monitor
-        self.remove_components("beamstop", "banana_detector")
-        self.sample_monitor = sample_monitor(  # in its place, with finer bins
-            lambda_limits=wavelength_band(ctrl_params.lambda0),
-            lambda_resolution=lambda_resolution,
-            time_resolution=time_resolution,
-        )
+    trex = TRex.section(ctrl_params, before="beamstop", name=name)
+    trex.sample_monitor = sample_monitor(  # in its place, with finer bins
+        lambda_limits=wavelength_band(ctrl_params.lambda0),
+        lambda_resolution=lambda_resolution,
+        time_resolution=time_resolution,
+    )
+    return trex

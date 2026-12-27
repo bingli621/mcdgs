@@ -1,9 +1,8 @@
 """The neutrons that reach the sample of T-Rex, from ESS_butterfly and from Polygon_ESS_butterfly.
 
-Both runs are :class:`.TRexToSampleMonitor`, T-Rex up to its sample monitor, with the same number
-of rays and the same seed. The first has the source of :func:`.sources.source`,
-``ESS_butterfly``. The second has that of :func:`.sources.masked_source`,
-``Polygon_ESS_butterfly``, masked by the six choppers. The sample monitor of both has wavelength
+Both runs are the section of :class:`.TRex` up to its sample monitor, with the same number of rays
+and the same seed. In the first the mask of the source is off, so it emits as ``ESS_butterfly``. In
+the second it is on: ``Polygon_ESS_butterfly``, masked by the six choppers. The sample monitor of both has wavelength
 bins of ``LAMBDA_RESOLUTION`` and time bins of ``TIME_RESOLUTION``, finer than those of T-Rex, to
 show the shape of each sub-pulse. :mod:`mcdgs.diagnostics.masked_source` runs and compares them.
 
@@ -24,7 +23,7 @@ from mcdgs.diagnostics.masked_source import (
     run_source,
     summary_table,
 )
-from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
+from mcdgs.diagnostics.trex.to_sample_monitor import cut_to_sample_monitor
 from mcdgs.instruments.trex.model import CtrlParams, TRex
 
 # --8<-- [start:instrument]
@@ -34,8 +33,8 @@ def define_instrument(
     source_masked: bool = False,
     lambda_resolution: float = LAMBDA_RESOLUTION,
     time_resolution: float = TIME_RESOLUTION,
-) -> TRexToSampleMonitor:
-    """Return an instrument of this diagnostic: :class:`.TRexToSampleMonitor` with one source.
+) -> TRex:
+    """Return an instrument of this diagnostic: T-Rex up to its sample monitor, with one source.
 
     The masked one has a name of its own, so that each is compiled in a build folder of its own.
 
@@ -44,17 +43,18 @@ def define_instrument(
     source_masked:
         True for the masked source, False for the plain one.
     lambda_resolution, time_resolution:
-        As in :class:`.TRexToSampleMonitor`.
+        As in :func:`.cut_to_sample_monitor`.
     """
-    ctrl_params = CtrlParams(source_masked=source_masked)  # the defaults otherwise
-    instrument = TRexToSampleMonitor(
-        ctrl_params=ctrl_params,
-        lambda_resolution=lambda_resolution,
-        time_resolution=time_resolution,
+    ctrl_params = CtrlParams(
+        t0_offset=0.0017,
+        lambda0=2.0,
+        rrm=18,
+        mode="FF",
+        bender_in=False,
+        source_masked=source_masked,
     )
-    if source_masked:
-        instrument.name = "trex_to_sample_monitor_masked"
-    return instrument
+    name = "trex_to_sample_monitor_masked" if source_masked else "trex_to_sample_monitor"
+    return cut_to_sample_monitor(ctrl_params, name, lambda_resolution, time_resolution)
 
 
 # --8<-- [end:instrument]
@@ -67,7 +67,7 @@ def main(
     lambda_resolution: float = LAMBDA_RESOLUTION,
     time_resolution: float = TIME_RESOLUTION,
 ) -> list[Path]:
-    """Run both sources of :class:`.TRexToSampleMonitor`, print the table and save the files.
+    """Run both sources of :func:`define_instrument`, print the table and save the files.
 
     The figures are ``trex_masked_source.png`` and ``trex_masked_source_log.png``, on a linear
     and on a log intensity axis, from :func:`plot_sources`, and ``trex_masked_source_peaks.png``,

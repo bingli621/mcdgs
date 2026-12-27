@@ -24,7 +24,7 @@ from numpy.typing import NDArray
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
-from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
+from mcdgs.instruments.trex.model import TRex
 
 H_OVER_M_N = speed_from_wavelength(1.0)  # m·Å/s: λ in Å is h/m_n times 1/v in s/m
 
@@ -32,7 +32,7 @@ H_OVER_M_N = speed_from_wavelength(1.0)  # m·Å/s: λ in Å is h/m_n times 1/v 
 Polygon = NDArray[np.float64]
 
 
-def numeric_train(instrument: TRexToSampleMonitor) -> list[ChopperTrainParameters]:
+def numeric_train(instrument: TRex) -> list[ChopperTrainParameters]:
     """Return the chopper train of a masked T-Rex with its speeds and delays as numbers.
 
     Parameters

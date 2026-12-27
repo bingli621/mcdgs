@@ -47,7 +47,7 @@ from mcdgs.diagnostics.trex.source_region import (
     transmit,
     transmit_train,
 )
-from mcdgs.diagnostics.trex.to_sample_monitor import TRexToSampleMonitor
+from mcdgs.diagnostics.trex.to_sample_monitor import cut_to_sample_monitor
 from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.instruments.trex.monitors import SOURCE_MONITOR_Z
 from mcdgs.instruments.trex.sources import wavelength_band
@@ -68,60 +68,48 @@ ESS_SOURCE_DURATION = 2.857e-3  # s, the pulse McStas draws emission times in, t
 
 
 # --8<-- [start:instrument]
-class TRexMaskASource(TRexToSampleMonitor):
-    """T-Rex to its sample monitor, as in :mod:`.masked_source`, with a finer source monitor.
+def define_instrument(source_masked: bool = False) -> TRex:
+    """Return an instrument of this diagnostic: T-Rex up to its sample monitor, with one source.
 
-    The source monitor, at the entrance of guide 1, spans the band of ``lambda0`` and every time a
-    ray of the source reaches it, from the earliest fastest to the latest slowest, with bins of
-    ``SOURCE_LAMBDA_RESOLUTION`` and ``SOURCE_TIME_RESOLUTION``, to show the region.
-
-    Parameters
-    ----------
-    ctrl_params:
-        Control parameters. An instrument with the masked source has a name of its own, so that
-        each is compiled in a build folder of its own.
-    """
-
-    name = "trex_mask_a_source"  # the McStas instrument name
-
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        band = wavelength_band(ctrl_params.lambda0)
-        slowest = band[1] / H_OVER_M_N  # s/m
-        fastest = band[0] / H_OVER_M_N
-        emission_end = self.source.tmax_multiplier * ESS_SOURCE_DURATION  # s
-        # the moderator surfaces reach up to 5 cm before the source's origin
-        time_limits = (
-            SOURCE_MONITOR_Z * fastest,
-            emission_end + (SOURCE_MONITOR_Z + 0.05) * slowest,
-        )
-        options = time_lambda_options(
-            SOURCE_MONITOR_Z,
-            time_limits,
-            band,
-            SOURCE_LAMBDA_RESOLUTION,
-            SOURCE_TIME_RESOLUTION,
-        )
-        self.source_monitor = replace(self.source_monitor, options=options)
-        if ctrl_params.source_masked:
-            self.name = "trex_mask_a_source_masked"  # a build folder of its own
-
-
-def define_instrument(source_masked: bool = False) -> TRexMaskASource:
-    """Return an instrument of this diagnostic: :class:`TRexMaskASource` with one source.
+    As in :mod:`.masked_source`, with a finer source monitor. That monitor, at the entrance of guide
+    1, spans the band of ``lambda0`` and every time a ray of the source reaches it, from the earliest
+    fastest to the latest slowest, with bins of ``SOURCE_LAMBDA_RESOLUTION`` and
+    ``SOURCE_TIME_RESOLUTION``, to show the region. The masked one has a name of its own, so that
+    each is compiled in a build folder of its own.
 
     Parameters
     ----------
     source_masked:
         True for the masked source, ``Polygon_ESS_butterfly``, False for ``ESS_butterfly``.
-
-    Returns
-    -------
-    :
-        The instrument, at the defaults with ``lambda0`` = ``LAMBDA0``.
     """
-    ctrl_params = CtrlParams(lambda0=LAMBDA0, source_masked=source_masked)
-    return TRexMaskASource(ctrl_params)
+    ctrl_params = CtrlParams(
+        t0_offset=0.0017,
+        lambda0=LAMBDA0,
+        rrm=18,
+        mode="FF",
+        bender_in=False,
+        source_masked=source_masked,
+    )
+    name = "trex_mask_a_source_masked" if source_masked else "trex_mask_a_source"
+    trex = cut_to_sample_monitor(ctrl_params, name)
+
+    band = wavelength_band(LAMBDA0)
+    fastest, slowest = band[0] / H_OVER_M_N, band[1] / H_OVER_M_N  # s/m
+    emission_end = trex.source.tmax_multiplier * ESS_SOURCE_DURATION  # s
+    # the moderator surfaces reach up to 5 cm before the source's origin
+    time_limits = (
+        SOURCE_MONITOR_Z * fastest,
+        emission_end + (SOURCE_MONITOR_Z + 0.05) * slowest,
+    )
+    options = time_lambda_options(
+        SOURCE_MONITOR_Z,
+        time_limits,
+        band,
+        SOURCE_LAMBDA_RESOLUTION,
+        SOURCE_TIME_RESOLUTION,
+    )
+    trex.source_monitor = replace(trex.source_monitor, options=options)
+    return trex
 
 
 # --8<-- [end:instrument]

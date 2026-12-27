@@ -54,8 +54,8 @@ beam monitor, before the choppers, see only the neutrons the choppers will let t
 
 ## The setup
 
-`main` runs `TRexToSampleMonitor` twice, T-Rex up to its sample monitor at the defaults, without
-a sample: once with each source, with 1e8 rays and seed 1. Its sample
+`main` runs the section of `TRex` up to its sample monitor twice, at the defaults, without a
+sample: once with each source, with 1e8 rays and seed 1. Its sample
 monitor has finer bins than that of T-Rex, to show the shape of each sub-pulse:
 
 | Axis | Range | Bins | Bin width |
