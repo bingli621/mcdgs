@@ -1,6 +1,6 @@
 # Beam monitor
 
-`TRexBeamMonitor`, in
+The diagnostic
 [`mcdgs.diagnostics.trex.beam_monitor`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/beam_monitor.py),
 compares McStas and [tof](../../how-to/simulate-the-choppers-with-tof.md) at the beam monitor of
 T-Rex, in the gap after guide 4. Between the source and that monitor are the
@@ -10,15 +10,16 @@ transmission, and how to read from the map which real monitor can stand at that 
 
 ## The setup
 
-`TRexBeamMonitor` is T-Rex up to its beam monitor, with the bender out: the beam goes through the
-thermal guide 4a. The bender is left out of it.
+The instrument is a section of `TRex`, cut right after its beam monitor. The bender is out, so the
+beam goes through the thermal guide 4a.
 
 | Component | What it is |
 | --------- | ---------- |
-| `source` | The T-Rex source, `ESS_butterfly` on beam port W7, one pulse at 2 MW, with the widest band, 0.1 to 10 Å. |
+| `source` | The T-Rex source on beam port W7, one pulse at 2 MW, with the widest band, 0.1 to 10 Å. Its mask is off, so it emits as `ESS_butterfly`. |
 | `source_monitor` | The time and wavelength monitor at the entrance of guide 1, as on [Source](source.md). |
 | `arm_nboa`, `guide_1` to `guide_3` | The extraction guides, as in `TRex`. |
-| `arm_guide_4`, `guide_4a` | Guide 4a, the thermal guide, always on the beam. |
+| `arm_guide_4`, `guide_4a` | Guide 4a, the thermal guide, on the beam while `bender_in` is 0. |
+| `bender`, `guide_4b` | The bender and the cold guide, on the beam only while `bender_in` is 1: not here. |
 | `beam_monitor` | `beam_monitor()` of [`mcdgs.instruments.trex.monitors`](../../reference/trex.md), a `Monitor_nD` in the middle of the gap after guide 4, at 5.902 m, 0.06 m wide and 0.0463 m high. |
 
 The beam monitor records one 2D map of time against wavelength:
@@ -29,11 +30,12 @@ The beam monitor records one 2D map of time against wavelength:
 | Wavelength | 0.1 to 10 Å | 495 | 0.02 Å |
 
 The time runs from the fastest neutron of the band, 0.1 Å leaving at the start of the pulse, to
-the slowest, 10 Å leaving at its end. In `TRex` the source and the beam monitor follow the band
-of `lambda0`; here they keep the widest band, so the page covers every wavelength the source
-sends. Both monitors have `restore_neutron=1`, so they do not change the beam.
+the slowest, 10 Å leaving at its end. The source and the beam monitor follow the band of `lambda0`;
+here it is `None`, the white beam, so the page covers every wavelength the source sends. Both
+monitors have `restore_neutron=1`, so they do not change the beam.
 
-`TRexBeamMonitor` has no control parameters and no McStas parameters:
+The control parameters of the section are those given to it. The white beam needs `rrm` 0, which
+parks the choppers, although the section ends before the first of them:
 
 <!-- fmt:off -->
 ```python

@@ -1,7 +1,7 @@
 """The beam at the beam monitor of T-Rex, after guide 4a, from McStas and from tof.
 
-:class:`TRexBeamMonitor` is :class:`.TRex` up to its beam monitor, in the bunker gap after guide 4,
-with the bender out, over the widest band, ``L_MIN`` to ``L_MAX``.
+The instrument is the section of :class:`.TRex` up to its beam monitor, in the bunker gap after
+guide 4, with the bender out, in the white beam, ``L_MIN`` to ``L_MAX``.
 
 tof has no guides. Its counts are scaled to McStas at the source monitor, where both see the same
 beam, and at the beam monitor by a transmission on top, by default tuned so that both have the same
@@ -13,67 +13,24 @@ Run it::
     pixi run python -m mcdgs.diagnostics.trex.beam_monitor
 """
 
-from dataclasses import dataclass
 from pathlib import Path
 
-from mcdgs.core import BaseCtrlParams, Instrument
-from mcdgs.core.components import Arm, ESS_butterfly, Guide_gravity, Monitor_nD, Progress_bar
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
-from mcdgs.instruments.trex.guides.bispectral import arm_guide_4, guide_4a
-from mcdgs.instruments.trex.guides.extraction import guides_extraction
-from mcdgs.instruments.trex.model import TRex
-from mcdgs.instruments.trex.monitors import beam_monitor, source_monitor
-from mcdgs.instruments.trex.sources import source
+from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
 
 # --8<-- [start:instrument]
-@dataclass(frozen=True)
-class TRexBeamMonitorCtrlParams(BaseCtrlParams):
-    """Control parameters of :class:`TRexBeamMonitor`: there are none."""
+def define_instrument() -> TRex:
+    """Return the instrument of this diagnostic: T-Rex up to its beam monitor, bender out.
 
-
-class TRexBeamMonitor(Instrument):
-    """T-Rex from the source to the beam monitor after guide 4, through guide 4a.
-
-    Parameters
-    ----------
-    ctrl_params:
-        Control parameters.
+    The white beam, 0.1 to 10 Å, needs ``rrm`` 0, also without a chopper in the section.
     """
-
-    name = "trex_beam_monitor"  # the McStas instrument name
-
-    origin: Progress_bar
-    source: ESS_butterfly
-    source_monitor: Monitor_nD
-    arm_nboa: Arm
-    guide_1: Guide_gravity
-    guide_2: Guide_gravity
-    guide_3: Guide_gravity
-    arm_guide_4: Arm
-    guide_4a: Guide_gravity
-    beam_monitor: Monitor_nD
-
-    def __init__(self, ctrl_params: TRexBeamMonitorCtrlParams) -> None:
-        super().__init__(ctrl_params)
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = source()  # the widest band, as the beam monitor's default limits
-        self.source_monitor = source_monitor()
-        self.append_components(guides_extraction())
-        # the bender out: guide 4a, the thermal guide, always on the beam
-        self.arm_guide_4 = arm_guide_4()
-        self.guide_4a = guide_4a()
-        self.beam_monitor = beam_monitor()
-
-
-def define_instrument() -> TRexBeamMonitor:
-    """Return the instrument of this diagnostic: :class:`TRexBeamMonitor`."""
-    ctrl_params = TRexBeamMonitorCtrlParams()  # the default control parameters: there are none
-    return TRexBeamMonitor(ctrl_params)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=False)
+    return TRex.section(ctrl_params, before="arm_start_of_curve", name="trex_beam_monitor")
 
 
 # --8<-- [end:instrument]
@@ -86,7 +43,7 @@ def main(
     seed: int = 1,
     transmission: float | None = None,
 ) -> Path:
-    """Run both models of :class:`TRexBeamMonitor`, print their means and save the figure.
+    """Run both models of :func:`define_instrument`, print their means and save the figure.
 
     The figure is ``trex_beam_monitor.png``.
 
@@ -104,11 +61,11 @@ def main(
         tuned so that tof has the total of McStas at the beam monitor.
     """
     instrument = define_instrument()
-    name = "trex_beam_monitor"
+    name = instrument.name
 
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument, workfolder=TRex.name)  # the beam monitor of T-Rex: in its folder
+    sim = Simulation(instrument)
     mcstas_run = sim.run(folder_name=name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
 
@@ -153,7 +110,8 @@ def main(
         comparison.first.values, bins["beam_monitor"], area=monitor.xwidth * monitor.yheight * 1e4
     )
 
-    fig = compare.plot_comparison(comparison, "T-Rex flux at the beam monitor after guide 4a")
+    title = "T-Rex flux at the beam monitor after guide 4a"
+    fig = compare.plot_comparison(comparison, f"{title}\n{instrument.running_conditions()}")
     return cli.save_figure(fig, cli.output_folder(out, name, TRex.name) / f"{name}.png")
 
 
