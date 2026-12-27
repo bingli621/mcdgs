@@ -1,7 +1,7 @@
 # Incident energy
 
-`TRexToBeamstopMonitor`, in
-[`mcdgs.diagnostics.trex.incident_energy`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/incident_energy.py),
+The diagnostic
+[`mcdgs.diagnostics.trex.incident_energy`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/incident_energy.py)
 finds the incident energy Ei of each sub-pulse of T-Rex from when it reaches two monitors: the
 pre-sample monitor, just before the sample, and the beamstop monitor, 3.3 m further on. Ei follows
 from the length of the flight and the time it takes. The calculation is a graph of
@@ -18,9 +18,9 @@ from the length of the flight and the time it takes. The calculation is a graph 
 
 ## The setup
 
-`TRexToBeamstopMonitor` is `TRex` with the La2Ni7 crystal of `la2ni7` on `sample_pos`, without
+The instrument is a section of `TRex` with the La2Ni7 crystal of `la2ni7` on `sample_pos`, without
 the beamstop and the banana detector after it: the beamstop monitor is the last monitor that
-counts. Its control parameters are those of `TRex`, here the defaults: mode `"FF"`,
+counts. The control parameters are at the defaults of `TRex`: mode `"FF"`,
 `lambda0` = 2 Å and `rrm` = 18. It has the [masked source](masked-source.md), which spends the
 rays where the choppers let neutrons through, so every sub-pulse is well filled.
 

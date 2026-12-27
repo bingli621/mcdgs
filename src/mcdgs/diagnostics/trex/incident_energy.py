@@ -1,7 +1,7 @@
 """The incident energy of T-Rex, from the direct beam at the pre-sample and beamstop monitors.
 
-:class:`TRexToBeamstopMonitor` is :class:`.TRex` with the La2Ni7 crystal, without the beamstop and
-the detector. The beamstop monitor is ``BEAMSTOP_DISTANCE`` after the sample in space, but before it
+The instrument is the section of :class:`.TRex` with the La2Ni7 crystal, without the beamstop and the
+detector. The beamstop monitor is ``BEAMSTOP_DISTANCE`` after the sample in space, but before it
 in beam order: it counts the direct beam as if there were no sample. So both monitors see the same
 sub-pulses, the beamstop monitor later by the flight between them.
 
@@ -45,27 +45,27 @@ FLIGHT_COORDS = ("Ltotal", "tof", "incident_wavelength", "incident_energy")  # o
 
 
 # --8<-- [start:instrument]
-class TRexToBeamstopMonitor(TRex):
-    """T-Rex with a La2Ni7 crystal, from the source to the beamstop monitor.
+def define_instrument() -> TRex:
+    """Return the instrument of this diagnostic: T-Rex with a La2Ni7 crystal, without detectors.
 
     The beamstop and the banana detector, which only see what the sample scatters or lets
-    through, are left out.
-
-    The crystal is that of :func:`.la2ni7`.
+    through, are left out: the beamstop monitor is the last one that counts. The crystal is that
+    of :func:`.la2ni7`. The source is masked.
     """
-
-    name = "trex_to_beamstop_monitor"  # the McStas instrument name
-
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(sample=la2ni7(name="sample"), ctrl_params=ctrl_params)
-        # after the sample: the beamstop monitor is the last one that counts
-        self.remove_components("beamstop", "banana_detector")
-
-
-def define_instrument() -> TRexToBeamstopMonitor:
-    """Return the instrument of this diagnostic: :class:`TRexToBeamstopMonitor` at its defaults."""
-    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
-    return TRexToBeamstopMonitor(ctrl_params=ctrl_params)
+    ctrl_params = CtrlParams(
+        t0_offset=0.0017,
+        lambda0=2.0,
+        rrm=18,
+        mode="FF",
+        bender_in=False,
+        source_masked=True,
+    )
+    return TRex.section(
+        ctrl_params,
+        before="beamstop",
+        name="trex_to_beamstop_monitor",
+        sample=la2ni7(name="sample"),
+    )
 
 
 # --8<-- [end:instrument]
@@ -187,7 +187,7 @@ def main(
     seed: int = 1,
     transmission: float | None = None,
 ) -> list[Path]:
-    """Run both models of :class:`TRexToBeamstopMonitor`, print Ei and save the figures.
+    """Run both models of :func:`define_instrument`, print Ei and save the figures.
 
     The figures are ``trex_determine_ei.png``, the time profiles, from
     :func:`.plot_time_profiles`; ``trex_determine_ei_values.png``, the incident energy of each

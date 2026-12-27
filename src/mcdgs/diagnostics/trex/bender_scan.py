@@ -1,6 +1,6 @@
 """How the bender passes each band of wavelengths, from a scan of its rotation.
 
-:class:`TRexBenderScan` is :class:`.TRex` up to its sample monitor, at ``sample_pos``, with every
+The instrument is the section of :class:`.TRex` up to its sample monitor, at ``sample_pos``, with every
 chopper parked and the bender in: without a sample, and without the beamstop and the banana
 detector after it. The scan reads its sample monitor: its time and wavelength map, summed over
 time, in bands of :data:`BAND_WIDTH` centered on its multiples.
@@ -13,7 +13,6 @@ the same band with the bender out. :func:`main` does both; run the module for it
 """
 
 from pathlib import Path
-from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,61 +32,29 @@ BAND_LIMITS = (0.25, 9.75)  # Å: the edges of the first and the last band, 0.5 
 
 
 # --8<-- [start:instrument]
-class TRexBenderScan(TRex):
-    """T-Rex from the source to the sample monitor, without a sample.
-
-    The beamstop and the banana detector, after the sample, are left out. The sample monitor
-    covers the bands, :data:`BAND_LIMITS`, so that the edge of every band is also the edge of a
-    bin; it keeps them when the parameters change. Guide 4a, the bender and guide 4b are all in
-    the instrument; ``bender_in`` chooses the path, as an instrument parameter, so that a run of
-    the scan can set it.
-
-    Parameters
-    ----------
-    ctrl_params:
-        Control parameters, as in :class:`.TRex`.
-    """
-
-    name = "trex_bender_scan"  # the McStas instrument name
-
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        # after the sample monitor
-        self.remove_components("beamstop", "banana_detector")
-        self.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
-
-    def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters, as :meth:`.TRex.update_ctrl_params`, keeping the bands.
-
-        A new ``lambda0`` gives the sample monitor the band of the source in
-        :meth:`.TRex.update_ctrl_params`; it is set back to :data:`BAND_LIMITS` here.
-
-        Parameters
-        ----------
-        **values:
-            New values by parameter name.
-        """
-        super().update_ctrl_params(**values)
-        self.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)
-
-
-def define_instrument() -> TRexBenderScan:
-    """Return the instrument of this diagnostic: :class:`TRexBenderScan`.
+def define_instrument() -> TRex:
+    """Return the instrument of this diagnostic: T-Rex up to its sample monitor, without a sample.
 
     The white beam, 0.1 to 10 Å, with every chopper parked on the wide slits of ``"FF"``, and the
-    bender in. The runs of the scan still set ``bender_in`` themselves: the scan with the bender
-    in, the run without it with it out.
+    bender in. The beamstop and the banana detector, after the sample, are left out. The sample
+    monitor covers the bands, :data:`BAND_LIMITS`, so that the edge of every band is also the edge
+    of a bin.
+
+    Guide 4a, the bender and guide 4b are all in the instrument; ``bender_in`` chooses the path, as
+    an instrument parameter. The runs of the scan set it themselves: the scan with the bender in,
+    the run without it with it out.
     """
-    # the white beam, every chopper parked, the bender in; the rest as default
-    ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=True)
-    return TRexBenderScan(ctrl_params)
+    ctrl_params = CtrlParams(lambda0=None, rrm=0, mode="FF", bender_in=True, b_rot=BENDER_ROTATION)
+    trex = TRex.section(ctrl_params, before="beamstop", name="trex_bender_scan")
+    trex.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
+    return trex
 
 
 # --8<-- [end:instrument]
 
 
 def run_bender_scan(
-    instrument: TRexBenderScan,
+    instrument: TRex,
     angles: NDArray | None = None,
     ncount: float = 1e7,
     seed: int = 1,
@@ -140,9 +107,7 @@ def run_bender_scan(
     return bender_in_scan, bender_out_run
 
 
-def plot_bender_scan(
-    instrument: TRexBenderScan, bender_in_scan: Run, bender_out_run: Run
-) -> Figure:
+def plot_bender_scan(instrument: TRex, bender_in_scan: Run, bender_out_run: Run) -> Figure:
     """Draw the scan of :func:`run_bender_scan`.
 
     Each curve is one wavelength band, divided by the same band without the bender, so the

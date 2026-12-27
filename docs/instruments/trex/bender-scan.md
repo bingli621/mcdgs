@@ -1,8 +1,8 @@
 # Bender
 
 [`mcdgs.diagnostics.trex.bender_scan`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/trex/bender_scan.py)
-shows what the [bender](details.md#bender) does to the beam. Its instrument, `TRexBenderScan`, is
-T-Rex up to its sample monitor at `sample_pos`, without a sample, the beamstop or the banana
+shows what the [bender](details.md#bender) does to the beam. Its instrument is a section
+of `TRex` up to its sample monitor at `sample_pos`, without a sample, the beamstop or the banana
 detector, in the white beam with every chopper parked, and with the bender in, through the bender
 and the cold guide 4b. Its sample monitor covers 0.25 to 9.75 Å, the bands the scan reads, instead
 of 0.1 to 10 Å. It scans the rotation of the bender, `b_rot`, and reads the sample monitor, to
@@ -72,7 +72,7 @@ is above tof. McStas has almost nothing below about 1.5 Å, and its time profile
 
 `run_bender_scan` runs McStas at 19 values of `b_rot`, from −0.8 to 0.1 deg in steps of 0.05 deg,
 with the bender in, and once with it out, through the thermal guide 4a. The scan is one
-`Simulation.scan` of `TRexBenderScan`, with `bender_in` and `b_rot` as McStas instrument
+`Simulation.scan` of the section, with `bender_in` and `b_rot` as McStas instrument
 parameters, so McStas compiles it once:
 
 <!-- fmt:off -->
