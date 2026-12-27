@@ -1,6 +1,6 @@
 """The beam at the entrance of the guide system of CSPEC, from McStas and from tof.
 
-:class:`CSPECSource` is the source and the source monitor of :class:`.CSPEC`, at the entrance of
+The instrument is the section of :class:`.CSPEC` up to its source monitor, at the entrance of
 W03-01-011, 1.90424 m from the source and 16.3 mm off its axis. Nothing stands between the two, so
 McStas and tof should see the same pulse there: only their models of the ESS moderator differ. tof
 is scaled to the total of McStas, as at the source of T-Rex.
@@ -10,81 +10,29 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
     pixi run python -m mcdgs.diagnostics.cspec.source
 """
 
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument
-from mcdgs.core.components import Arm, ESS_butterfly, Monitor_nD
 from mcdgs.diagnostics import cli, compare
-from mcdgs.instruments.cspec.guides.frame import arm_iscs
-from mcdgs.instruments.cspec.model import CSPEC
-from mcdgs.instruments.cspec.monitors import source_monitor
-from mcdgs.instruments.cspec.sources import source, wavelength_band
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
 
 # --8<-- [start:instrument]
-@dataclass(frozen=True)
-class CSPECSourceCtrlParams(BaseCtrlParams):
-    """Control parameters of :class:`CSPECSource`.
+def define_instrument(lambda0: float | None = None) -> CSPEC:
+    """Return the instrument of this diagnostic: CSPEC up to its source monitor.
+
+    ``nu_mc`` is 0, which the white beam needs, also without a chopper in the section.
 
     Parameters
     ----------
     lambda0:
-        Central wavelength, in Å: the source simulates the band of
-        :func:`.sources.wavelength_band` around it, as in ``CSPEC``. If ``None``, the widest
-        band, ``L_MIN`` to ``L_MAX``.
+        Central wavelength of the band of the source, in Å. If ``None``, the white beam, 0.1
+        to 20 Å.
     """
-
-    lambda0: Annotated[float | None, "Å", "central wavelength, None for the widest band"] = None
-
-
-class CSPECSource(Instrument):
-    """The source of CSPEC and a time and wavelength monitor at the entrance of W03-01-011.
-
-    The monitor is the entrance of W03-01-011: its opening, where the guide system begins, on
-    ``arm_iscs``, the frame of the sheet. Its window is the widest band, whatever the band of
-    the source.
-
-    Parameters
-    ----------
-    ctrl_params:
-        Control parameters.
-    """
-
-    name = "cspec_source"  # the McStas instrument name
-
-    source: ESS_butterfly
-    arm_iscs: Arm
-    source_monitor: Monitor_nD
-
-    def __init__(self, ctrl_params: CSPECSourceCtrlParams) -> None:
-        super().__init__(ctrl_params)
-        lambda0 = self.ctrl_params.lambda0
-        self.source = source() if lambda0 is None else source(*wavelength_band(lambda0))
-        self.arm_iscs = arm_iscs()  # the frame the entrance of the guide system is placed in
-        self.source_monitor = source_monitor()
-
-
-def define_instrument(lambda0: float | None = None) -> CSPECSource:
-    """Return the instrument of this diagnostic.
-
-    Parameters
-    ----------
-    lambda0:
-        Central wavelength of the band of the source, in Å. If ``None``, the widest band, 0.1
-        to 10 Å.
-
-    Returns
-    -------
-    :
-        :class:`CSPECSource` with that band.
-    """
-    source_params = CSPECSourceCtrlParams(lambda0=lambda0)
-    return CSPECSource(source_params)
+    ctrl_params = CtrlParams(lambda0=lambda0, nu_mc=0.0)
+    return CSPEC.section(ctrl_params, before="guide_01_011", name="cspec_source")
 
 
 # --8<-- [end:instrument]
@@ -98,7 +46,7 @@ def main(
     lambda0: float | None = None,
     folder_name: str = "cspec_source",
 ) -> Path:
-    """Run both models of :class:`CSPECSource`, print their means and save the figure.
+    """Run both models of :func:`define_instrument`, print their means and save the figure.
 
     Parameters
     ----------
@@ -113,7 +61,7 @@ def main(
     instrument = define_instrument(lambda0)
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument, workfolder=CSPEC.name)  # the source of CSPEC: in its folder
+    sim = Simulation(instrument)
     mcstas_run = sim.run(folder_name=folder_name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
     # --8<-- [start:run_tof]
@@ -142,7 +90,8 @@ def main(
 
     # top row: the time and wavelength map of each model, on one color scale; bottom row: the
     # wavelength spectrum and the time profile of both, with their error bars
-    fig = compare.plot_comparison(comparison, "CSPEC flux at the entrance of the guide system")
+    title = "CSPEC flux at the entrance of the guide system"
+    fig = compare.plot_comparison(comparison, f"{title}\n{instrument.running_conditions()}")
 
     return cli.save_figure(
         fig, cli.output_folder(out, "cspec_source", CSPEC.name) / f"{mcstas_run.name}.png"
