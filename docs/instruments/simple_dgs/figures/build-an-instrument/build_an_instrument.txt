@@ -16,14 +16,16 @@ nu_mc     56         Hz      frequency of chopper mc
 delay_mc  0.0310223  s       delay of chopper mc
 
 Components, in the order of the beam (m, deg):
-name             component       at             at_relative    rotated    rotated_relative    position       angles
----------------  --------------  -------------  -------------  ---------  ------------------  -------------  ---------
-origin           Progress_bar    [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
-source           ESS_butterfly   [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
-guide_1          Guide_gravity   [0, 0, 2]      -              [0, 0, 0]  -                   [0, 0, 2]      [0, 0, 0]
-ps               NXdisk_chopper  [0, 0, 32]     -              [0, 0, 0]  -                   [0, 0, 32]     [0, 0, 0]
-guide_2          Guide_gravity   [0, 0, 32.01]  -              [0, 0, 0]  -                   [0, 0, 32.01]  [0, 0, 0]
-mc               NXdisk_chopper  [0, 0, 58]     -              [0, 0, 0]  -                   [0, 0, 58]     [0, 0, 0]
-sample_pos       Arm             [0, 0, 60]     -              [0, 0, 0]  -                   [0, 0, 60]     [0, 0, 0]
-sample_monitor   Monitor_nD      [0, 0, 0]      sample_pos     [0, 0, 0]  sample_pos          [0, 0, 60]     [0, 0, 0]
-banana_detector  Monitor_nD      [0, 0, 0]      sample_pos     [0, 0, 0]  sample_pos          [0, 0, 60]     [0, 0, 0]
+name                component       at             at_relative    rotated    rotated_relative    position       angles
+------------------  --------------  -------------  -------------  ---------  ------------------  -------------  ---------
+origin              Progress_bar    [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
+source              ESS_butterfly   [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
+guide_1             Guide_gravity   [0, 0, 2]      -              [0, 0, 0]  -                   [0, 0, 2]      [0, 0, 0]
+ps                  NXdisk_chopper  [0, 0, 32]     -              [0, 0, 0]  -                   [0, 0, 32]     [0, 0, 0]
+guide_2             Guide_gravity   [0, 0, 32.01]  -              [0, 0, 0]  -                   [0, 0, 32.01]  [0, 0, 0]
+mc                  NXdisk_chopper  [0, 0, 58]     -              [0, 0, 0]  -                   [0, 0, 58]     [0, 0, 0]
+pre_sample_monitor  Monitor_nD      [0, 0, 58.5]   -              [0, 0, 0]  -                   [0, 0, 58.5]   [0, 0, 0]
+beamstop_monitor    Monitor_nD      [0, 0, 62.5]   -              [0, 0, 0]  -                   [0, 0, 62.5]   [0, 0, 0]
+sample_pos          Arm             [0, 0, 60]     -              [0, 0, 0]  -                   [0, 0, 60]     [0, 0, 0]
+sample_monitor      Monitor_nD      [0, 0, 60]     -              [0, 0, 0]  -                   [0, 0, 60]     [0, 0, 0]
+banana_detector     Monitor_nD      [0, 0, 0]      sample_pos     [0, 0, 0]  sample_pos          [0, 0, 60]     [0, 0, 0]

@@ -1,8 +1,9 @@
 """The SimpleDGS instrument and its control parameters.
 
 A chopper spectrometer reduced to its principle: a straight guide, a pulse-shaping and a
-monochromatic chopper, and a banana detector around the sample position. It is no real instrument:
-the how-to page Build an instrument writes it step by step, so its dimensions are round numbers.
+monochromatic chopper, a monitor before the sample and one at the beamstop, and a banana detector
+around the sample position. It is no real instrument: the how-to page Build an instrument writes it
+step by step, so its dimensions are round numbers.
 """
 
 # --8<-- [start:imports]
@@ -24,7 +25,9 @@ from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ess_waveleng
 GUIDE_IN_Z = 2.0  # m, all distances from the moderator
 PS_Z = 32.0  # m, the pulse-shaping chopper
 MC_Z = 58.0  # m, the monochromatic chopper
+PRE_SAMPLE_MONITOR_Z = 58.5  # m, after the guide and the monochromatic chopper
 SAMPLE_Z = 60.0  # m
+BEAMSTOP_MONITOR_Z = 62.5  # m, after the sample and before the detector
 CHOPPER_GAP = 0.02  # m, the gap in the guide, with the disk in the middle
 GUIDE_SIZE = 0.03  # m, the width and the height of the guide
 DETECTOR_RADIUS = 3.0  # m, from the sample
@@ -113,16 +116,19 @@ def source(lambda0: float) -> ESS_butterfly:
     )
 
 
-def sample_monitor(lambda0: float) -> Monitor_nD:
-    """Create the time and wavelength monitor at the sample position, with the same band."""
+def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
+    """Create a time and wavelength monitor at a distance from the moderator, with the same band.
+
+    It gives each neutron back unchanged, so it can stand anywhere in the beam.
+    """
     band = ess_wavelength_band(lambda0, SAMPLE_Z)
     return Monitor_nD(
         xwidth=0.1,
         yheight=0.1,
         restore_neutron=1,
-        options=time_lambda_options(SAMPLE_Z, None, band, 0.01, 1e-4),  # bins of 0.01 Å, 0.1 ms
-        filename="sample_monitor",
-        relative="sample_pos",
+        options=time_lambda_options(z, None, band, 0.01, 5e-6),  # bins of 0.01 Å, 5 µs
+        filename=name,
+        at=[0, 0, z],
     )
 
 
@@ -131,7 +137,7 @@ def sample_monitor(lambda0: float) -> Monitor_nD:
 
 # --8<-- [start:components]
 class SimpleDGS(Instrument):
-    """A source, a straight guide, two disk choppers, a monitor at the sample and a detector."""
+    """A source, a straight guide, two disk choppers, three monitors and a detector."""
 
     name = "SimpleDGS"  # the McStas instrument name
     summary = "a simple direct geometry spectrometer, to show how an instrument is built"
@@ -145,8 +151,12 @@ class SimpleDGS(Instrument):
         self.ps = chopper("ps", PS_Z)
         self.guide_2 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
         self.mc = chopper("mc", MC_Z)
+        lambda0 = self.ctrl_params.lambda0
+        self.pre_sample_monitor = monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0)
+        # after the sample in space, but before it here: it counts the direct beam
+        self.beamstop_monitor = monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0)
         self.sample_pos = Arm(at=[0, 0, SAMPLE_Z])
-        self.sample_monitor = sample_monitor(self.ctrl_params.lambda0)
+        self.sample_monitor = monitor("sample_monitor", SAMPLE_Z, lambda0)
         self.banana_detector = banana_detector()
 
     # --8<-- [end:components]
@@ -167,12 +177,15 @@ class SimpleDGS(Instrument):
 
     # --8<-- [start:update]
     def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters; ``lambda0`` also moves the band of source and monitor."""
+        """Change control parameters; ``lambda0`` also moves the band of source and monitors."""
         super().update_ctrl_params(**values)
         if "lambda0" in values:
+            lambda0 = self.ctrl_params.lambda0
             self.replace_components(
-                source=source(self.ctrl_params.lambda0),
-                sample_monitor=sample_monitor(self.ctrl_params.lambda0),
+                source=source(lambda0),
+                pre_sample_monitor=monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0),
+                beamstop_monitor=monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0),
+                sample_monitor=monitor("sample_monitor", SAMPLE_Z, lambda0),
             )
 
     # --8<-- [end:update]

@@ -2,13 +2,18 @@
 
 An instrument is a Python class. This page writes one step by step: `SimpleDGS`, a direct geometry
 spectrometer reduced to its principle, with a source, a straight guide, two disk
-choppers and a detector.
+choppers, three monitors and a detector.
 
 - The **pulse-shaping chopper**, `ps`, at 32 m, cuts a short pulse out of the long one of the
   source.
 - The **monochromatic chopper**, `mc`, at 58 m, lets through the neutrons of that pulse that arrive
   at one time, so those of one wavelength.
-- The **sample position** is at 60 m, with a monitor.
+- The **pre-sample monitor**, `pre_sample_monitor`, is at 58.5 m, after the guide and `mc`.
+- The **sample position** is at 60 m. `sample_monitor` records the beam there, which only a
+  simulation can do with a sample in place.
+- The **beamstop monitor**, `beamstop_monitor`, is at 62.5 m, after the sample and before the
+  detector. The flight of the neutrons between it and `pre_sample_monitor` gives their incident
+  energy.
 - The **detector**, `banana_detector`, is part of a cylinder 3 m around the sample, from −30° to
   120° in the horizontal plane and 2 m high.
 
@@ -19,13 +24,14 @@ choppers and a detector.
 The whole instrument from above, as McStas draws it: z along the beam and x across it, in m. x is
 stretched, so the detector does not look round. In gray on the left is the source, with the moderator
 and the beam ports around it. The guide is in green up to `ps`, in yellow, and in blue up to `mc`,
-in magenta. The sample position is in cyan, and the detector in dark gray.
+in magenta. The short lines are `pre_sample_monitor`, in cyan, and `beamstop_monitor`, in orange. The
+sample position is in dark gray, between them, and the detector in red.
 
 ![The end of SimpleDGS seen from above, with the detector around the sample position](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_detector.png){ width="600" }
 
-The last meters, with the same scale on both axes: the detector is 3 m from the sample position, at
-z = 60 m. Its angles are positive toward +x, so it reaches 120° at the top and −30° at the
-bottom.
+The last meters, with the same scale on both axes: `pre_sample_monitor` is 1.5 m before the sample
+position, at z = 60 m, `beamstop_monitor` 2.5 m after it, and the detector 3 m from it. The
+detector's angles are positive toward +x, so it reaches 120° at the top and −30° at the bottom.
 
 ![The disk of both choppers, with one slit of 10°](../instruments/simple_dgs/figures/build-an-instrument/chopper_ps.svg){ width="300" }
 
@@ -87,8 +93,8 @@ depend on no control parameter:
 ```
 <!-- fmt:on -->
 
-The source and the monitor do. The source simulates a wavelength band around `lambda0`, the one
-that reaches the sample in one source period, and the monitor covers the same band:
+The source and the monitors do. The source simulates a wavelength band around `lambda0`, the one
+that reaches the sample in one source period, and the monitors cover the same band:
 
 <!-- fmt:off -->
 ```python
@@ -112,8 +118,12 @@ The instrument sets its components in `__init__`, after calling that of `Instrum
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.
   Without `relative`, it is in the lab frame. A reference that does not come before it raises a
   `ValueError` at once.
-- **An `Arm` is a frame to place others in.** The monitor and the detector are relative to
-  `sample_pos`, and a sample would be too.
+- **An `Arm` is a frame to place others in.** The detector is relative to `sample_pos`, and a
+  sample would be too.
+- **The beam order need not be the order in space.** `beamstop_monitor` stands after the sample, but
+  comes before it in the beam order. McStas takes each neutron to the monitor, counts it, and
+  gives it back unchanged (`restore_neutron=1`), so the monitor records the direct beam as if there
+  were no sample.
 
 [Components](../reference/components.md) lists the components there are and their fields.
 
@@ -142,7 +152,7 @@ Read it as `instrument.instr_params`.
 
 `update_ctrl_params` of `Instrument` replaces the control parameters, and the instrument parameters
 follow. A component with a number computed from a control parameter does not: it must be created
-again. Here these are the source and the monitor, whose band depends on `lambda0`:
+again. Here these are the source and the monitors, whose band depends on `lambda0`:
 
 <!-- fmt:off -->
 ```python
@@ -208,8 +218,8 @@ to the delays of the choppers and the band of the source.
 
 ## Add a sample
 
-Without a sample, only the direct beam reaches the detector, near 0°. A sample goes after the
-monitor in beam order, and so before the detector:
+Without a sample, only the direct beam reaches the detector, near 0°. A sample goes after
+`sample_monitor` in beam order, and so before the detector:
 
 ```python
 from mcdgs.samples import vanadium
