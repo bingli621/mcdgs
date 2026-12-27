@@ -1,7 +1,7 @@
 """The beam at the beam monitor of CSPEC, after the BBG, from McStas and from tof.
 
-:class:`CSPECBeamMonitor` is :class:`.CSPEC` up to its beam monitor, 5.9 m from the moderator,
-before any chopper, over the widest band, ``L_MIN`` to ``L_MAX``.
+The instrument is the section of :class:`.CSPEC` up to its beam monitor, 5.9 m from the
+moderator, before any chopper, in the white beam, ``L_MIN`` to ``L_MAX``.
 
 tof has no guides. Its counts are scaled to McStas at the source monitor, and at the beam monitor by
 a transmission on top, tuned so that both have the same intensity at 3 Å, the default ``lambda0``
@@ -13,21 +13,14 @@ Run it::
     pixi run python -m mcdgs.diagnostics.cspec.beam_monitor
 """
 
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import scipp as sc
 
-from mcdgs.core import BaseCtrlParams, Instrument
-from mcdgs.core.components import Arm, ESS_butterfly, Guide_gravity, Monitor_nD, Progress_bar
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
-from mcdgs.instruments.cspec.guides.bender import guides_bender
-from mcdgs.instruments.cspec.guides.frame import arm_iscs
-from mcdgs.instruments.cspec.model import CSPEC
-from mcdgs.instruments.cspec.monitors import beam_monitor, source_monitor
-from mcdgs.instruments.cspec.sources import source
+from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
@@ -39,50 +32,13 @@ MATCH_HALF_WIDTH = 0.05
 
 
 # --8<-- [start:instrument]
-@dataclass(frozen=True)
-class CSPECBeamMonitorCtrlParams(BaseCtrlParams):
-    """Control parameters of :class:`CSPECBeamMonitor`: there are none."""
+def define_instrument() -> CSPEC:
+    """Return the instrument of this diagnostic: CSPEC up to its beam monitor.
 
-
-class CSPECBeamMonitor(Instrument):
-    """CSPEC from the source to the beam monitor in the gap after the BBG.
-
-    Parameters
-    ----------
-    ctrl_params:
-        Control parameters.
+    The white beam, 0.1 to 20 Å, needs ``nu_mc`` 0, also without a chopper in the section.
     """
-
-    name = "cspec_beam_monitor"  # the McStas instrument name
-
-    origin: Progress_bar
-    source: ESS_butterfly
-    arm_iscs: Arm
-    source_monitor: Monitor_nD
-    guide_01_011: Guide_gravity
-    guide_01_012: Guide_gravity
-    guide_01_02: Guide_gravity
-    guide_01_03: Guide_gravity
-    guide_02_01: Guide_gravity
-    arm_gap_bbg: Arm
-    beam_monitor: Monitor_nD
-
-    def __init__(self, ctrl_params: CSPECBeamMonitorCtrlParams) -> None:
-        super().__init__(ctrl_params)
-        to_gap_bbg, *_ = guides_bender()
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = source()  # the widest band, as the beam monitor's default limits
-        self.arm_iscs = arm_iscs()  # the frame of the sheet, which every guide hangs off
-        self.source_monitor = source_monitor()
-        # W03-01-011 to the BBG, and the arm at the start of the gap after it
-        self.append_components(to_gap_bbg)
-        self.beam_monitor = beam_monitor()
-
-
-def define_instrument() -> CSPECBeamMonitor:
-    """Return the instrument of this diagnostic: :class:`CSPECBeamMonitor`."""
-    ctrl_params = CSPECBeamMonitorCtrlParams()  # the default control parameters: there are none
-    return CSPECBeamMonitor(ctrl_params)
+    ctrl_params = CtrlParams(lambda0=None, nu_mc=0.0)
+    return CSPEC.section(ctrl_params, before="guide_03_01", name="cspec_beam_monitor")
 
 
 # --8<-- [end:instrument]
@@ -127,7 +83,7 @@ def main(
     transmission: float | None = None,
     match_wavelength: float = MATCH_WAVELENGTH,
 ) -> Path:
-    """Run both models of :class:`CSPECBeamMonitor`, print their means and save the figure.
+    """Run both models of :func:`define_instrument`, print their means and save the figure.
 
     The figure is ``cspec_beam_monitor.png``.
 
@@ -147,11 +103,11 @@ def main(
         The wavelength, in Å, at which ``transmission`` is tuned: see :func:`intensity_near`.
     """
     instrument = define_instrument()
-    name = "cspec_beam_monitor"
+    name = instrument.name
 
     # --8<-- [start:run_mcstas]
     # run McStas
-    sim = Simulation(instrument, workfolder=CSPEC.name)  # the beam monitor of CSPEC: in its folder
+    sim = Simulation(instrument)
     mcstas_run = sim.run(folder_name=name, ncount=ncount, seed=seed)
     # --8<-- [end:run_mcstas]
 
@@ -199,7 +155,8 @@ def main(
         comparison.first.values, bins["beam_monitor"], area=monitor.xwidth * monitor.yheight * 1e4
     )
 
-    fig = compare.plot_comparison(comparison, "CSPEC flux at the beam monitor after the BBG")
+    title = "CSPEC flux at the beam monitor after the BBG"
+    fig = compare.plot_comparison(comparison, f"{title}\n{instrument.running_conditions()}")
     return cli.save_figure(fig, cli.output_folder(out, name, CSPEC.name) / f"{name}.png")
 
 
