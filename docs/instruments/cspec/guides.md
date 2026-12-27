@@ -2,7 +2,7 @@
 
 [`mcdgs.diagnostics.cspec.guides_diagnostics`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/cspec/guides_diagnostics.py)
 follows the beam of CSPEC through all its guides, from the source to the sample position. It
-runs `CSPEC` in the white beam, 0.1 to 10 Å (`lambda0` `None`), with every chopper parked on its
+runs `CSPEC` in the white beam, 0.1 to 20 Å (`lambda0` `None`), with every chopper parked on its
 first slit (`nu_mc` 0), so the beam is not chopped: what it loses on the way is what the guides
 take out, and the little the parked disks block.
 
@@ -33,13 +33,13 @@ profile, wavelength against time, and the spectra in time and in wavelength, in 
 
 After the source, the beam leaves the two moderators side by side, within the pulse, about
 3 ms long. The cold moderator, at x above 0, sends 90 % of the rays, so its side looks smoother.
-The spectrum has two peaks, at about 1.1 and 2.5 Å, and a long tail to 10 Å. Further along, a
+The spectrum has two peaks, at about 1.1 and 2.5 Å, and a long tail to 20 Å. Further along, a
 neutron arrives later the longer its wavelength, so wavelength against time is a band, thinner
 at every point. Before the first bandwidth chopper, the beam fills the guide, 70 by 55 mm, and
 has 4.1 times less intensity than after the source. From there on the thermal peak is gone, and
 the spectrum peaks at 2.6 Å. At the end of the straight guide, the exit of the guide exchanger,
 the beam fills it, 22.6 by 49 mm. It then flies free for 0.39 m, without loss, and spreads to a
-spot about 0.09 m wide and 0.07 m high at the sample position. 327273 of the 1e6 rays reach it.
+spot up to 0.13 m wide and 0.07 m high at the sample position. 394250 of the 1e6 rays reach it.
 
 ## The intensity before each component
 
@@ -51,7 +51,7 @@ loses. At 1e7 neutrons and seed 1:
 
     ![The components of CSPEC and the intensity before each](figures/guides/cspec_intensity.png)
 
-The intensity falls from 9.5e11 n/s at the entrance of W03-01-011 to 7.6e10 n/s at the sample
+The intensity falls from 9.5e11 n/s at the entrance of W03-01-011 to 7.9e10 n/s at the sample
 position. Most of it is lost in the first 4 m; the parked choppers take little. At some
 components the line drops and comes back at the next one: to 0 before `guide_06_332`, `arm_psc`
 and `arm_mc`, and to about half at the other arms and before `guide_01_012` and `guide_06_012`.
@@ -69,17 +69,17 @@ the diagram's run, at 1e7 neutrons. The sections follow the tables of
 
 | Guides | From → to, m | In, n/s | Out, n/s | Transmission |
 | ------ | ------------ | ------- | -------- | ------------ |
-| W03-01-01 to 02-01, to the BBG | 1.9 → 5.9 | 9.456e11 | 2.470e11 | 0.261 |
-| W03-03-01 to 05-10, with `bw1` and `bw2` | 5.9 → 27.9 | 2.470e11 | 1.886e11 | 0.764 |
-| W03-06-011 to 06-13, end of the S-bender | 27.9 → 54.4 | 1.886e11 | 1.529e11 | 0.811 |
-| W03-06-14 to 06-39, widening | 54.4 → 104.6 | 1.529e11 | 1.449e11 | 0.948 |
-| `bw3`, W03-06-40 and 07-01, `ps1` and `ps2` | 104.6 → 105.8 | 1.449e11 | 1.440e11 | 0.994 |
-| W03-08-01 to 09-01, narrowing | 105.8 → 158.5 | 1.440e11 | 9.366e10 | 0.650 |
-| `rrm`, `mc1`, `mc2`, W03-09-02 | 158.5 → 158.8 | 9.366e10 | 8.603e10 | 0.919 |
-| W03-10-01, the guide exchanger, to the sample | 158.8 → 160.0 | 8.603e10 | 7.615e10 | 0.885 |
-| All | 1.9 → 160.0 | 9.456e11 | 7.615e10 | 0.081 |
+| W03-01-01 to 02-01, to the BBG | 1.9 → 5.9 | 9.540e11 | 2.523e11 | 0.264 |
+| W03-03-01 to 05-10, with `bw1` and `bw2` | 5.9 → 27.9 | 2.523e11 | 1.938e11 | 0.768 |
+| W03-06-011 to 06-13, end of the S-bender | 27.9 → 54.4 | 1.938e11 | 1.578e11 | 0.814 |
+| W03-06-14 to 06-39, widening | 54.4 → 104.6 | 1.578e11 | 1.496e11 | 0.948 |
+| `bw3`, W03-06-40 and 07-01, `ps1` and `ps2` | 104.6 → 105.8 | 1.496e11 | 1.487e11 | 0.994 |
+| W03-08-01 to 09-01, narrowing | 105.8 → 158.5 | 1.487e11 | 9.781e10 | 0.658 |
+| `rrm`, `mc1`, `mc2`, W03-09-02 | 158.5 → 158.8 | 9.781e10 | 8.983e10 | 0.918 |
+| W03-10-01, the guide exchanger, to the sample | 158.8 → 160.0 | 8.983e10 | 7.852e10 | 0.874 |
+| All | 1.9 → 160.0 | 9.540e11 | 7.852e10 | 0.082 |
 
-From the [beam monitor](beam-monitor.md) after the BBG, the guides pass 0.309 of the beam to the
+From the [beam monitor](beam-monitor.md) after the BBG, the guides pass 0.311 of the beam to the
 sample position. The losses are not spread evenly:
 
 - **The first 4 m take most.** They pass a quarter of the beam: W03-01-01, which widens from
@@ -88,15 +88,15 @@ sample position. The losses are not spread evenly:
 - **The S-bender takes the short wavelengths.** From `bw1` to its end it passes 0.72 of the
   beam, and almost nothing below 1 Å (see [By wavelength](#by-wavelength)).
 - **The widening guides after the S-bender lose little**, 5 % over 50 m.
-- **The narrowing end takes 35 %**, most of it in its last 10 m, W03-08-22 to 09-01, which
-  pass 0.71: the guide narrows from 114.66 × 73.89 mm to 27.44 × 49.84 mm, which raises the
+- **The narrowing end takes 34 %**, most of it in its last 10 m, W03-08-22 to 09-01, which
+  pass 0.72: the guide narrows from 114.66 × 73.89 mm to 27.44 × 49.84 mm, which raises the
   divergence of the beam.
-- **The guide exchanger takes 11.5 %.** W03-10-01, of an assumed size (see
+- **The guide exchanger takes 12.6 %.** W03-10-01, of an assumed size (see
   [Technical details](details.md#straight-guides)), is as narrow as the exit of W03-09-02. Most
   likely the beam, which leaves the narrowing guide with a large divergence, reflects in it at
   large angles, where the mirrors of m 3.5 reflect less.
 - **The parked choppers take about 4 % together**: about 0.1 % each for `bw1`, `bw2` and `bw3`,
-  0.35 % for the pulse-shaping pair, and 3.4 % for `rrm`, `mc1` and `mc2`, whose slits are
+  0.34 % for the pulse-shaping pair, and 3.4 % for `rrm`, `mc1` and `mc2`, whose slits are
   4.45° wide.
 
 ### By wavelength
@@ -111,33 +111,33 @@ that fewer than 20 rays reach has no value:
 The end of the straight guide, after W03-10-01, is left out: the beam reaches the sample
 position from there unchanged. In wider bands, from the same rays:
 
-| From → to | 0.5–1 Å | 1–1.5 Å | 1.5–2 Å | 2–3 Å | 3–4 Å | 4–6 Å | 6–8 Å | 8–10 Å |
-| --------- | ------- | ------- | ------- | ----- | ----- | ----- | ----- | ------ |
-| Source → `bw1` | 0.008 | 0.021 | 0.094 | 0.295 | 0.420 | 0.497 | 0.545 | 0.558 |
-| `bw1` → end of the S-bender | 0.001 | 0.232 | 0.513 | 0.643 | 0.727 | 0.815 | 0.893 | 0.923 |
-| End of the S-bender → sample | 0.487 | 0.314 | 0.357 | 0.419 | 0.472 | 0.553 | 0.637 | 0.692 |
-| `bw1` → sample | 0.000 | 0.073 | 0.183 | 0.270 | 0.343 | 0.451 | 0.569 | 0.638 |
+| From → to | 0.5–1 Å | 1–1.5 Å | 1.5–2 Å | 2–3 Å | 3–4 Å | 4–6 Å | 6–8 Å | 8–10 Å | 10–15 Å | 15–20 Å |
+| --------- | ------- | ------- | ------- | ----- | ----- | ----- | ----- | ------ | ------- | ------- |
+| Source → `bw1` | 0.008 | 0.023 | 0.093 | 0.289 | 0.417 | 0.501 | 0.541 | 0.554 | 0.561 | 0.565 |
+| `bw1` → end of the S-bender | 0.000 | 0.212 | 0.512 | 0.637 | 0.732 | 0.817 | 0.893 | 0.922 | 0.932 | 0.934 |
+| End of the S-bender → sample | 0.008 | 0.355 | 0.350 | 0.415 | 0.469 | 0.541 | 0.625 | 0.674 | 0.721 | 0.767 |
+| `bw1` → sample | 0.000 | 0.075 | 0.179 | 0.264 | 0.343 | 0.442 | 0.558 | 0.621 | 0.672 | 0.717 |
 
-No ray below 0.5 Å reaches `bw1` in numbers enough to read, and the value from the end of the
-S-bender at 0.5 to 1 Å rests on 289 rays of very small weight. Here the source is the beam just
-after it, all the source sends toward the guide system. The mean wavelength is 2.61 Å after the
-source, 3.76 Å before `bw1`, 4.00 Å at the end of the S-bender and 4.28 Å at the sample position.
+Below 0.5 Å only 94 rays reach `bw1`, and none the end of the S-bender. The value from there to
+the sample at 0.5 to 1 Å rests on 132 rays of very small weight. Here the source is the beam just
+after it, all the source sends toward the guide system. The mean wavelength is 2.72 Å after the
+source, 3.96 Å before `bw1`, 4.26 Å at the end of the S-bender and 4.65 Å at the sample position.
 
 - **Every section passes the long wavelengths best.** A supermirror of a given m reflects up to
   an angle in proportion to the wavelength, so the guides carry the long wavelengths at much
   larger angles than the short ones.
-- **Up to `bw1`, the thermal neutrons are lost**: under 3 % pass below 1.5 Å, against 56 % at 8
-  to 10 Å.
+- **Up to `bw1`, the thermal neutrons are lost**: under 3 % pass below 1.5 Å, against 55 % at 8
+  to 10 Å, and hardly more beyond.
 - **The S-bender takes what is left of them.** Its vertical curve of 1600 m leaves no line of
   sight through the 55 mm high guide, so a neutron must reflect off its walls to pass. The angle
   that needs, about $\sqrt{2 \times 55\ \text{mm} / 1600\ \text{m}} = 0.48°$, is the critical
-  angle of m 3 at about 1.6 Å: below it the transmission falls, to 0.1 % at 0.5 to 1 Å.
-- **After the S-bender, too, the long wavelengths pass best**, from 31 % at 1 to 1.5 Å to 69 %
-  at 8 to 10 Å.
+  angle of m 3 at about 1.6 Å: below it the transmission falls, to 0.02 % at 0.5 to 1 Å.
+- **After the S-bender, too, the long wavelengths pass best**, from 35 % at 1.5 to 2 Å to 67 %
+  at 8 to 10 Å and 77 % at 15 to 20 Å.
 
-Overall, from the source to the sample position, 8 % pass at 2 to 3 Å, 14 % at 3 to 4 Å and
-36 % at 8 to 10 Å, and almost nothing below 1.5 Å: the mean wavelength rises from 2.61 Å to
-4.28 Å.
+Overall, from the source to the sample position, 8 % pass at 2 to 3 Å, 14 % at 3 to 4 Å,
+34 % at 8 to 10 Å and 41 % at 15 to 20 Å, and almost nothing below 1.5 Å: the mean wavelength
+rises from 2.72 Å to 4.65 Å.
 
 ## Making the figures
 

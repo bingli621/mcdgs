@@ -13,7 +13,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-# the wavelength bins of the transmission: 0.1 Å wide, over the white beam, 0.1 to 10 Å
+# the wavelength bins of the transmission: 0.1 Å wide, over the white beam of T-Rex, 0.1 to 10 Å
 WAVELENGTH_BINS = np.linspace(0.1, 10.0, 100)
 # a bin with fewer rays at the end of a section has no transmission: too few to be read
 MIN_RAYS = 20

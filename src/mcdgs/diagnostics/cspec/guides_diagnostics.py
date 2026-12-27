@@ -1,6 +1,6 @@
 """McStasScript's diagnostics of CSPEC: the beam along the guides, and the intensity before each component.
 
-:func:`main` runs CSPEC in the white beam, 0.1 to 10 Å, with every chopper parked on its first slit,
+:func:`main` runs CSPEC in the white beam, 0.1 to 20 Å, with every chopper parked on its first slit,
 ``nu_mc`` 0, with :class:`.McStasScriptDiagnostics`, and writes the figures of the Guide
 transmission page.
 
@@ -11,12 +11,17 @@ Run it::
 
 from pathlib import Path
 
+import numpy as np
+
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.guides_diagnostics import WAVELENGTH_BINS, plot_transmission
+from mcdgs.diagnostics.guides_diagnostics import plot_transmission
 from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.sources import L_MAX, L_MIN
 from mcdgs.mcstas import McStasScriptDiagnostics
 
 NAME = "cspec_guides_diagnostics"
+# the wavelength bins of the transmission: 0.1 Å wide, over the white beam
+WAVELENGTH_BINS = np.linspace(L_MIN, L_MAX, 200)
 # the points by the name the figure gives them
 POINT_NAMES = {
     "after source": "source",
@@ -40,7 +45,7 @@ OVERALL = (
 # --8<-- [start:instrument]
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: CSPEC in the white beam, its choppers parked."""
-    # the white beam, 0.1 to 10 Å, every chopper parked on its first slit; the rest as default
+    # the white beam, 0.1 to 20 Å, every chopper parked on its first slit; the rest as default
     ctrl_params = CtrlParams(lambda0=None, nu_mc=0.0)
     return CSPEC(ctrl_params=ctrl_params)
 

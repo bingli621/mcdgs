@@ -23,7 +23,7 @@ component with its position. The code is in
 | Parameter | Default | Meaning |
 | --------- | ------- | ------- |
 | `t0_offset` | 1.7 ms | Time from the start of the pulse at which the neutrons the choppers are phased to leave the moderator. |
-| `lambda0` | 3.0 Å | Central wavelength. `None` is the white beam, 0.1 to 10 Å, with `nu_mc` 0 only: turning choppers need a wavelength to be phased to. |
+| `lambda0` | 3.0 Å | Central wavelength. `None` is the white beam, 0.1 to 20 Å, with `nu_mc` 0 only: turning choppers need a wavelength to be phased to. |
 | `nu_mc` | 224 Hz | Frequency of the monochromatic choppers. 0 parks every chopper on its first slit, the bandwidth choppers too (see [Chopper timing](#chopper-timing)). |
 | `n` | 1 | The RRM chopper turns at `nu_mc / n`. |
 | `bw3_delay` | 0.0 s | Delay added to that of the bandwidth chopper `bw3`. |
@@ -67,7 +67,7 @@ mask is off, and it emits as the plain `ESS_butterfly`.
 | Moderator height | 0.03 m |
 | Fraction of events from the cold moderator | 0.9 (FIXME) |
 | Focusing rectangle | 0.0776 m × 0.043 m |
-| Wavelength band | `lambda0` ± 0.927 Å, within 0.1 to 10 Å: 2.074 to 3.926 Å at the default |
+| Wavelength band | `lambda0` ± 0.927 Å, within 0.1 to 20 Å: 2.074 to 3.926 Å at the default |
 | Pulses | 1 |
 
 The source simulates only the wavelengths that can reach the sample position in one frame: those
@@ -79,7 +79,7 @@ $$
 \Delta\lambda = \frac{3956\ \text{m Å/s} \times (1/14\ \text{Hz} + 3.5\ \text{ms})}{160.004\ \text{m}} = 1.853\ \text{Å},
 $$
 
-centered on `lambda0` and cut to 0.1 to 10 Å, the widest band of `ESS_butterfly`. A new
+centered on `lambda0` and cut to 0.1 to 20 Å, the widest band the source simulates. A new
 `lambda0`, through `update_ctrl_params`, gives the source its band.
 
 The entrance of the guide system, the opening of W03-01-011, is 45 mm wide and 43 mm high, and
@@ -256,7 +256,7 @@ trajectory, from the moderator.
 | `mc_monitor` | Gap of the monochromatic choppers, halfway from `mc2` to its end (FIXME), on `arm_mc` | 158.521 | 22.58 × 49, the entrance of W03-09-02 (FIXME) |
 | `sample_monitor` | `sample_pos`, before the sample | 160.004 | 100 × 100 (FIXME), larger than the beam |
 
-`source_monitor` spans the widest band the source simulates, 0.1 to 10 Å, whatever `lambda0`.
+`source_monitor` spans the widest band the source simulates, 0.1 to 20 Å, whatever `lambda0`.
 The others span the band the source simulates for `lambda0`, and the time in which that band
 reaches them. A new `lambda0` in `update_ctrl_params` creates them again with the new band. The bins
 are those of the monitors of T-Rex (FIXME):
