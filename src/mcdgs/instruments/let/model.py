@@ -228,19 +228,25 @@ class LET(Instrument):
         super().update_ctrl_params(**values)
         p = self.ctrl_params
         e_min, e_max = energy_band(p.ei, p.de)
+        there = self.components  # a section leaves some out
         if BAND_PARAMS & values.keys():
-            self.source = replace(self.source, E0=e_min, E1=e_max)
-            self.sample_monitor = sample_monitors(p.ei, p.de)["sample_monitor"]
+            if "source" in there:
+                self.source = replace(self.source, E0=e_min, E1=e_max)
+            self.replace_components(sample_monitor=sample_monitors(p.ei, p.de)["sample_monitor"])
         if TIME_PARAMS & values.keys():
-            for name in TIME_MONITORS:
-                setattr(self, name, time_monitor(name, e_min, e_max, p.pha_offset))
+            self.replace_components(
+                **{name: time_monitor(name, e_min, e_max, p.pha_offset) for name in TIME_MONITORS}
+            )
         if "res" in values:
             designs = disks(p.res)
             for name in RESOLUTION_CHOPPERS:
-                disk: NXdisk_chopper = getattr(self, name)
-                setattr(self, name, replace(disk, slit_edges=list(designs[name].slit_edges)))
-            self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
-        if "snout" in values:
+                if name in there:
+                    disk: NXdisk_chopper = getattr(self, name)
+                    setattr(self, name, replace(disk, slit_edges=list(designs[name].slit_edges)))
+            if "source" in there:  # masked by every disk, also by those left out
+                choppers = {name: chopper(name, p.res) for name in designs} | self.choppers
+                self.source = replace(self.source, choppers=masked_chopper_train(choppers))
+        if "snout" in values and "snout" in there:
             self.snout = replace(self.snout, l=SNOUT_LENGTHS[p.snout])
 
     @property

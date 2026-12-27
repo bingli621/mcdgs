@@ -10,19 +10,21 @@ An instrument is two things:
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, equality and the
 summary (``repr``). ``append_components`` sets several components at once at the end of the beam,
-``insert_components_after`` after another component, ``remove_components`` takes several out, and
-``get_components`` gives those of a stretch of the beam. ``running_conditions`` describes the
-control parameters of a run, such as for the title of a figure.
+``insert_components_after`` after another component, ``replace_components`` replaces those there
+are, ``remove_components`` takes several out, and ``get_components`` gives those of a stretch of
+the beam. The class method ``section`` creates the instrument with that stretch only.
+``running_conditions`` describes the control parameters of a run, such as for the title of a
+figure.
 ``choppers`` gives the disk choppers, and ``get_upstream_guide_of`` the guide in front of one.
 """
 
 from collections.abc import Mapping
 from dataclasses import replace
-from typing import Any
+from typing import Any, Self
 
-from .components import Component, Guide_gravity, NXdisk_chopper
+from .components import Arm, Component, Guide_gravity, NXdisk_chopper
 from .components.base import Components
-from .geometry import place_absolute
+from .geometry import moves_with_params, place_absolute, rotate_absolute
 from .params import ParamDict
 from .utils import format_value
 
@@ -48,7 +50,9 @@ class Instrument:
       are right;
     - create its components in ``__init__`` in beam order, after calling
       ``super().__init__(ctrl_params)``;
-    - implement :attr:`instr_params`, if it has McStas instrument parameters.
+    - implement :attr:`instr_params`, if it has McStas instrument parameters;
+    - work without the components a :meth:`section` leaves out: its :attr:`instr_params` read none,
+      and its :meth:`update_ctrl_params` sets them with :meth:`replace_components`.
 
     A subclass may also set :attr:`user_vars`, the McStas user variables of every neutron, such
     as ``(("double", "t_emit"),)``: a component's ``extend`` sets them and a ``Monitor_nD``
@@ -85,6 +89,77 @@ class Instrument:
 
     def __init__(self, ctrl_params: Any) -> None:
         self._ctrl_params = ctrl_params
+
+    @classmethod
+    def section(
+        cls,
+        ctrl_params: Any,
+        *,
+        after: str | None = None,
+        before: str | None = None,
+        name: str | None = None,
+        **kwargs: Any,
+    ) -> Self:
+        """Create the instrument with the components of a stretch of the beam only.
+
+        Parameters
+        ----------
+        ctrl_params:
+            Control parameters, as the class takes them.
+        after:
+            Name of the component the section starts after, itself left out. ``None`` starts at
+            the first component.
+        before:
+            Name of the component the section ends before, itself left out. ``None`` ends with
+            the last component.
+        name:
+            McStas instrument name of the section, which gives it a build folder of its own.
+            ``None`` keeps that of the class.
+        **kwargs:
+            The other arguments of the class, such as ``sample``.
+
+        Returns
+        -------
+        :
+            An instrument of this class with the components between the two, each where it is in
+            the whole instrument. A component left out that one of them is placed relative to is
+            replaced by an :class:`.Arm`, at its place in the lab frame. Without the source, the
+            section has no neutrons of its own.
+
+        Raises
+        ------
+        ValueError
+            If ``after`` or ``before`` is not the name of a component, or if a component to
+            replace by an arm moves with an instrument parameter: the arm would not follow it.
+
+        Examples
+        --------
+        >>> from mcdgs.instruments.trex.model import CtrlParams, TRex
+        >>> front_end = TRex.section(CtrlParams(), before="bw1", name="trex_front_end")
+        >>> type(front_end).__name__, list(front_end.components)[-1]
+        ('TRex', 'arm_bwc1')
+        """
+        instrument = cls(ctrl_params, **kwargs)
+        components = instrument.components
+        kept = instrument.get_components(after=after, before=before)
+        references = {r for c in kept.values() for r in (c.at_relative, c.rotated_relative)}
+        left_out = [n for n in components if n not in kept]
+        to_arms = [n for n in left_out if n in references]
+        if moving := [n for n in to_arms if moves_with_params(n, components)]:
+            raise ValueError(
+                f"{moving} move with an instrument parameter, and components of the section are "
+                "placed relative to them: include them in the section"
+            )
+        params = instrument.instr_params.numbers()
+        positions = place_absolute(components, params)
+        angles = rotate_absolute(components, params)
+        for n in to_arms:
+            at = (positions[n][0].round(12) + 0.0).tolist()  # + 0.0: never -0.0
+            setattr(instrument, n, Arm(at=at, rotated=[*angles[n]]))
+        instrument.remove_components(*(n for n in left_out if n not in to_arms))
+        if name is not None:
+            instrument.name = name
+        return instrument
 
     @property
     def ctrl_params(self) -> Any:
@@ -192,11 +267,29 @@ class Instrument:
             If the instrument has no component ``name``, or already has one of ``components``;
             none is then set.
         """
-        downstream = self.get_components(after=name)
+        self.get_components(after=name)  # raises if there is no component of this name
+        attributes = list(vars(self))  # also a sample of None, which keeps its place in the beam
+        downstream = attributes[attributes.index(name) + 1 :]
         self.append_components(components)
         # what followed goes back to the end, after them
-        self.remove_components(*downstream)
-        self.append_components(downstream)
+        for attr in downstream:
+            vars(self)[attr] = vars(self).pop(attr)
+
+    def replace_components(self, **components: Component) -> None:
+        """Replace components, each in its place, leaving out those the instrument does not have.
+
+        :meth:`update_ctrl_params` creates components again with it, so that one that was removed,
+        such as by :meth:`section`, does not come back.
+
+        Parameters
+        ----------
+        **components:
+            The new components by name, e.g. ``replace_components(sample_monitor=monitor)``.
+        """
+        there = self.components
+        for name, component in components.items():
+            if name in there:
+                setattr(self, name, component)
 
     def remove_components(self, *names: str) -> None:
         """Remove components.

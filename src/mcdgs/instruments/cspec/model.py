@@ -13,6 +13,7 @@ from mcdgs.core.components import (
     Progress_bar,
 )
 from mcdgs.core.components.sources.chopper_train import chopper_train
+from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 
 from .choppers import chopper, chopper_timings
 from .detectors import detector_panels
@@ -225,12 +226,15 @@ class CSPEC(Instrument):
         super().update_ctrl_params(**values)
         if "lambda0" in values:
             band = wavelength_band(self.ctrl_params.lambda0)
-            self.source = replace(self.source, Lmin=band[0], Lmax=band[1])
-            self.beam_monitor = beam_monitor(lambda_limits=band)
-            self.bwfa_monitor = bwfa_monitor(lambda_limits=band)
-            self.psc_monitor = psc_monitor(lambda_limits=band)
-            self.mc_monitor = mc_monitor(lambda_limits=band)
-            self.sample_monitor = sample_monitor(lambda_limits=band)
+            if "source" in self.components:
+                self.source = replace(self.source, Lmin=band[0], Lmax=band[1])
+            self.replace_components(
+                beam_monitor=beam_monitor(lambda_limits=band),
+                bwfa_monitor=bwfa_monitor(lambda_limits=band),
+                psc_monitor=psc_monitor(lambda_limits=band),
+                mc_monitor=mc_monitor(lambda_limits=band),
+                sample_monitor=sample_monitor(lambda_limits=band),
+            )
 
     @property
     def instr_params(self) -> ParamDict:
@@ -266,7 +270,7 @@ class CSPEC(Instrument):
             self.ctrl_params.lambda0,
             self.ctrl_params.nu_mc,
             self.ctrl_params.n,
-            self.source.frequency,
+            ESS_SOURCE_FREQUENCY,
             self.ctrl_params.t0_offset,
             self.ctrl_params.bw3_delay,
         )

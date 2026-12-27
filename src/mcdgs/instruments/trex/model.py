@@ -12,6 +12,7 @@ from mcdgs.core.components import (
     Progress_bar,
 )
 from mcdgs.core.components.sources.chopper_train import chopper_train
+from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 
 from .choppers import Mode, chopper, chopper_timings
 from .detectors import banana_detector
@@ -233,11 +234,14 @@ class TRex(Instrument):
         super().update_ctrl_params(**values)
         if "lambda0" in values:
             band = wavelength_band(self.ctrl_params.lambda0)
-            self.source = replace(self.source, Lmin=band[0], Lmax=band[1])
-            self.beam_monitor = beam_monitor(lambda_limits=band)
-            self.pre_sample_monitor = pre_sample_monitor(lambda_limits=band)
-            self.beamstop_monitor = beamstop_monitor(lambda_limits=band)
-            self.sample_monitor = sample_monitor(lambda_limits=band)
+            if "source" in self.components:
+                self.source = replace(self.source, Lmin=band[0], Lmax=band[1])
+            self.replace_components(
+                beam_monitor=beam_monitor(lambda_limits=band),
+                pre_sample_monitor=pre_sample_monitor(lambda_limits=band),
+                beamstop_monitor=beamstop_monitor(lambda_limits=band),
+                sample_monitor=sample_monitor(lambda_limits=band),
+            )
 
     @property
     def instr_params(self) -> ParamDict:
@@ -272,7 +276,7 @@ class TRex(Instrument):
         timings = chopper_timings(
             self.ctrl_params.lambda0,
             self.ctrl_params.rrm,
-            self.source.frequency,
+            ESS_SOURCE_FREQUENCY,
             self.ctrl_params.mode,
             self.ctrl_params.t0_offset,
         )

@@ -79,3 +79,71 @@ def place_absolute(
         rot = rotation(rx, ry, rz) @ rotated_rot
         at_rotated_absolute_dict[name] = (at_pos + at_rot.T @ at, rot)
     return at_rotated_absolute_dict
+
+
+def rotate_absolute(
+    components: Mapping[str, "Component"], instr_param_dict: Mapping[str, float]
+) -> dict[str, list[float]]:
+    """Compute the angles of every component in the lab frame, as McStas ROTATED ABSOLUTE.
+
+    Parameters
+    ----------
+    components:
+        Components by name, in beam order, as :func:`place_absolute` takes them.
+    instr_param_dict:
+        Instrument parameter values by McStas name.
+
+    Returns
+    -------
+    :
+        ``[rx, ry, rz]`` in deg by component name: the ``rotated`` that gives the component its
+        orientation when it is relative to nothing. ``ry`` is from -90 to 90.
+
+    Examples
+    --------
+    >>> from mcdgs.core.components import Arm
+    >>> arms = {"a": Arm(rotated=[0, 20, 0]), "b": Arm(rotated=[0, "omega", 0], relative="a")}
+    >>> rotate_absolute(arms, {"omega": 10})
+    {'a': [0.0, 20.0, 0.0], 'b': [0.0, 30.0, 0.0]}
+    """
+    placed = place_absolute(components, instr_param_dict)
+    return {name: _angles_of(matrix) for name, (_, matrix) in placed.items()}
+
+
+def moves_with_params(name: str, components: Mapping[str, "Component"]) -> bool:
+    """Tell whether the place of a component in the lab frame depends on an instrument parameter.
+
+    Parameters
+    ----------
+    name:
+        Name of the component.
+    components:
+        Components by name, with all that it is placed relative to.
+    """
+    chain = {name}  # the component and all that it is placed relative to
+    to_follow = [name]
+    while to_follow:
+        component = components[to_follow.pop()]
+        if any(isinstance(value, str) for value in (*component.at, *component.rotated)):
+            return True
+        references = {component.at_relative, component.rotated_relative}
+        new = {r for r in references if r is not None} - chain
+        chain |= new
+        to_follow.extend(new)
+    return False
+
+
+def _angles_of(matrix: np.ndarray) -> list[float]:
+    """Return the angles [rx, ry, rz], in deg, whose :func:`rotation` is a matrix.
+
+    ``ry`` is from -90 to 90. At ±90, where ``rx`` and ``rz`` turn about the same axis, ``rz`` is 0.
+    """
+    cos_y = np.hypot(matrix[0, 0], matrix[1, 0])
+    ry = np.arctan2(matrix[2, 0], cos_y)
+    if cos_y > 1e-9:
+        rx = np.arctan2(-matrix[2, 1], matrix[2, 2])
+        rz = np.arctan2(-matrix[1, 0], matrix[0, 0])
+    else:
+        rx = np.arctan2(matrix[0, 1] * np.sign(matrix[2, 0]), matrix[1, 1])
+        rz = 0.0
+    return (np.degrees([rx, ry, rz]).round(10) + 0.0).tolist()  # + 0.0: never -0.0
