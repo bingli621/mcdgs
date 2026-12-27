@@ -250,7 +250,7 @@ class CSPEC(Instrument):
             )
 
     @property
-    def instr_params(self) -> ParamDict:
+    def _all_instr_params(self) -> ParamDict:
         """McStas instrument parameters.
 
         Whether the source is masked, the choice of guide exchanger, the rotation of the

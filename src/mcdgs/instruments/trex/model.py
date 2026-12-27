@@ -258,7 +258,7 @@ class TRex(Instrument):
             )
 
     @property
-    def instr_params(self) -> ParamDict:
+    def _all_instr_params(self) -> ParamDict:
         """McStas instrument parameters.
 
         Whether the source is masked, the choice of guide 4, the rotation of the bender and of

@@ -51,9 +51,9 @@ class Instrument:
       are right;
     - create its components in ``__init__`` in beam order, after calling
       ``super().__init__(ctrl_params)``;
-    - implement :attr:`instr_params`, if it has McStas instrument parameters;
-    - work without the components a :meth:`section` leaves out: its :attr:`instr_params` read none,
-      and its :meth:`update_ctrl_params` sets them with :meth:`replace_components`.
+    - implement ``_all_instr_params``, if it has McStas instrument parameters;
+    - work without the components a :meth:`section` leaves out: its ``_all_instr_params`` reads
+      none, and its :meth:`update_ctrl_params` sets them with :meth:`replace_components`.
 
     A subclass may also set :attr:`user_vars`, the McStas user variables of every neutron, such
     as ``(("double", "t_emit"),)``: a component's ``extend`` sets them and a ``Monitor_nD``
@@ -66,6 +66,8 @@ class Instrument:
     facility: str = "ESS"  # where the instrument is, its %INSTRUMENT_SITE in the .instr file
     # the McStas USERVARS, (C type, name) each: none, unless a subclass sets them
     user_vars: tuple[tuple[str, str], ...] = ()
+    # the names of the control parameters of a section; None for a whole instrument
+    _section_params: tuple[str, ...] | None = None
 
     def __setattr__(self, attr: str, value: Any) -> None:
         """Set an attribute, naming a component after the attribute it is set on.
@@ -112,7 +114,9 @@ class Instrument:
         Parameters
         ----------
         ctrl_params:
-            Control parameters, as the class takes them.
+            Control parameters, as the class takes them. Those given here, such as ``lambda0``
+            and ``rrm`` for ``CtrlParams(lambda0=None, rrm=0)``, are those of the section: its
+            :attr:`shown_ctrl_params`. The others keep their defaults and are not shown.
         after:
             Name of the component the section starts after, itself left out. ``None`` starts at
             the first component.
@@ -131,7 +135,8 @@ class Instrument:
             An instrument of this class with the components between the two, each where it is in
             the whole instrument. A component left out that one of them is placed relative to is
             replaced by an :class:`.Arm`, at its place in the lab frame. Without the source, the
-            section has no neutrons of its own.
+            section has no neutrons of its own. Its :attr:`instr_params` are those its components
+            use.
 
         Raises
         ------
@@ -142,9 +147,12 @@ class Instrument:
         Examples
         --------
         >>> from mcdgs.instruments.trex.model import CtrlParams, TRex
-        >>> front_end = TRex.section(CtrlParams(), before="bw1", name="trex_front_end")
+        >>> ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=True)
+        >>> front_end = TRex.section(ctrl_params, before="bw1", name="trex_front_end")
         >>> type(front_end).__name__, list(front_end.components)[-1]
         ('TRex', 'arm_bwc1')
+        >>> list(front_end.shown_ctrl_params), list(front_end.instr_params)
+        (['lambda0', 'rrm', 'bender_in'], ['source_masked', 'bender_in', 'b_rot'])
         """
         instrument = cls(ctrl_params, **kwargs)
         components = instrument.components
@@ -157,15 +165,16 @@ class Instrument:
                 f"{moving} move with an instrument parameter, and components of the section are "
                 "placed relative to them: include them in the section"
             )
-        params = instrument.instr_params.numbers()
-        positions = place_absolute(components, params)
-        angles = rotate_absolute(components, params)
+        numbers = instrument.instr_params.numbers()
+        positions = place_absolute(components, numbers)
+        angles = rotate_absolute(components, numbers)
         for n in to_arms:
             at = (positions[n][0].round(12) + 0.0).tolist()  # + 0.0: never -0.0
             setattr(instrument, n, Arm(at=at, rotated=[*angles[n]]))
         instrument.remove_components(*(n for n in left_out if n not in to_arms))
         if name is not None:
             instrument.name = name
+        instrument._section_params = ctrl_params.given
         return instrument
 
     @property
@@ -175,6 +184,17 @@ class Instrument:
         They are frozen; use :meth:`update_ctrl_params` to change them.
         """
         return self._ctrl_params
+
+    @property
+    def shown_ctrl_params(self) -> ParamDict:
+        """The control parameters that printouts, titles and files show.
+
+        They are all of :attr:`ctrl_params`, or those given to a :meth:`section`.
+        """
+        params: ParamDict = self.ctrl_params.to_dict()
+        if self._section_params is None:
+            return params
+        return ParamDict({name: params[name] for name in self._section_params})
 
     def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters.
@@ -187,13 +207,28 @@ class Instrument:
         Raises
         ------
         TypeError
-            If a name is not a field of :attr:`ctrl_params`.
+            If a name is not a field of :attr:`ctrl_params`, or not one given to a :meth:`section`.
         """
+        names = values if self._section_params is None else self._section_params
+        if unknown := [name for name in values if name not in names]:
+            raise TypeError(f"{unknown}: not control parameters of the section {self.name}")
         self._ctrl_params = replace(self._ctrl_params, **values)
 
     @property
     def instr_params(self) -> ParamDict:
-        """McStas instrument parameters by name, computed from :attr:`ctrl_params`.
+        """McStas instrument parameters by name, computed from the control parameters.
+
+        A :meth:`section` has those its components use.
+        """
+        params = self._all_instr_params
+        if self._section_params is None:
+            return params
+        used = {name for c in self.components.values() for name in c.names_used()}
+        return ParamDict({name: param for name, param in params.items() if name in used})
+
+    @property
+    def _all_instr_params(self) -> ParamDict:
+        """The McStas instrument parameters of the whole instrument.
 
         There are none here: a subclass that has them implements this.
         """
@@ -477,7 +512,7 @@ class Instrument:
             ``"TRex · t0_offset = 0.0017 s · lambda0 = 2 Å · rrm = 18"``.
         """
         parts = [self.name]
-        for name, param in self.ctrl_params.to_dict().items():
+        for name, param in self.shown_ctrl_params.items():
             if name not in leave_out:
                 unit = "" if param.value is None else param.unit
                 parts.append(f"{name} = {format_value(param.value)} {unit}".rstrip())
@@ -493,7 +528,7 @@ class Instrument:
         return "\n\n".join(
             [
                 f"{type(self).__name__} {self.name!r}",
-                f"Control parameters:\n{self.ctrl_params}",
+                f"Control parameters:\n{self.shown_ctrl_params}",
                 f"Instrument parameters (McStas):\n{self.instr_params}",
                 f"Components, in the order of the beam (m, deg):\n{components}",
             ]

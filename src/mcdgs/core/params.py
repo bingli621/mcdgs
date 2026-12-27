@@ -15,7 +15,7 @@ io/, and how McStas runs belongs to mcstas/.
 """
 
 from dataclasses import dataclass, fields
-from typing import Any, NamedTuple, get_type_hints
+from typing import Any, NamedTuple, Self, get_type_hints
 
 from .utils import format_table, format_value
 
@@ -75,6 +75,26 @@ class BaseCtrlParams:
     >>> CtrlParams(ei=12.0).to_dict()["ei"]
     Param(value=12.0, unit='meV', comment='incident energy')
     """
+
+    def __new__(cls, *args: Any, **values: Any) -> Self:
+        """Create the parameters, and remember which were given: see :attr:`given`."""
+        params = super().__new__(cls)
+        by_position = [f.name for f in fields(cls)][: len(args)]
+        object.__setattr__(params, "_given", (*by_position, *values))  # the class is frozen
+        return params
+
+    @property
+    def given(self) -> tuple[str, ...]:
+        """Names of the parameters given when they were created, whatever their values.
+
+        Examples
+        --------
+        >>> from mcdgs.instruments.trex.model import CtrlParams
+        >>> CtrlParams(lambda0=None, rrm=0).given
+        ('lambda0', 'rrm')
+        """
+        given: tuple[str, ...] = vars(self)["_given"]
+        return given
 
     def to_dict(self) -> ParamDict:
         """Return the parameters by name, each with its value, unit and comment.

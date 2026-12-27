@@ -250,7 +250,7 @@ class LET(Instrument):
             self.snout = replace(self.snout, l=SNOUT_LENGTHS[p.snout])
 
     @property
-    def instr_params(self) -> ParamDict:
+    def _all_instr_params(self) -> ParamDict:
         """McStas instrument parameters.
 
         Whether the source is masked, the rotation of the goniometer, the frequency and delay of

@@ -1,5 +1,6 @@
 """Base class of every component."""
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar
@@ -142,6 +143,24 @@ class Component:
     @rotated_relative.setter
     def rotated_relative(self, reference: str | None) -> None:
         self._rotated_reference = reference
+
+    def names_used(self) -> set[str]:
+        """Return every name in its values, those of the instrument parameters it uses among them.
+
+        These are the words of its strings, such as ``bender_in`` in ``when="bender_in==1"``, also
+        of those in its lists and dicts.
+        """
+        names: set[str] = set()
+        values: list[Any] = [getattr(self, f.name) for f in fields(self) if f.name != "name"]
+        while values:
+            value = values.pop()
+            if isinstance(value, str):
+                names.update(re.findall(r"[A-Za-z_]\w*", value))
+            elif isinstance(value, Mapping):
+                values.extend(value.values())
+            elif isinstance(value, list | tuple):
+                values.extend(value)
+        return names
 
     def placement(self) -> dict[str, Any]:
         """Return where the component sits, as McStas places it.
