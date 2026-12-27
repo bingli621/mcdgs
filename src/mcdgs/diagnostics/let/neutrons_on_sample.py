@@ -1,7 +1,7 @@
 """The neutrons that reach the sample of LET, from McStas and from tof.
 
-:class:`LETToSample` is :class:`.LET` up to the sample, with ``source_monitor`` at the entrance of
-the shutter, and the two monitors of LET at ``sample_pos``: the time and wavelength map, and the map
+The instrument is the section of :class:`.LET` up to the sample, with ``source_monitor`` added at the
+entrance of the shutter, and the two monitors of LET at ``sample_pos``: the time and wavelength map, and the map
 of x against y, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to
 McStas at ``source_monitor``, and by a transmission on top at ``sample_monitor``, tuned so that both
 have the same total there.
@@ -16,7 +16,6 @@ incident energy::
 """
 
 from pathlib import Path
-from typing import Any
 
 import scipp as sc
 import tof
@@ -29,7 +28,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     save_figures,
 )
 from mcdgs.instruments.let.detectors import BANANA_RADIUS
-from mcdgs.instruments.let.model import BAND_PARAMS, LET, CtrlParams
+from mcdgs.instruments.let.model import LET, CtrlParams
 from mcdgs.instruments.let.monitors import shutter_monitor
 from mcdgs.instruments.let.sources import FILE_DE
 from mcdgs.reduction.binning import monitor_bins
@@ -42,44 +41,41 @@ MONITOR = "sample_monitor"  # gives the incident energy, and when the sub-pulses
 
 
 # --8<-- [start:instrument]
-class LETToSample(LET):
-    """LET from the source to the sample, without a sample, with one more monitor.
+def define_instrument(de: float | None = None) -> LET:
+    """Return the instrument of this diagnostic: LET up to the sample, with one more monitor.
 
-    The detector and the arm of ISIS_LET.instr at the sample are left out. The time and
-    wavelength monitor :func:`.monitors.shutter_monitor` is added right after the source.
+    It has no sample, and the detector and the arm of ISIS_LET.instr at the sample are left out.
+    The time and wavelength monitor :func:`.monitors.shutter_monitor` is added right after the
+    source.
+
+    Parameters
+    ----------
+    de:
+        The source simulates ``ei / de`` to ``ei * de``. If ``None``, the default of LET: the
+        widest band.
     """
-
-    name = "let_to_sample"  # the McStas instrument name
-
-    source_monitor: Monitor_nD
-    sample_monitor: Monitor_nD  # of LET, set by name
-    sample_psd: Monitor_nD  # of LET, set by name
-
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        # after the sample
-        self.remove_components("detector_arm", "banana_detector")
-        source_monitor = shutter_monitor(self.ctrl_params.ei, self.ctrl_params.de)
-        self.insert_components_after("source", {"source_monitor": source_monitor})
-
-    def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters as :class:`.LET` does, and the source monitor with the band."""
-        super().update_ctrl_params(**values)
-        if BAND_PARAMS & values.keys():
-            self.source_monitor = shutter_monitor(self.ctrl_params.ei, self.ctrl_params.de)
-
-
-def define_instrument() -> LETToSample:
-    """Return the instrument of this diagnostic: :class:`LETToSample` at its defaults."""
-    ctrl_params = CtrlParams()  # the default control parameters
-    return LETToSample(ctrl_params=ctrl_params)
+    ctrl_params = CtrlParams(
+        ei=3.7,
+        de=de,
+        pr_speed=100.0,
+        res_speed=200.0,
+        fo_phase=95000.0,
+        pha_offset=8e-05,
+        res="HF",
+        snout="out",
+        source_masked=False,
+    )
+    let = LET.section(ctrl_params, before="detector_arm", name="let_to_sample")
+    source_monitor = shutter_monitor(ctrl_params.ei, ctrl_params.de)
+    let.insert_components_after("source", {"source_monitor": source_monitor})
+    return let
 
 
 # --8<-- [end:instrument]
 
 
 def subpulse_windows(
-    instrument: LETToSample,
+    instrument: LET,
     tof_run: tof.Result,
     energy_transfer_ratio: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
     min_fraction: float = MIN_FRACTION,
@@ -104,7 +100,7 @@ def subpulse_windows(
         and ``latest_arrival`` at the detector, in ms.
     """
     positions = instrument.get_positions()
-    bins = {MONITOR: monitor_bins(instrument.sample_monitor.bin_limits)}
+    bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
     tof_map = read_tof_maps(tof_run, bins)[MONITOR]
     subpulses = find_patches(tof_map.values, bins[MONITOR]).strongest(min_fraction)
     at_sample = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
@@ -139,7 +135,7 @@ def main(
     name: str = "let_neutrons_on_sample",
     draw_xy: bool = True,
 ) -> list[Path]:
-    """Run both models of :class:`LETToSample`, print the transmission and save the figures.
+    """Run both models of :func:`define_instrument`, print the transmission and save the figures.
 
     The figures are ``<name>.png``, on linear scales, and ``<name>_log.png``, on log scales, from
     :func:`.plot_comparison`; and ``<name>_patches.png``, the center of mass of each patch, from
@@ -162,15 +158,15 @@ def main(
     draw_xy:
         Draw the x and y map.
     """
-    instrument = define_instrument()
-    if de is not None:
-        instrument.update_ctrl_params(de=de)  # the choppers as they were
+    instrument = define_instrument(de)
     models = run_models(instrument, name, ncount, neutrons, seed)
+    xy_monitor = instrument.sample_psd
+    assert isinstance(xy_monitor, Monitor_nD)
     conditions = instrument.running_conditions()
     return save_figures(
         models,
         subpulse_windows(instrument, models.tof_run),
-        instrument.sample_psd if draw_xy else None,
+        xy_monitor if draw_xy else None,
         cli.output_folder(out, "let_neutrons_on_sample", LET.name),
         name,
         "LET",

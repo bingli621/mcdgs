@@ -81,7 +81,7 @@ window, so a masked ray costs more than a plain one.
 
 ## The setup
 
-`main` runs `LETToSampleMonitor` twice, LET up to its sample monitor at the defaults, without a
+`main` runs the section of `LET` up to its sample monitor twice, at the defaults, without a
 sample: once with each source, with 1e8 rays and seed 1.
 
 <!-- fmt:off -->

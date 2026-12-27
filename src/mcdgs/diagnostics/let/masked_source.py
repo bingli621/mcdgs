@@ -1,7 +1,7 @@
 """The neutrons that reach the sample of LET, from Commodus_I3 and from Polygon_Commodus_I3.
 
-Both runs are :class:`LETToSampleMonitor`, with the same number of rays and the same seed, one with
-the plain source, one with that masked by the seven disks. The sample monitor is that of LET, with
+Both runs are the section of :class:`.LET` up to its sample monitor, with the same number of rays and
+the same seed, one with the plain source, one with that masked by the seven disks. The sample monitor is that of LET, with
 wavelength bins of 0.025 Å: the ``LAMBDA_RESOLUTION`` of T-Rex and CSPEC would make a map of
 32 million bins over 0.1 to 10 Å. :mod:`mcdgs.diagnostics.masked_source` runs and compares them.
 
@@ -24,47 +24,37 @@ from mcdgs.instruments.let.model import LET, CtrlParams
 
 
 # --8<-- [start:instrument]
-class LETToSampleMonitor(LET):
-    """LET from the source to its sample monitor, without a sample.
+def define_instrument(source_masked: bool = False) -> LET:
+    """Return an instrument of this diagnostic: LET up to its sample monitor, with one source.
 
-    The detector and its arm, after the sample monitor, are left out.
-    """
-
-    name = "let_to_sample_monitor"  # the McStas instrument name
-
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(ctrl_params=ctrl_params)
-        # after the sample monitor
-        self.remove_components("detector_arm", "banana_detector")
-
-
-def define_instrument(source_masked: bool = False) -> LETToSampleMonitor:
-    """Return an instrument of this diagnostic: :class:`LETToSampleMonitor` with one source.
-
-    The masked one has a name of its own, so that each is compiled in a build folder of its own.
+    The detector and its arm, after the sample monitor, are left out. The masked one has a name of
+    its own, so that each is compiled in a build folder of its own.
 
     Parameters
     ----------
     source_masked:
         True for the masked source, False for the plain one.
-
-    Returns
-    -------
-    :
-        The instrument, at the default control parameters.
     """
-    ctrl_params = CtrlParams(source_masked=source_masked)  # the defaults otherwise
-    instrument = LETToSampleMonitor(ctrl_params=ctrl_params)
-    if source_masked:
-        instrument.name = "let_to_sample_monitor_masked"
-    return instrument
+    ctrl_params = CtrlParams(
+        ei=3.7,
+        de=None,
+        pr_speed=100.0,
+        res_speed=200.0,
+        fo_phase=95000.0,
+        pha_offset=8e-05,
+        res="HF",
+        snout="out",
+        source_masked=source_masked,
+    )
+    name = "let_to_sample_monitor_masked" if source_masked else "let_to_sample_monitor"
+    return LET.section(ctrl_params, before="detector_arm", name=name)
 
 
 # --8<-- [end:instrument]
 
 
 def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Path]:
-    """Run both sources of :class:`LETToSampleMonitor`, print the table and save the files.
+    """Run both sources of :func:`define_instrument`, print the table and save the files.
 
     The figures are ``let_masked_source.png`` and ``let_masked_source_log.png``, on a linear and
     on a log intensity axis, from :func:`.plot_sources`, and ``let_masked_source_peaks.png``,

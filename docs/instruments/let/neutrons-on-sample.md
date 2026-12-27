@@ -1,7 +1,7 @@
 # Neutrons on sample
 
-`LETToSample`, in
-[`mcdgs.diagnostics.let.neutrons_on_sample`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/let/neutrons_on_sample.py),
+The diagnostic
+[`mcdgs.diagnostics.let.neutrons_on_sample`](https://github.com/bingli621/mcdgs/blob/main/src/mcdgs/diagnostics/let/neutrons_on_sample.py)
 compares McStas and [tof](../../how-to/simulate-the-choppers-with-tof.md) at the sample position
 of LET, 25 m from the source. On the way are all the guides and all the [choppers](choppers.md):
 McStas models both, tof only the choppers. The page shows what reaches the sample, in time and
@@ -11,8 +11,9 @@ position. It follows [Neutrons on sample of CSPEC](../cspec/neutrons-on-sample.m
 
 ## The setup
 
-`LETToSample` is `LET` up to the sample: without a sample, and without the detector and the arm
-of ISIS_LET.instr after it. Its control parameters are those of `LET`. It has one time and
+The instrument is a section of `LET` up to the sample: without a sample, and without the detector
+and the arm of ISIS_LET.instr after it. The control parameters are at the defaults of `LET`. It has
+one time and
 wavelength monitor that LET does not, `source_monitor`, right after the source: the entrance of
 the shutter, as on [Source](source.md), where both models see the same beam. At the sample it
 reads `sample_monitor`, the time and wavelength monitor of LET there (see
@@ -26,8 +27,7 @@ reads `sample_monitor`, the time and wavelength monitor of LET there (see
 
 `sample_monitor`, 80 mm × 100 mm, records one 2D map of time against wavelength. Its wavelength
 axis is the band of the source in 400 bins; its time axis runs from the fastest neutron of the
-band, leaving at once, to the slowest, leaving 3.2 ms late, in bins of 10 µs. A new `ei` or `de`
-gives both monitors their axes again.
+band, leaving at once, to the slowest, leaving 3.2 ms late, in bins of 10 µs.
 
 Where the neutrons cross the sample position is in `sample_psd`, the position monitor of LET
 there: 80 mm × 100 mm, in 100 × 100 bins, wider than the beam.
