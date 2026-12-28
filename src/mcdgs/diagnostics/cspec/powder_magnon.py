@@ -17,20 +17,12 @@ Reduce the runs already there, or with ``--simulate`` run McStas first::
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import scipp as sc
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
-from mcdgs.diagnostics.magnon import INCOHERENT, MAGNON_8_MEV, magnon_sample
-from mcdgs.diagnostics.powder_magnon import (
-    measure_magnon,
-    measures_table,
-    plot_combined_magnon_map,
-    plot_magnon_maps,
-    plot_time_distance,
-    reduce_magnon,
-)
+from mcdgs.diagnostics.magnon import MAGNON_8_MEV, magnon_sample
+from mcdgs.diagnostics.powder_magnon import reduce_magnon, save_magnon_files
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.mcstas import Simulation
@@ -165,11 +157,8 @@ def analyze(
 ) -> list[Path]:
     """Reduce the runs and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
 
-    It runs no McStas. The figures are ``cspec_powder_magnon_sqe.png``, from
-    :func:`.plot_magnon_maps`, ``cspec_powder_magnon_combined_sqe.png``, the sub-pulses together,
-    from :func:`.plot_combined_magnon_map`, and ``cspec_powder_magnon_time_distance.png``, from
-    :func:`.plot_time_distance`, which reads the S(|Q|, E) file. The table of
-    :func:`.measure_magnon` is ``cspec_powder_magnon_measures.txt``.
+    It runs no McStas. The files are those of :func:`.save_magnon_files`, whose names start with
+    ``cspec_powder_magnon``.
 
     Parameters
     ----------
@@ -178,41 +167,18 @@ def analyze(
     to_sample, from_sample:
         The folders of the two parts, as :func:`reduce_runs`.
     """
-    pulses, maps, combined = reduce_runs(to_sample, from_sample)
-    fig = plot_magnon_maps(
-        maps,
-        f"CSPEC, a powder magnon: S(Q, E) of each of the {pulses.sizes['subpulse']} "
-        f"sub-pulses\n{define_instrument().running_conditions()}",
-        js=MAGNON.js,
-        gap=MAGNON.gap,
-        percentile=MAP_PERCENTILE,
-    )
-    folder = cli.output_folder(out, NAME, CSPEC.name)
-    files = [cli.save_figure(fig, folder / f"{NAME}_sqe.png")]
-    plt.close(fig)
-    fig = plot_combined_magnon_map(
-        combined,
-        maps,
-        f"CSPEC, a powder magnon: S(Q, E) of all the {pulses.sizes['subpulse']} "
-        f"sub-pulses together\n{define_instrument().running_conditions()}",
-        js=MAGNON.js,
-        gap=MAGNON.gap,
-        percentile=MAP_PERCENTILE,
-        rings=True,
-        incoherent=INCOHERENT,
-    )
-    files.append(cli.save_figure(fig, folder / f"{NAME}_combined_sqe.png"))
-    plt.close(fig)
-    fig = plot_time_distance(
+    _, maps, combined = reduce_runs(to_sample, from_sample)
+    return save_magnon_files(
         define_instrument(),
-        TIME_DISTANCE_MONITOR,
-        "CSPEC, a powder magnon: from mc_monitor to the detector",
+        MAGNON,
+        maps,
+        combined,
+        cli.output_folder(out, NAME, CSPEC.name),
+        NAME,
+        instrument_label="CSPEC",
+        monitor=TIME_DISTANCE_MONITOR,
+        percentile=MAP_PERCENTILE,
     )
-    files.append(cli.save_figure(fig, folder / f"{NAME}_time_distance.png"))
-    plt.close(fig)
-    measures = measures_table(measure_magnon(maps, js=MAGNON.js, gap=MAGNON.gap))
-    files.append(cli.save_text(measures, folder / f"{NAME}_measures.txt"))
-    return files
 
 
 def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:

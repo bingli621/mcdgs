@@ -153,6 +153,32 @@ banana. Most likely they are those of the sub-pulses of low Ei, which cannot los
 most of the band; this has not been checked. It costs statistics, not the scale, as far as the
 maps show: sub-pulses 2 and 3 draw the band they share at the same level.
 
+### The magnon in numbers
+
+`measure_magnon` measures each map, as on
+[T-Rex and CSPEC](../trex/powder-magnon-long.md#t-rex-and-cspec):
+
+- **Gain / loss**: the mean intensity of the band on the gain side over that on the loss side, in
+  the bins reached on both. The powder scatters the same on both, so it should be 1.
+- **Between the bands**: the mean intensity between the two bands, as a fraction of that in the
+  band. The bins within 0.1 Ei of E = 0 and within 0.05 Ei of the band are left out.
+- **Top stripe**: the brightest row in the top 0.1 meV of the map, over the mean of the 0.1 meV
+  below it. The other two measures leave this top 0.1 meV out.
+
+A dash is a measure with too few bins, or a map whose top rows are empty.
+
+--8<-- "docs/instruments/let/figures/powder-magnon/let_powder_magnon_measures.txt"
+
+- **The two sides agree to 6% or better in sub-pulses 1 to 3.** The 0.66 of sub-pulse 0 says
+  nothing about the magnon: its map is noise, without a band.
+- **Between the bands, 2 and 3 are clean**, below 0.1%. The frame overlap starts with sub-pulse 4,
+  at 5.5% of the band, and is 11.8% in 5. In 0 and 1 the margins, which grow with Ei, leave no
+  bins to measure.
+- **The top stripe is that of sub-pulse 4**, 27 times the rows below it: the saturated line at the
+  end of its window. Even without it, the loss side of 4 is the stronger one, a gain / loss of
+  0.81. Sub-pulse 2 has no neutrons in its top rows. The maps of 0 and 1 stop at 3 meV, long
+  before the end of their windows, so they cannot show a stripe.
+
 ## S(Q, E) of all the sub-pulses together
 
 `combined_q_e_map` makes one map of all the sub-pulses, as on
@@ -209,6 +235,6 @@ pixi run python -c "from mcdgs.diagnostics.let.powder_magnon import main; main()
 ```
 
 This runs McStas, then `analyze`, which writes `let_powder_magnon_sqe.png`,
-`let_powder_magnon_combined_sqe.png` and
-`let_powder_magnon_time_distance.png` into the results folder. `pixi run python -m
+`let_powder_magnon_combined_sqe.png`, `let_powder_magnon_time_distance.png` and the table,
+`let_powder_magnon_measures.txt`, into the results folder. `pixi run python -m
 mcdgs.diagnostics.let.powder_magnon` only reduces the runs again, without McStas; with `--simulate`, it runs `main`, McStas first.

@@ -244,6 +244,6 @@ pixi run python -c "from mcdgs.diagnostics.cspec.powder_magnon import main; main
 ```
 
 This runs McStas, then `analyze`, which writes `cspec_powder_magnon_sqe.png`,
-`cspec_powder_magnon_combined_sqe.png` and
-`cspec_powder_magnon_time_distance.png` into the results folder. `pixi run python -m mcdgs.diagnostics.cspec.powder_magnon` only reduces the runs again,
+`cspec_powder_magnon_combined_sqe.png`, `cspec_powder_magnon_time_distance.png` and the table,
+`cspec_powder_magnon_measures.txt`, into the results folder. `pixi run python -m mcdgs.diagnostics.cspec.powder_magnon` only reduces the runs again,
 without McStas; with `--simulate`, it runs `main`, McStas first.

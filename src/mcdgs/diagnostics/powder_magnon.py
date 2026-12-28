@@ -9,7 +9,11 @@ reduction.
 A powder may also scatter elastically: the Bragg rings of its cell in its table, and an incoherent
 line from a ``sigma_inc``. The color scale is set by the bins of the magnon, at |E| from its gap up,
 so that the elastic line, far brighter, saturates.
+
+:func:`save_magnon_files` saves the figures and the table of a page: the same for every instrument.
 """
+
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -31,6 +35,7 @@ from mcdgs.diagnostics.elastic_resolution import (
     q_e_maps,
     two_theta,
 )
+from mcdgs.diagnostics.magnon import INCOHERENT, Magnon
 from mcdgs.reduction.binning import bins_title
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples.inelastic.powder import (
@@ -470,3 +475,92 @@ def plot_time_distance(
         color_headroom=TIME_DISTANCE_COLOR_HEADROOM,
         time_percentile=TIME_DISTANCE_END_PERCENTILE,
     )
+
+
+def save_magnon_files(
+    instrument: Instrument,
+    magnon: Magnon,
+    maps: sc.DataArray,
+    combined: sc.DataArray,
+    folder: Path,
+    name: str,
+    *,
+    instrument_label: str,
+    monitor: str,
+    percentile: float,
+    combined_percentile: float | None = None,
+    columns: int = MAP_COLUMNS,
+    sample_label: str = "a powder magnon",
+    note: str = "",
+) -> list[Path]:
+    """Draw and measure the S(Q, E) of a run, and save the files of its page.
+
+    The figures are ``<name>_sqe.png``, from :func:`plot_magnon_maps`, ``<name>_combined_sqe.png``,
+    the sub-pulses together, from :func:`plot_combined_magnon_map`, and
+    ``<name>_time_distance.png``, from :func:`plot_time_distance`. ``<name>_measures.txt`` is the
+    table of :func:`measure_magnon`.
+
+    Parameters
+    ----------
+    instrument:
+        The instrument of the run, with the powder.
+    magnon:
+        The magnon of the powder.
+    maps, combined:
+        The S(Q, E) of the run, from :func:`reduce_magnon`.
+    folder:
+        The folder of the files.
+    name:
+        What the names of the files start with.
+    instrument_label, sample_label:
+        What the titles call the instrument and the sample.
+    monitor:
+        Where the time-distance diagram starts: the last monitor before the sample.
+    percentile:
+        The top of the color scales, as a percentile of the bins of the magnon.
+    combined_percentile:
+        That of the map of all the sub-pulses together; its model keeps ``percentile``. If
+        ``None``, ``percentile``.
+    columns:
+        The panels in each row of the maps, as :func:`plot_magnon_maps`.
+    note:
+        What the titles add to the running conditions.
+
+    Returns
+    -------
+    :
+        The files, in the order above.
+    """
+    title = f"{instrument_label}, {sample_label}"
+    conditions = f"{instrument.running_conditions()}{note}"
+    n = maps.sizes["subpulse"]
+    figures = {
+        "sqe": plot_magnon_maps(
+            maps,
+            f"{title}: S(Q, E) of each of the {n} sub-pulses\n{conditions}",
+            js=magnon.js,
+            gap=magnon.gap,
+            percentile=percentile,
+            columns=columns,
+        ),
+        "combined_sqe": plot_combined_magnon_map(
+            combined,
+            maps,
+            f"{title}: S(Q, E) of all the {n} sub-pulses together\n{conditions}",
+            js=magnon.js,
+            gap=magnon.gap,
+            percentile=percentile if combined_percentile is None else combined_percentile,
+            model_percentile=percentile,
+            rings=True,
+            incoherent=INCOHERENT,
+        ),
+        "time_distance": plot_time_distance(
+            instrument, monitor, f"{title}: from {monitor} to the detector"
+        ),
+    }
+    files = []
+    for kind, fig in figures.items():
+        files.append(cli.save_figure(fig, folder / f"{name}_{kind}.png"))
+        plt.close(fig)
+    measures = measures_table(measure_magnon(maps, js=magnon.js, gap=magnon.gap))
+    return [*files, cli.save_text(measures, folder / f"{name}_measures.txt")]

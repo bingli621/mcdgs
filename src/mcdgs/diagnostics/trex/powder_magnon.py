@@ -15,20 +15,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import scipp as sc
 
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.magnon import INCOHERENT, Magnon, magnon_sample
-from mcdgs.diagnostics.powder_magnon import (
-    MAP_COLUMNS,
-    measure_magnon,
-    measures_table,
-    plot_combined_magnon_map,
-    plot_magnon_maps,
-    plot_time_distance,
-    reduce_magnon,
-)
+from mcdgs.diagnostics.magnon import Magnon, magnon_sample
+from mcdgs.diagnostics.powder_magnon import MAP_COLUMNS, reduce_magnon, save_magnon_files
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.solid_angles import detector_window
@@ -191,12 +182,9 @@ class PowderMagnonPage:
     def analyze(self, out: Path | None = None, modes: tuple[Mode, ...] | None = None) -> list[Path]:
         """Reduce the runs of each mode and draw the S(Q, E) of its sub-pulses.
 
-        It runs no McStas. For each mode, ``m`` its name in lower case and ``NAME`` that of the
-        page, the files are ``NAME_m_sqe.png``, from :func:`.plot_magnon_maps`,
-        ``NAME_m_combined_sqe.png``, the sub-pulses together, from
-        :func:`.plot_combined_magnon_map`, and ``NAME_m_time_distance.png``, from
-        :func:`.plot_time_distance`; and ``NAME_m_measures.txt``, the table of
-        :func:`.measure_magnon`.
+        It runs no McStas. The files of each mode are those of :func:`.save_magnon_files`. Their
+        names start with that of the page and the mode in lower case, such as
+        ``trex_powder_magnon_middle_ff_sqe.png``.
 
         Parameters
         ----------
@@ -207,50 +195,23 @@ class PowderMagnonPage:
             The modes to reduce, whose runs :meth:`simulate` made. If ``None``, those of the page.
         """
         folder = cli.output_folder(out, self.name, TRex.name)
-        combined_percentile = (
-            self.percentile if self.combined_percentile is None else self.combined_percentile
-        )
         files = []
         for mode in self.modes if modes is None else modes:
-            instrument = self.define_instrument(mode)
-            pulses, maps, combined = self.reduce_runs(mode)
-            conditions = f"{instrument.running_conditions()}{self.note}"
-            n = pulses.sizes["subpulse"]
-            figures = {
-                "sqe": plot_magnon_maps(
-                    maps,
-                    f"T-Rex, {self.sample_label}: S(Q, E) of each of the {n} sub-pulses\n{conditions}",
-                    js=self.magnon.js,
-                    gap=self.magnon.gap,
-                    percentile=self.percentile,
-                    columns=self.columns,
-                ),
-                "combined_sqe": plot_combined_magnon_map(
-                    combined,
-                    maps,
-                    f"T-Rex, {self.sample_label}: S(Q, E) of all the {n} sub-pulses together\n"
-                    f"{conditions}",
-                    js=self.magnon.js,
-                    gap=self.magnon.gap,
-                    percentile=combined_percentile,
-                    model_percentile=self.percentile,
-                    rings=True,
-                    incoherent=INCOHERENT,
-                ),
-                "time_distance": plot_time_distance(
-                    instrument,
-                    TIME_DISTANCE_MONITOR,
-                    f"T-Rex, {self.sample_label}: from {TIME_DISTANCE_MONITOR} to the detector",
-                ),
-            }
-            for kind, fig in figures.items():
-                files.append(
-                    cli.save_figure(fig, folder / f"{self.name}_{mode.lower()}_{kind}.png")
-                )
-                plt.close(fig)
-            measures = measures_table(measure_magnon(maps, js=self.magnon.js, gap=self.magnon.gap))
-            files.append(
-                cli.save_text(measures, folder / f"{self.name}_{mode.lower()}_measures.txt")
+            _, maps, combined = self.reduce_runs(mode)
+            files += save_magnon_files(
+                self.define_instrument(mode),
+                self.magnon,
+                maps,
+                combined,
+                folder,
+                f"{self.name}_{mode.lower()}",
+                instrument_label="T-Rex",
+                monitor=TIME_DISTANCE_MONITOR,
+                percentile=self.percentile,
+                combined_percentile=self.combined_percentile,
+                columns=self.columns,
+                sample_label=self.sample_label,
+                note=self.note,
             )
         return files
 

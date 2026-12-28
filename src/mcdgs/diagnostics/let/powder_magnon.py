@@ -16,18 +16,12 @@ Reduce the runs already there, or with ``--simulate`` run McStas first::
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import scipp as sc
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.let import sample_runs as runs
-from mcdgs.diagnostics.magnon import INCOHERENT, MAGNON_2P5_MEV, magnon_sample
-from mcdgs.diagnostics.powder_magnon import (
-    plot_combined_magnon_map,
-    plot_magnon_maps,
-    plot_time_distance,
-    reduce_magnon,
-)
+from mcdgs.diagnostics.magnon import MAGNON_2P5_MEV, magnon_sample
+from mcdgs.diagnostics.powder_magnon import reduce_magnon, save_magnon_files
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.mcstas import Simulation
@@ -160,10 +154,8 @@ def reduce_runs(
 def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> list[Path]:
     """Reduce the run and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
 
-    It runs no McStas. The figures are ``let_powder_magnon_sqe.png``, from
-    :func:`.plot_magnon_maps`, ``let_powder_magnon_combined_sqe.png``, the sub-pulses together,
-    from :func:`.plot_combined_magnon_map`, and ``let_powder_magnon_time_distance.png``, from
-    :func:`.plot_time_distance`, which reads the S(|Q|, E) file.
+    It runs no McStas. The files are those of :func:`.save_magnon_files`, whose names start with
+    ``let_powder_magnon``.
 
     Parameters
     ----------
@@ -172,40 +164,19 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     from_sample:
         The folder of the second part, as :func:`reduce_runs`.
     """
-    pulses, maps, combined = reduce_runs(from_sample)
-    fig = plot_magnon_maps(
+    _, maps, combined = reduce_runs(from_sample)
+    return save_magnon_files(
+        define_instrument(),
+        MAGNON,
         maps,
-        f"LET, a powder magnon: S(Q, E) of each of the {pulses.sizes['subpulse']} "
-        f"sub-pulses\n{define_instrument().running_conditions()}",
-        js=MAGNON.js,
-        gap=MAGNON.gap,
+        combined,
+        cli.output_folder(out, NAME, LET.name),
+        NAME,
+        instrument_label="LET",
+        monitor=TIME_DISTANCE_MONITOR,
         percentile=MAP_PERCENTILE,
         columns=MAP_COLUMNS,
     )
-    folder = cli.output_folder(out, NAME, LET.name)
-    files = [cli.save_figure(fig, folder / f"{NAME}_sqe.png")]
-    plt.close(fig)
-    fig = plot_combined_magnon_map(
-        combined,
-        maps,
-        f"LET, a powder magnon: S(Q, E) of all the {pulses.sizes['subpulse']} "
-        f"sub-pulses together\n{define_instrument().running_conditions()}",
-        js=MAGNON.js,
-        gap=MAGNON.gap,
-        percentile=MAP_PERCENTILE,
-        rings=True,
-        incoherent=INCOHERENT,
-    )
-    files.append(cli.save_figure(fig, folder / f"{NAME}_combined_sqe.png"))
-    plt.close(fig)
-    fig = plot_time_distance(
-        define_instrument(),
-        TIME_DISTANCE_MONITOR,
-        f"LET, a powder magnon: from {TIME_DISTANCE_MONITOR} to the detector",
-    )
-    files.append(cli.save_figure(fig, folder / f"{NAME}_time_distance.png"))
-    plt.close(fig)
-    return files
 
 
 def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
