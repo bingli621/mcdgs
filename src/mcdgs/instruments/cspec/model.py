@@ -1,7 +1,7 @@
 """The CSPEC instrument and its control parameters."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated
 
 from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
@@ -119,18 +119,33 @@ class CSPEC(Instrument):
     name = "CSPEC"  # the McStas instrument name
     summary = "the cold chopper spectrometer at ESS"
 
+    sample: Component | None
+
     if TYPE_CHECKING:  # the arms and the guides are set by name: see append_components
 
         def __getattr__(self, name: str) -> Arm | Guide_gravity | FlatEllipse_finite_mirror:
-            """Type the attributes that ``__init__`` sets by name."""
+            """Type the attributes that ``create_components`` sets by name."""
             ...
 
     def __init__(self, ctrl_params: CtrlParams, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
+        # as create_components sets it, in its place in the beam
+        self._placed_sample: dict[str, Component] = {}
+        if sample is not None:
+            self._placed_sample["sample"] = replace(
+                sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
+            )
         super().__init__(ctrl_params)
 
+    def create_components(self) -> None:
+        """Set the components of CSPEC, in beam order.
+
+        ``lambda0`` gives the source and the time and wavelength monitors, all but the source
+        monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
+        that masks it, unless ``nu_mc`` is 0, which parks the choppers.
+        """
         to_gap_bbg, to_bwc1, to_bwc2, to_gap_bwfa, to_end_of_bender = guides_bender()
         to_bwc3, to_psc, to_mc, to_guide_exchanger = guides_straight()
         # the source simulates the band of lambda0, and the time and wavelength monitors span it
@@ -176,11 +191,7 @@ class CSPEC(Instrument):
         # sample position, and the beam reaching it
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.sample = (
-            None
-            if sample is None
-            else replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
-        )
+        self.sample = self._placed_sample.get("sample")
         # detectors: the direct beam passes between the two panels closest to it
         self.append_components(detector_panels())
 
@@ -189,18 +200,8 @@ class CSPEC(Instrument):
         choppers = self._create_choppers()
         for name, (nx_chopper, _) in choppers.items():
             setattr(self, name, nx_chopper)
-        self._chopper_train = chopper_train(list(choppers.values()))
-        self._mask_source()
-
-    def _mask_source(self) -> None:
-        """Give the source the choppers that mask it: none while they are parked.
-
-        The chopper train does not say where a parked disk stands, so it only describes turning
-        ones. A :meth:`section` without the source has nothing to mask.
-        """
-        if "source" in self.components:
-            train = [] if self.ctrl_params.nu_mc == 0 else self._chopper_train
-            self.source = replace(self.source, choppers=train)
+        if self.ctrl_params.nu_mc != 0:  # the train does not say where a parked disk stands
+            self.source = replace(self.source, choppers=chopper_train(list(choppers.values())))
 
     def _create_choppers(self) -> dict[str, tuple[NXdisk_chopper, float]]:
         """Create the choppers, each with a beam window as wide as the guide in front.
@@ -212,42 +213,6 @@ class CSPEC(Instrument):
             from :func:`.choppers.chopper`, by name, in beam order.
         """
         return {name: chopper(name, self.get_upstream_guide_of(name)) for name in self.choppers}
-
-    def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters.
-
-        A new ``lambda0`` also gives the source the band of :func:`.sources.wavelength_band`, and
-        creates the time and wavelength monitors again with it, all but the source monitor. The
-        source keeps everything else. A new ``nu_mc`` gives the source its chopper train, or none
-        if it is 0.
-
-        Parameters
-        ----------
-        **values:
-            New values by parameter name, e.g. ``update_ctrl_params(lambda0=4.0)``.
-
-        Raises
-        ------
-        TypeError
-            If a name is not a field of :class:`CtrlParams`.
-        ValueError
-            If ``nu_mc`` 0 and ``source_masked`` True would come together; the parameters are
-            then left as they were.
-        """
-        super().update_ctrl_params(**values)
-        if "nu_mc" in values:
-            self._mask_source()
-        if "lambda0" in values:
-            band = wavelength_band(self.ctrl_params.lambda0)
-            if "source" in self.components:
-                self.source = replace(self.source, Lmin=band[0], Lmax=band[1])
-            self.replace_components(
-                beam_monitor=beam_monitor(lambda_limits=band),
-                bwfa_monitor=bwfa_monitor(lambda_limits=band),
-                psc_monitor=psc_monitor(lambda_limits=band),
-                mc_monitor=mc_monitor(lambda_limits=band),
-                sample_monitor=sample_monitor(lambda_limits=band),
-            )
 
     @property
     def _all_instr_params(self) -> ParamDict:

@@ -54,6 +54,7 @@ __all__ = [
     "MONITOR",
     "SAMPLE",
     "SAMPLE_SEED",
+    "CSPECWithTimingMonitor",
     "beam_instrument",
     "beam_name",
     "beam_ncount",
@@ -133,6 +134,19 @@ def timing_monitor(ctrl_params: CtrlParams) -> Monitor_nD:
     )
 
 
+class CSPECWithTimingMonitor(CSPEC):
+    """CSPEC with :func:`timing_monitor` as its ``mc_monitor``, to time each sub-pulse.
+
+    The instrument of the beams and those of the diagnostics with a sample extend it, so they all
+    have the same components up to ``SAMPLE``.
+    """
+
+    def create_components(self) -> None:
+        """Set the components of CSPEC, with finer time bins in ``mc_monitor``."""
+        super().create_components()
+        self.mc_monitor = timing_monitor(self.ctrl_params)
+
+
 def beam_instrument(ctrl_params: CtrlParams) -> CSPEC:
     """Return the instrument the beams at ``SAMPLE`` are made with: CSPEC, masked, no sample.
 
@@ -146,9 +160,7 @@ def beam_instrument(ctrl_params: CtrlParams) -> CSPEC:
         ``source_masked`` is True, as :func:`.beam_params`.
     """
     ctrl_params = beam_params(ctrl_params, SAMPLE_PARAMS)
-    instrument = CSPEC(ctrl_params=ctrl_params)
-    instrument.mc_monitor = timing_monitor(ctrl_params)  # in its place, with finer time bins
-    return instrument
+    return CSPECWithTimingMonitor(ctrl_params=ctrl_params)
 
 
 def beam_name(ctrl_params: CtrlParams) -> str:

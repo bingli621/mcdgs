@@ -34,7 +34,7 @@ LOG_DECADES = 2
 
 
 # --8<-- [start:instrument]
-class CSPECWithLa2Ni7(CSPEC):
+class CSPECWithLa2Ni7(runs.CSPECWithTimingMonitor):
     """CSPEC with a La2Ni7 crystal, from the source to the detector panels.
 
     The crystal is that of :func:`.la2ni7`, split ``SAMPLE_SPLIT`` times. ``mc_monitor`` is
@@ -46,7 +46,6 @@ class CSPECWithLa2Ni7(CSPEC):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT)
         super().__init__(sample=sample, ctrl_params=ctrl_params)
-        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECWithLa2Ni7:

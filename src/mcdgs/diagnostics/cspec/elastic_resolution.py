@@ -47,7 +47,7 @@ def sample() -> Incoherent:
     return vanadium(name="sample", order=1, **runs.detector_window())
 
 
-class CSPECElasticResolution(CSPEC):
+class CSPECElasticResolution(runs.CSPECWithTimingMonitor):
     """CSPEC with a vanadium cylinder, from the source to the detector panels.
 
     The cylinder is that of :func:`sample`. ``mc_monitor`` has time bins of
@@ -58,7 +58,6 @@ class CSPECElasticResolution(CSPEC):
 
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(sample=sample(), ctrl_params=ctrl_params)
-        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 # --8<-- [end:instrument]

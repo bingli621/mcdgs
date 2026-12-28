@@ -86,7 +86,7 @@ def sample(sqw_file: str | Path | None = None) -> Isotropic_Sqw:
     )
 
 
-class CSPECPowderMagnon(CSPEC):
+class CSPECPowderMagnon(runs.CSPECWithTimingMonitor):
     """CSPEC with a powder of a magnon, from the source to the detector panels.
 
     The powder is that of :func:`sample`. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
@@ -106,7 +106,6 @@ class CSPECPowderMagnon(CSPEC):
         sqw_file: str | Path | None = None,
     ) -> None:
         super().__init__(sample=sample(sqw_file), ctrl_params=ctrl_params)
-        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECPowderMagnon:

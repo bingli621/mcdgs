@@ -37,7 +37,7 @@ Q_LIMIT = 6.0
 
 
 # --8<-- [start:instrument]
-class CSPECWithRotatingLa2Ni7(CSPEC):
+class CSPECWithRotatingLa2Ni7(runs.CSPECWithTimingMonitor):
     """CSPEC with a La2Ni7 crystal on a goniometer, turned by ``omega`` about the vertical.
 
     The crystal is that of :func:`.la2ni7`, with ``IN_PLANE`` in the horizontal plane at
@@ -50,7 +50,6 @@ class CSPECWithRotatingLa2Ni7(CSPEC):
 
     def __init__(self, ctrl_params: CtrlParams) -> None:
         super().__init__(sample=crystal(), ctrl_params=ctrl_params)
-        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def crystal(split: int = SCAN_SPLIT) -> Single_crystal:

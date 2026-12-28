@@ -293,7 +293,7 @@ def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
 
 
 # --8<-- [start:instrument]
-class CSPECNoseComparison(CSPEC):
+class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
     """CSPEC with an Al2O3 powder, and the monitors of the beam before it.
 
     ``sample_pos`` hangs off ``arm_guide_exchanger`` (:func:`sample_pos_after_exchanger`), so the beam can
@@ -327,17 +327,6 @@ class CSPECNoseComparison(CSPEC):
             ),
             ctrl_params=ctrl_params,
         )
-        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
-        # in the same place, but hanging off the guide exchanger, where the beam is cut
-        self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
-        band = wavelength_band(self.ctrl_params.lambda0)
-        monitors = {
-            "sample_divergence_monitor": sample_divergence_monitor(),
-            "sample_lambda_monitor": sample_lambda_monitor(band),
-            "sample_xy_monitor": sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION),
-            **subpulse_monitors(band),
-        }
-        self.insert_components_after("sample_monitor", monitors)  # before the powder
         if slit:
             powder = self.sample
             if not isinstance(powder, PowderN):
@@ -357,6 +346,20 @@ class CSPECNoseComparison(CSPEC):
                 yheight=powder.yheight,
                 **runs.detector_window(),
             )
+
+    def create_components(self) -> None:
+        """Set the components of CSPEC, with ``sample_pos`` moved and the monitors of the beam."""
+        super().create_components()
+        # in the same place, but hanging off the guide exchanger, where the beam is cut
+        self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
+        band = wavelength_band(self.ctrl_params.lambda0)
+        monitors = {
+            "sample_divergence_monitor": sample_divergence_monitor(),
+            "sample_lambda_monitor": sample_lambda_monitor(band),
+            "sample_xy_monitor": sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION),
+            **subpulse_monitors(band),
+        }
+        self.insert_components_after("sample_monitor", monitors)  # before the powder
 
 
 def define_instrument(

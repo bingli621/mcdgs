@@ -48,7 +48,7 @@ QY_HALF_WIDTH = 0.25  # 1/Å: the (Qx, Qz) plane keeps the neutrons with |Qy| be
 
 
 # --8<-- [start:instrument]
-class CSPECWithAl2O3(CSPEC):
+class CSPECWithAl2O3(runs.CSPECWithTimingMonitor):
     """CSPEC with an Al2O3 powder, from the source to the detector panels.
 
     The powder is that of :func:`.al2o3`, its Bragg cones within ``d_phi`` of the horizontal
@@ -62,7 +62,6 @@ class CSPECWithAl2O3(CSPEC):
     def __init__(self, ctrl_params: CtrlParams) -> None:
         sample = al2o3(name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT)
         super().__init__(sample=sample, ctrl_params=ctrl_params)
-        self.mc_monitor = runs.timing_monitor(ctrl_params)  # in its place, with finer time bins
 
 
 def define_instrument() -> CSPECWithAl2O3:

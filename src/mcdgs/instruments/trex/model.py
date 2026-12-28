@@ -142,11 +142,13 @@ class TRex(Instrument):
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
-        super().__init__(ctrl_params)
-        if sample is not None:  # in the place create_components keeps for it
-            self.sample = replace(
+        # as create_components sets it, in its place in the beam
+        self._placed_sample: dict[str, Component] = {}
+        if sample is not None:
+            self._placed_sample["sample"] = replace(
                 sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
             )
+        super().__init__(ctrl_params)
 
     def create_components(self) -> None:
         """Set the components of T-Rex, in beam order.
@@ -196,7 +198,7 @@ class TRex(Instrument):
         # sample position
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.sample = None  # the place of the sample, set by __init__
+        self.sample = self._placed_sample.get("sample")
         # detectors: the beamstop stops the direct beam through the sample
         self.beamstop = beamstop()
         self.banana_detector = banana_detector()
