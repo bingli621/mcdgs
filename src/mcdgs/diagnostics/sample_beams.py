@@ -33,8 +33,8 @@ def sample_free[P](ctrl_params: P, sample_params: Iterable[str]) -> P:
 
     Examples
     --------
-    >>> from mcdgs.instruments.trex.model import CtrlParams
-    >>> sample_free(CtrlParams(omega=30.0, mode="RR"), ["omega"]) == CtrlParams(mode="RR")
+    >>> from mcdgs.instruments.trex.model import TRexCtrlParams
+    >>> sample_free(TRexCtrlParams(omega=30.0, mode="RR"), ["omega"]) == TRexCtrlParams(mode="RR")
     True
     """
     defaults: Any = type(ctrl_params)()
@@ -57,8 +57,8 @@ def beam_params[P](ctrl_params: P, sample_params: Iterable[str]) -> P:
 
     Examples
     --------
-    >>> from mcdgs.instruments.trex.model import CtrlParams
-    >>> beam_params(CtrlParams(omega=30.0), ["omega"]) == CtrlParams(source_masked=True)
+    >>> from mcdgs.instruments.trex.model import TRexCtrlParams
+    >>> beam_params(TRexCtrlParams(omega=30.0), ["omega"]) == TRexCtrlParams(source_masked=True)
     True
     """
     return replace(sample_free(ctrl_params, sample_params), **{MASKED: True})  # type: ignore[type-var]
@@ -83,10 +83,10 @@ def name_suffix(ctrl_params: object, named: Iterable[str]) -> str:
 
     Examples
     --------
-    >>> from mcdgs.instruments.trex.model import CtrlParams
-    >>> name_suffix(CtrlParams(mode="RR", b_rot=-0.5, rrm=9), ["mode"])
+    >>> from mcdgs.instruments.trex.model import TRexCtrlParams
+    >>> name_suffix(TRexCtrlParams(mode="RR", b_rot=-0.5, rrm=9), ["mode"])
     '_rrm_9_b_rot_-0.5'
-    >>> name_suffix(CtrlParams(mode="RR"), ["mode"])
+    >>> name_suffix(TRexCtrlParams(mode="RR"), ["mode"])
     ''
     """
     defaults: Any = type(ctrl_params)()

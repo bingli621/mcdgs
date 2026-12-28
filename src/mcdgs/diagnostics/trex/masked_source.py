@@ -24,7 +24,7 @@ from mcdgs.diagnostics.masked_source import (
     summary_table,
 )
 from mcdgs.diagnostics.trex.to_sample_monitor import cut_to_sample_monitor
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 
 # --8<-- [start:instrument]
 
@@ -45,7 +45,7 @@ def define_instrument(
     lambda_resolution, time_resolution:
         As in :func:`.cut_to_sample_monitor`.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = TRexCtrlParams(
         t0_offset=0.0017,
         lambda0=2.0,
         rrm=18,

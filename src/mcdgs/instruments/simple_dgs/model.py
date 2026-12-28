@@ -11,7 +11,7 @@ instrument writes it step by step, so its dimensions are round numbers.
 from dataclasses import dataclass
 from typing import Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
 from mcdgs.core.components import (
     Arm,
     ESS_butterfly,
@@ -41,7 +41,7 @@ DETECTOR_HEIGHT = 2.0  # m, centered on the beam: 18.4 deg up and down
 
 # --8<-- [start:ctrl_params]
 @dataclass(frozen=True)
-class CtrlParams(BaseCtrlParams):
+class SimpleDGSCtrlParams(CtrlParams):
     """Control parameters of SimpleDGS."""
 
     t0_offset: Annotated[float, "s", "emission time the choppers are phased to"] = 0.0017

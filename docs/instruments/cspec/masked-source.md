@@ -33,9 +33,9 @@ each opening a little in time. Each disk is also allowed a flight path up to
 `CSPEC` masks its source with `source_masked=True`:
 
 ```python
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 
-ctrl_params = CtrlParams(source_masked=True)
+ctrl_params = CSPECCtrlParams(source_masked=True)
 cspec = CSPEC(ctrl_params=ctrl_params)
 ```
 

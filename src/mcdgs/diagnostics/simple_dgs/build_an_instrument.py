@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from mcdgs.core.components import Guide_gravity
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.compare import plot_profile
-from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
 from mcdgs.mcstas import (
     Simulation,
     built_to_draw,
@@ -32,7 +32,7 @@ WAVELENGTHS = (2.0, 4.0)  # Å, lambda0 of the runs
 # --8<-- [start:instrument]
 def define_instrument() -> SimpleDGS:
     """Return the instrument of this diagnostic: SimpleDGS, at its first wavelength."""
-    ctrl_params = CtrlParams(lambda0=WAVELENGTHS[0])
+    ctrl_params = SimpleDGSCtrlParams(lambda0=WAVELENGTHS[0])
     return SimpleDGS(ctrl_params)
 
 

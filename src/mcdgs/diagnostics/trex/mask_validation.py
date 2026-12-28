@@ -46,7 +46,7 @@ from mcdgs.diagnostics.trex.source_region import (
     transmit_train,
 )
 from mcdgs.diagnostics.trex.to_sample_monitor import cut_to_sample_monitor
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.sources import PATH_SPREAD_FRACTION
 
 LAMBDA0 = 2.0  # Å, the central wavelength, that of the example of the how-to page
@@ -77,7 +77,7 @@ def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> TRex:
     path_spread_fraction:
         The path spread of the mask, as ``Polygon_ESS_butterfly`` takes it.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = TRexCtrlParams(
         t0_offset=0.0017,
         lambda0=LAMBDA0,
         rrm=18,

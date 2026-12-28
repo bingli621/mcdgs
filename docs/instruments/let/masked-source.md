@@ -36,9 +36,9 @@ the disks.
 `LET` masks its source with `source_masked=True`:
 
 ```python
-from mcdgs.instruments.let.model import LET, CtrlParams
+from mcdgs.instruments.let.model import LET, LETCtrlParams
 
-ctrl_params = CtrlParams(source_masked=True)
+ctrl_params = LETCtrlParams(source_masked=True)
 let = LET(ctrl_params=ctrl_params)
 ```
 

@@ -28,7 +28,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     save_figures,
 )
 from mcdgs.instruments.cspec.detectors import PANEL_DISTANCE
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.incident_energy import incident_flight
@@ -46,7 +46,7 @@ def define_instrument() -> CSPEC:
     The detector panels, after the sample, are left out. In their place is
     :func:`.sample_xy_monitor`, at ``sample_pos`` as the sample monitor.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = CSPECCtrlParams(
         t0_offset=1.7e-3,
         lambda0=3.0,
         nu_mc=224.0,

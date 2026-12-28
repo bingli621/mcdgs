@@ -1,12 +1,9 @@
 import pytest
 
 from mcdgs.diagnostics.let.source import define_instrument
-from mcdgs.instruments.cspec.model import CSPEC
-from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
-from mcdgs.instruments.let.model import LET
-from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
-from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
+from mcdgs.instruments.let.model import LET, LETCtrlParams
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import build_mcstas
 from mcdgs.mcstas.instr_file import BORDER, CREDIT, replace_header
 

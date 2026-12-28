@@ -10,9 +10,9 @@ import pytest
 
 from mcdgs.diagnostics import docs
 from mcdgs.instruments import CSPEC, LET, TRex
-from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
-from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
-from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
+from mcdgs.instruments.cspec.model import CSPECCtrlParams
+from mcdgs.instruments.let.model import LETCtrlParams
+from mcdgs.instruments.trex.model import TRexCtrlParams
 
 # each instrument with its default parameters
 INSTRUMENTS = {

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from mcdgs.core.components import Arm, Guide_channeled
 from mcdgs.diagnostics import cli
-from mcdgs.instruments.let.model import LET, CtrlParams
+from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.mcstas import (
     built_to_draw,
     component_range,
@@ -25,7 +25,7 @@ from mcdgs.mcstas import (
 # --8<-- [start:instrument]
 def define_instrument() -> LET:
     """Return the instrument of this diagnostic: :class:`.LET` at its default parameters."""
-    ctrl_params = CtrlParams()  # the default control parameters
+    ctrl_params = LETCtrlParams()  # the default control parameters
     return LET(ctrl_params=ctrl_params)
 
 

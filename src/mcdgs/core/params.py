@@ -3,7 +3,7 @@
 - :class:`Param` is a value with its unit and a comment. :class:`ParamDict` holds several by name,
   and ``print`` shows them as a table.
 - The control parameters of an instrument are what a user sets. They are a frozen dataclass that
-  extends :class:`BaseCtrlParams`, whose fields are ``Annotated`` with their unit and comment.
+  extends :class:`CtrlParams`, whose fields are ``Annotated`` with their unit and comment.
 - The McStas instrument parameters, ``instr_params``, are what a run may set. The instrument computes
   them from its control parameters, as a :class:`ParamDict`.
 
@@ -60,7 +60,7 @@ class ParamDict(dict[str, Param]):
 
 
 @dataclass(frozen=True)
-class BaseCtrlParams:
+class CtrlParams:
     """Base class of the control parameters of an instrument. ``print`` shows them as a table.
 
     A subclass is a frozen dataclass too. Each of its fields is declared as
@@ -70,9 +70,9 @@ class BaseCtrlParams:
     --------
     >>> from typing import Annotated
     >>> @dataclass(frozen=True)
-    ... class CtrlParams(BaseCtrlParams):
+    ... class DGSCtrlParams(CtrlParams):
     ...     ei: Annotated[float, "meV", "incident energy"] = 25.0
-    >>> CtrlParams(ei=12.0).to_dict()["ei"]
+    >>> DGSCtrlParams(ei=12.0).to_dict()["ei"]
     Param(value=12.0, unit='meV', comment='incident energy')
     """
 
@@ -89,8 +89,8 @@ class BaseCtrlParams:
 
         Examples
         --------
-        >>> from mcdgs.instruments.trex.model import CtrlParams
-        >>> CtrlParams(lambda0=None, rrm=0).given
+        >>> from mcdgs.instruments.trex.model import TRexCtrlParams
+        >>> TRexCtrlParams(lambda0=None, rrm=0).given
         ('lambda0', 'rrm')
         """
         given: tuple[str, ...] = vars(self)["_given"]

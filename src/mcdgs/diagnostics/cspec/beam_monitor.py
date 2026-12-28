@@ -20,7 +20,7 @@ import scipp as sc
 
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
@@ -37,7 +37,7 @@ def define_instrument() -> CSPEC:
 
     The white beam, 0.1 to 20 Å, needs ``nu_mc`` 0, also without a chopper in the section.
     """
-    ctrl_params = CtrlParams(lambda0=None, nu_mc=0.0)
+    ctrl_params = CSPECCtrlParams(lambda0=None, nu_mc=0.0)
     return CSPEC.section(ctrl_params, before="guide_03_01", name="cspec_beam_monitor")
 
 

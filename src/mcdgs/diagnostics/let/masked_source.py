@@ -20,7 +20,7 @@ from mcdgs.diagnostics.masked_source import (
     run_source,
     summary_table,
 )
-from mcdgs.instruments.let.model import LET, CtrlParams
+from mcdgs.instruments.let.model import LET, LETCtrlParams
 
 
 # --8<-- [start:instrument]
@@ -35,7 +35,7 @@ def define_instrument(source_masked: bool = False) -> LET:
     source_masked:
         True for the masked source, False for the plain one.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = LETCtrlParams(
         ei=3.7,
         de=None,
         pr_speed=100.0,

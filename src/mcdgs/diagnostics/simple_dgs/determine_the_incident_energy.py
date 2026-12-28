@@ -21,7 +21,7 @@ from scippneutron.conversion import tof as tof_kernels
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.compare import plot_profile
 from mcdgs.diagnostics.incident_energy import save_graph
-from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bins_title, monitor_bins
 from mcdgs.reduction.incident_energy import incident_flight
@@ -34,7 +34,7 @@ TIME_BINS_SUMMED = 4  # time bins of the monitors to one of the figure
 # --8<-- [start:instrument]
 def define_instrument() -> SimpleDGS:
     """Return the instrument of this diagnostic: SimpleDGS at 2 Å and ``rrm`` 4."""
-    ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
+    ctrl_params = SimpleDGSCtrlParams(lambda0=2.0, rrm=4)
     return SimpleDGS(ctrl_params)
 
 

@@ -19,7 +19,7 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
 from pathlib import Path
 
 from mcdgs.diagnostics import cli, compare
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
@@ -37,7 +37,7 @@ def define_instrument(lambda0: float | None = None) -> TRex:
         Central wavelength of the band of the source, in Å. If ``None``, the white beam, 0.1
         to 10 Å.
     """
-    ctrl_params = CtrlParams(lambda0=lambda0, rrm=0)
+    ctrl_params = TRexCtrlParams(lambda0=lambda0, rrm=0)
     return TRex.section(ctrl_params, before="arm_nboa", name="trex_source")
 
 

@@ -5,13 +5,13 @@
 """
 
 from mcdgs.diagnostics.masked_source import LAMBDA_RESOLUTION, TIME_RESOLUTION
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 
 
 def cut_to_sample_monitor(
-    ctrl_params: CtrlParams,
+    ctrl_params: TRexCtrlParams,
     name: str,
     lambda_resolution: float = LAMBDA_RESOLUTION,
     time_resolution: float = TIME_RESOLUTION,

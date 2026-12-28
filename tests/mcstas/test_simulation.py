@@ -4,10 +4,9 @@ import pytest
 
 from mcdgs.core.components import Arm
 from mcdgs.instruments import CSPEC, LET
-from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
-from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
-from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.cspec.model import CSPECCtrlParams
+from mcdgs.instruments.let.model import LETCtrlParams
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import RunType, Simulation, Workspace, model_name
 from mcdgs.mcstas.simulation import _with_contents
 

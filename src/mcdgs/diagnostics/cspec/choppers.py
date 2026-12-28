@@ -14,14 +14,14 @@ It needs only mcdgs and scippneutron. Run the module for them::
 from pathlib import Path
 
 from mcdgs.diagnostics import cli
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.tof import acceptance_diagram, get_choppers
 
 
 # --8<-- [start:instrument]
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: :class:`.CSPEC` at its default parameters."""
-    ctrl_params = CtrlParams()  # the default control parameters
+    ctrl_params = CSPECCtrlParams()  # the default control parameters
     return CSPEC(ctrl_params=ctrl_params)
 
 

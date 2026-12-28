@@ -5,7 +5,7 @@ from itertools import pairwise
 import numpy as np
 import pytest
 
-from mcdgs.core import SE2V, BaseCtrlParams, Instrument, speed_from_wavelength
+from mcdgs.core import SE2V, CtrlParams, Instrument, speed_from_wavelength
 from mcdgs.core.components import Arm, Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.tof import beamline, build_tof, wavelength_band
 from mcdgs.tof.acceptance import chopper_cascade
@@ -154,7 +154,7 @@ def test_a_table_that_is_nowhere_raises():
 
 
 @dataclass(frozen=True)
-class _NoCtrlParams(BaseCtrlParams):
+class _NoCtrlParams(CtrlParams):
     pass
 
 

@@ -28,7 +28,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     save_figures,
 )
 from mcdgs.instruments.trex.detectors import BANANA_RADIUS
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, arrival_window, time_at_sample
@@ -45,7 +45,7 @@ def define_instrument() -> TRex:
     The beamstop and the banana detector, after the sample, are left out. In their place is
     :func:`.sample_xy_monitor`, at ``sample_pos`` as the sample monitor.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = TRexCtrlParams(
         t0_offset=0.0017,
         lambda0=2.0,
         rrm=18,

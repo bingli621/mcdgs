@@ -142,7 +142,7 @@ Before writing any code, decide what kind of parameter each value is.
 | If the value | It is a | It goes in | In `SimpleDGS` |
 | ------------ | ------- | ---------- | -------------- |
 | is fixed when the instrument is built | Design parameter | A field of a component | The width of the guide, the slit of a chopper |
-| is chosen for an experiment | Control parameter | `CtrlParams` | `lambda0`, `rrm`, `t0_offset` |
+| is chosen for an experiment | Control parameter | `SimpleDGSCtrlParams` | `lambda0`, `rrm`, `t0_offset` |
 | follows from that choice, such as the frequency and the delay of a chopper | Instrument parameter | `_all_instr_params`, computed from the control parameters | `nu_ps`, `delay_ps`, and those of `bw` and `mc` |
 | says how to simulate, not what | Simulation parameter | Not in the instrument: a keyword of the run | `ncount`, `seed` |
 
@@ -168,7 +168,7 @@ components share:
 ```
 <!-- fmt:on -->
 
-- The class is a frozen dataclass that extends `BaseCtrlParams`. Its values cannot be changed in
+- The class is a frozen dataclass that extends `CtrlParams`. Its values cannot be changed in
   place, only with `update_ctrl_params` ([Change a control parameter](#change-a-control-parameter)),
   so the instrument always knows.
 - Each field is `Annotated[type, unit, comment]`, with a default. The printout shows the unit and
@@ -276,9 +276,9 @@ in a package of its own in `mcdgs.instruments`, as every instrument. Create the
 instrument and print it:
 
 ```python
-from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
 
-ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
+ctrl_params = SimpleDGSCtrlParams(lambda0=2.0, rrm=4)
 simple_dgs = SimpleDGS(ctrl_params)
 print(simple_dgs)
 ```

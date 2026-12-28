@@ -29,13 +29,13 @@ place (see [Build an instrument](build-an-instrument.md#2-the-components)).
 Run it, and read the maps of both monitors, as in [Read the output](read-the-output.md#a-monitor):
 
 ```python
-from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 
 MONITORS = ("pre_sample_monitor", "beamstop_monitor")
 
-ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
+ctrl_params = SimpleDGSCtrlParams(lambda0=2.0, rrm=4)
 instrument = SimpleDGS(ctrl_params)
 run = Simulation(instrument).run(ncount=1e8, seed=1)
 bins = {name: monitor_bins(getattr(instrument, name).bin_limits) for name in MONITORS}

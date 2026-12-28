@@ -43,7 +43,7 @@ from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution import MIN_TWO_THETA
 from mcdgs.diagnostics.trex.solid_angles import detector_window
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation, numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
@@ -136,13 +136,13 @@ class TRexWithRotatingMagnonCrystal(TRex):
 
     name = "trex_magnon_crystal_scan"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: CtrlParams) -> None:
+    def __init__(self, ctrl_params: TRexCtrlParams) -> None:
         super().__init__(sample=crystal(), ctrl_params=ctrl_params)
 
 
 def define_instrument() -> TRexWithRotatingMagnonCrystal:
-    """Return the instrument of this diagnostic: the default :class:`.CtrlParams`, 2 Å, FF."""
-    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
+    """Return the instrument of this diagnostic: the default :class:`.TRexCtrlParams`, 2 Å, FF."""
+    ctrl_params = TRexCtrlParams(source_masked=True)  # the defaults, with the masked source
     return TRexWithRotatingMagnonCrystal(ctrl_params=ctrl_params)
 
 

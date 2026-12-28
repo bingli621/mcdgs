@@ -5,7 +5,7 @@ An instrument is two things:
 - its components, one attribute each, in beam order. The attribute name is the McStas instance
   name and the name a component's ``relative`` refers to.
 - its control parameters, ``ctrl_params``. This is a frozen dataclass, whose fields are annotated
-  with a unit and a comment (see :class:`.params.BaseCtrlParams`).
+  with a unit and a comment (see :class:`.params.CtrlParams`).
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, ``get_angles``,
@@ -40,7 +40,7 @@ class Instrument:
     Parameters
     ----------
     ctrl_params:
-        Control parameters, a frozen dataclass that extends :class:`.BaseCtrlParams`.
+        Control parameters, a frozen dataclass that extends :class:`.CtrlParams`.
 
     Notes
     -----
@@ -138,7 +138,7 @@ class Instrument:
         ----------
         ctrl_params:
             Control parameters, as the class takes them. Those given here, such as ``lambda0``
-            and ``rrm`` for ``CtrlParams(lambda0=None, rrm=0)``, are those of the section: its
+            and ``rrm`` for ``TRexCtrlParams(lambda0=None, rrm=0)``, are those of the section: its
             :attr:`shown_ctrl_params`. The others keep their defaults and are not shown.
         after:
             Name of the component the section starts after, itself left out. ``None`` starts at
@@ -169,8 +169,8 @@ class Instrument:
 
         Examples
         --------
-        >>> from mcdgs.instruments.trex.model import CtrlParams, TRex
-        >>> ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=True)
+        >>> from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
+        >>> ctrl_params = TRexCtrlParams(lambda0=None, rrm=0, bender_in=True)
         >>> front_end = TRex.section(ctrl_params, before="bw1", name="trex_front_end")
         >>> type(front_end).__name__, list(front_end.components)[-1]
         ('TRex', 'arm_bwc1')

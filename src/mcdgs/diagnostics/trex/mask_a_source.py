@@ -48,7 +48,7 @@ from mcdgs.diagnostics.trex.source_region import (
     transmit_train,
 )
 from mcdgs.diagnostics.trex.to_sample_monitor import cut_to_sample_monitor
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import SOURCE_MONITOR_Z
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import read_mcstas_maps
@@ -82,7 +82,7 @@ def define_instrument(source_masked: bool = False) -> TRex:
     source_masked:
         True for the masked source, ``Polygon_ESS_butterfly``, False for ``ESS_butterfly``.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = TRexCtrlParams(
         t0_offset=0.0017,
         lambda0=LAMBDA0,
         rrm=18,

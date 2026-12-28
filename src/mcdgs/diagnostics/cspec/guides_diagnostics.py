@@ -15,7 +15,7 @@ import numpy as np
 
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.guides_diagnostics import plot_transmission
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.sources import L_MAX, L_MIN
 from mcdgs.mcstas import McStasScriptDiagnostics
 
@@ -46,7 +46,7 @@ OVERALL = (
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: CSPEC in the white beam, its choppers parked."""
     # the white beam, 0.1 to 20 Å, every chopper parked on its first slit; the rest as default
-    ctrl_params = CtrlParams(lambda0=None, nu_mc=0.0)
+    ctrl_params = CSPECCtrlParams(lambda0=None, nu_mc=0.0)
     return CSPEC(ctrl_params=ctrl_params)
 
 

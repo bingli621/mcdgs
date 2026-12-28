@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, evaluate
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict, evaluate
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -14,17 +14,15 @@ from mcdgs.core.components import (
     Polygon_ESS_butterfly,
     Progress_bar,
 )
-from mcdgs.instruments.cspec.model import CSPEC
-from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.trex.choppers import DISKS
-from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.tof import beamline, build_tof
 from mcdgs.tof.builder import DETECTOR
 
 
 @dataclass(frozen=True)
-class _NoCtrlParams(BaseCtrlParams):
+class _NoCtrlParams(CtrlParams):
     pass
 
 

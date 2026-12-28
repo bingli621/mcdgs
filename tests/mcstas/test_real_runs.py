@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -23,9 +23,8 @@ from mcdgs.core.components import (
 )
 from mcdgs.instruments import LET
 from mcdgs.instruments.let import detectors as let_detectors
-from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
-from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
-from mcdgs.instruments.trex.model import TRex
+from mcdgs.instruments.let.model import LETCtrlParams
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import (
     OutdatedRunError,
     Run,
@@ -46,7 +45,7 @@ DETECTOR_AT = 1.0  # m from sample_pos
 
 
 @dataclass(frozen=True)
-class _CtrlParams(BaseCtrlParams):
+class _CtrlParams(CtrlParams):
     width: Annotated[float, "m", "width of the detector"] = 0.1
 
 
@@ -353,7 +352,7 @@ def test_trex_runs_through_with_its_choppers_turning(tmp_path, mode):
 
 
 @dataclass(frozen=True)
-class _NoCtrlParams(BaseCtrlParams):
+class _NoCtrlParams(CtrlParams):
     pass
 
 

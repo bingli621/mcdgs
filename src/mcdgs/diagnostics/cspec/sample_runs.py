@@ -36,7 +36,7 @@ from mcdgs.instruments.cspec.detectors import (
     detector_panels,
     panel_angle,
 )
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
@@ -115,7 +115,7 @@ def detector_window() -> dict[str, float]:
     }
 
 
-def timing_monitor(ctrl_params: CtrlParams) -> Monitor_nD:
+def timing_monitor(ctrl_params: CSPECCtrlParams) -> Monitor_nD:
     """Create ``mc_monitor`` with time bins of ``MC_MONITOR_TIME_RESOLUTION``.
 
     Parameters
@@ -147,7 +147,7 @@ class CSPECWithTimingMonitor(CSPEC):
         self.mc_monitor = timing_monitor(self.ctrl_params)
 
 
-def beam_instrument(ctrl_params: CtrlParams) -> CSPEC:
+def beam_instrument(ctrl_params: CSPECCtrlParams) -> CSPEC:
     """Return the instrument the beams at ``SAMPLE`` are made with: CSPEC, masked, no sample.
 
     Its ``mc_monitor`` is :func:`timing_monitor`, as in every diagnostic with a sample, so they
@@ -163,7 +163,7 @@ def beam_instrument(ctrl_params: CtrlParams) -> CSPEC:
     return CSPECWithTimingMonitor(ctrl_params=ctrl_params)
 
 
-def beam_name(ctrl_params: CtrlParams) -> str:
+def beam_name(ctrl_params: CSPECCtrlParams) -> str:
     """Return the run folder of the beam of ``ctrl_params``: its wavelength.
 
     The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
@@ -171,27 +171,27 @@ def beam_name(ctrl_params: CtrlParams) -> str:
 
     Examples
     --------
-    >>> beam_name(CtrlParams(lambda0=8.0, omega=30.0))
+    >>> beam_name(CSPECCtrlParams(lambda0=8.0, omega=30.0))
     'cspec_beam_8A'
-    >>> beam_name(CtrlParams(focused=True))
+    >>> beam_name(CSPECCtrlParams(focused=True))
     'cspec_beam_3A_focused_True'
     """
     ctrl_params = sample_free(ctrl_params, SAMPLE_PARAMS)
     return f"cspec_beam_{ctrl_params.lambda0:g}A" + name_suffix(ctrl_params, ("lambda0",))
 
 
-def beam_ncount(ctrl_params: CtrlParams) -> float:
+def beam_ncount(ctrl_params: CSPECCtrlParams) -> float:
     """Return the number of McStas rays of the beam of ``ctrl_params``.
 
     Examples
     --------
-    >>> beam_ncount(CtrlParams()), beam_ncount(CtrlParams(lambda0=8.0))
+    >>> beam_ncount(CSPECCtrlParams()), beam_ncount(CSPECCtrlParams(lambda0=8.0))
     (5000000000.0, 1000000000.0)
     """
     return BEAM_NCOUNTS.get(beam_name(ctrl_params), BEAM_NCOUNT)
 
 
-def beam_run(ctrl_params: CtrlParams, mpi: int | str | None = "auto") -> Run:
+def beam_run(ctrl_params: CSPECCtrlParams, mpi: int | str | None = "auto") -> Run:
     """Return the beam at ``SAMPLE`` of ``ctrl_params``, and run McStas only if it is not there yet.
 
     The beam is that of :func:`beam_instrument`, with :func:`beam_ncount` rays and ``BEAM_SEED``,

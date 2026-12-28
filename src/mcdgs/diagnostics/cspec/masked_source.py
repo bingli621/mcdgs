@@ -21,7 +21,7 @@ from mcdgs.diagnostics.masked_source import (
     run_source,
     summary_table,
 )
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.monitors import sample_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 
@@ -48,7 +48,7 @@ def define_instrument(
     time_resolution:
         Its time bin, in s.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = CSPECCtrlParams(
         t0_offset=1.7e-3,
         lambda0=3.0,
         nu_mc=224.0,

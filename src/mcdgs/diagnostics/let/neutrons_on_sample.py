@@ -28,7 +28,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     save_figures,
 )
 from mcdgs.instruments.let.detectors import BANANA_RADIUS
-from mcdgs.instruments.let.model import LET, CtrlParams
+from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.instruments.let.monitors import shutter_monitor
 from mcdgs.instruments.let.sources import FILE_DE
 from mcdgs.reduction.binning import monitor_bins
@@ -54,7 +54,7 @@ def define_instrument(de: float | None = None) -> LET:
         The source simulates ``ei / de`` to ``ei * de``. If ``None``, the default of LET: the
         widest band.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = LETCtrlParams(
         ei=3.7,
         de=de,
         pr_speed=100.0,

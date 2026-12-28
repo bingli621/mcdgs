@@ -27,10 +27,10 @@ switches its mask on (1) or off (0, the default). Off, every ray is that of the 
 The control parameter `source_masked` sets it:
 
 ```python
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation
 
-ctrl_params = CtrlParams(lambda0=2.0, source_masked=True)
+ctrl_params = TRexCtrlParams(lambda0=2.0, source_masked=True)
 trex = TRex(ctrl_params=ctrl_params)
 run = Simulation(trex).run(ncount=1e7, seed=1)
 ```
@@ -48,7 +48,7 @@ stands in for both.
 Nothing else changes: the source keeps every value of the plain one, its band and its focusing, and
 gains the description of the disks. It stays masked or not when `update_ctrl_params` changes the
 parameters the train follows. Parked choppers have no windows to mask with: T-Rex and CSPEC, whose
-choppers can be parked, refuse `source_masked` with them: their `CtrlParams` raise a `ValueError`,
+choppers can be parked, refuse `source_masked` with them: their control parameters raise a `ValueError`,
 when they are made and when `update_ctrl_params` parks the choppers or masks the source. Parked
 choppers take the mask off.
 

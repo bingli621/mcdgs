@@ -26,7 +26,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from mcdgs.core import BaseCtrlParams, Instrument
+from mcdgs.core import CtrlParams, Instrument
 from mcdgs.core.components import Arm, ESS_butterfly, Progress_bar
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.phase_space import (
@@ -38,7 +38,7 @@ from mcdgs.diagnostics.phase_space import (
     brilliance_transfer,
     window_intensity,
 )
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.sources import source, wavelength_band
 from mcdgs.mcstas import McStasScriptDiagnostics
 
@@ -192,7 +192,7 @@ def lambda0_flux(
 
 # --8<-- [start:instrument]
 @dataclass(frozen=True)
-class ModeratorViewCtrlParams(BaseCtrlParams):
+class ModeratorViewCtrlParams(CtrlParams):
     """Control parameters of :class:`ModeratorView`: there are none."""
 
 
@@ -233,7 +233,7 @@ def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: T-Rex in the white beam, its choppers parked."""
     # the white beam, 0.1 to 10 Å, every chopper parked on its wide slit (FF), the bender out;
     # the rest as default, as in guides_diagnostics
-    ctrl_params = CtrlParams(lambda0=None, rrm=0)
+    ctrl_params = TRexCtrlParams(lambda0=None, rrm=0)
     return TRex(ctrl_params=ctrl_params)
 
 

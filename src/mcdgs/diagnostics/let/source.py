@@ -16,7 +16,7 @@ from pathlib import Path
 
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli, compare
-from mcdgs.instruments.let.model import LET, CtrlParams
+from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.instruments.let.monitors import shutter_monitor
 from mcdgs.instruments.let.sources import FILE_DE, wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -39,7 +39,7 @@ def define_instrument(ei: float = 3.7, de: float | None = None) -> LET:
         The source simulates ``ei / de`` to ``ei * de``. If ``None``, the widest band, 0.1 to
         10 Å.
     """
-    ctrl_params = CtrlParams(ei=ei, de=de)
+    ctrl_params = LETCtrlParams(ei=ei, de=de)
     let = LET.section(ctrl_params, before="shutter", name="let_source")
     let.append_components({"source_monitor": shutter_monitor(ei, de)})
     return let

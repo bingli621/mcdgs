@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcdgs.core.components import Arm, Guide_gravity
 from mcdgs.diagnostics import cli
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import (
     built_to_draw,
     component_range,
@@ -27,7 +27,7 @@ from mcdgs.mcstas import (
 # --8<-- [start:instrument]
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: :class:`.TRex` at its default parameters."""
-    ctrl_params = CtrlParams()  # the default control parameters
+    ctrl_params = TRexCtrlParams()  # the default control parameters
     return TRex(ctrl_params=ctrl_params)
 
 

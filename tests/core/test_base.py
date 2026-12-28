@@ -3,12 +3,12 @@ from typing import Annotated
 
 import pytest
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import Arm, Guide_gravity, NXdisk_chopper, Progress_bar
 
 
 @dataclass(frozen=True)
-class ToyCtrlParams(BaseCtrlParams):
+class ToyCtrlParams(CtrlParams):
     omega: Annotated[float, "deg", "sample rotation"] = 0.0
     ei: Annotated[float, "meV", "incident energy"] = 25.0
 

@@ -8,10 +8,10 @@ A [`Simulation`](../reference/mcstas.md) holds an instrument and the
 ```python
 import numpy as np
 
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation
 
-ctrl_params = CtrlParams()  # the default control parameters
+ctrl_params = TRexCtrlParams()  # the default control parameters
 trex = TRex(ctrl_params)
 simulation = Simulation(trex)
 ```
@@ -40,9 +40,9 @@ instrument parameters follow, and so do the components that depend on it. With `
 [Build an instrument](build-an-instrument.md):
 
 ```python
-from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
 
-ctrl_params = CtrlParams(lambda0=2.0)
+ctrl_params = SimpleDGSCtrlParams(lambda0=2.0)
 simple_dgs = SimpleDGS(ctrl_params)
 dgs_simulation = Simulation(simple_dgs)
 run_2A = dgs_simulation.run(ncount=1e8, seed=1)
@@ -207,10 +207,10 @@ needs a detector after it for the second part, as T-Rex has. For a scan from the
 monitors after it must be a histogram, as `sample_monitor` of T-Rex is: see [A scan](#a-scan).
 
 ```python
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.samples import aluminum
 
-ctrl_params = CtrlParams()
+ctrl_params = TRexCtrlParams()
 trex = TRex(ctrl_params, sample=aluminum())
 simulation = Simulation(trex)
 to_sample = simulation.run_to_arm(trex.sample_pos, "to_sample", ncount=1e8)  # once, many neutrons
@@ -224,7 +224,7 @@ A later session names the run to the arm whose beam it starts from, which must b
 workspace:
 
 ```python
-ctrl_params = CtrlParams()
+ctrl_params = TRexCtrlParams()
 trex = TRex(ctrl_params, sample=aluminum())
 simulation = Simulation(trex)
 simulation.scan_from_arm(trex.sample_pos, "omega", [0, 10, 20], beam_run="to_sample")

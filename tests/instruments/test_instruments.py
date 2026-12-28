@@ -10,9 +10,9 @@ import yaml
 
 from mcdgs.core.components import Polygon_ESS_butterfly
 from mcdgs.instruments import CSPEC, LET, TRex, cspec, let, trex
-from mcdgs.instruments.cspec.model import CtrlParams as CSPECCtrlParams
-from mcdgs.instruments.let.model import CtrlParams as LETCtrlParams
-from mcdgs.instruments.trex.model import CtrlParams as TRexCtrlParams
+from mcdgs.instruments.cspec.model import CSPECCtrlParams
+from mcdgs.instruments.let.model import LETCtrlParams
+from mcdgs.instruments.trex.model import TRexCtrlParams
 from mcdgs.io.dict_io import to_dict
 from mcdgs.mcstas import build_mcstas
 from mcdgs.samples import aluminum

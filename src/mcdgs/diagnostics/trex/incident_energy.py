@@ -22,7 +22,7 @@ from scippneutron.conversion import tof as tof_kernels
 
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.incident_energy import incident_flight
@@ -52,7 +52,7 @@ def define_instrument() -> TRex:
     through, are left out: the beamstop monitor is the last one that counts. The crystal is that
     of :func:`.la2ni7`. The source is masked.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = TRexCtrlParams(
         t0_offset=0.0017,
         lambda0=2.0,
         rrm=18,

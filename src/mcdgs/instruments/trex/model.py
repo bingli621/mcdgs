@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Annotated
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -38,7 +38,7 @@ from .sources import source, wavelength_band
 
 
 @dataclass(frozen=True)
-class CtrlParams(BaseCtrlParams):
+class TRexCtrlParams(CtrlParams):
     """Control parameters of T-Rex.
 
     Frozen: change them with ``TRex.update_ctrl_params``. Each field is annotated with its unit
@@ -138,7 +138,7 @@ class TRex(Instrument):
             """Type the attributes that ``create_components`` sets by name."""
             ...
 
-    def __init__(self, ctrl_params: CtrlParams, sample: Component | None = None) -> None:
+    def __init__(self, ctrl_params: TRexCtrlParams, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")

@@ -29,7 +29,7 @@ from mcdgs.diagnostics.powder_magnon import (
     reduce_magnon,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.let.model import LET, CtrlParams
+from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.mcstas import Simulation, Workspace
 from mcdgs.samples import powder_magnon, write_magnon_sqw
 from mcdgs.samples.inelastic.powder import MAGNON_SIGMA_COH, MAGNON_SIGMA_INC
@@ -134,7 +134,7 @@ class LETPowderMagnon(LET):
 
     def __init__(
         self,
-        ctrl_params: CtrlParams,
+        ctrl_params: LETCtrlParams,
         sqw_file: str | Path | None = None,
     ) -> None:
         super().__init__(sample=sample(sqw_file), ctrl_params=ctrl_params)
@@ -142,7 +142,7 @@ class LETPowderMagnon(LET):
 
 def define_instrument() -> LETPowderMagnon:
     """Return the instrument of this diagnostic: :class:`LETPowderMagnon` at its defaults."""
-    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
+    ctrl_params = LETCtrlParams(source_masked=True)  # the defaults, with the masked source
     return LETPowderMagnon(ctrl_params=ctrl_params)
 
 

@@ -16,7 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from mcdgs.diagnostics import cli
-from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
 from mcdgs.tof import acceptance_diagram, build_tof, time_distance_diagram
 
 HIGH_RRM = 8  # twice the default: twice as many wavelengths, each in a narrower line
@@ -26,7 +26,7 @@ N_PULSES = 2  # pulses of the source in the time-distance diagrams
 # --8<-- [start:instrument]
 def define_instrument() -> SimpleDGS:
     """Return the instrument of this diagnostic: SimpleDGS at 2 Å and ``rrm`` 4."""
-    ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
+    ctrl_params = SimpleDGSCtrlParams(lambda0=2.0, rrm=4)
     return SimpleDGS(ctrl_params)
 
 

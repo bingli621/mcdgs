@@ -4,10 +4,10 @@ from typing import Annotated
 import pytest
 import yaml
 
-from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import Progress_bar, Slit
 from mcdgs.instruments import TRex
-from mcdgs.instruments.trex.model import CtrlParams
+from mcdgs.instruments.trex.model import TRexCtrlParams
 from mcdgs.io import save
 from mcdgs.io.dict_io import to_dict
 from mcdgs.samples import la2ni7
@@ -18,7 +18,7 @@ def _read(path):
 
 
 def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
-    trex = TRex(CtrlParams(), sample=la2ni7(mosaic=60))
+    trex = TRex(TRexCtrlParams(), sample=la2ni7(mosaic=60))
     trex.update_ctrl_params(lambda0=4.0, bender_in=True, mode="RR")
     save(trex, tmp_path / "trex.yaml")
     data = _read(tmp_path / "trex.yaml")
@@ -27,7 +27,7 @@ def test_the_file_holds_the_dict_of_the_instrument_in_its_order(tmp_path):
 
 
 def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
-    ctrl_params = CtrlParams(source_masked=True)
+    ctrl_params = TRexCtrlParams(source_masked=True)
     trex = TRex(ctrl_params=ctrl_params)
     save(trex, tmp_path / "trex.yaml")
     section = _read(tmp_path / "trex.yaml")["source"]
@@ -38,7 +38,7 @@ def test_a_masked_source_is_saved_with_its_chopper_train(tmp_path):
 def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
     path = tmp_path / "trex.yaml"
     path.write_text("kept")
-    trex = TRex(CtrlParams())
+    trex = TRex(TRexCtrlParams())
     trex.instrument = trex.origin
     with pytest.raises(ValueError, match="reserved name in a file"):
         save(trex, path)
@@ -46,7 +46,7 @@ def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
 
 
 @dataclass(frozen=True)
-class _TinyCtrlParams(BaseCtrlParams):
+class _TinyCtrlParams(CtrlParams):
     gap: Annotated[float, "m", "slit opening"] = 0.01
 
 

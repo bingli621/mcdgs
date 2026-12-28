@@ -177,8 +177,8 @@ def acceptance_vertices(
     --------
     The last chopper of SimpleDGS lets three wavelengths through:
 
-    >>> from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
-    >>> vertices = acceptance_vertices(SimpleDGS(CtrlParams(lambda0=2.0, rrm=4)))
+    >>> from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
+    >>> vertices = acceptance_vertices(SimpleDGS(SimpleDGSCtrlParams(lambda0=2.0, rrm=4)))
     >>> list(vertices)
     ['source', 'bw', 'ps', 'mc']
     >>> [round(float(polygon[:, 1].mean()), 1) for polygon in vertices["mc"]]

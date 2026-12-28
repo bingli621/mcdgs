@@ -18,13 +18,13 @@ from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.diffraction import save_crystal_figures
 from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.inelastic import normalized_events
 from mcdgs.samples import la2ni7
 
 NAME = "cspec_diffraction"
-TO_SAMPLE = runs.beam_name(CtrlParams())  # the beam the diagnostics share: the first part
+TO_SAMPLE = runs.beam_name(CSPECCtrlParams())  # the beam the diagnostics share: the first part
 FROM_SAMPLE = f"{NAME}_run_from_sample"  # that of the second part, sample_pos -> detector
 SAMPLE_SPLIT = 10  # McStas SPLIT on the crystal: each neutron reaching it is repeated this often
 # the color scale spans this many decades below the highest bin, two fewer than for T-Rex: the
@@ -43,14 +43,14 @@ class CSPECWithLa2Ni7(runs.CSPECWithTimingMonitor):
 
     name = "cspec_la2ni7"  # the McStas instrument name
 
-    def __init__(self, ctrl_params: CtrlParams) -> None:
+    def __init__(self, ctrl_params: CSPECCtrlParams) -> None:
         sample = la2ni7(name="sample", split=SAMPLE_SPLIT)
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 
 
 def define_instrument() -> CSPECWithLa2Ni7:
     """Return the instrument of this diagnostic: :class:`CSPECWithLa2Ni7` at its defaults."""
-    ctrl_params = CtrlParams(source_masked=True)  # the defaults, with the masked source
+    ctrl_params = CSPECCtrlParams(source_masked=True)  # the defaults, with the masked source
     return CSPECWithLa2Ni7(ctrl_params=ctrl_params)
 
 

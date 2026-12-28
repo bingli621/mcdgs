@@ -17,7 +17,7 @@ from pathlib import Path
 
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
@@ -29,7 +29,7 @@ def define_instrument() -> TRex:
 
     The white beam, 0.1 to 10 Å, needs ``rrm`` 0, also without a chopper in the section.
     """
-    ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=False)
+    ctrl_params = TRexCtrlParams(lambda0=None, rrm=0, bender_in=False)
     return TRex.section(ctrl_params, before="arm_start_of_curve", name="trex_beam_monitor")
 
 

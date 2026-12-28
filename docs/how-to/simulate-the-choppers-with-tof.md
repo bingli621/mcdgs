@@ -17,9 +17,9 @@ compile. For intensities, divergence or anything the optics do, use
 Both diagrams take the same instrument object as McStas, with no change to it:
 
 ```python
-from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+from mcdgs.instruments.simple_dgs.model import SimpleDGS, SimpleDGSCtrlParams
 
-ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
+ctrl_params = SimpleDGSCtrlParams(lambda0=2.0, rrm=4)
 instrument = SimpleDGS(ctrl_params)
 ```
 

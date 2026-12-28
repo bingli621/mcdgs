@@ -22,7 +22,7 @@ from numpy.typing import NDArray
 
 from mcdgs.diagnostics import cli
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.mcstas import Run, Simulation, Workspace, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -44,7 +44,9 @@ def define_instrument() -> TRex:
     an instrument parameter. The runs of the scan set it themselves: the scan with the bender in,
     the run without it with it out.
     """
-    ctrl_params = CtrlParams(lambda0=None, rrm=0, mode="FF", bender_in=True, b_rot=BENDER_ROTATION)
+    ctrl_params = TRexCtrlParams(
+        lambda0=None, rrm=0, mode="FF", bender_in=True, b_rot=BENDER_ROTATION
+    )
     trex = TRex.section(ctrl_params, before="beamstop", name="trex_bender_scan")
     trex.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
     return trex

@@ -30,7 +30,7 @@ from mcdgs.instruments.trex.detectors import (
     BANANA_THETA_LIMITS,
     BANANA_Y_BINS,
 )
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Run, read_detector_pixels, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import time_at_sample
@@ -74,7 +74,7 @@ BEAM_NCOUNTS = {
 SAMPLE_PARAMS = ("omega",)
 
 
-def beam_instrument(ctrl_params: CtrlParams) -> TRex:
+def beam_instrument(ctrl_params: TRexCtrlParams) -> TRex:
     """Return the instrument the beams at ``SAMPLE`` are made with: T-Rex, masked, no sample.
 
     Every diagnostic with a sample has these components up to ``SAMPLE``, so its second part can
@@ -89,7 +89,7 @@ def beam_instrument(ctrl_params: CtrlParams) -> TRex:
     return TRex(ctrl_params=beam_params(ctrl_params, SAMPLE_PARAMS))
 
 
-def beam_name(ctrl_params: CtrlParams) -> str:
+def beam_name(ctrl_params: TRexCtrlParams) -> str:
     """Return the run folder of the beam of ``ctrl_params``: its wavelength, mode and bender.
 
     The other parameters away from their defaults are added, as :func:`.name_suffix`; those of
@@ -97,9 +97,9 @@ def beam_name(ctrl_params: CtrlParams) -> str:
 
     Examples
     --------
-    >>> beam_name(CtrlParams(lambda0=1.0, mode="RR", omega=30.0))
+    >>> beam_name(TRexCtrlParams(lambda0=1.0, mode="RR", omega=30.0))
     'trex_beam_1A_rr_bender_out'
-    >>> beam_name(CtrlParams(bender_in=True, b_rot=-0.5))
+    >>> beam_name(TRexCtrlParams(bender_in=True, b_rot=-0.5))
     'trex_beam_2A_ff_bender_in_b_rot_-0.5'
     """
     ctrl_params = sample_free(ctrl_params, SAMPLE_PARAMS)
@@ -108,18 +108,18 @@ def beam_name(ctrl_params: CtrlParams) -> str:
     return name + name_suffix(ctrl_params, ("lambda0", "mode", "bender_in"))
 
 
-def beam_ncount(ctrl_params: CtrlParams) -> float:
+def beam_ncount(ctrl_params: TRexCtrlParams) -> float:
     """Return the number of McStas rays of the beam of ``ctrl_params``.
 
     Examples
     --------
-    >>> beam_ncount(CtrlParams(mode="FF")), beam_ncount(CtrlParams(mode="RR"))
+    >>> beam_ncount(TRexCtrlParams(mode="FF")), beam_ncount(TRexCtrlParams(mode="RR"))
     (5000000000.0, 1000000000.0)
     """
     return BEAM_NCOUNTS.get(beam_name(ctrl_params), BEAM_NCOUNT)
 
 
-def beam_run(ctrl_params: CtrlParams, mpi: int | str | None = "auto") -> Run:
+def beam_run(ctrl_params: TRexCtrlParams, mpi: int | str | None = "auto") -> Run:
     """Return the beam at ``SAMPLE`` of ``ctrl_params``, and run McStas only if it is not there yet.
 
     The beam is that of :func:`beam_instrument`, with :func:`beam_ncount` rays and ``BEAM_SEED``,

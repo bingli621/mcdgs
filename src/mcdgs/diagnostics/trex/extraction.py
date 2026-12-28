@@ -19,7 +19,7 @@ from pathlib import Path
 
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
-from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import (
     McStasScriptDiagnostics,
     built_to_draw,
@@ -54,7 +54,7 @@ def define_instrument(bender_in: bool = False) -> TRex:
     bender_in:
         The path through guide 4: True for the bender and guide 4b, False for guide 4a.
     """
-    ctrl_params = CtrlParams(lambda0=None, rrm=0, bender_in=bender_in, b_rot=BENDER_ROTATION)
+    ctrl_params = TRexCtrlParams(lambda0=None, rrm=0, bender_in=bender_in, b_rot=BENDER_ROTATION)
     return TRex.section(ctrl_params, before="arm_start_of_curve", name="trex_extraction")
 
 

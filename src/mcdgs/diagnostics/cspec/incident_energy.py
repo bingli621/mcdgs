@@ -20,7 +20,7 @@ from scippneutron.conversion import tof as tof_kernels
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
-from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -44,7 +44,7 @@ def define_instrument() -> CSPEC:
     are left out. ``mc_monitor`` has time bins of ``MC_MONITOR_TIME_RESOLUTION``, finer than those
     of CSPEC.
     """
-    ctrl_params = CtrlParams(
+    ctrl_params = CSPECCtrlParams(
         t0_offset=1.7e-3,
         lambda0=3.0,
         nu_mc=224.0,
