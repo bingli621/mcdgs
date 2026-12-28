@@ -250,7 +250,7 @@ def study(d: Drawing, top: float) -> None:
         "the beam": "source, guides_diagnostics, beam_monitor, masked_source, neutrons_on_sample",
         "time and energy": "choppers, time_distance, incident_energy, elastic_resolution",
         "with a sample": "diffraction, diffraction_scan, powder_diffraction, powder_magnon",
-        "shared by the pages": "sample_runs, compare, drawing, phase_space, cli",
+        "shared by the pages": "sample_runs, compare, drawing, component_labels, phase_space, cli",
     }
     for i, (group, names) in enumerate(modules.items()):
         d.text("note", x + 10, y + 62 + 16 * i, group)

@@ -11,6 +11,7 @@ Run it::
 
 from pathlib import Path
 
+from mcdgs.core.components import Arm, Guide_gravity
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.drawing import (
     built_to_draw,
@@ -37,6 +38,9 @@ def define_instrument() -> CSPEC:
 def main(out: Path | None = None) -> list[Path]:
     """Write the printout and the instrument file of CSPEC, and draw its diagram and its views.
 
+    All views but the first name every component in view except the guide segments, and the view
+    along the beam except the arms too.
+
     Parameters
     ----------
     out:
@@ -46,6 +50,10 @@ def main(out: Path | None = None) -> list[Path]:
     folder = cli.output_folder(out, "cspec_overview", CSPEC.name)
     # seen along the beam, the source is a wide disk that covers the guides and the choppers
     first, last = component_range(cspec, after="source", before="sample_pos")
+    # seen from the side, the detector covers the choppers before the sample
+    _, detector = component_range(cspec, after="source", before="detector_panel_0")
+    components = cspec.components
+    labels = [name for name, c in components.items() if not isinstance(c, Guide_gravity)]
     with built_to_draw(cspec) as mcstas_instr:
         return [
             write_printout(cspec, folder / "cspec_print.txt"),
@@ -65,43 +73,76 @@ def main(out: Path | None = None) -> list[Path]:
                 width=1600,
                 height=250,
             ),
-            # from above: z along the beam, x across it, 16 x 4 in; 6400 px wide, to zoom in on in
+            # from above: z along the beam, x across it, 20 x 9 in, 4000 px wide, to zoom in on in
             # the documentation. x stretched, or the 0.35 m the curve takes the beam across would
             # not show; a stretch of x alone turns the tilted rectangles of the guide segments into
-            # parallelograms
+            # parallelograms. The limits leave room for the names, here and below
             draw_instrument(
                 mcstas_instr,
                 folder / "overview_top.png",
-                dpi=400,
+                dpi=200,
                 equal_aspect=False,
+                labels=labels,
+                opacity=0.5,
                 projection="zx",
-                limits=[-5.0, 165.0, -0.2, 0.45],  # along, then across
-                width=1600,
-                height=400,
+                limits=[-25.0, 185.0, -0.9, 1.1],  # along, then across
+                width=2000,
+                height=900,
             ),
             # from the side: z along the beam, y up, likewise; y stretched, or the drop of 0.42 m
-            # over 160 m would not show; the guide segments of the S-bender look like parallelograms
+            # over 160 m would not show; the guide segments of the S-bender look like parallelograms.
+            # Without the detector, which would cover the choppers before the sample
             draw_instrument(
                 mcstas_instr,
                 folder / "overview_side.png",
-                dpi=400,
+                dpi=200,
                 equal_aspect=False,
+                labels=labels,
+                opacity=0.5,
                 projection="zy",
-                limits=[-5.0, 165.0, -0.6, 0.2],  # along, then up
-                width=1600,
-                height=400,
+                index_max=detector,
+                limits=[-25.0, 185.0, -1.4, 0.9],  # along, then up
+                width=2000,
+                height=900,
             ),
-            # from the sample to the source; limits in m: [min, max] across, then up
+            # from the sample to the source; limits in m: [min, max] across, then up. Nearly
+            # transparent, as the components are drawn on top of each other
             draw_instrument(
                 mcstas_instr,
                 folder / "overview_along_beam.png",
                 dpi=150,
+                labels=[name for name in labels if not isinstance(components[name], Arm)],
+                opacity=0.1,
                 projection="xy",
                 index_min=first,
                 index_max=last,
-                limits=[-0.6, 1.0, -1.3, 0.8],
-                width=600,
-                height=600,
+                limits=[-1.0, 1.3, -1.3, 0.8],
+                width=1000,
+                height=1000,
+            ),
+            # the end of the beamline and the detector, from above and from the side, at the same
+            # scale on both axes: from 155 m, before the choppers, to 2.5 m past the detector
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_sample_top.png",
+                dpi=150,
+                labels=labels,
+                opacity=0.5,
+                projection="zx",
+                limits=[155.0, 166.0, -2.6, 4.9],  # along, then across
+                width=1500,
+                height=1100,
+            ),
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_sample_side.png",
+                dpi=150,
+                labels=labels,
+                opacity=0.3,  # through the panels of the detector
+                projection="zy",
+                limits=[155.0, 166.0, -3.1, 2.3],  # along, then up
+                width=1600,
+                height=1000,
             ),
         ]
 

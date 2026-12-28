@@ -7,7 +7,7 @@ temporary folder (:func:`built_to_draw`).
 
 import shutil
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -18,6 +18,7 @@ from mcstasscript.interface.instr import McStas_instr
 
 from mcdgs.core import Instrument
 from mcdgs.diagnostics import cli
+from mcdgs.diagnostics.component_labels import draw_components, label_components
 from mcdgs.mcstas import build_mcstas
 
 
@@ -106,6 +107,8 @@ def draw_instrument(
     *,
     dpi: int = 150,
     equal_aspect: bool = True,
+    labels: bool | Collection[str] = False,
+    opacity: float | None = None,
     **view: Any,
 ) -> Path:
     """Draw the instrument with McStasScript's ``show_instrument``, and save the figure.
@@ -120,16 +123,28 @@ def draw_instrument(
         Its resolution, in dots per inch.
     equal_aspect:
         True gives both axes the same scale, which ``show_instrument`` has no option for.
+    labels:
+        True writes the name of every component in view; a list of names, only those
+        (:func:`.label_components`). A name for which there is no room is printed instead.
+    opacity:
+        That of every component, from 0, invisible, to 1, so that those behind others show; None
+        for that of McStasScript. The names and their arrows stay opaque.
     **view:
         The view, as ``show_instrument`` takes it, in its ``matplotlib_2d`` backend: such as
         ``projection="zx"``, from above with z along the beam, or ``"xy"``, along the beam;
         ``limits`` in m, ``[min, max]`` across then up; ``index_min`` and ``index_max``
         (:func:`component_range`); and ``width`` and ``height``, in pixels at 100 dpi.
     """
-    with patch.object(plt, "show"):
-        mcstas_instr.show_instrument(backend="matplotlib_2d", **view)
+    if opacity is not None:
+        all_names = [component.name for component in mcstas_instr.component_list]
+        view["component_opacity"] = dict.fromkeys(all_names, opacity)
+    drawn = draw_components(mcstas_instr, **view)
     if equal_aspect:
         plt.gca().set_aspect("equal")
+    if labels:
+        names = None if isinstance(labels, bool) else labels
+        if without_room := label_components(plt.gca(), drawn, names):
+            print(f"No room in {path.name} for the names {without_room}")
     return cli.save_figure(plt.gcf(), path, dpi=dpi)
 
 

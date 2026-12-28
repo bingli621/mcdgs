@@ -64,6 +64,8 @@ T-Rex, and
 
 ::: mcdgs.diagnostics.drawing
 
+::: mcdgs.diagnostics.component_labels
+
 ::: mcdgs.diagnostics.phase_space
 
 ::: mcdgs.diagnostics.time_distance

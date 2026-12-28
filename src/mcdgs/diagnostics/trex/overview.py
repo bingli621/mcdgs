@@ -11,6 +11,7 @@ Run it::
 
 from pathlib import Path
 
+from mcdgs.core.components import Arm, Guide_gravity
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.drawing import (
     built_to_draw,
@@ -37,6 +38,9 @@ def define_instrument() -> TRex:
 def main(out: Path | None = None) -> list[Path]:
     """Write the printout and the instrument file of T-Rex, and draw its diagram and its views.
 
+    All views but the first name every component in view except the guide segments, and the view
+    along the beam except the arms too.
+
     Parameters
     ----------
     out:
@@ -47,6 +51,8 @@ def main(out: Path | None = None) -> list[Path]:
     # seen along the beam, the source and the banana detector are wide disks and arcs that
     # cover the guides and the choppers
     first, last = component_range(trex, after="source", before="banana_detector")
+    components = trex.components
+    labels = [name for name, c in components.items() if not isinstance(c, Guide_gravity)]
     with built_to_draw(trex) as mcstas_instr:
         return [
             write_printout(trex, folder / "trex_print.txt"),
@@ -66,31 +72,75 @@ def main(out: Path | None = None) -> list[Path]:
                 width=1600,
                 height=250,
             ),
-            # from above: z along the beam, x across it, 16 x 4 in; 6400 px wide, to zoom in on in
+            # from above: z along the beam, x across it, 20 x 9 in, 4000 px wide, to zoom in on in
             # the documentation. x stretched, or the 0.83 m the curve takes the beam across would
             # not show; a stretch of x alone turns the tilted rectangles of the guide segments into
-            # parallelograms
+            # parallelograms. The limits leave room for the names, here and below
             draw_instrument(
                 mcstas_instr,
                 folder / "overview_top.png",
-                dpi=400,
+                dpi=200,
                 equal_aspect=False,
+                labels=labels,
+                opacity=0.5,
                 projection="zx",
-                limits=[-5.0, 170.0, -0.1, 0.9],  # along, then across
-                width=1600,
-                height=400,
+                limits=[-25.0, 190.0, -0.7, 1.4],  # along, then across
+                width=2000,
+                height=900,
             ),
-            # from the detector to the source; limits in m: [min, max] across, then up
+            # from the side: z along the beam, y up, likewise; without the detector, which would
+            # cover the choppers before the sample
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_side.png",
+                dpi=200,
+                equal_aspect=False,
+                labels=labels,
+                opacity=0.5,
+                projection="zy",
+                index_max=last,
+                limits=[-25.0, 190.0, -1.1, 1.1],  # along, then up
+                width=2000,
+                height=900,
+            ),
+            # from the detector to the source; limits in m: [min, max] across, then up. Nearly
+            # transparent, as the components are drawn on top of each other
             draw_instrument(
                 mcstas_instr,
                 folder / "overview_along_beam.png",
                 dpi=150,
+                labels=[name for name in labels if not isinstance(components[name], Arm)],
+                opacity=0.1,
                 projection="xy",
                 index_min=first,
                 index_max=last,
-                limits=[-0.5, 1.5, -1, 1],
-                width=600,
-                height=600,
+                limits=[-0.8, 1.7, -1.2, 1.2],
+                width=1000,
+                height=1000,
+            ),
+            # the end of the beamline and the detector, from above and from the side, at the same
+            # scale on both axes: from 159 m, before the choppers, to 2 m past the detector
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_sample_top.png",
+                dpi=150,
+                labels=labels,
+                opacity=0.5,
+                projection="zx",
+                limits=[159.0, 169.0, -2.0, 5.0],  # along, then across
+                width=1500,
+                height=1100,
+            ),
+            draw_instrument(
+                mcstas_instr,
+                folder / "overview_sample_side.png",
+                dpi=150,
+                labels=labels,
+                opacity=0.3,  # through the detector
+                projection="zy",
+                limits=[159.0, 169.0, -2.7, 2.1],  # along, then up
+                width=1600,
+                height=1000,
             ),
         ]
 
