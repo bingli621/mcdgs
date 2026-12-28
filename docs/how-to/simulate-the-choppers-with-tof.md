@@ -81,29 +81,38 @@ off.
 
 ### Get the numbers
 
-`chopper_cascade` gives the same pieces as numbers, and takes the same limits:
+`acceptance_diagram` returns the vertices of the pieces with the figure, for the source and every chopper
+by name. Those of `mc` are what reaches the sample:
 
 <!-- fmt:off -->
 ```python
-from mcdgs.tof import chopper_cascade
-
---8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:cascade"
+--8<-- "src/mcdgs/diagnostics/simple_dgs/simulate_the_choppers_with_tof.py:vertices"
 ```
 <!-- fmt:on -->
 
 ```text
-source: 0.00 to 10.00 ms, 1.096 to 2.904 Å
-bw: 0.00 to 9.30 ms, 1.096 to 2.904 Å
-ps: 0.64 to 8.17 ms, 1.321 to 1.609 Å
-ps: 0.00 to 5.46 ms, 1.856 to 2.068 Å
-ps: -0.00 to 2.76 ms, 2.391 to 2.504 Å
-mc: 0.72 to 2.69 ms, 1.534 to 1.594 Å
-mc: 0.71 to 2.69 ms, 1.970 to 2.030 Å
-mc: 0.71 to 2.68 ms, 2.406 to 2.466 Å
+[[2.692 1.534]
+ [1.7   1.57 ]
+ [0.717 1.594]
+ [0.718 1.594]
+ [1.7   1.558]]
+[[2.692 1.97 ]
+ [1.7   2.006]
+ [0.708 2.03 ]
+ [1.7   1.994]]
+[[2.683 2.406]
+ [2.682 2.406]
+ [1.7   2.442]
+ [0.708 2.466]
+ [1.7   2.43 ]]
 ```
 
-So the neutrons around `lambda0` on the sample have 1.970 to 2.030 Å, and leave the source from 0.71 to
-2.69 ms, as do the others.
+There is one array for each piece, with a row for each vertex: the time it leaves the source, in ms, and
+its wavelength, in Å. So the neutrons around `lambda0` on the sample have 1.970 to 2.030 Å, and leave
+the source from 0.71 to 2.69 ms, as do the others. The first and the last piece have a fifth vertex, as
+`bw` just cuts off a corner.
+
+`acceptance_vertices` takes the same limits and gives the vertices alone, without drawing.
 
 ## The time-distance diagram
 

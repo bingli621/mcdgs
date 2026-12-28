@@ -178,8 +178,8 @@ values.
 The band, the times and the number of pulses can be changed, all in Å and s:
 
 ```python
-acceptance_diagram(trex, wavelength_min=0.1, wavelength_max=10)  # the widest band
-acceptance_diagram(trex, time_min=0, time_max=0.005, n_pulses=2)  # two pulses, 5 ms long
+fig, vertices = acceptance_diagram(trex, wavelength_min=0.1, wavelength_max=10)  # the widest band
+fig, vertices = acceptance_diagram(trex, time_min=0, time_max=0.005, n_pulses=2)  # two pulses, 5 ms long
 ```
 
 Unlike [tof](../../how-to/simulate-the-choppers-with-tof.md), the diagram follows no neutrons:

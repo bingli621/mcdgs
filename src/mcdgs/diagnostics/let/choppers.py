@@ -48,10 +48,10 @@ def main(out: Path | None = None) -> list[Path]:
     # --8<-- [end:draw_choppers]
 
     # --8<-- [start:acceptance]
-    figure = acceptance_diagram(let, time_max=EMISSION_TIME)
+    figure, _ = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(figure, folder / "let_acceptance.png"))
     let.update_ctrl_params(de=FILE_DE)  # the band of ISIS_LET.instr, the choppers as they were
-    narrow = acceptance_diagram(let, time_max=EMISSION_TIME)
+    narrow, _ = acceptance_diagram(let, time_max=EMISSION_TIME)
     paths.append(cli.save_figure(narrow, folder / "let_acceptance_de_1.1.png"))
     # --8<-- [end:acceptance]
     return paths

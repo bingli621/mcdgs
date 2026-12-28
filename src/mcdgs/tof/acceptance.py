@@ -22,6 +22,7 @@ import numpy as np
 import scipp as sc
 from matplotlib.figure import Figure
 from matplotlib.patches import Polygon
+from numpy.typing import NDArray
 from scippneutron.chopper.disk_chopper import DiskChopper
 from scippneutron.tof.chopper_cascade import Chopper, FrameSequence
 
@@ -145,6 +146,68 @@ def _openings(disk: DiskChopper, t_start: float, t_end: float) -> Chopper:
     )
 
 
+def acceptance_vertices(
+    instrument: Instrument,
+    *,
+    wavelength_min: float | None = None,
+    wavelength_max: float | None = None,
+    time_min: float | None = None,
+    time_max: float | None = None,
+    n_pulses: int = 1,
+) -> dict[str, list[NDArray[np.float64]]]:
+    """Return the vertices of what each chopper lets through, by time at the source and wavelength.
+
+    These are the polygons that :func:`acceptance_diagram` draws.
+
+    Parameters
+    ----------
+    instrument:
+        The instrument, at its current parameters.
+    wavelength_min, wavelength_max, time_min, time_max, n_pulses:
+        The pulse, as for :func:`chopper_cascade`: wavelengths in Å, times in s.
+
+    Returns
+    -------
+    :
+        The polygons left after the source and after each chopper, by its name, in beam order.
+        Each is an array with a row for each vertex: the time it leaves the source, in ms, and its
+        wavelength, in Å.
+
+    Examples
+    --------
+    The last chopper of SimpleDGS lets three wavelengths through:
+
+    >>> from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
+    >>> vertices = acceptance_vertices(SimpleDGS(CtrlParams(lambda0=2.0, rrm=4)))
+    >>> list(vertices)
+    ['source', 'bw', 'ps', 'mc']
+    >>> [round(float(polygon[:, 1].mean()), 1) for polygon in vertices["mc"]]
+    [1.6, 2.0, 2.4]
+    """
+    frames, names = chopper_cascade(
+        instrument,
+        wavelength_min=wavelength_min,
+        wavelength_max=wavelength_max,
+        time_min=time_min,
+        time_max=time_max,
+        n_pulses=n_pulses,
+    )
+    source = frames.frames[0].distance
+    return {
+        name: [
+            np.stack(
+                (
+                    polygon.time.to(unit="ms").values,
+                    polygon.wavelength.to(unit="angstrom").values,
+                ),
+                axis=1,
+            )
+            for polygon in frame.propagate_to(source).subframes
+        ]
+        for name, frame in zip(names, frames.frames, strict=True)
+    }
+
+
 def acceptance_diagram(
     instrument: Instrument,
     *,
@@ -153,8 +216,8 @@ def acceptance_diagram(
     time_min: float | None = None,
     time_max: float | None = None,
     n_pulses: int = 1,
-) -> Figure:
-    """Draw the chopper acceptance diagram of an instrument.
+) -> tuple[Figure, dict[str, list[NDArray[np.float64]]]]:
+    """Draw the chopper acceptance diagram of an instrument, and return it with its vertices.
 
     The pulse at the source and what each chopper accepts of it, moved back to the source,
     time on x and wavelength on y. Each chopper is drawn over the ones before it, in turbo from the
@@ -173,6 +236,12 @@ def acceptance_diagram(
     n_pulses:
         Number of pulses, one source period apart.
 
+    Returns
+    -------
+    :
+        The figure, and the vertices of the polygons in it, as :func:`acceptance_vertices` gives
+        them.
+
     Raises
     ------
     ValueError
@@ -180,7 +249,7 @@ def acceptance_diagram(
         ``Commodus_I3``, or more than one; if a chopper is parked; if the source is a
         ``Commodus_I3`` and ``time_max`` is not given; or if the pulse ends before it starts.
     """
-    frames, names = chopper_cascade(
+    vertices = acceptance_vertices(
         instrument,
         wavelength_min=wavelength_min,
         wavelength_max=wavelength_max,
@@ -188,21 +257,21 @@ def acceptance_diagram(
         time_max=time_max,
         n_pulses=n_pulses,
     )
-    at_source = frames.frames[0].distance
-    colors = plt.get_cmap("turbo")(np.linspace(0, 1, len(frames.frames)))
+    disks = get_choppers(instrument)
+    colors = plt.get_cmap("turbo")(np.linspace(0, 1, len(vertices)))
 
     fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
-    for frame, name, color in zip(frames.frames, names, colors, strict=True):
-        label = name if name == "source" else f"{name} ({frame.distance.value:.2f} m)"
+    for (name, polygons), color in zip(vertices.items(), colors, strict=True):
+        label = name
+        if name in disks:
+            label += f" ({sc.norm(disks[name].axle_position).value:.2f} m)"
         ax.plot([], [], color=color, linewidth=6, label=label)  # one legend entry per frame
-        for subframe in frame.propagate_to(at_source).subframes:
-            wavelength = subframe.wavelength.to(unit="angstrom").values
-            time = subframe.time.to(unit="ms").values
-            ax.add_patch(Polygon(np.stack((time, wavelength), axis=1), closed=True, color=color))
+        for polygon in polygons:
+            ax.add_patch(Polygon(polygon, closed=True, color=color))
     ax.autoscale_view()
     ax.set_xlabel("Time at the source (ms)")
     ax.set_ylabel("Wavelength (Å)")
     ax.set_title(instrument.running_conditions(), wrap=True)  # a long one on two lines
     ax.grid(True, linewidth=0.5, alpha=0.5)
     ax.legend(loc="center left", bbox_to_anchor=(1, 0.5), frameon=False)
-    return fig
+    return fig, vertices

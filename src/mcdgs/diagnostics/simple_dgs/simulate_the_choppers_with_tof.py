@@ -9,11 +9,15 @@ Run it::
     pixi run python -m mcdgs.diagnostics.simple_dgs.simulate_the_choppers_with_tof
 """
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+
+import numpy as np
+from numpy.typing import NDArray
 
 from mcdgs.diagnostics import cli
 from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
-from mcdgs.tof import acceptance_diagram, build_tof, chopper_cascade, time_distance_diagram
+from mcdgs.tof import acceptance_diagram, build_tof, time_distance_diagram
 
 HIGH_RRM = 8  # twice the default: twice as many wavelengths, each in a narrower line
 N_PULSES = 2  # pulses of the source in the time-distance diagrams
@@ -29,20 +33,12 @@ def define_instrument() -> SimpleDGS:
 # --8<-- [end:instrument]
 
 
-def print_accepted(instrument: SimpleDGS) -> None:
-    """Print the times at the source and the wavelengths that each chopper accepts."""
-    # --8<-- [start:cascade]
-    frames, names = chopper_cascade(instrument, time_max=0.01)
-    source = frames.frames[0].distance
-    for name, frame in zip(names, frames.frames, strict=True):
-        for polygon in frame.propagate_to(source).subframes:
-            time = polygon.time.to(unit="ms").values
-            wavelength = polygon.wavelength.to(unit="angstrom").values
-            print(
-                f"{name}: {time.min():.2f} to {time.max():.2f} ms, "
-                f"{wavelength.min():.3f} to {wavelength.max():.3f} Å"
-            )
-    # --8<-- [end:cascade]
+def print_accepted(vertices: Mapping[str, Sequence[NDArray[np.float64]]]) -> None:
+    """Print the vertices of what the last chopper lets through: time at the source, wavelength."""
+    # --8<-- [start:vertices]
+    for polygon in vertices["mc"]:
+        print(polygon.round(3))  # ms, Å
+    # --8<-- [end:vertices]
 
 
 def print_tof_run(instrument: SimpleDGS, neutrons: int, seed: int) -> None:
@@ -74,14 +70,14 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
     """
     folder = cli.output_folder(out, "simulate_the_choppers_with_tof", SimpleDGS.name)
     instrument = define_instrument()
-    print_accepted(instrument)
+    # --8<-- [start:acceptance]
+    acceptance, vertices = acceptance_diagram(instrument, time_max=0.01)  # s, so 10 ms
+    # --8<-- [end:acceptance]
+    print_accepted(vertices)
     print_tof_run(instrument, neutrons, seed)
 
-    # --8<-- [start:acceptance]
-    acceptance = acceptance_diagram(instrument, time_max=0.01)  # s, so 10 ms
-    # --8<-- [end:acceptance]
     # --8<-- [start:acceptance_zoom]
-    acceptance_zoom = acceptance_diagram(
+    acceptance_zoom, _ = acceptance_diagram(
         instrument,
         wavelength_min=1.7,  # Å
         wavelength_max=2.3,
@@ -95,13 +91,13 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
 
     # --8<-- [start:high_rrm]
     instrument.update_ctrl_params(rrm=HIGH_RRM)
-    high_rrm_acceptance = acceptance_diagram(instrument, time_max=0.01)
+    high_rrm_acceptance, high_rrm_vertices = acceptance_diagram(instrument, time_max=0.01)
     high_rrm_time_distance = time_distance_diagram(
         instrument, neutrons, seed=seed, n_pulses=N_PULSES
     )
     # --8<-- [end:high_rrm]
     print(f"rrm = {HIGH_RRM}")
-    print_accepted(instrument)
+    print_accepted(high_rrm_vertices)
     print_tof_run(instrument, neutrons, seed)
 
     figures = {

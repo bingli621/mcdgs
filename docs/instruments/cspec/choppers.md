@@ -173,8 +173,8 @@ The title is `cspec.running_conditions()`: the control parameters with their val
 pulses can be changed, all in Å and s:
 
 ```python
-acceptance_diagram(cspec, wavelength_min=0.1, wavelength_max=10)  # the widest band
-acceptance_diagram(cspec, time_min=0, time_max=0.005, n_pulses=2)  # two pulses, 5 ms long
+fig, vertices = acceptance_diagram(cspec, wavelength_min=0.1, wavelength_max=10)  # the widest band
+fig, vertices = acceptance_diagram(cspec, time_min=0, time_max=0.005, n_pulses=2)  # two pulses, 5 ms long
 ```
 
 Unlike [tof](../../how-to/simulate-the-choppers-with-tof.md), the diagram follows no neutrons:

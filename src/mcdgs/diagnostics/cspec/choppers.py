@@ -48,7 +48,7 @@ def main(out: Path | None = None) -> list[Path]:
     # --8<-- [end:draw_choppers]
 
     # --8<-- [start:acceptance]
-    figure = acceptance_diagram(cspec, time_max=0.015)
+    figure, _ = acceptance_diagram(cspec, time_max=0.015)
     paths.append(cli.save_figure(figure, folder / "cspec_acceptance.png"))
     # --8<-- [end:acceptance]
     return paths
