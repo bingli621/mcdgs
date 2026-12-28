@@ -28,12 +28,14 @@ is taken to be that through guide 4a.
 and the slit of each mode.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal, NamedTuple, get_args
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import Guide_gravity, NXdisk_chopper
 from mcdgs.core.components.choppers import Disk
+from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
 
 from .guides.curve import (
     ARM_BWC1_Z,
@@ -278,8 +280,8 @@ def chopper_timings(
     return timings
 
 
-def chopper(name: str, upstream_guide: Guide_gravity | None) -> tuple[NXdisk_chopper, float]:
-    """Create a chopper, with its flight path.
+def chopper(name: str, upstream_guide: Guide_gravity | None) -> NXdisk_chopper:
+    """Create a chopper.
 
     Parameters
     ----------
@@ -292,14 +294,12 @@ def chopper(name: str, upstream_guide: Guide_gravity | None) -> tuple[NXdisk_cho
     Returns
     -------
     :
-        A new chopper, relative to the arm of its gap, with its frequency, delay and park
-        angle given by the instrument parameters ``nu_<name>``, ``delay_<name>`` and
-        ``park_<name>``, and a beam window of
-        ``upstream_guide.w2``, or 0 without a guide; and the disk's distance from the
-        moderator along the beam axis, in m, which the chopper does not know.
+        A new chopper, relative to the arm of its gap. Its frequency, delay and park angle are the
+        instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and its beam
+        window is as wide as ``upstream_guide.w2``, or 0 without a guide.
     """
     disk = DISKS[name]
-    nx_chopper = NXdisk_chopper(
+    return NXdisk_chopper(
         slit_edges=list(disk.slit_edges),
         radius=disk.radius,
         yheight=disk.slit_height,
@@ -314,4 +314,20 @@ def chopper(name: str, upstream_guide: Guide_gravity | None) -> tuple[NXdisk_cho
         at=[0, 0, disk.z],
         relative=disk.gap_arm,
     )
-    return nx_chopper, disk.distance
+
+
+def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:
+    """Describe the disks to chopper-lib, as the masked source takes them.
+
+    Parameters
+    ----------
+    choppers:
+        The turning disks, by name, in beam order: the train does not say where a parked one
+        stands. Their flight paths are those of :data:`DISKS`.
+
+    Returns
+    -------
+    :
+        One entry per disk, from :func:`.chopper_train`.
+    """
+    return chopper_train([(disk, DISKS[name].distance) for name, disk in choppers.items()])

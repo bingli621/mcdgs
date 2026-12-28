@@ -3,8 +3,8 @@
 A chopper spectrometer reduced to its principle: a straight guide, a bandwidth, a pulse-shaping and
 a monochromatic chopper, a monitor before the sample and one at the beamstop, and a banana detector
 around the sample position. It is about as long as T-Rex, and as there the choppers let several
-wavelengths of each source pulse through: repetition rate multiplication. It is no real instrument: the how-to page Build an
-instrument writes it step by step, so its dimensions are round numbers.
+wavelengths of each source pulse through: repetition rate multiplication. It is no real instrument:
+the how-to page Build an instrument writes it step by step, so its dimensions are round numbers.
 """
 
 # --8<-- [start:imports]

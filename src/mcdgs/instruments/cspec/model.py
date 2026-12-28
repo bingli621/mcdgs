@@ -8,13 +8,11 @@ from mcdgs.core.components import (
     Arm,
     FlatEllipse_finite_mirror,
     Guide_gravity,
-    NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.sources.chopper_train import chopper_train
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 
-from .choppers import chopper, chopper_timings
+from .choppers import chopper, chopper_timings, masked_chopper_train
 from .detectors import detector_panels
 from .guides.bender import guides_bender
 from .guides.exchanger import arm_guide_exchanger, guide_10_01, nose_horizontal, nose_vertical
@@ -95,7 +93,7 @@ class CSPEC(Instrument):
     Parameters
     ----------
     ctrl_params:
-        Control parameters.
+        Control parameters, :class:`CSPECCtrlParams`.
     sample:
         The sample, if any, as :class:`.Instrument` takes it. It goes after the monitors at
         ``sample_pos``.
@@ -130,11 +128,10 @@ class CSPEC(Instrument):
         # the source simulates the band of lambda0, and the time and wavelength monitors span it
         band = wavelength_band(self.ctrl_params.lambda0)
 
-        # the choppers and the masked source need the guides in place: they are set at the end,
-        # in the places kept for them here, the choppers by a disk without slits
+        # in beam order: get_upstream_guide_of(None) is the last guide set so far, the one in front
+        # of the chopper
         self.origin = Progress_bar(at=[0, 0, 0])
-        # the masked source, its mask switched by source_masked; without its chopper train yet,
-        # which it gets at the end
+        # the choppers that mask it are given at the end, once they are set
         self.source = source(*band, choppers=[], mask="source_masked")
         # the frame of the sheet, which every guide and gap hangs off
         self.arm_iscs = arm_iscs()
@@ -143,23 +140,23 @@ class CSPEC(Instrument):
         self.append_components(to_gap_bbg)
         self.beam_monitor = beam_monitor(lambda_limits=band)
         self.append_components(to_bwc1)
-        self.bw1 = NXdisk_chopper()
+        self.bw1 = chopper("bw1", self.get_upstream_guide_of(None))
         self.append_components(to_bwc2)
-        self.bw2 = NXdisk_chopper()
+        self.bw2 = chopper("bw2", self.get_upstream_guide_of(None))
         self.append_components(to_gap_bwfa)
         self.bwfa_monitor = bwfa_monitor(lambda_limits=band)
         self.append_components(to_end_of_bender)
         # the straight guides
         self.append_components(to_bwc3)
-        self.bw3 = NXdisk_chopper()
+        self.bw3 = chopper("bw3", self.get_upstream_guide_of(None))
         self.append_components(to_psc)
-        self.ps1 = NXdisk_chopper()
-        self.ps2 = NXdisk_chopper()
+        self.ps1 = chopper("ps1", self.get_upstream_guide_of(None))
+        self.ps2 = chopper("ps2", self.get_upstream_guide_of(None))
         self.psc_monitor = psc_monitor(lambda_limits=band)
         self.append_components(to_mc)
-        self.rrm = NXdisk_chopper()
-        self.mc1 = NXdisk_chopper()
-        self.mc2 = NXdisk_chopper()
+        self.rrm = chopper("rrm", self.get_upstream_guide_of(None))
+        self.mc1 = chopper("mc1", self.get_upstream_guide_of(None))
+        self.mc2 = chopper("mc2", self.get_upstream_guide_of(None))
         self.mc_monitor = mc_monitor(lambda_limits=band)
         self.append_components(to_guide_exchanger)
         # the guide exchanger: the unfocused guide or the focusing nose
@@ -174,24 +171,8 @@ class CSPEC(Instrument):
         # detectors: the direct beam passes between the two panels closest to it
         self.append_components(detector_panels())
 
-        # each chopper with its flight path, in its place; the masked source is masked by these
-        # same choppers
-        choppers = self._create_choppers()
-        for name, (nx_chopper, _) in choppers.items():
-            setattr(self, name, nx_chopper)
-        if self.ctrl_params.nu_mc != 0:  # the train does not say where a parked disk stands
-            self.source = replace(self.source, choppers=chopper_train(list(choppers.values())))
-
-    def _create_choppers(self) -> dict[str, tuple[NXdisk_chopper, float]]:
-        """Create the choppers, each with a beam window as wide as the guide in front.
-
-        Returns
-        -------
-        :
-            Each chopper in the place kept for it in :attr:`components` with its flight path,
-            from :func:`.choppers.chopper`, by name, in beam order.
-        """
-        return {name: chopper(name, self.get_upstream_guide_of(name)) for name in self.choppers}
+        if self.ctrl_params.nu_mc != 0:  # parked choppers do not mask the source
+            self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
 
     @property
     def _all_instr_params(self) -> ParamDict:
@@ -223,13 +204,9 @@ class CSPEC(Instrument):
             If ``lambda0`` is ``None`` while ``nu_mc`` is not 0: turning choppers have no
             wavelength to be phased to.
         """
+        p = self.ctrl_params
         timings = chopper_timings(
-            self.ctrl_params.lambda0,
-            self.ctrl_params.nu_mc,
-            self.ctrl_params.n,
-            ESS_SOURCE_FREQUENCY,
-            self.ctrl_params.t0_offset,
-            self.ctrl_params.bw3_delay,
+            p.lambda0, p.nu_mc, p.n, ESS_SOURCE_FREQUENCY, p.t0_offset, p.bw3_delay
         )
         params = ParamDict()
         for name, timing in timings.items():

@@ -4,20 +4,9 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Annotated
 
 from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
-from mcdgs.core.components import (
-    Guide_channeled,
-    Monitor_nD,
-    Polygon_Commodus_I3,
-    Progress_bar,
-)
+from mcdgs.core.components import Guide_channeled, Monitor_nD, Progress_bar
 
-from .choppers import (
-    RESOLUTIONS,
-    chopper,
-    chopper_timings,
-    disks,
-    masked_chopper_train,
-)
+from .choppers import RESOLUTIONS, chopper, chopper_timings, masked_chopper_train
 from .detectors import banana_detector, detector_arm, sample_pos
 from .guides import (
     SNOUT_LENGTHS,
@@ -116,7 +105,7 @@ class LET(Instrument):
     Parameters
     ----------
     ctrl_params:
-        Control parameters.
+        Control parameters, :class:`LETCtrlParams`.
     sample:
         The sample, if any, as :class:`.Instrument` takes it. It goes after the monitors at
         ``sample_pos``.
@@ -149,43 +138,49 @@ class LET(Instrument):
         """
         p = self.ctrl_params
         e_min, e_max = energy_band(p.ei, p.de)
+        time_limits = (e_min, e_max, p.pha_offset)  # of monitor1 to monitor6
         movable = movable_monitors()
 
         self.origin = Progress_bar(at=[0, 0, 0])
-        # the masked source, its mask switched by source_masked; without its chopper train yet,
-        # which it gets at the end, from the disks
-        self.source: Polygon_Commodus_I3 = source(e_min, e_max, choppers=[], mask="source_masked")
+        # the choppers that mask it are given at the end, once they are set
+        self.source = source(e_min, e_max, choppers=[], mask="source_masked")
+        # the pulse-shaping choppers
         self.append_components(guides_to_ps())
-        self.monitor1 = time_monitor("monitor1", e_min, e_max, p.pha_offset)
+        self.monitor1 = time_monitor("monitor1", *time_limits)
         self.ps1 = chopper("ps1", p.res)
         self.ps2 = chopper("ps2", p.res)
-        self.monitor2 = time_monitor("monitor2", e_min, e_max, p.pha_offset)
+        self.monitor2 = time_monitor("monitor2", *time_limits)
+        # the frame-overlap, pulse-removal and contaminant-removal choppers
         self.between_ps_and_fo = guide_ps_to_fo()
         self.fo = chopper("fo", p.res)
-        self.monitor3 = time_monitor("monitor3", e_min, e_max, p.pha_offset)
+        self.monitor3 = time_monitor("monitor3", *time_limits)
         self.between_fo_and_pr = guide_fo_to_pr()
         self.pr = chopper("pr", p.res)
-        self.monitor4 = time_monitor("monitor4", e_min, e_max, p.pha_offset)
+        self.monitor4 = time_monitor("monitor4", *time_limits)
         self.between_pr_and_cr = guide_pr_to_cr()
         self.cr = chopper("cr", p.res)
-        self.monitor5 = time_monitor("monitor5", e_min, e_max, p.pha_offset)
+        self.monitor5 = time_monitor("monitor5", *time_limits)
         self.between_cr_and_movable = guide_cr_to_movable()
+        # the movable guide, between its monitors
         self.append_components(movable["front"])
         self.movable_guide = movable_guide()
         self.append_components(movable["back"])
+        # the resolution choppers
         self.funnel = funnel()
         self.res1 = chopper("res1", p.res)
         self.res2 = chopper("res2", p.res)
-        self.monitor6 = time_monitor("monitor6", e_min, e_max, p.pha_offset)
+        self.monitor6 = time_monitor("monitor6", *time_limits)
+        # the end of the guide
         self.tank_section = tank_section()
         self.snout = snout(p.snout)
-        # the sample position, the beam reaching it, the sample and the detector
+        # sample position, and the beam reaching it
         self.sample_pos = sample_pos()
         self.append_components(sample_monitors(p.ei, p.de))
         self.sample = self.given_sample()
+        # the detector
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
-        assert list(disks(p.res)) == list(self.choppers)  # every disk, in beam order
+
         self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
 
     @property

@@ -7,16 +7,18 @@ An instrument is two things:
 - its control parameters, ``ctrl_params``. This is a frozen dataclass, whose fields are annotated
   with a unit and a comment (see :class:`.params.CtrlParams`).
 
-The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
-``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, ``get_angles``,
-equality and the summary (``repr``). ``append_components`` sets several components at once at the
-end of the beam, ``insert_components_after`` after another component, ``remove_components`` takes
-several out, and ``get_components`` gives those of a stretch of the beam. The class method
-``section`` creates the instrument with that stretch only.
-``running_conditions`` describes the control parameters of a run, such as for the title of a
-figure. ``validate`` checks that every component is placed relative to one before it in the
-beam, each time the components change.
-``choppers`` gives the disk choppers, and ``get_upstream_guide_of`` the guide in front of one.
+The io/ and mcstas/ layers rely only on what this base class provides:
+
+- the parameters: ``ctrl_params``, ``update_ctrl_params`` to change them, ``instr_params``, and
+  ``running_conditions``, which describes them in one line, such as for the title of a figure;
+- the components: ``components``, all of them, ``get_components``, those of a stretch of the beam,
+  and ``choppers``, the disk choppers;
+- changing the components: ``append_components``, ``insert_components_after`` and
+  ``remove_components``. ``validate`` checks after each change that every component is placed
+  relative to one before it in the beam;
+- where they are in the lab frame: ``get_positions`` and ``get_angles``;
+- ``section``, which creates the instrument with a stretch of the beam only;
+- ``name``, equality and the summary (``repr``).
 """
 
 from collections.abc import Mapping
@@ -44,6 +46,15 @@ def _at_sample_pos(sample: Component) -> Component:
     return replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
 
 
+def _changed_values(old: Component, new: Component) -> dict[str, Any]:
+    """Return the values of ``new`` that differ from those of ``old``, by field name."""
+    return {
+        f.name: getattr(new, f.name)
+        for f in fields(new)
+        if getattr(old, f.name) != getattr(new, f.name)
+    }
+
+
 class Instrument:
     """Base class of an instrument made of components.
 
@@ -64,8 +75,8 @@ class Instrument:
     Raises
     ------
     ValueError
-        If ``sample`` is relative to a component other than ``sample_pos``, or the instrument has
-        no ``sample_pos``.
+        If ``sample`` is relative to a component other than ``sample_pos``, or the instrument
+        takes no sample: its :meth:`create_components` does not set one.
 
     Notes
     -----
@@ -75,14 +86,11 @@ class Instrument:
       chopper spectrometer at ESS"``, and :attr:`facility`, where it is, unless their defaults
       are right;
     - set its components in :meth:`create_components`, in beam order. Whatever depends on the
-      control parameters goes there, so that :meth:`update_ctrl_params` follows it. That includes
-      ``sample_pos``, the arm the sample is relative to, and ``sample``, from
-      :meth:`given_sample`, each in its place in the beam;
+      control parameters goes there, so that :meth:`update_ctrl_params` follows it. To take a
+      sample, it also sets ``sample_pos``, the arm the sample is relative to, and ``sample``, from
+      :meth:`given_sample`, before the detectors;
     - implement ``_all_instr_params``, if it has McStas instrument parameters. It reads no
       components, since a :meth:`section` leaves some out.
-
-    An instrument without a ``sample_pos`` takes no sample. A sample that
-    :meth:`create_components` does not set goes at the end of the beam.
 
     An ``__init__`` of its own is only for what does not depend on the control parameters, such as
     a choice of sample. An attribute that :meth:`create_components` reads is set before
@@ -102,35 +110,9 @@ class Instrument:
     # the names of the control parameters of a section; None for a whole instrument
     _section_params: tuple[str, ...] | None = None
 
-    sample_pos: Arm  # where the sample is: set by the subclass, if it takes one
+    # set by a subclass that takes a sample
+    sample_pos: Arm
     sample: Component | None
-
-    def __setattr__(self, attr: str, value: Any) -> None:
-        """Set an attribute, naming a component after the attribute it is set on.
-
-        Raises
-        ------
-        ValueError
-            If ``value`` is a component and ``attr`` is already taken by something that is not
-            a component: a method, a property or another attribute of the instrument (e.g.
-            ``components``, ``name``, ``_ctrl_params``). The component would replace it. Or if
-            the components would not be valid with it (:meth:`validate`). The instrument is then
-            as it was.
-        """
-        current = vars(self).get(attr)
-        if isinstance(value, Component):
-            taken = hasattr(type(self), attr) or not isinstance(current, Component | None)
-            if taken:
-                raise ValueError(
-                    f"{attr}: reserved name, already used by {type(self).__name__}; "
-                    "give the component another name"
-                )
-        if isinstance(value, Component) or isinstance(current, Component):
-            after = {**vars(self), attr: value}  # in its place, or at the end if it is new
-            self.validate({n: v for n, v in after.items() if isinstance(v, Component)})
-        if isinstance(value, Component):
-            value.name = attr
-        super().__setattr__(attr, value)
 
     def __init__(self, ctrl_params: Any, sample: Component | None = None) -> None:
         self._ctrl_params = ctrl_params
@@ -138,7 +120,7 @@ class Instrument:
         self._given_sample = () if sample is None else (_at_sample_pos(sample),)
         self.create_components()
         if sample is not None and "sample" not in self.components:
-            self.sample = self.given_sample()
+            raise ValueError(f"{self.name} takes no sample: create_components does not set it")
 
     def create_components(self) -> None:
         """Set the components as attributes, in beam order, from :attr:`ctrl_params`.
@@ -155,17 +137,6 @@ class Instrument:
         the detectors: ``self.sample = self.given_sample()``.
         """
         return self._given_sample[0] if self._given_sample else None
-
-    def _created_with(self, ctrl_params: Any) -> Components:
-        """Return the components :meth:`create_components` sets for some control parameters.
-
-        This instrument stays as it is: they are set on another one, with the same attributes.
-        """
-        other = object.__new__(type(self))
-        settings = {n: v for n, v in vars(self).items() if not isinstance(v, Component)}
-        vars(other).update({**settings, "_ctrl_params": ctrl_params})
-        other.create_components()
-        return other.components
 
     @classmethod
     def section(
@@ -243,20 +214,21 @@ class Instrument:
         components = self.components
         kept = self.get_components(after=after, before=before)
         references = {r for c in kept.values() for r in (c.at_relative, c.rotated_relative)}
-        left_out = [n for n in components if n not in kept]
-        to_arms = [n for n in left_out if n in references]
-        if moving := [n for n in to_arms if moves_with_params(n, components)]:
+        left_out = [name for name in components if name not in kept]
+        to_arms = [name for name in left_out if name in references]
+        if moving := [name for name in to_arms if moves_with_params(name, components)]:
             raise ValueError(
                 f"{moving} move with an instrument parameter, and components of the section are "
                 "placed relative to them: include them in the section"
             )
         numbers = self.instr_params.numbers()
-        positions = place_absolute(components, numbers)
+        placed = place_absolute(components, numbers)
         angles = rotate_absolute(components, numbers)
-        for n in to_arms:
-            at = (positions[n][0].round(12) + 0.0).tolist()  # + 0.0: never -0.0
-            setattr(self, n, Arm(at=at, rotated=[*angles[n]]))
-        self.remove_components(*(n for n in left_out if n not in to_arms))
+        for name in to_arms:
+            position, _ = placed[name]
+            at = (position.round(12) + 0.0).tolist()  # + 0.0: never -0.0
+            setattr(self, name, Arm(at=at, rotated=[*angles[name]]))
+        self.remove_components(*(name for name in left_out if name not in to_arms))
 
     @property
     def ctrl_params(self) -> Any:
@@ -297,22 +269,29 @@ class Instrument:
         ValueError
             If the control parameters refuse a value; the instrument is then as it was.
         """
-        names = values if self._section_params is None else self._section_params
-        if unknown := [name for name in values if name not in names]:
+        section = self._section_params
+        if section is not None and (unknown := [name for name in values if name not in section]):
             raise TypeError(f"{unknown}: not control parameters of the section {self.name}")
         ctrl_params = replace(self._ctrl_params, **values)
         before, after = self._created_with(self._ctrl_params), self._created_with(ctrl_params)
         self._ctrl_params = ctrl_params
         for name, component in self.components.items():
             old, new = before.get(name), after.get(name)
-            if old == new or type(component) is not type(new):
-                continue  # it does not depend on them, or was replaced by another kind
-            changed = {
-                f.name: getattr(new, f.name)
-                for f in fields(component)
-                if getattr(old, f.name) != getattr(new, f.name)
-            }
-            setattr(self, name, replace(component, **changed))
+            if old is None or new is None or old == new:
+                continue  # it does not depend on the control parameters
+            if type(component) is type(new):  # else it was replaced by another kind
+                setattr(self, name, replace(component, **_changed_values(old, new)))
+
+    def _created_with(self, ctrl_params: Any) -> Components:
+        """Return the components :meth:`create_components` sets for some control parameters.
+
+        This instrument stays as it is: they are set on another one, with the same attributes.
+        """
+        other = object.__new__(type(self))
+        settings = {n: v for n, v in vars(self).items() if not isinstance(v, Component)}
+        vars(other).update({**settings, "_ctrl_params": ctrl_params})
+        other.create_components()
+        return other.components
 
     @property
     def instr_params(self) -> ParamDict:
@@ -342,6 +321,33 @@ class Instrument:
         first sets them. An attribute set to ``None`` is left out.
         """
         return Components({n: v for n, v in vars(self).items() if isinstance(v, Component)})
+
+    def __setattr__(self, attr: str, value: Any) -> None:
+        """Set an attribute, naming a component after the attribute it is set on.
+
+        Raises
+        ------
+        ValueError
+            If ``value`` is a component and ``attr`` is already taken by something that is not
+            a component: a method, a property or another attribute of the instrument (e.g.
+            ``components``, ``name``, ``_ctrl_params``). The component would replace it. Or if
+            the components would not be valid with it (:meth:`validate`). The instrument is then
+            as it was.
+        """
+        current = vars(self).get(attr)
+        sets_component = isinstance(value, Component)
+        reserved = hasattr(type(self), attr) or not isinstance(current, Component | None)
+        if sets_component and reserved:
+            raise ValueError(
+                f"{attr}: reserved name, already used by {type(self).__name__}; "
+                "give the component another name"
+            )
+        if sets_component or isinstance(current, Component):  # the components change
+            after = {**vars(self), attr: value}  # in its place, or at the end if it is new
+            self.validate({n: v for n, v in after.items() if isinstance(v, Component)})
+        if sets_component:
+            value.name = attr
+        super().__setattr__(attr, value)
 
     def validate(self, components: Mapping[str, Component] | None = None) -> None:
         """Check that every component is placed relative to one before it in the beam.
@@ -558,13 +564,14 @@ class Instrument:
         """
         return {n: c for n, c in self.components.items() if isinstance(c, NXdisk_chopper)}
 
-    def get_upstream_guide_of(self, name: str) -> Guide_gravity | None:
+    def get_upstream_guide_of(self, name: str | None) -> Guide_gravity | None:
         """Return the guide in front of a component, on the source side.
 
         Parameters
         ----------
         name:
-            Name of the component, such as a disk chopper.
+            Name of the component, such as a disk chopper. ``None`` is the end of the beam: in
+            :meth:`create_components`, the place of the component set next.
 
         Returns
         -------
