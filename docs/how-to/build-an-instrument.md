@@ -169,8 +169,8 @@ components share:
 <!-- fmt:on -->
 
 - The class is a frozen dataclass that extends `BaseCtrlParams`. Its values cannot be changed in
-  place, only with `update_ctrl_params` ([step 4](#4-change-a-control-parameter)), so the
-  instrument always knows.
+  place, only with `update_ctrl_params` ([Change a control parameter](#change-a-control-parameter)),
+  so the instrument always knows.
 - Each field is `Annotated[type, unit, comment]`, with a default. The printout shows the unit and
   the comment.
 - `__post_init__` refuses values that make no sense. It runs when the parameters are created and
@@ -198,7 +198,8 @@ that reaches the sample in one source period, and the monitors cover the same ba
 ```
 <!-- fmt:on -->
 
-The instrument sets its components in `__init__`, after calling that of `Instrument`:
+The instrument sets its components in `create_components`, which `Instrument` calls when the
+instrument is created:
 
 <!-- fmt:off -->
 ```python
@@ -207,8 +208,10 @@ The instrument sets its components in `__init__`, after calling that of `Instrum
 <!-- fmt:on -->
 
 - **The attribute is the name.** `self.ps` is the component `ps` in the `.instr` file.
-- **The order is the beam order.** The neutrons meet the components in the order `__init__` sets them.
-  The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
+- **The order is the beam order.** The neutrons meet the components in the order `create_components`
+  sets them. The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
+- **What depends on a control parameter is set here too.** The source and the monitors take
+  `lambda0` from `self.ctrl_params`.
 - **A value can be the name of an instrument parameter.** `ps` has `nu="nu_ps"` and
   `delay="delay_ps"`, which step 3 defines.
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.
@@ -247,21 +250,23 @@ For `ps` at 2 Å it is 1.70 ms + 54.60 ms = 56.30 ms.
 It is a property, computed each time it is read, so it always follows the control parameters.
 Read it as `instrument.instr_params`.
 
-## 4. Change a control parameter
+## Change a control parameter
 
-`update_ctrl_params` of `Instrument` replaces the control parameters, and the instrument parameters
-follow. A component with a number computed from a control parameter does not: it must be created
-again. Here these are the source and the monitors, whose band depends on `lambda0`:
+That is the whole instrument. `update_ctrl_params` of `Instrument` changes a control parameter, and
+everything that depends on it follows:
 
-<!-- fmt:off -->
 ```python
---8<-- "src/mcdgs/instruments/simple_dgs/model.py:update"
+simple_dgs.update_ctrl_params(lambda0=4.0)
 ```
-<!-- fmt:on -->
 
-`replace_components` puts each in its place in the beam. Without this step, the choppers would move
-to the new wavelength while the source still emitted the old band. An instrument in which no
-component takes such a number does not need its own `update_ctrl_params`.
+- The instrument parameters are computed again, so the choppers move to the new wavelength.
+- The components are created with the old and with the new control parameters, and the values that
+  differ are changed: here the band of the source and of the monitors.
+- Every other value stays, also one you changed yourself, such as `simple_dgs.sample_monitor.xwidth`.
+
+This works because `create_components` is the only place that says how the components depend on the
+control parameters. A value set elsewhere, such as after the instrument is created, does not follow
+them.
 
 ## Check it
 
@@ -306,7 +311,7 @@ First check the timing of the choppers, in under a second:
 [run in McStas](run-a-simulation.md).
 
 [T-Rex](../instruments/trex/index.md), [CSPEC](../instruments/cspec/index.md) and
-[LET](../instruments/let/index.md) follow the same four steps, with more components. Their packages
+[LET](../instruments/let/index.md) follow the same three steps, with more components. Their packages
 have a module each for the guides, the choppers, the monitors and the detectors, next to
 `model.py`. To make the simulation of an instrument with choppers faster, see
 [Mask a source](mask-a-source.md).

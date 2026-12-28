@@ -258,7 +258,7 @@ trajectory, from the moderator.
 
 `source_monitor` spans the widest band the source simulates, 0.1 to 20 Å, whatever `lambda0`.
 The others span the band the source simulates for `lambda0`, and the time in which that band
-reaches them. A new `lambda0` in `update_ctrl_params` creates them again with the new band. The bins
+reaches them. A new `lambda0` in `update_ctrl_params` gives them the new band. The bins
 are those of the monitors of T-Rex (FIXME):
 
 | Monitors | Time bin | Wavelength bin |

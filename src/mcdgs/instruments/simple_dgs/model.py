@@ -9,7 +9,7 @@ instrument writes it step by step, so its dimensions are round numbers.
 
 # --8<-- [start:imports]
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated
 
 from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
 from mcdgs.core.components import (
@@ -146,18 +146,17 @@ class SimpleDGS(Instrument):
     name = "SimpleDGS"  # the name of the instrument
     summary = "a simple direct geometry spectrometer, to show how an instrument is built"
 
-    def __init__(self, ctrl_params: CtrlParams) -> None:
-        super().__init__(ctrl_params)
-        # in beam order
+    def create_components(self) -> None:
+        """Set the components, in beam order; ``lambda0`` gives source and monitors their band."""
+        lambda0 = self.ctrl_params.lambda0
         self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = source(self.ctrl_params.lambda0)
+        self.source = source(lambda0)
         self.guide_1 = guide(GUIDE_IN_Z, BW_Z - CHOPPER_GAP / 2)
         self.bw = chopper("bw", BW_Z, BW_SLIT)
         self.guide_2 = guide(BW_Z + CHOPPER_GAP / 2, PS_Z - CHOPPER_GAP / 2)
         self.ps = chopper("ps", PS_Z, SLIT)
         self.guide_3 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
         self.mc = chopper("mc", MC_Z, SLIT)
-        lambda0 = self.ctrl_params.lambda0
         self.pre_sample_monitor = monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0)
         # after the sample in space, but before it here: it counts the direct beam
         self.beamstop_monitor = monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0)
@@ -183,18 +182,3 @@ class SimpleDGS(Instrument):
         return params
 
     # --8<-- [end:instr_params]
-
-    # --8<-- [start:update]
-    def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters; ``lambda0`` also moves the band of source and monitors."""
-        super().update_ctrl_params(**values)
-        if "lambda0" in values:
-            lambda0 = self.ctrl_params.lambda0
-            self.replace_components(
-                source=source(lambda0),
-                pre_sample_monitor=monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0),
-                beamstop_monitor=monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0),
-                sample_monitor=monitor("sample_monitor", SAMPLE_Z, lambda0),
-            )
-
-    # --8<-- [end:update]
