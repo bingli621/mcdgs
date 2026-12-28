@@ -9,7 +9,7 @@ from mcdgs.instruments.cspec import detectors, monitors
 from mcdgs.instruments.cspec.choppers import DISKS, chopper_timings
 from mcdgs.instruments.cspec.model import CSPECCtrlParams
 from mcdgs.instruments.cspec.sources import L_MAX, L_MIN, wavelength_band
-from mcdgs.tof import beamline
+from mcdgs.tof import distances_from_source
 
 
 def _close(a, b):
@@ -47,7 +47,7 @@ def test_each_gap_monitor_is_between_its_neighbors_in_order_and_in_space(name):
     cspec = CSPEC(CSPECCtrlParams())
     names = list(cspec.components)
     assert names.index(before) < names.index(name) < names.index(after)
-    _, after_source = beamline(cspec)
+    _, after_source = distances_from_source(cspec)
     distance = {n: d for n, _, d in after_source}
     assert distance[before] < distance[name] < distance[after]
     # the straight line from the source is a few mm shorter than the path along the curved

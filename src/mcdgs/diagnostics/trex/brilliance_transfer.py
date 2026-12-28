@@ -26,8 +26,8 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from mcdgs.core import CtrlParams, Instrument
-from mcdgs.core.components import Arm, ESS_butterfly, Progress_bar
+from mcdgs.core import Beamline, CtrlParams, Instrument
+from mcdgs.core.components import Arm, Component, ESS_butterfly, Progress_bar
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.phase_space import (
     RAY_VARIABLES,
@@ -214,13 +214,17 @@ class ModeratorView(Instrument):
     source: ESS_butterfly
     plane: Arm
 
-    def create_components(self) -> None:
-        """Set the source and the plane."""
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = replace(
+    def create_components(
+        self, ctrl_params: ModeratorViewCtrlParams, sample: Component | None = None
+    ) -> Beamline:
+        """Create the source and the plane."""
+        beamline = Beamline()
+        beamline.origin = Progress_bar(at=[0, 0, 0])
+        beamline.source = replace(
             source(), dist=REFERENCE_DISTANCE, focus_xw=REFERENCE_WIDTH, focus_yh=REFERENCE_HEIGHT
         )
-        self.plane = Arm(at=[0, 0, REFERENCE_DISTANCE], relative="source")
+        beamline.plane = Arm(at=[0, 0, REFERENCE_DISTANCE], relative="source")
+        return beamline
 
 
 def define_moderator_view() -> ModeratorView:

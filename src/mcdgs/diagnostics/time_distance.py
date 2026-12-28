@@ -11,7 +11,7 @@ from pathlib import Path
 from mcdgs.core import Instrument, evaluate
 from mcdgs.core.components import Commodus_I3, NXdisk_chopper
 from mcdgs.diagnostics import cli
-from mcdgs.tof import beamline, wavelength_band
+from mcdgs.tof import distances_from_source, wavelength_band
 
 
 def parameters_table(
@@ -48,7 +48,7 @@ def parameters_table(
     :
         The tables, separated by blank lines.
     """
-    source, after_source = beamline(instrument)
+    source, after_source = distances_from_source(instrument)
     params = instrument.instr_params.numbers()
     lmin, lmax = wavelength_band(source, params)
     if isinstance(source, Commodus_I3):

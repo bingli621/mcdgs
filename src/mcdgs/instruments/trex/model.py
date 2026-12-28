@@ -1,10 +1,21 @@
 """The T-Rex instrument and its control parameters."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 
-from mcdgs.core import CtrlParams, Instrument, ParamDict
-from mcdgs.core.components import Arm, Guide_gravity, Progress_bar
+from mcdgs.core import Beamline, CtrlParams, Instrument, ParamDict
+from mcdgs.core.components import (
+    Arm,
+    Beamstop,
+    Component,
+    Guide_gravity,
+    Monitor_nD,
+    NXdisk_chopper,
+    Pol_bender,
+    Polygon_ESS_butterfly,
+    Progress_bar,
+    Slit,
+)
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
@@ -111,14 +122,32 @@ class TRex(Instrument):
     name = "TRex"  # the McStas instrument name
     summary = "the bispectral chopper spectrometer at ESS"
 
-    if TYPE_CHECKING:  # the arms and the guides are set by name: see append_components
+    # the classes of the main components, for mypy and the editor
+    origin: Progress_bar
+    source: Polygon_ESS_butterfly
+    source_monitor: Monitor_nD
+    arm_guide_4: Arm
+    guide_4a: Guide_gravity
+    bender: Pol_bender
+    guide_4b: Guide_gravity
+    beam_monitor: Monitor_nD
+    bw1: NXdisk_chopper
+    bw2: NXdisk_chopper
+    ps1: NXdisk_chopper
+    ps2: NXdisk_chopper
+    mc1: NXdisk_chopper
+    mc2: NXdisk_chopper
+    slit_mc: Slit
+    pre_sample_monitor: Monitor_nD
+    beamstop_monitor: Monitor_nD
+    sample_monitor: Monitor_nD
+    beamstop: Beamstop
+    banana_detector: Monitor_nD
 
-        def __getattr__(self, name: str) -> Arm | Guide_gravity:
-            """Type the attributes that ``create_components`` sets by name."""
-            ...
-
-    def create_components(self) -> None:
-        """Set the components of T-Rex, in beam order.
+    def create_components(
+        self, ctrl_params: TRexCtrlParams, sample: Component | None = None
+    ) -> Beamline:
+        """Create the components of T-Rex, in beam order.
 
         ``lambda0`` gives the source and the time and wavelength monitors their band,
         :func:`.sources.wavelength_band`. The source has the chopper train that masks it, unless
@@ -127,50 +156,54 @@ class TRex(Instrument):
         to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
         to_psc, to_mc, to_slit = guides_straight()
         # the source simulates the band of lambda0, and the time and wavelength monitors span it
-        band = wavelength_band(self.ctrl_params.lambda0)
+        band = wavelength_band(ctrl_params.lambda0)
 
+        beamline = Beamline()
         # in beam order: get_upstream_guide_of(None) is the last guide set so far, the one in front
         # of the chopper
-        self.origin = Progress_bar(at=[0, 0, 0])
+        beamline.origin = Progress_bar(at=[0, 0, 0])
         # the choppers that mask it are given at the end, once they are set
-        self.source = source(*band, choppers=[], mask="source_masked")
-        self.source_monitor = source_monitor()  # the entrance of guide 1, the widest band
-        self.append_components(guides_extraction())
+        beamline.source = source(*band, choppers=[], mask="source_masked")
+        beamline.source_monitor = source_monitor()  # the entrance of guide 1, the widest band
+        beamline.append_components(guides_extraction())
         # bispectral switch: guide 4a (thermal) or bender and guide 4b (cold)
-        self.arm_guide_4 = arm_guide_4()
-        self.guide_4a = guide_4a(when="bender_in==0")
-        self.bender = bender(when="bender_in==1")
-        self.guide_4b = guide_4b(when="bender_in==1")
-        self.beam_monitor = beam_monitor(lambda_limits=band)
+        beamline.arm_guide_4 = arm_guide_4()
+        beamline.guide_4a = guide_4a(when="bender_in==0")
+        beamline.bender = bender(when="bender_in==1")
+        beamline.guide_4b = guide_4b(when="bender_in==1")
+        beamline.beam_monitor = beam_monitor(lambda_limits=band)
         # curved guides
-        self.append_components(to_bwc1)
-        self.bw1 = chopper("bw1", self.get_upstream_guide_of(None))
-        self.append_components(to_bwc2)
-        self.bw2 = chopper("bw2", self.get_upstream_guide_of(None))
-        self.append_components(to_end_of_curve)
+        beamline.append_components(to_bwc1)
+        beamline.bw1 = chopper("bw1", beamline.get_upstream_guide_of(None))
+        beamline.append_components(to_bwc2)
+        beamline.bw2 = chopper("bw2", beamline.get_upstream_guide_of(None))
+        beamline.append_components(to_end_of_curve)
         # straight guides
-        self.append_components(to_psc)
-        self.ps1 = chopper("ps1", self.get_upstream_guide_of(None))
-        self.ps2 = chopper("ps2", self.get_upstream_guide_of(None))
-        self.append_components(to_mc)
-        self.mc1 = chopper("mc1", self.get_upstream_guide_of(None))
-        self.mc2 = chopper("mc2", self.get_upstream_guide_of(None))
-        self.append_components(to_slit)
-        self.slit_mc = slit_mc()
-        self.pre_sample_monitor = pre_sample_monitor(lambda_limits=band)
+        beamline.append_components(to_psc)
+        beamline.ps1 = chopper("ps1", beamline.get_upstream_guide_of(None))
+        beamline.ps2 = chopper("ps2", beamline.get_upstream_guide_of(None))
+        beamline.append_components(to_mc)
+        beamline.mc1 = chopper("mc1", beamline.get_upstream_guide_of(None))
+        beamline.mc2 = chopper("mc2", beamline.get_upstream_guide_of(None))
+        beamline.append_components(to_slit)
+        beamline.slit_mc = slit_mc()
+        beamline.pre_sample_monitor = pre_sample_monitor(lambda_limits=band)
         # before the sample in order, 3 m after it in space: it counts the beam as if there were
         # no sample, and gives the sample each neutron back unchanged
-        self.beamstop_monitor = beamstop_monitor(lambda_limits=band)
+        beamline.beamstop_monitor = beamstop_monitor(lambda_limits=band)
         # sample position
-        self.sample_pos = sample_pos()
-        self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.place_sample()
+        beamline.sample_pos = sample_pos()
+        beamline.sample_monitor = sample_monitor(lambda_limits=band)
+        beamline.place_sample(sample)
         # detectors: the beamstop stops the direct beam through the sample
-        self.beamstop = beamstop()
-        self.banana_detector = banana_detector()
+        beamline.beamstop = beamstop()
+        beamline.banana_detector = banana_detector()
 
-        if self.ctrl_params.rrm != 0:  # parked choppers do not mask the source
-            self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
+        if ctrl_params.rrm != 0:  # parked choppers do not mask the source
+            beamline.source = replace(
+                beamline.source, choppers=masked_chopper_train(beamline.choppers)
+            )
+        return beamline
 
     @property
     def _all_instr_params(self) -> ParamDict:

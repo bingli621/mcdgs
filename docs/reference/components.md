@@ -7,6 +7,8 @@ chopper from, and `ChopperTiming`, how a chopper turns or where it is parked.
 
 ::: mcdgs.core.components.base
 
+::: mcdgs.core.components.beamline
+
 ::: mcdgs.core.components.sources.ess
 
 ::: mcdgs.core.components.sources.isis

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import CtrlParams, Instrument, Param, ParamDict, evaluate
+from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict, evaluate
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -17,7 +17,7 @@ from mcdgs.core.components import (
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.trex.choppers import DISKS
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.tof import beamline, build_tof
+from mcdgs.tof import build_tof, distances_from_source
 from mcdgs.tof.builder import DETECTOR
 
 
@@ -31,14 +31,16 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def create_components(self):
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0])
-        self.guide = Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source")
-        self.axis = Arm(at=[0, 0, 12], rotated=[0, 10, 0], relative="source")
-        self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 3], relative="axis")
-        self.sample_monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 4], relative="axis")
-        self.sample_pos = Arm(at=[0, 0, 4], relative="axis")
+    def create_components(self, ctrl_params, sample=None):
+        beamline = Beamline()
+        beamline.origin = Progress_bar(at=[0, 0, 0])
+        beamline.source = ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0])
+        beamline.guide = Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source")
+        beamline.axis = Arm(at=[0, 0, 12], rotated=[0, 10, 0], relative="source")
+        beamline.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 3], relative="axis")
+        beamline.sample_monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 4], relative="axis")
+        beamline.sample_pos = Arm(at=[0, 0, 4], relative="axis")
+        return beamline
 
     @property
     def instr_params(self):
@@ -96,7 +98,7 @@ def test_monitors_become_detectors_and_the_rest_is_left_out():
 def test_the_banana_detector_is_one_detector_its_radius_beyond_the_sample():
     trex = TRex(TRexCtrlParams())
     model = build_tof(trex, neutrons=1000, seed=1)
-    sample = {n: d for n, _, d in beamline(trex)[1]}["sample_pos"]
+    sample = {n: d for n, _, d in distances_from_source(trex)[1]}["sample_pos"]
     detector = model.detectors[DETECTOR].distance.value
     assert "banana_detector" not in model.detectors
     assert detector - sample == pytest.approx(trex.banana_detector.curved_radius, abs=1e-12)
@@ -106,7 +108,7 @@ def test_the_banana_detector_is_one_detector_its_radius_beyond_the_sample():
 def test_the_detector_panels_of_cspec_are_one_detector_as_far_beyond_the_sample():
     cspec = CSPEC(CSPECCtrlParams())
     model = build_tof(cspec, neutrons=1000, seed=1)
-    sample = {n: d for n, _, d in beamline(cspec)[1]}["sample_pos"]
+    sample = {n: d for n, _, d in distances_from_source(cspec)[1]}["sample_pos"]
     assert [n for n in model.detectors if "detector" in n] == [DETECTOR]
     assert model.detectors[DETECTOR].distance.value - sample == pytest.approx(3.5, abs=1e-12)
     assert list(model.detectors)[-2:] == ["sample_monitor", DETECTOR]

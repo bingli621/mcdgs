@@ -198,8 +198,8 @@ that reaches the sample in one source period, and the monitors cover the same ba
 ```
 <!-- fmt:on -->
 
-The instrument sets its components in `create_components`, which `Instrument` calls when the
-instrument is created:
+The instrument creates its components in `create_components`, which `Instrument` calls when the
+instrument is created. It sets them one by one on `beamline`, an empty `Beamline`, and returns it:
 
 <!-- fmt:off -->
 ```python
@@ -207,11 +207,14 @@ instrument is created:
 ```
 <!-- fmt:on -->
 
-- **The attribute is the name.** `self.ps` is the component `ps` in the `.instr` file.
+- **The attribute is the name.** `beamline.ps` is the component `ps` in the `.instr` file. On the
+  instrument it is `simple_dgs.ps`.
+- **The list at the top sets nothing.** `ps: NXdisk_chopper` tells mypy and your editor what
+  `simple_dgs.ps` is. The instrument works without it.
 - **The order is the beam order.** The neutrons meet the components in the order `create_components`
   sets them. The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
 - **What depends on a control parameter is set here too.** The source and the monitors take
-  `lambda0` from `self.ctrl_params`.
+  `lambda0` from `ctrl_params`, the argument.
 - **A value can be the name of an instrument parameter.** `ps` has `nu="nu_ps"` and
   `delay="delay_ps"`, which step 3 defines.
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.
@@ -220,7 +223,7 @@ instrument is created:
 - **An `Arm` is a frame to place others in.** The detector is relative to `sample_pos`, and so is a
   sample. The arm must have this name.
 - **The sample has a place in the beam too.** `place_sample` sets the one the instrument is created
-  with ([Add a sample](#add-a-sample)) at `sample_pos`. Without a sample it does nothing. An
+  with ([Add a sample](#add-a-sample)) at `sample_pos`. If `sample` is `None` it does nothing. An
   instrument without this line, or without `sample_pos`, refuses a sample.
 - **The beam order need not be the order in space.** `beamstop_monitor` stands after the sample, but
   comes before it in the beam order. Each neutron is taken to the monitor, counted, and given back

@@ -1,13 +1,17 @@
 """The CSPEC instrument and its control parameters."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 
-from mcdgs.core import CtrlParams, Instrument, ParamDict
+from mcdgs.core import Beamline, CtrlParams, Instrument, ParamDict
 from mcdgs.core.components import (
     Arm,
+    Component,
     FlatEllipse_finite_mirror,
     Guide_gravity,
+    Monitor_nD,
+    NXdisk_chopper,
+    Polygon_ESS_butterfly,
     Progress_bar,
 )
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
@@ -111,14 +115,33 @@ class CSPEC(Instrument):
     name = "CSPEC"  # the McStas instrument name
     summary = "the cold chopper spectrometer at ESS"
 
-    if TYPE_CHECKING:  # the arms and the guides are set by name: see append_components
+    # the classes of the main components, for mypy and the editor
+    origin: Progress_bar
+    source: Polygon_ESS_butterfly
+    arm_iscs: Arm
+    source_monitor: Monitor_nD
+    beam_monitor: Monitor_nD
+    bw1: NXdisk_chopper
+    bw2: NXdisk_chopper
+    bwfa_monitor: Monitor_nD
+    bw3: NXdisk_chopper
+    ps1: NXdisk_chopper
+    ps2: NXdisk_chopper
+    psc_monitor: Monitor_nD
+    rrm: NXdisk_chopper
+    mc1: NXdisk_chopper
+    mc2: NXdisk_chopper
+    mc_monitor: Monitor_nD
+    arm_guide_exchanger: Arm
+    guide_10_01: Guide_gravity
+    nose_vertical: FlatEllipse_finite_mirror
+    nose_horizontal: FlatEllipse_finite_mirror
+    sample_monitor: Monitor_nD
 
-        def __getattr__(self, name: str) -> Arm | Guide_gravity | FlatEllipse_finite_mirror:
-            """Type the attributes that ``create_components`` sets by name."""
-            ...
-
-    def create_components(self) -> None:
-        """Set the components of CSPEC, in beam order.
+    def create_components(
+        self, ctrl_params: CSPECCtrlParams, sample: Component | None = None
+    ) -> Beamline:
+        """Create the components of CSPEC, in beam order.
 
         ``lambda0`` gives the source and the time and wavelength monitors, all but the source
         monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
@@ -127,53 +150,57 @@ class CSPEC(Instrument):
         to_gap_bbg, to_bwc1, to_bwc2, to_gap_bwfa, to_end_of_bender = guides_bender()
         to_bwc3, to_psc, to_mc, to_guide_exchanger = guides_straight()
         # the source simulates the band of lambda0, and the time and wavelength monitors span it
-        band = wavelength_band(self.ctrl_params.lambda0)
+        band = wavelength_band(ctrl_params.lambda0)
 
+        beamline = Beamline()
         # in beam order: get_upstream_guide_of(None) is the last guide set so far, the one in front
         # of the chopper
-        self.origin = Progress_bar(at=[0, 0, 0])
+        beamline.origin = Progress_bar(at=[0, 0, 0])
         # the choppers that mask it are given at the end, once they are set
-        self.source = source(*band, choppers=[], mask="source_masked")
+        beamline.source = source(*band, choppers=[], mask="source_masked")
         # the frame of the sheet, which every guide and gap hangs off
-        self.arm_iscs = arm_iscs()
-        self.source_monitor = source_monitor()  # the entrance of W03-01-011, the widest band
+        beamline.arm_iscs = arm_iscs()
+        beamline.source_monitor = source_monitor()  # the entrance of W03-01-011, the widest band
         # the S-bender
-        self.append_components(to_gap_bbg)
-        self.beam_monitor = beam_monitor(lambda_limits=band)
-        self.append_components(to_bwc1)
-        self.bw1 = chopper("bw1", self.get_upstream_guide_of(None))
-        self.append_components(to_bwc2)
-        self.bw2 = chopper("bw2", self.get_upstream_guide_of(None))
-        self.append_components(to_gap_bwfa)
-        self.bwfa_monitor = bwfa_monitor(lambda_limits=band)
-        self.append_components(to_end_of_bender)
+        beamline.append_components(to_gap_bbg)
+        beamline.beam_monitor = beam_monitor(lambda_limits=band)
+        beamline.append_components(to_bwc1)
+        beamline.bw1 = chopper("bw1", beamline.get_upstream_guide_of(None))
+        beamline.append_components(to_bwc2)
+        beamline.bw2 = chopper("bw2", beamline.get_upstream_guide_of(None))
+        beamline.append_components(to_gap_bwfa)
+        beamline.bwfa_monitor = bwfa_monitor(lambda_limits=band)
+        beamline.append_components(to_end_of_bender)
         # the straight guides
-        self.append_components(to_bwc3)
-        self.bw3 = chopper("bw3", self.get_upstream_guide_of(None))
-        self.append_components(to_psc)
-        self.ps1 = chopper("ps1", self.get_upstream_guide_of(None))
-        self.ps2 = chopper("ps2", self.get_upstream_guide_of(None))
-        self.psc_monitor = psc_monitor(lambda_limits=band)
-        self.append_components(to_mc)
-        self.rrm = chopper("rrm", self.get_upstream_guide_of(None))
-        self.mc1 = chopper("mc1", self.get_upstream_guide_of(None))
-        self.mc2 = chopper("mc2", self.get_upstream_guide_of(None))
-        self.mc_monitor = mc_monitor(lambda_limits=band)
-        self.append_components(to_guide_exchanger)
+        beamline.append_components(to_bwc3)
+        beamline.bw3 = chopper("bw3", beamline.get_upstream_guide_of(None))
+        beamline.append_components(to_psc)
+        beamline.ps1 = chopper("ps1", beamline.get_upstream_guide_of(None))
+        beamline.ps2 = chopper("ps2", beamline.get_upstream_guide_of(None))
+        beamline.psc_monitor = psc_monitor(lambda_limits=band)
+        beamline.append_components(to_mc)
+        beamline.rrm = chopper("rrm", beamline.get_upstream_guide_of(None))
+        beamline.mc1 = chopper("mc1", beamline.get_upstream_guide_of(None))
+        beamline.mc2 = chopper("mc2", beamline.get_upstream_guide_of(None))
+        beamline.mc_monitor = mc_monitor(lambda_limits=band)
+        beamline.append_components(to_guide_exchanger)
         # the guide exchanger: the unfocused guide or the focusing nose
-        self.arm_guide_exchanger = arm_guide_exchanger()
-        self.guide_10_01 = guide_10_01(when="focused==0")
-        self.nose_vertical = nose_vertical(when="focused==1")
-        self.nose_horizontal = nose_horizontal(when="focused==1")
+        beamline.arm_guide_exchanger = arm_guide_exchanger()
+        beamline.guide_10_01 = guide_10_01(when="focused==0")
+        beamline.nose_vertical = nose_vertical(when="focused==1")
+        beamline.nose_horizontal = nose_horizontal(when="focused==1")
         # sample position, and the beam reaching it
-        self.sample_pos = sample_pos()
-        self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.place_sample()
+        beamline.sample_pos = sample_pos()
+        beamline.sample_monitor = sample_monitor(lambda_limits=band)
+        beamline.place_sample(sample)
         # detectors: the direct beam passes between the two panels closest to it
-        self.append_components(detector_panels())
+        beamline.append_components(detector_panels())
 
-        if self.ctrl_params.nu_mc != 0:  # parked choppers do not mask the source
-            self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
+        if ctrl_params.nu_mc != 0:  # parked choppers do not mask the source
+            beamline.source = replace(
+                beamline.source, choppers=masked_chopper_train(beamline.choppers)
+            )
+        return beamline
 
     @property
     def _all_instr_params(self) -> ParamDict:

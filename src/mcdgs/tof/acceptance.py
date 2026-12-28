@@ -29,7 +29,7 @@ from scippneutron.tof.chopper_cascade import Chopper, FrameSequence
 from mcdgs.core import Instrument, speed_from_wavelength
 from mcdgs.core.components import ESS_butterfly
 
-from .builder import beamline, get_choppers, wavelength_band
+from .builder import distances_from_source, get_choppers, wavelength_band
 
 
 def chopper_cascade(
@@ -68,7 +68,7 @@ def chopper_cascade(
         ``Commodus_I3``, or more than one; if a chopper is parked; if the source is a
         ``Commodus_I3`` and ``time_max`` is not given; or if the pulse ends before it starts.
     """
-    source, _ = beamline(instrument)
+    source, _ = distances_from_source(instrument)
     params = instrument.instr_params.numbers()
     band = wavelength_band(source, params)
     l_min = band[0] if wavelength_min is None else float(wavelength_min)

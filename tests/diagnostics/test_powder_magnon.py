@@ -11,7 +11,7 @@ from mcdgs.diagnostics.cspec import powder_magnon as cspec
 from mcdgs.diagnostics.trex import powder_magnon as trex
 from mcdgs.samples import write_magnon_sqw
 from mcdgs.samples.inelastic.powder import magnon_band
-from mcdgs.tof import beamline
+from mcdgs.tof import distances_from_source
 
 
 def test_the_figure_has_a_panel_per_sub_pulse_with_the_band_over_it():
@@ -77,7 +77,7 @@ def test_the_time_distance_diagram_runs_from_the_monitor_before_the_sample_to_th
         fig = magnon.plot_time_distance(
             instrument, diagnostic.TIME_DISTANCE_MONITOR, "test", neutrons=100_000
         )
-        distances = {name: d for name, _, d in beamline(instrument)[1]}
+        distances = {name: d for name, _, d in distances_from_source(instrument)[1]}
         low, high = fig.axes[0].get_ylim()
         assert fig.axes[0].get_title().startswith("test\n")
         assert low < distances[diagnostic.TIME_DISTANCE_MONITOR] < distances["sample_pos"] < high

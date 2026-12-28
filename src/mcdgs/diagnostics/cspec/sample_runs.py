@@ -22,7 +22,8 @@ from pathlib import Path
 import numpy as np
 import scipp as sc
 
-from mcdgs.core.components import Monitor_nD
+from mcdgs.core import Beamline
+from mcdgs.core.components import Component, Monitor_nD
 from mcdgs.diagnostics.sample_beams import (
     BEAM_DIRECTION,
     BEAM_NCOUNT,
@@ -144,10 +145,13 @@ class CSPECWithTimingMonitor(CSPEC):
     have the same components up to ``SAMPLE``.
     """
 
-    def create_components(self) -> None:
-        """Set the components of CSPEC, with finer time bins in ``mc_monitor``."""
-        super().create_components()
-        self.mc_monitor = timing_monitor(self.ctrl_params)
+    def create_components(
+        self, ctrl_params: CSPECCtrlParams, sample: Component | None = None
+    ) -> Beamline:
+        """Create the components of CSPEC, with finer time bins in ``mc_monitor``."""
+        beamline = super().create_components(ctrl_params, sample)
+        beamline.mc_monitor = timing_monitor(ctrl_params)
+        return beamline
 
 
 def beam_instrument(ctrl_params: CSPECCtrlParams) -> CSPEC:

@@ -31,7 +31,8 @@ it.
 
 :func:`get_choppers` gives the scippneutron :class:`DiskChopper` of each disk chopper by name,
 which scippneutron can draw and :mod:`.acceptance` follows the pulse through.
-:func:`beamline` gives the source and the distance of each component after it, for both.
+:func:`distances_from_source` gives the source and the distance of each component after it, for
+both.
 
 The source: tof has a pulse of the ESS moderator for each instrument, sampled at its beam port.
 The builder takes the one of the moderator's beam port, named by its ``sector`` and
@@ -173,7 +174,7 @@ def get_choppers(instrument: Instrument) -> dict[str, DiskChopper]:
         If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
         ``Commodus_I3``, or more than one; or if a chopper is parked.
     """
-    _, after_source = beamline(instrument)
+    _, after_source = distances_from_source(instrument)
     params = instrument.instr_params.numbers()
     return {
         name: disk_chopper(component, distance, params)
@@ -218,7 +219,7 @@ def build_tof(
         are not all as far from the sample, or not relative to a component after the source; or if a
         file of an ``Isotropic_Sqw`` is not an S(q, w) or a powder file.
     """
-    source, after_source = beamline(instrument)
+    source, after_source = distances_from_source(instrument)
     distances = {name: distance for name, _, distance in after_source}
     params = instrument.instr_params.numbers()
     model = tof.Model(source=_tof_source(source, params, neutrons, n_pulses, seed))
@@ -279,7 +280,7 @@ def wavelength_band(source: Source, params: dict[str, float]) -> tuple[float, fl
     Parameters
     ----------
     source:
-        The source, from :func:`beamline`.
+        The source, from :func:`distances_from_source`.
     params:
         The values of the instrument parameters, which the band may name.
 
@@ -295,7 +296,7 @@ def wavelength_band(source: Source, params: dict[str, float]) -> tuple[float, fl
     return float(evaluate(source.Lmin, params)), float(evaluate(source.Lmax, params))
 
 
-def beamline(
+def distances_from_source(
     instrument: Instrument,
 ) -> tuple[Source, list[tuple[str, Component, float]]]:
     """Return the source of an instrument and the components after it, with their distances.

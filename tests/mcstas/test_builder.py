@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -38,10 +38,12 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def create_components(self):
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.axis = Arm(at=[0, 0, 1], rotated=[0, "2.0*omega", 0], relative="origin")
-        self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 0.5], relative="axis")
+    def create_components(self, ctrl_params, sample=None):
+        beamline = Beamline()
+        beamline.origin = Progress_bar(at=[0, 0, 0])
+        beamline.axis = Arm(at=[0, 0, 1], rotated=[0, "2.0*omega", 0], relative="origin")
+        beamline.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 0.5], relative="axis")
+        return beamline
 
     @property
     def instr_params(self):

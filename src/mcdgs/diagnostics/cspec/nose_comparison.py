@@ -30,8 +30,8 @@ import scipp as sc
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from mcdgs.core import bins_from_limits
-from mcdgs.core.components import Arm, Monitor_nD, PowderN, Slit
+from mcdgs.core import Beamline, bins_from_limits
+from mcdgs.core.components import Arm, Component, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
@@ -347,19 +347,24 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
                 **runs.detector_window(),
             )
 
-    def create_components(self) -> None:
-        """Set the components of CSPEC, with ``sample_pos`` moved and the monitors of the beam."""
-        super().create_components()
+    def create_components(
+        self, ctrl_params: CSPECCtrlParams, sample: Component | None = None
+    ) -> Beamline:
+        """Create the components of CSPEC, with ``sample_pos`` moved and the monitors of the beam."""
+        beamline = super().create_components(ctrl_params, sample)
         # in the same place, but hanging off the guide exchanger, where the beam is cut
-        self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
-        band = wavelength_band(self.ctrl_params.lambda0)
+        beamline.sample_pos = sample_pos_after_exchanger(
+            beamline.arm_guide_exchanger, beamline.sample_pos
+        )
+        band = wavelength_band(ctrl_params.lambda0)
         monitors = {
             "sample_divergence_monitor": sample_divergence_monitor(),
             "sample_lambda_monitor": sample_lambda_monitor(band),
             "sample_xy_monitor": sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION),
             **subpulse_monitors(band),
         }
-        self.insert_components_after("sample_monitor", monitors)  # before the powder
+        beamline.insert_components_after("sample_monitor", monitors)  # before the powder
+        return beamline
 
 
 def define_instrument(

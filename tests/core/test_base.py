@@ -3,7 +3,7 @@ from typing import Annotated
 
 import pytest
 
-from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import Arm, Guide_gravity, NXdisk_chopper, Progress_bar
 
 
@@ -16,11 +16,13 @@ class ToyCtrlParams(CtrlParams):
 class Toy(Instrument):
     name = "toy"
 
-    def create_components(self):
-        self.progress = Progress_bar()
-        self.sample_pos = Arm()
-        self.sample = Arm(at=[0, 0, 1], rotated=[0, "omega", 0], relative="sample_pos")
-        self.detector = Arm(at=[0, 0, 2], relative="sample")
+    def create_components(self, ctrl_params, sample=None):
+        beamline = Beamline()
+        beamline.progress = Progress_bar()
+        beamline.sample_pos = Arm()
+        beamline.sample = Arm(at=[0, 0, 1], rotated=[0, "omega", 0], relative="sample_pos")
+        beamline.detector = Arm(at=[0, 0, 2], relative="sample")
+        return beamline
 
     @property
     def instr_params(self) -> ParamDict:

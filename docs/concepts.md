@@ -4,7 +4,7 @@
 
 An instrument is a subclass of [`Instrument`](reference/core.md) holding two things:
 
-- its **components**, one attribute each, in beam order;
+- its **components**, in beam order, in a `Beamline`, each also an attribute of the instrument;
 - its **control parameters**, `ctrl_params`, a frozen dataclass.
 
 The attribute name of a component is its McStas instance name, and the name other components use

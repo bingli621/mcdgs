@@ -5,9 +5,9 @@ from itertools import pairwise
 import numpy as np
 import pytest
 
-from mcdgs.core import SE2V, CtrlParams, Instrument, speed_from_wavelength
+from mcdgs.core import SE2V, Beamline, CtrlParams, Instrument, speed_from_wavelength
 from mcdgs.core.components import Arm, Commodus_I3, Monitor_nD, Progress_bar
-from mcdgs.tof import beamline, build_tof, wavelength_band
+from mcdgs.tof import build_tof, distances_from_source, wavelength_band
 from mcdgs.tof.acceptance import chopper_cascade
 from mcdgs.tof.isis import (
     band_energies,
@@ -167,11 +167,13 @@ class _Isis(Instrument):
         self._face = face
         super().__init__(ctrl_params)
 
-    def create_components(self):
-        self.origin = Progress_bar()
-        self.source = Commodus_I3(Face=self._face, E0=2.0, E1=4.0, dist=1.0, xw=0.04, yh=0.09)
-        self.sample_pos = Arm(at=[0, 0, 1])
-        self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 1])
+    def create_components(self, ctrl_params, sample=None):
+        beamline = Beamline()
+        beamline.origin = Progress_bar()
+        beamline.source = Commodus_I3(Face=self._face, E0=2.0, E1=4.0, dist=1.0, xw=0.04, yh=0.09)
+        beamline.sample_pos = Arm(at=[0, 0, 1])
+        beamline.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 1])
+        return beamline
 
 
 @pytest.fixture
@@ -196,7 +198,7 @@ def test_the_tof_source_of_an_isis_moderator_is_its_pulse_at_its_frequency(isis)
 
 
 def test_the_band_of_an_isis_moderator_is_that_of_the_speeds_mcstas_gives_its_energies(isis):
-    source, _ = beamline(isis)
+    source, _ = distances_from_source(isis)
     l_min, l_max = wavelength_band(source, isis.instr_params.numbers())
     h_over_m_n = speed_from_wavelength(1.0)
     assert l_min == pytest.approx(h_over_m_n / (SE2V * np.sqrt(4.0)), rel=1e-12)

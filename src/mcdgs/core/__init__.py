@@ -8,6 +8,7 @@ from :mod:`.components`.
 """
 
 from .base import Instrument
+from .components.beamline import Beamline
 from .geometry import place_absolute, rotation
 from .params import CtrlParams, Param, ParamDict
 from .utils import (
@@ -21,6 +22,7 @@ from .utils import (
 
 __all__ = [
     "SE2V",
+    "Beamline",
     "CtrlParams",
     "Instrument",
     "Param",

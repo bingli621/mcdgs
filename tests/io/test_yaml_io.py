@@ -4,7 +4,7 @@ from typing import Annotated
 import pytest
 import yaml
 
-from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import Progress_bar, Slit
 from mcdgs.instruments import TRex
 from mcdgs.instruments.trex.model import TRexCtrlParams
@@ -55,9 +55,11 @@ class _Tiny(Instrument):
 
     name = "tiny"
 
-    def create_components(self):
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.slit = Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin")
+    def create_components(self, ctrl_params, sample=None):
+        beamline = Beamline()
+        beamline.origin = Progress_bar(at=[0, 0, 0])
+        beamline.slit = Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin")
+        return beamline
 
     @property
     def instr_params(self):
