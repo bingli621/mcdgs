@@ -8,12 +8,12 @@ repos:
         name: ruff check
         entry: .pixi/envs/default/bin/ruff check --force-exclude
         language: system
-        types_or: [python, pyi, jupyter]
+        types_or: [python, pyi, jupyter, markdown]
       - id: ruff-format
         name: ruff format
         entry: .pixi/envs/default/bin/ruff format --force-exclude
         language: system
-        types_or: [python, pyi, jupyter]
+        types_or: [python, pyi, jupyter, markdown]
       # the whole package, as CI does: a change in one module can break the types of another
       - id: mypy
         name: mypy src/mcdgs
