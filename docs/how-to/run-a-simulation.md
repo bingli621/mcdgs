@@ -53,14 +53,10 @@ run_4A = dgs_simulation.run(ncount=1e8, seed=1)
 
 ![The wavelength spectrum at the sample position of SimpleDGS, at lambda0 = 2 and 4 Å](../instruments/simple_dgs/figures/build-an-instrument/build_an_instrument.png)
 
-Each run gives one line, at its `lambda0`. This checks the whole chain, from the control parameter
-to the delays of the choppers and the band of the source.
-
-!!! note "Faster choppers can pass more than one wavelength"
-
-    The choppers open again every turn, so the pair can also pass wavelengths
-    $h / (m_n\, \nu\, \Delta L)$ apart, with $\Delta L$ = 19 m between them. At 56 Hz that is
-    3.72 Å, outside the simulated band of ±2.47 Å. At a higher `nu` it falls inside it.
+Each run gives a line at its `lambda0`, and others 1.24 Å apart on both sides, as the choppers let
+several wavelengths through
+([How the choppers work together](build-an-instrument.md#how-the-choppers-work-together)). This checks
+the whole chain, from the control parameter to the delays of the choppers and the band of the source.
 
 An instrument parameter given as a keyword of a run, such as `dgs_simulation.run(delay_mc=0.032)`, holds
 for that run only: the instrument keeps its own value.

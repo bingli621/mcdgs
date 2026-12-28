@@ -7,7 +7,7 @@ choppers, three monitors and a detector.
 - The **pulse-shaping chopper**, `ps`, at 38 m, cuts a short pulse out of the long one of the
   source.
 - The **monochromatic chopper**, `mc`, at 57 m, lets through the neutrons of that pulse that arrive
-  at one time, so those of one wavelength.
+  while it is open. Each opening picks one wavelength.
 - The **pre-sample monitor**, `pre_sample_monitor`, is at 58.5 m, after the guide and `mc`.
 - The **sample position** is at 60 m. `sample_monitor` records the beam there, which only a
   simulation can do with a sample in place.
@@ -17,10 +17,9 @@ choppers, three monitors and a detector.
 - The **detector**, `banana_detector`, is part of a cylinder 3 m around the sample, from −30° to
   120° in the horizontal plane and 2 m high.
 
-`SimpleDGS` is no real instrument, and its dimensions are round numbers. `mc` is 3/2 times as far from
-the source as `ps`, as on [T-Rex](../instruments/trex/choppers.md#frequencies). For one wavelength
-any two distances would do, but at higher frequencies the choppers pass several, and with this ratio
-[they all leave the source at the same time](simulate-the-choppers-with-tof.md#find-the-other-wavelengths).
+`SimpleDGS` is no real instrument, and its dimensions are round numbers. It works as T-Rex and CSPEC
+do: its choppers let several wavelengths of each source pulse through
+([How the choppers work together](#how-the-choppers-work-together)).
 
 In the views below, a name with an arrow, in the color of the component, marks the center of every
 component but the two parts of the guide. Components at the same place share a label.
@@ -52,8 +51,65 @@ the sample position and `beamstop_monitor` show through it.
 ![The disk of both choppers, with one slit of 10°](../instruments/simple_dgs/figures/build-an-instrument/chopper_ps.svg){ width="300" }
 
 The disk of `ps`: 0.35 m in radius, with one slit, 10° wide and 5 cm high. That of `mc` is the
-same, and turns at the same frequency; only its delay is different. The beam crosses the disk at the
-top. TDC, the top dead center, is its zero mark, from which the edges of the slit are measured.
+same; only its frequency and its delay are different. The beam crosses the disk at the top.
+TDC, the top dead center, is its zero mark, from which the edges of the slit are measured.
+
+## How the choppers work together
+
+The source gives 14 pulses per second, 71.4 ms apart. With one wavelength from each, the detector
+would wait most of that time. So the choppers let several through, one after the other, each with
+its own incident energy. This is **repetition rate multiplication**, and the factor `rrm` sets how many.
+
+![The time-distance diagram of SimpleDGS at rrm = 4, two pulses: from each, four bundles of colored lines that start together at the source and spread out toward the detector](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_time_distance.png)
+
+Each line is a neutron: time runs across, and distance from the source up. The colored ones reach
+the detector. The black lines are the choppers: a neutron crosses one only where it is open.
+[Simulate the choppers with tof](simulate-the-choppers-with-tof.md) shows how to draw this diagram.
+
+**1. `mc` picks the wavelengths.** Its disk has one slit, so it opens once per turn. It turns `rrm`
+times per source period:
+
+$$f_\mathrm{mc} = \texttt{rrm} \times 14\ \mathrm{Hz}.$$
+
+Neutrons that leave the source together reach `mc` in the order of their wavelengths, the shortest
+first, and each opening lets one wavelength through. From one opening to the next, $1/f_\mathrm{mc}$
+later, the wavelength grows by
+
+$$\Delta\lambda = \frac{h}{m_n} \frac{1}{f_\mathrm{mc}\, L_\mathrm{mc}} = \frac{4.96\ \mathrm{Å}}{\texttt{rrm}}, \qquad L_\mathrm{mc} = 57\ \mathrm{m}.$$
+
+**2. `ps` must be open for each of them.** It sets when the neutrons leave the source, and how
+sharp each wavelength is. `ps` is closer to the source, so the wavelengths have spread out less there:
+they pass it closer together in time, in proportion to the distance, 38/57 = 2/3 of the time
+between them at `mc`. So `ps` must open 3/2 times as often. It has one slit too, so it turns 3/2 times
+as fast:
+
+$$f_\mathrm{ps} = \frac{L_\mathrm{mc}}{L_\mathrm{ps}}\, f_\mathrm{mc} = \frac{3}{2} \times \texttt{rrm} \times 14\ \mathrm{Hz}.$$
+
+At any other frequency, some wavelengths would find `ps` closed, or leave the source at another time
+than the rest, where its pulse is weaker.
+
+**3. Every source pulse must find the choppers in the same place.** So each must turn a whole number of
+times per source period: `mc` turns `rrm` times and `ps` 3/2 `rrm` times, so `rrm` must be even. This is
+why the ratio of the distances is a simple fraction.
+
+**4. The delays choose which wavelengths.** Both choppers are phased to `lambda0`, which always
+passes. The others follow, $\Delta\lambda$ apart on both sides of it.
+
+| `rrm` | `mc` | `ps` | $\Delta\lambda$ | Wavelengths at `lambda0` = 2 Å |
+| ----- | ---- | ---- | --------------- | ------------------------------ |
+| 2 | 28 Hz | 42 Hz | 2.48 Å | **2.00**, 4.48 Å |
+| 4, the default | 56 Hz | 84 Hz | 1.24 Å | 0.76, **2.00**, 3.24, 4.48 Å |
+| 8 | 112 Hz | 168 Hz | 0.62 Å | 0.14, 0.76, 1.38, **2.00**, 2.62, 3.24, 3.86, 4.48 Å |
+
+The simulated band ends at 4.47 Å, so of the last one only a part is there. A higher `rrm` gives
+more incident energies, and sharper ones, since faster choppers are open for less time; but each has
+fewer neutrons.
+
+[T-Rex](../instruments/trex/choppers.md#frequencies) works the same way, with the same ratio of
+distances, 162/108 = 3/2. Its pulse-shaping disks have two slits for each mode, so they open twice per
+turn, and turn at 3/4 of the frequency of the monochromatic choppers. A real instrument also has
+bandwidth choppers, which keep the slow neutrons of one pulse out of the next. `SimpleDGS` needs
+none, as its source only simulates the band that fits in one source period.
 
 ## Where each value goes
 
@@ -63,12 +119,12 @@ Before writing any code, decide what kind of parameter each value is.
 | If the value | It is a | It goes in | In `SimpleDGS` |
 | ------------ | ------- | ---------- | -------------- |
 | is fixed when the instrument is built | Design parameter | A field of a component | The width of the guide, the slit of a chopper |
-| is chosen for an experiment | Control parameter | `CtrlParams` | `lambda0`, `nu`, `t0_offset` |
-| follows from that choice, such as the delay of a chopper | Instrument parameter | `_all_instr_params`, computed from the control parameters | `nu_ps`, `delay_ps`, `nu_mc`, `delay_mc` |
+| is chosen for an experiment | Control parameter | `CtrlParams` | `lambda0`, `rrm`, `t0_offset` |
+| follows from that choice, such as the frequency and the delay of a chopper | Instrument parameter | `_all_instr_params`, computed from the control parameters | `nu_ps`, `delay_ps`, `nu_mc`, `delay_mc` |
 | says how to simulate, not what | Simulation parameter | Not in the instrument: a keyword of the run | `ncount`, `seed` |
 
-So a user sets the wavelength, `lambda0`, and never the delay of a chopper: the instrument
-computes that.
+So a user sets `lambda0` and `rrm`, and never the frequency or the delay of a chopper: the
+instrument computes those.
 
 ## The imports and the dimensions
 
@@ -95,8 +151,9 @@ components share:
 - Each field is `Annotated[type, unit, comment]`, with a default. The printout shows the unit and
   the comment.
 - `__post_init__` refuses values that make no sense. It runs when the parameters are created and
-  each time they change. Here the choppers must turn at a multiple of the 14 Hz of the source, or
-  they would be open at another time in each pulse.
+  each time they change. Here `rrm` must be even, or `ps` would be open at another time in every
+  second pulse ([How the choppers work together](#how-the-choppers-work-together)). A McStas run would
+  not show that: it simulates one pulse.
 
 ## 2. The components
 
@@ -153,6 +210,9 @@ The instrument sets its components in `__init__`, after calling that of `Instrum
 ```
 <!-- fmt:on -->
 
+The frequencies are those of [How the choppers work together](#how-the-choppers-work-together): 56 Hz
+for `mc` and 84 Hz for `ps` at `rrm` = 4.
+
 The delay is the time at which the middle of the slit is on the beam. A neutron of wavelength
 $\lambda_0$ leaves the moderator at $t_0$, `t0_offset`, and flies the distance $L$ to the
 chopper, so
@@ -190,7 +250,7 @@ instrument and print it:
 ```python
 from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
 
-ctrl_params = CtrlParams(lambda0=2.0)
+ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
 simple_dgs = SimpleDGS(ctrl_params)
 print(simple_dgs)
 ```

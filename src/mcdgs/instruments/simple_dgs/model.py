@@ -2,8 +2,9 @@
 
 A chopper spectrometer reduced to its principle: a straight guide, a pulse-shaping and a
 monochromatic chopper, a monitor before the sample and one at the beamstop, and a banana detector
-around the sample position. It is no real instrument: the how-to page Build an instrument writes it
-step by step, so its dimensions are round numbers.
+around the sample position. As on T-Rex, the choppers let several wavelengths of each source pulse
+through: repetition rate multiplication. It is no real instrument: the how-to page Build an
+instrument writes it step by step, so its dimensions are round numbers.
 """
 
 # --8<-- [start:imports]
@@ -42,13 +43,13 @@ class CtrlParams(BaseCtrlParams):
 
     t0_offset: Annotated[float, "s", "emission time the choppers are phased to"] = 0.0017
     lambda0: Annotated[float, "Å", "central wavelength"] = 2.0
-    nu: Annotated[float, "Hz", "frequency of both choppers"] = 56.0
+    rrm: Annotated[int, "", "repetition rate multiplication factor"] = 4
 
     def __post_init__(self) -> None:
         if self.lambda0 <= 0:
             raise ValueError(f"lambda0 is {self.lambda0} Å: it must be positive")
-        if self.nu <= 0 or self.nu % ESS_SOURCE_FREQUENCY != 0:
-            raise ValueError(f"nu is {self.nu} Hz: not a multiple of {ESS_SOURCE_FREQUENCY} Hz")
+        if self.rrm <= 0 or self.rrm % 2 != 0:  # ps turns 3/2 rrm times per source period
+            raise ValueError(f"rrm is {self.rrm}: it must be positive and even")
 
 
 # --8<-- [end:ctrl_params]
@@ -165,11 +166,13 @@ class SimpleDGS(Instrument):
     @property
     def _all_instr_params(self) -> ParamDict:
         """The frequency and the delay of each chopper, from the control parameters."""
+        nu_mc = self.ctrl_params.rrm * ESS_SOURCE_FREQUENCY
+        nu_ps = MC_Z / PS_Z * nu_mc  # 3/2: ps opens once for each wavelength of mc
         speed = speed_from_wavelength(self.ctrl_params.lambda0)
         params = ParamDict()
-        for name, z in {"ps": PS_Z, "mc": MC_Z}.items():
+        for name, z, nu in (("ps", PS_Z, nu_ps), ("mc", MC_Z, nu_mc)):
             delay = self.ctrl_params.t0_offset + z / speed
-            params[f"nu_{name}"] = Param(self.ctrl_params.nu, "Hz", f"frequency of chopper {name}")
+            params[f"nu_{name}"] = Param(nu, "Hz", f"frequency of chopper {name}")
             params[f"delay_{name}"] = Param(delay, "s", f"delay of chopper {name}")
         return params
 

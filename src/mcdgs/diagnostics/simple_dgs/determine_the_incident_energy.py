@@ -1,9 +1,9 @@
 """The incident energy of SimpleDGS, of the how-to page Determine the incident energy.
 
-SimpleDGS lets one pulse of neutrons through. Its incident energy follows from the flight between
-the pre-sample and the beamstop monitor, and also from the flight from the source to the pre-sample
-monitor alone, leaving the source at ``t0_offset``. The mean wavelength at the pre-sample monitor
-gives the energy it should have.
+SimpleDGS lets several sub-pulses through for each pulse of the source, each with its own incident
+energy. It follows from the flight between the pre-sample and the beamstop monitor, and also from
+the flight from the source to the pre-sample monitor alone, leaving the source at ``t0_offset``. The
+mean wavelength at the pre-sample monitor gives the energy it should have.
 
 Run it::
 
@@ -33,8 +33,8 @@ TIME_BINS_SUMMED = 4  # time bins of the monitors to one of the figure
 
 # --8<-- [start:instrument]
 def define_instrument() -> SimpleDGS:
-    """Return the instrument of this diagnostic: SimpleDGS at 2 Å."""
-    ctrl_params = CtrlParams(lambda0=2.0)
+    """Return the instrument of this diagnostic: SimpleDGS at 2 Å and ``rrm`` 4."""
+    ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
     return SimpleDGS(ctrl_params)
 
 
@@ -44,7 +44,7 @@ def define_instrument() -> SimpleDGS:
 def find_pulses(
     maps: Mapping[str, sc.DataArray], bins: Mapping[str, Mapping[str, sc.Variable]]
 ) -> dict[str, Patches]:
-    """Find the pulse at each monitor: its mean time, its mean wavelength and its intensity.
+    """Find the sub-pulses at each monitor: mean time, mean wavelength and intensity of each.
 
     Parameters
     ----------
@@ -60,14 +60,14 @@ def find_pulses(
 def fly_between_monitors(
     positions: Mapping[str, sc.Variable], pulses: Mapping[str, Patches]
 ) -> sc.DataArray:
-    """Return the flight of the pulse between the monitors, as :func:`.subpulse_flight`.
+    """Return the flight of each sub-pulse between the monitors, as :func:`.subpulse_flight`.
 
     Parameters
     ----------
     positions:
         The position of every component, by its name.
     pulses:
-        The pulse at each monitor, of :func:`find_pulses`.
+        The sub-pulses at each monitor, of :func:`find_pulses`.
     """
     # --8<-- [start:two_monitors]
     flight = subpulse_flight(
@@ -83,14 +83,14 @@ def fly_between_monitors(
 def fly_from_source(
     positions: Mapping[str, sc.Variable], t0_offset: float, flight: sc.DataArray
 ) -> dict[str, sc.Variable]:
-    """Return the flight of the pulse from the source to the pre-sample monitor.
+    """Return the flight of each sub-pulse from the source to the pre-sample monitor.
 
     Parameters
     ----------
     positions:
         The position of every component, by its name.
     t0_offset:
-        When the pulse leaves the source, in s.
+        When the sub-pulses leave the source, in s.
     flight:
         The flight between the monitors, with the time at the pre-sample monitor.
     """
@@ -106,32 +106,32 @@ def fly_from_source(
 
 
 def print_incident_energies(flight: sc.DataArray, from_source: Mapping[str, sc.Variable]) -> None:
-    """Print the incident energy of both flights, and that of the mean wavelength."""
+    """Print Ei of each sub-pulse from both flights, and that of its mean wavelength."""
     # --8<-- [start:reference]
     reference = tof_kernels.energy_from_wavelength(wavelength=flight.coords["wavelength_at_start"])
     # --8<-- [end:reference]
-    expected = reference.to(unit="meV").values[0]
-    print(f"mean wavelength {flight.coords['wavelength_at_start'].values[0]:.4f} Å")
-    print(f"  Ei {expected:.3f} meV")
-    for label, coords in (("two monitors", flight.coords), ("one monitor", from_source)):
-        energy = coords["incident_energy"].to(unit="meV").values[0]
-        print(
-            f"{label}: L {coords['Ltotal'].value:.3f} m, "
-            f"tof {coords['tof'].to(unit='ms').values[0]:.4f} ms, "
-            f"λi {coords['incident_wavelength'].to(unit='Å').values[0]:.4f} Å\n"
-            f"  Ei {energy:.3f} meV, {(energy - expected) / expected:+.2%}"
-        )
+    for i, expected in enumerate(reference.to(unit="meV").values):
+        wavelength = flight.coords["wavelength_at_start"].values[i]
+        print(f"sub-pulse {i}: mean wavelength {wavelength:.4f} Å, Ei {expected:.3f} meV")
+        for label, coords in (("two monitors", flight.coords), ("one monitor", from_source)):
+            energy = coords["incident_energy"].to(unit="meV").values[i]
+            print(
+                f"  {label}: L {coords['Ltotal'].value:.3f} m, "
+                f"tof {coords['tof'].to(unit='ms').values[i]:.4f} ms, "
+                f"λi {coords['incident_wavelength'].to(unit='Å').values[i]:.4f} Å, "
+                f"Ei {energy:.3f} meV, {(energy - expected) / expected:+.2%}"
+            )
 
 
 def plot_pulses(
     maps: Mapping[str, sc.DataArray], pulses: Mapping[str, Patches], title: str
 ) -> Figure:
-    """Draw the intensity of both monitors against time, with the mean time of the pulse at each.
+    """Draw the intensity of both monitors against time, with the mean time of each sub-pulse.
 
     Parameters
     ----------
     maps, pulses:
-        The time and wavelength map of each monitor, and the pulse in it, by its name.
+        The time and wavelength map of each monitor, and the sub-pulses in it, by its name.
     """
     fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
     for name, color in zip(MONITORS, ("tab:blue", "tab:orange")):
@@ -144,10 +144,10 @@ def plot_pulses(
         )
         ax.set_prop_cycle(color=[color])
         plot_profile(ax, profile, f"{name}\n{bins_title({'toa': profile.coords['toa']})}")
-        time = pulses[name].time[0]
-        ax.axvline(time, color=color, ls="--", lw=1, label=f"mean time {time:.3f} ms")
-    first, last = (pulses[name].time[0] for name in MONITORS)
-    ax.set(title=title, xlim=(first - 1, last + 1.5))
+        for i, time in enumerate(pulses[name].time):
+            ax.axvline(time, color=color, ls="--", lw=1, label=None if i else "mean times")
+    first, last = pulses[MONITORS[0]].time[0], pulses[MONITORS[-1]].time[-1]
+    ax.set(title=title, xlim=(first - 2, last + 2))
     ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.4)
     ax.legend(fontsize="small")
@@ -157,7 +157,7 @@ def plot_pulses(
 def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Path]:
     """Run McStas on :func:`define_instrument`, print Ei and save the figures.
 
-    The figures are ``determine_the_incident_energy.png``, the pulse at both monitors, from
+    The figures are ``determine_the_incident_energy.png``, the sub-pulses at both monitors, from
     :func:`plot_pulses`, and ``determine_the_incident_energy_graph.svg``, the graph of the
     calculation, from :func:`.save_graph`.
 
@@ -175,11 +175,10 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
     maps = read_mcstas_maps(run, bins)
 
     pulses = find_pulses(maps, bins)
-    for monitor, pulse in pulses.items():
-        print(
-            f"{monitor}: {pulse.time.size} pulse, {pulse.intensity[0]:.4g} n/s, "
-            f"at {pulse.time[0]:.4f} ms, width {pulse.time_width[0]:.4f} ms"
-        )
+    for monitor, found in pulses.items():
+        print(f"{monitor}: {found.time.size} sub-pulses")
+        for time, width, intensity in zip(found.time, found.time_width, found.intensity):
+            print(f"  {intensity:.4g} n/s, at {time:.4f} ms, width {width:.4f} ms")
     # --8<-- [start:positions]
     positions = {
         component: sc.vector(position, unit="m")

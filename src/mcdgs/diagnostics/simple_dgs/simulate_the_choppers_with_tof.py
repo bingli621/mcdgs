@@ -1,8 +1,8 @@
 """The choppers of SimpleDGS, of the how-to page Simulate the choppers with tof.
 
-The page shows how the chopper acceptance diagram and the time-distance diagram are made: at 56 Hz,
-where the choppers let one wavelength through, and at ``FAST_NU``, where they let four. It needs no
-McStas.
+The page shows how the chopper acceptance diagram and the time-distance diagram are made, at
+the default ``rrm`` and at ``HIGH_RRM``, where the choppers let more wavelengths through. It needs
+no McStas.
 
 Run it::
 
@@ -15,14 +15,14 @@ from mcdgs.diagnostics import cli
 from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
 from mcdgs.tof import acceptance_diagram, build_tof, chopper_cascade, time_distance_diagram
 
-FAST_NU = 168.0  # Hz, a frequency at which the choppers let several wavelengths through
+HIGH_RRM = 8  # twice the default: twice as many wavelengths, each in a narrower line
 N_PULSES = 2  # pulses of the source in the time-distance diagrams
 
 
 # --8<-- [start:instrument]
 def define_instrument() -> SimpleDGS:
-    """Return the instrument of this diagnostic: SimpleDGS at 2 Å, its choppers at 56 Hz."""
-    ctrl_params = CtrlParams(lambda0=2.0, nu=56.0)
+    """Return the instrument of this diagnostic: SimpleDGS at 2 Å and ``rrm`` 4."""
+    ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
     return SimpleDGS(ctrl_params)
 
 
@@ -63,7 +63,7 @@ def print_tof_run(instrument: SimpleDGS, neutrons: int, seed: int) -> None:
 
 
 def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> list[Path]:
-    """Draw both diagrams at 56 Hz and at ``FAST_NU``, and print what the choppers let through.
+    """Draw both diagrams at ``rrm`` 4 and at ``HIGH_RRM``, and print what the choppers let through.
 
     Parameters
     ----------
@@ -87,12 +87,14 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
     time_distance = time_distance_diagram(instrument, neutrons, seed=seed, n_pulses=N_PULSES)
     # --8<-- [end:time_distance]
 
-    # --8<-- [start:fast]
-    instrument.update_ctrl_params(nu=FAST_NU)
-    fast_acceptance = acceptance_diagram(instrument)
-    fast_time_distance = time_distance_diagram(instrument, neutrons, seed=seed, n_pulses=N_PULSES)
-    # --8<-- [end:fast]
-    print(f"nu = {FAST_NU:g} Hz")
+    # --8<-- [start:high_rrm]
+    instrument.update_ctrl_params(rrm=HIGH_RRM)
+    high_rrm_acceptance = acceptance_diagram(instrument)
+    high_rrm_time_distance = time_distance_diagram(
+        instrument, neutrons, seed=seed, n_pulses=N_PULSES
+    )
+    # --8<-- [end:high_rrm]
+    print(f"rrm = {HIGH_RRM}")
     print_accepted(instrument)
     print_tof_run(instrument, neutrons, seed)
 
@@ -100,8 +102,8 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
         "acceptance": acceptance,
         "acceptance_zoom": acceptance_zoom,
         "time_distance": time_distance,
-        "acceptance_fast": fast_acceptance,
-        "time_distance_fast": fast_time_distance,
+        "acceptance_high_rrm": high_rrm_acceptance,
+        "time_distance_high_rrm": high_rrm_time_distance,
     }
     return [
         cli.save_figure(figure, folder / f"simple_dgs_{name}.png")

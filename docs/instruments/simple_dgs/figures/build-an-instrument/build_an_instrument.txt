@@ -5,12 +5,12 @@ name       value    unit    comment
 ---------  -------  ------  ----------------------------------------
 t0_offset  0.0017   s       emission time the choppers are phased to
 lambda0    2        Å       central wavelength
-nu         56       Hz      frequency of both choppers
+rrm        4                repetition rate multiplication factor
 
 Instrument parameters (McStas):
 name      value      unit    comment
 --------  ---------  ------  -----------------------
-nu_ps     56         Hz      frequency of chopper ps
+nu_ps     84         Hz      frequency of chopper ps
 delay_ps  0.0209112  s       delay of chopper ps
 nu_mc     56         Hz      frequency of chopper mc
 delay_mc  0.0305167  s       delay of chopper mc

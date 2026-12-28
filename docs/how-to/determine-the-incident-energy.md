@@ -5,9 +5,11 @@ measured, as on a real instrument: two monitors in the direct beam record when a
 them, and Ei follows from the distance between them and the time the neutrons take.
 
 This page shows how, with `SimpleDGS` of [Build an instrument](build-an-instrument.md) at
-`lambda0` = 2 Å. Its choppers let one pulse through, with one Ei. It also shows how to get Ei
-from one monitor, for an instrument that does not have two, and
-[what changes with several sub-pulses](#several-sub-pulses), as T-Rex and CSPEC have.
+`lambda0` = 2 Å and `rrm` = 4. For each pulse of the source, its choppers let four sub-pulses through,
+each with its own Ei
+([How the choppers work together](build-an-instrument.md#how-the-choppers-work-together)). It also
+shows how to get Ei from one monitor, for an instrument that does not have two, and
+[what to watch with several sub-pulses](#several-sub-pulses).
 
 ## The two monitors
 
@@ -33,16 +35,16 @@ from mcdgs.reduction.binning import monitor_bins
 
 MONITORS = ("pre_sample_monitor", "beamstop_monitor")
 
-ctrl_params = CtrlParams(lambda0=2.0)
+ctrl_params = CtrlParams(lambda0=2.0, rrm=4)
 instrument = SimpleDGS(ctrl_params)
 run = Simulation(instrument).run(ncount=1e8, seed=1)
 bins = {name: monitor_bins(getattr(instrument, name).bin_limits) for name in MONITORS}
 maps = read_mcstas_maps(run, bins)
 ```
 
-## Find the pulse at each monitor
+## Find the sub-pulses at each monitor
 
-`find_patches` finds the pulses in a map. A pulse is a run of time bins with neutrons, and its
+`find_patches` finds the sub-pulses in a map. A sub-pulse is a run of time bins with neutrons, and its
 time is the mean time of its neutrons, weighted by their intensity:
 
 <!-- fmt:off -->
@@ -53,11 +55,17 @@ from mcdgs.reduction.patches import find_patches
 ```
 <!-- fmt:on -->
 
-![The intensity at both monitors of SimpleDGS against time, with the mean time of the pulse at each](../instruments/simple_dgs/figures/determine-the-incident-energy/determine_the_incident_energy.png)
+![The intensity at both monitors of SimpleDGS against time, with four sub-pulses at each and their mean times](../instruments/simple_dgs/figures/determine-the-incident-energy/determine_the_incident_energy.png)
 
 The intensity at both monitors against time, summed over wavelength, with four time bins of the
-monitors to a point. The dashed lines are the mean times, `pulses[name].time`: 31.279 ms at
-`pre_sample_monitor` and 33.302 ms at `beamstop_monitor`. So the flight takes 2.023 ms.
+monitors to a point. The dashed lines are the mean times, `pulses[name].time`:
+
+| Sub-pulse | At `pre_sample_monitor` | At `beamstop_monitor` | Flight between them |
+| --------- | ----------------------- | --------------------- | ------------------- |
+| 0 | 12.979 ms | 13.755 ms | 0.777 ms |
+| 1, `lambda0` | 31.279 ms | 33.302 ms | 2.023 ms |
+| 2 | 49.595 ms | 52.868 ms | 3.273 ms |
+| 3 | 67.784 ms | 72.273 ms | 4.489 ms |
 
 ## Ei from the two monitors
 
@@ -71,8 +79,8 @@ import scipp as sc
 ```
 <!-- fmt:on -->
 
-`subpulse_flight` takes the pulse and the position at each monitor, and gives the flight between
-them:
+`subpulse_flight` takes the sub-pulses and the position at each monitor, pairs them, and gives the
+flight of each between them:
 
 <!-- fmt:off -->
 ```python
@@ -82,7 +90,8 @@ from mcdgs.reduction.patches import subpulse_flight
 ```
 <!-- fmt:on -->
 
-`flight.coords["incident_energy"]` is Ei: 20.434 meV here, from a flight of 4 m in 2.0231 ms.
+`flight.coords["incident_energy"]` is Ei, with one value for each sub-pulse:
+138.648, 20.438, 7.807 and 4.150 meV. That of `lambda0` comes from a flight of 4 m in 2.0229 ms.
 Nothing is assumed about the source or the choppers.
 
 ### How it is calculated
@@ -122,8 +131,8 @@ and `subpulse_flight` calls it.
 
 ## Ei from one monitor
 
-With one monitor, the flight starts at the source. When the pulse leaves the source is not
-measured: it is taken to be `t0_offset`, 1.7 ms, the time the choppers are phased to:
+With one monitor, the flight starts at the source. When the sub-pulses leave the source is
+not measured: it is taken to be `t0_offset`, 1.7 ms, the time the choppers are phased to:
 
 <!-- fmt:off -->
 ```python
@@ -133,12 +142,13 @@ from mcdgs.reduction.incident_energy import incident_flight
 ```
 <!-- fmt:on -->
 
-`from_source["incident_energy"]` is 20.446 meV, from a flight of 58.5 m in 29.579 ms.
+`from_source["incident_energy"]` is 20.446 meV for the sub-pulse of `lambda0`, from a flight of
+58.5 m in 29.579 ms.
 
 ## Check the result
 
 The monitors of a simulation also record the wavelength of each neutron, which those of a real
-instrument do not. The mean wavelength of the pulse gives the Ei it should have:
+instrument do not. The mean wavelength of each sub-pulse gives the Ei it should have:
 
 <!-- fmt:off -->
 ```python
@@ -148,11 +158,17 @@ from scippneutron.conversion import tof as tof_kernels
 ```
 <!-- fmt:on -->
 
-| | $L$ | $t$ | λi | Ei | Difference |
-| - | --- | --- | -- | -- | ---------- |
-| Two monitors | 4 m | 2.0231 ms | 2.0008 Å | 20.434 meV | +0.05 % |
-| One monitor | 58.5 m | 29.579 ms | 2.0003 Å | 20.446 meV | +0.10 % |
-| Mean wavelength | | | 2.0013 Å | 20.425 meV | |
+| Sub-pulse | Mean wavelength | Ei from it | Two monitors | One monitor |
+| --------- | --------------- | ---------- | ------------ | ----------- |
+| 0 | 0.768 Å | 138.633 meV | 138.648 meV (+0.01 %) | 140.621 meV (+1.43 %) |
+| 1, `lambda0` | 2.001 Å | 20.431 meV | 20.438 meV (+0.03 %) | 20.446 meV (+0.07 %) |
+| 2 | 3.238 Å | 7.804 meV | 7.807 meV (+0.04 %) | 7.798 meV (−0.08 %) |
+| 3 | 4.440 Å | 4.150 meV | 4.150 meV (−0.01 %) | 4.096 meV (−1.30 %) |
+
+Two monitors give every Ei to 0.04 %. One monitor is off by more than 1 % for the first and the last
+sub-pulse, whose neutrons do not leave the source at 1.7 ms on average. Those of sub-pulse 0 leave
+0.08 ms earlier, which matters most for the shortest flight. Those of sub-pulse 3 leave 0.43 ms
+later: the end of the simulated band, at 4.47 Å, cuts off the neutrons that leave early.
 
 ## Which method to use
 
@@ -162,34 +178,35 @@ $$
 \frac{\delta E_i}{E_i} = 2\,\frac{\delta t}{t} .
 $$
 
+For the sub-pulse of `lambda0`:
+
 | | Two monitors | One monitor |
 | - | ------------ | ----------- |
-| Assumes | Nothing about the source | That the pulse leaves the source at `t0_offset` |
+| Assumes | Nothing about the source | That every sub-pulse leaves the source at `t0_offset` |
 | Flight here | 2.02 ms: short | 29.6 ms: long |
 | An error of 10 µs at a monitor | 1.0 % in Ei with it at one of the two | 0.07 % in Ei |
-| What to watch | The time bins of the monitors | The time the pulse leaves the source: 0.1 ms off is 0.7 % in Ei |
+| What to watch | The time bins of the monitors | The time the sub-pulse leaves the source: 0.1 ms off is 0.7 % in Ei |
 
-Use two monitors if the instrument has them, with fine time bins. The mean time of a pulse
-that fills only one or two bins can be off by up to half a bin. The pulse of `SimpleDGS` is
-0.17 ms wide (RMS), many bins of 5 µs. Those of T-Rex are only 0.02 to 0.03 ms wide: there, bins
+Use two monitors if the instrument has them, with fine time bins. The mean time of a sub-pulse
+that fills only one or two bins can be off by up to half a bin. Those of `SimpleDGS` are up to
+0.18 ms wide (RMS), many bins of 5 µs. Those of T-Rex are only 0.02 to 0.03 ms wide: there, bins
 of 0.05 ms put Ei off by up to 1 %, and bins of 5 µs by 0.2 % at most (see
 [Why the time bins matter](../instruments/trex/incident-energy.md#why-the-time-bins-matter)).
 
-One monitor is good enough where every pulse leaves the source close to `t0_offset`, and better the
+One monitor is good enough where every sub-pulse leaves the source close to `t0_offset`, and better the
 longer the instrument.
 
 ## Several sub-pulses
 
-An instrument with repetition-rate multiplication lets several sub-pulses through for each pulse
-of the source, each with its own Ei. The same code gives them all: `find_patches` finds every
-sub-pulse, and the coordinates of `flight` have one value for each, along `subpulse`. Two things
-are then to watch:
+The same code works for any number of sub-pulses: `find_patches` finds every one, and the coordinates
+of `flight` have one value for each, along `subpulse`. Two things are to watch:
 
 - **Weak patches.** Some neutrons leak through between the sub-pulses. `subpulse_flight` leaves out
   the patches with less than 2 % of the intensity of the strongest, its `min_fraction`.
 - **The pairs.** The n-th sub-pulse at one monitor is taken to be the n-th at the other. This needs
   a flight between the monitors shorter than the time between sub-pulses, which it does not
-  check. It raises a `ValueError` if the monitors do not have as many sub-pulses, or if one reaches
+  check. Here the flight takes at most 4.5 ms, and the sub-pulses are 18 ms apart.
+  It raises a `ValueError` if the monitors do not have as many sub-pulses, or if one reaches
   the second monitor first.
 
 The results of each instrument:
