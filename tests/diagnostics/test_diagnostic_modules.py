@@ -23,7 +23,6 @@ SHARED = {  # used by the diagnostics, not one itself
     "mcdgs.diagnostics.trex.source_region",
     "mcdgs.diagnostics.trex.to_sample_monitor",
     "mcdgs.diagnostics.cspec.elastic_resolution",
-    "mcdgs.diagnostics.cspec.magnon",
     "mcdgs.diagnostics.cspec.sample_runs",
     "mcdgs.diagnostics.let.sample_runs",
 }

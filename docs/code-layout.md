@@ -26,6 +26,7 @@ What the instruments share in `diagnostics` is in modules directly in it:
 | `phase_space` | The rays of a point in a window of position and divergence. |
 | `sample_beams` | The beam at the sample: its seeds, its number of rays, and when an earlier one is reused. |
 | `elastic_resolution`, `diffraction`, `diffraction_scan`, `powder_diffraction`, `powder_magnon` | Reduce and draw what an instrument measures with vanadium, a crystal, a crystal turned through a scan, a powder and a powder magnon. |
+| `magnon` | The magnon of each page with a powder magnon, its S(\|Q\|, E) table, and the powder that scatters it. |
 
 Each instrument also has its own `sample_runs`, such as `trex.sample_runs`, which runs and reduces
 the two parts of a run split at the sample.

@@ -22,7 +22,8 @@ bottom of their windows, so this page has a magnon of its own, with a band from 
 pulse-shaping choppers at 189 Hz and the monochromatic choppers at 252 Hz. The sample is the
 cylinder of [the middle-wavelength page](powder-magnon-middle.md#the-sample), scattering into the
 window of the banana detector, but it reads a table of its own,
-`trex_powder_magnon_short.sqw`, which `write_sqw` writes with `write_magnon_sqw`:
+`trex_powder_magnon_short.sqw`, that of `MAGNON_100_MEV` of
+[`mcdgs.diagnostics.magnon`](../../reference/diagnostics.md):
 
 | | This page | Middle wavelength |
 | - | - | - |

@@ -55,11 +55,15 @@ scatters incoherently with `sigma_inc` = 1 b, elastic and the same in every dire
 of T-Rex. The cell is the same, so are the rings: at the zone centers, 1.57, 2.22, 2.72,
 3.14 Å⁻¹, ..., where the band comes down to the gap.
 
-`simulate` writes the table into the inputs folder of the workspace, `sqw_path`, as
-`let_powder_magnon.sqw`, apart from those of T-Rex and CSPEC, before it runs McStas.
+The magnon is `MAGNON_2P5_MEV` of [`mcdgs.diagnostics.magnon`](../../reference/diagnostics.md),
+which has the magnons of every page and the powder that scatters them, `magnon_sample`. `simulate`
+writes its table into the inputs folder of the workspace, as `let_powder_magnon.sqw`, before it runs
+McStas.
 
 <!-- fmt:off -->
 ```python
+--8<-- "src/mcdgs/diagnostics/magnon.py:sample"
+
 --8<-- "src/mcdgs/diagnostics/let/powder_magnon.py:instrument"
 ```
 <!-- fmt:on -->

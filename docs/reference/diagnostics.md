@@ -70,6 +70,8 @@ the `sample_runs` of each instrument runs and reduces both parts of a run split 
 
 ::: mcdgs.diagnostics.powder_intensities
 
+::: mcdgs.diagnostics.magnon
+
 ::: mcdgs.diagnostics.powder_magnon
 
 ::: mcdgs.diagnostics.trex.overview
@@ -169,8 +171,6 @@ the `sample_runs` of each instrument runs and reduces both parts of a run split 
 ::: mcdgs.diagnostics.cspec.diffraction_scan
 
 ::: mcdgs.diagnostics.cspec.powder_diffraction
-
-::: mcdgs.diagnostics.cspec.magnon
 
 ::: mcdgs.diagnostics.cspec.powder_magnon
 

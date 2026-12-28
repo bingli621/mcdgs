@@ -1,6 +1,7 @@
 """What the same page of every instrument has in common, tested once for all of them."""
 
 import importlib
+from pathlib import Path
 
 import matplotlib
 
@@ -115,22 +116,9 @@ def test_each_powder_magnon_page_has_a_table_of_its_own_in_the_inputs_folder():
         _page("trex", "powder_magnon_short"),
         _page("trex", "powder_magnon_middle"),
     ]
-    paths = [page.sqw_path() for page in pages]
+    paths = [Path(page.define_instrument().sample.Sqw_coh) for page in pages]
     assert all(path.is_absolute() and path.parent.name == "inputs" for path in paths)
     assert len({path.name for path in paths}) == len(paths)
-    assert all(
-        page.define_instrument().sample.Sqw_coh == str(path) for page, path in zip(pages, paths)
-    )
     # but the 3 Å page of T-Rex, which has the table of CSPEC, in the workspace of T-Rex
-    long = _page("trex", "powder_magnon_long").sqw_path()
+    long = Path(_page("trex", "powder_magnon_long").define_instrument().sample.Sqw_coh)
     assert (long.name, long.parents[1].name) == (paths[0].name, "TRex")
-
-
-@pytest.mark.parametrize(
-    ("name", "module"),
-    [("cspec", "magnon"), ("let", "powder_magnon"), ("trex", "powder_magnon_short")],
-)
-def test_the_magnon_of_a_page_runs_from_its_gap_to_its_top(name, module):
-    page = _page(name, module)
-    # the corner of the zone lies 24 J S above the gap
-    assert page.MAGNON_GAP + 24 * page.MAGNON_JS == pytest.approx(page.MAGNON_TOP)

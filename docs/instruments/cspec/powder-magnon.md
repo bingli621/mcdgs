@@ -74,12 +74,16 @@ and `T=-1` makes `Isotropic_Sqw` take it as it is, with no detailed balance. The
 the band on both sides of E, as strong on each: any difference between them comes from the
 instrument or the reduction, not from the sample.
 
-`simulate` writes the table into the inputs folder of the workspace, `sqw_path`, as
-`cspec_powder_magnon.sqw`, apart from the table of T-Rex, before it runs McStas. McStas reads it
+The magnon is `MAGNON_8_MEV` of [`mcdgs.diagnostics.magnon`](../../reference/diagnostics.md),
+which has the magnons of every page and the powder that scatters them, `magnon_sample`.
+[T-Rex at 3 Å](../trex/powder-magnon-long.md) runs it too. `simulate` writes its table into the
+inputs folder of the workspace, as `cspec_powder_magnon.sqw`, before it runs McStas. McStas reads it
 when the instrument starts, in both parts of the run, so the path is absolute.
 
 <!-- fmt:off -->
 ```python
+--8<-- "src/mcdgs/diagnostics/magnon.py:sample"
+
 --8<-- "src/mcdgs/diagnostics/cspec/powder_magnon.py:instrument"
 ```
 <!-- fmt:on -->

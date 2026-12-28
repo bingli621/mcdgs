@@ -2,53 +2,27 @@
 
 The page of :mod:`.diagnostics.trex.powder_magnon` at the default ``lambda0`` of
 :class:`.TRexCtrlParams`, 2 Å, in ``"FF"``, for high flux: 15 sub-pulses, each with its own incident
-energy. The magnon runs from its gap of :data:`.MAGNON_GAP` at small |Q| to the top of its band,
-:data:`.MAGNON_TOP`. At each |Q|, its S(|Q|, E) is a band between sharp edges, with a line far
-narrower than the resolution: how much each sub-pulse blurs those edges is its resolution, across E
-and |Q|.
+energy. The magnon is :data:`.MAGNON_20_MEV`, from its gap at small |Q| to the top of its band. At
+each |Q|, its S(|Q|, E) is a band between sharp edges, with a line far narrower than the resolution:
+how much each sub-pulse blurs those edges is its resolution, across E and |Q|.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 
     pixi run python -m mcdgs.diagnostics.trex.powder_magnon_middle [--simulate]
 """
 
-from pathlib import Path
-
 from mcdgs.diagnostics import cli
+from mcdgs.diagnostics.magnon import MAGNON_20_MEV
 from mcdgs.diagnostics.trex.powder_magnon import PowderMagnonPage, TRexPowderMagnon
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.mcstas import Workspace
-from mcdgs.samples import write_magnon_sqw
-from mcdgs.samples.inelastic.powder import MAGNON_GAP, MAGNON_JS
 
 NAME = "trex_powder_magnon_middle"
-SQW_NAME = "trex_powder_magnon_middle.sqw"  # in the inputs folder of the workspace
+MAGNON = MAGNON_20_MEV
 MODES: tuple[Mode, ...] = ("FF",)  # high flux
-ENERGY_STEP = 0.25  # meV, the bin width in E of the maps
-Q_STEP = 0.1  # 1/Å, the bin width in |Q| of the maps
 # the top of the color scale, as a percentile of the bins with neutrons: below the direct beam,
 # in the few bins at E = 0 and the smallest |Q|, over a million times the band
 MAP_PERCENTILE = 99.0
-
-
-def sqw_path(workspace: Workspace | None = None) -> Path:
-    """Return the S(|Q|, E) file of the powder: ``SQW_NAME`` in the inputs folder.
-
-    McStas reads it from the folder it runs in, so the path is absolute.
-
-    Parameters
-    ----------
-    workspace:
-        The workspace of the instrument. If ``None``, :meth:`.Workspace.find` of its workfolder.
-    """
-    workspace = Workspace.find(instrument=TRex.name) if workspace is None else workspace
-    return (workspace.inputs_folder / SQW_NAME).resolve()
-
-
-def write_sqw() -> Path:
-    """Write the S(|Q|, E) of the magnon at :func:`sqw_path`, with :func:`.write_magnon_sqw`."""
-    return write_magnon_sqw(sqw_path(), rings=True)
 
 
 # --8<-- [start:instrument]
@@ -62,7 +36,7 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
         high flux, ``"RR"`` for high resolution, or ``"RF"`` or ``"FR"`` between.
     """
     ctrl_params = TRexCtrlParams(mode=mode, source_masked=True)  # the defaults, in the mode, masked
-    return TRexPowderMagnon(ctrl_params, sqw_path())
+    return TRexPowderMagnon(ctrl_params, MAGNON.sqw_path(TRex.name))
 
 
 # --8<-- [end:instrument]
@@ -70,12 +44,8 @@ def define_instrument(mode: Mode = "FF") -> TRexPowderMagnon:
 page = PowderMagnonPage(
     NAME,
     define_instrument,
-    write_sqw,
+    MAGNON,
     MODES,
-    js=MAGNON_JS,
-    gap=MAGNON_GAP,
-    energy_step=ENERGY_STEP,
-    q_step=Q_STEP,
     percentile=MAP_PERCENTILE,
 )
 
