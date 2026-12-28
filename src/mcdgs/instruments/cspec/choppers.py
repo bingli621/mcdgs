@@ -30,7 +30,7 @@ from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import Guide_gravity, NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
-from mcdgs.instruments.ess import gap_chopper
+from mcdgs.instruments.disk_chopper import chopper_from_disk
 
 from .guides.bender import ARM_BWC1_PATH, ARM_BWC2_PATH
 from .guides.frame import MM_PER_M
@@ -242,7 +242,7 @@ def chopper(name: str, upstream_guide: Guide_gravity | None) -> NXdisk_chopper:
         instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and its beam
         window is as wide as ``upstream_guide.w2``, or 0 without a guide.
     """
-    return gap_chopper(name, DISKS[name], upstream_guide)
+    return chopper_from_disk(name, DISKS[name], upstream_guide)
 
 
 def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:

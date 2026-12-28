@@ -8,7 +8,7 @@ See the [technical details of T-Rex](../instruments/trex/details.md) for the des
 
 ::: mcdgs.instruments.trex.choppers
 
-::: mcdgs.instruments.ess
+::: mcdgs.instruments.disk_chopper
 
 ::: mcdgs.instruments.trex.monitors
 

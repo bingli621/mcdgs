@@ -33,7 +33,8 @@ the site shows to `docs/instruments/<instrument>/figures/`, such as `trex/figure
 src/mcdgs/
   core/          entities shared by any instrument: Instrument, components, params, geometry
   instruments/   the instruments, one package each, T-Rex, CSPEC and LET: their sources, guides,
-                 choppers, monitors and detectors; ess.py holds what T-Rex and CSPEC share
+                 choppers, monitors and detectors; disk_chopper.py makes the choppers of
+                 T-Rex and CSPEC
   samples/       ready-made samples
   io/            save an instrument to a YAML file, a record for reading only
   mcstas/        write the instrument with McStasScript, run it with mcrun, read the NeXus

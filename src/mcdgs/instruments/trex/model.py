@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated
 from mcdgs.core import CtrlParams, Instrument, ParamDict
 from mcdgs.core.components import Arm, Guide_gravity, Progress_bar
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
-from mcdgs.instruments.ess import chopper_instr_params
+from mcdgs.instruments.disk_chopper import chopper_instr_params
 
 from .choppers import Mode, chopper, chopper_timings, masked_chopper_train
 from .detectors import banana_detector

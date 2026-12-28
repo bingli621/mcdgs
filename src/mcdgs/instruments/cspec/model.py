@@ -11,7 +11,7 @@ from mcdgs.core.components import (
     Progress_bar,
 )
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
-from mcdgs.instruments.ess import chopper_instr_params
+from mcdgs.instruments.disk_chopper import chopper_instr_params
 
 from .choppers import chopper, chopper_timings, masked_chopper_train
 from .detectors import detector_panels

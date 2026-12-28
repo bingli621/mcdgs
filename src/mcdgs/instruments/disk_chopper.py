@@ -1,7 +1,7 @@
 """The choppers of the ESS instruments: what T-Rex and CSPEC share.
 
 Each instrument has the design of its disks, a :class:`.Disk` each, and computes their timing, a
-:class:`.ChopperTiming` each. Here they become McStas: :func:`gap_chopper` creates the
+:class:`.ChopperTiming` each. Here they become McStas: :func:`chopper_from_disk` creates the
 ``NXdisk_chopper`` of a disk, and :func:`chopper_instr_params` the instrument parameters that turn
 or park it.
 """
@@ -13,7 +13,9 @@ from mcdgs.core.components import Guide_gravity, NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
 
 
-def gap_chopper(name: str, disk: Disk, upstream_guide: Guide_gravity | None) -> NXdisk_chopper:
+def chopper_from_disk(
+    name: str, disk: Disk, upstream_guide: Guide_gravity | None
+) -> NXdisk_chopper:
     """Create the chopper of a disk, in its gap.
 
     Parameters
@@ -51,7 +53,7 @@ def gap_chopper(name: str, disk: Disk, upstream_guide: Guide_gravity | None) -> 
 
 
 def chopper_instr_params(timings: Mapping[str, ChopperTiming]) -> ParamDict:
-    """Return the instrument parameters of the choppers of :func:`gap_chopper`.
+    """Return the instrument parameters of the choppers of :func:`chopper_from_disk`.
 
     Parameters
     ----------
