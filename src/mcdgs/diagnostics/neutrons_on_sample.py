@@ -30,6 +30,7 @@ from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli, compare
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, arrival_window
 from mcdgs.reduction.patches import find_patches
 from mcdgs.tof import build_tof, read_tof_maps
 
@@ -383,6 +384,43 @@ def elastic_arrival(
     """
     flight = tof_kernels.tof_from_wavelength(wavelength=incident_wavelength, Ltotal=L2)
     return time_at_sample + flight.to(unit=time_at_sample.unit)
+
+
+def add_arrival_windows(
+    pulses: sc.DataArray,
+    detector_distance: float,
+    energy_transfer_ratio: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
+) -> sc.DataArray:
+    """Give each sub-pulse its arrival window at the detector.
+
+    Parameters
+    ----------
+    pulses:
+        The sub-pulses along ``subpulse``, with ``time_at_sample``, ``incident_energy`` and
+        ``incident_wavelength``. The windows are added to its coordinates.
+    detector_distance:
+        The distance from the sample to the detector, in m.
+    energy_transfer_ratio:
+        The smallest and the largest ``E / Ei`` of the windows, as :func:`.arrival_window`.
+
+    Returns
+    -------
+    :
+        ``pulses``, with ``earliest_arrival``, ``elastic_arrival`` and ``latest_arrival`` too.
+    """
+    coords = pulses.coords
+    L2 = sc.scalar(detector_distance, unit="m")
+    window = arrival_window(
+        coords["time_at_sample"],
+        L2,
+        coords["incident_energy"],
+        energy_transfer_ratio=energy_transfer_ratio,
+    )
+    coords.update(window)
+    coords["elastic_arrival"] = elastic_arrival(
+        coords["time_at_sample"], coords["incident_wavelength"], L2
+    )
+    return pulses
 
 
 class ModelRuns(NamedTuple):

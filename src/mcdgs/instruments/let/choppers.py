@@ -16,7 +16,7 @@ same:
   the two cross the beam in opposite directions;
 - the timing of ``DiskChopper``: a slit centered on the beam at ``delay``. A disk with its axle
   above the beam has its first slit there half a turn after its zero mark, so its delay is half
-  a turn earlier than ISIS_LET.instr's (:meth:`LETDisk.phase`).
+  a turn earlier than ISIS_LET.instr's (:meth:`.Disk.phase`).
 
 The timing, from the incident energy ``ei`` (:func:`chopper_timings`): every chopper but the
 frame-overlap chopper opens as the neutrons of ``ei`` that leave the moderator at ``pha_offset``
@@ -33,12 +33,12 @@ the disks have no beam window.
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from typing import NamedTuple
 
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import NXdisk_chopper
-from mcdgs.core.components.choppers import Disk
+from mcdgs.core.components.choppers import ChopperTiming, Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
 
 # where the choppers are, from the moderator, as ISIS_LET.instr declares
@@ -51,7 +51,6 @@ PAIR_HALFGAP = 0.005  # m, from the place of a pair to each of its disks
 NM_DIGITS = 9  # a distance is kept to 1 nm, in m, as get_positions gives them
 
 JITTER = 7e-7  # s, of every disk
-RESOLUTION_CHOPPERS = ("res1", "res2")
 FO_SPEED = 10.0  # Hz, the frame-overlap chopper
 FO_OFFSET = 14500.0  # µs, added to fo_phase for the delay of the frame-overlap chopper
 US_PER_S = 1e6  # µs in a second
@@ -117,25 +116,6 @@ RESOLUTIONS = {
 }
 
 
-@dataclass(frozen=True, kw_only=True)
-class LETDisk(Disk):
-    """The design of one chopper disk of LET: a :class:`.Disk` phased on its first slit.
-
-    Every disk is placed from ``origin``: ``gap_z`` is 0 and ``z`` its distance.
-    """
-
-    def phase(self) -> float:
-        """Compute the angle the disk turns past its zero mark to put its first slit on the beam.
-
-        Returns
-        -------
-        :
-            Angle from the center of the first slit to ``beam_angle``, in [0, 360) deg.
-        """
-        center, _ = self.slits[0]
-        return float((self.beam_angle - center) % 360)
-
-
 def slit_angle(xwidth: float, radius: float, yheight: float) -> float:
     """Return the angle of a slit of ``DiskChopper``, ``theta_0``, from its ``xwidth``.
 
@@ -163,10 +143,10 @@ def slit_angle(xwidth: float, radius: float, yheight: float) -> float:
 
 def _disk(
     nslit: int, xwidth: float, radius: float, yheight: float, beam_angle: float, z: float
-) -> LETDisk:
+) -> Disk:
     """Create the design of a disk of ``nslit`` slits evenly spaced, the first on its zero mark."""
     width = slit_angle(xwidth, radius, yheight)
-    return LETDisk(
+    return Disk(
         slits=tuple((k * 360 / nslit, width) for k in range(nslit)),
         radius=radius,
         beam_angle=beam_angle,
@@ -178,7 +158,7 @@ def _disk(
     )
 
 
-def disks(res: str) -> dict[str, LETDisk]:
+def disks(res: str) -> dict[str, Disk]:
     """Return the design of the seven disks, by name, in beam order.
 
     Parameters
@@ -196,21 +176,6 @@ def disks(res: str) -> dict[str, LETDisk]:
         "res1": _disk(1, res_slit, 0.350, 0.06, 0, distance(L_RES, -PAIR_HALFGAP)),
         "res2": _disk(1, res_slit, 0.350, 0.06, 180, distance(L_RES, PAIR_HALFGAP)),
     }
-
-
-class ChopperTiming(NamedTuple):
-    """The timing of one chopper, as the instrument parameters of its ``NXdisk_chopper``.
-
-    Attributes
-    ----------
-    nu:
-        Rotation frequency, in Hz.
-    delay:
-        Time at which the disk's zero mark is on the beam, in s.
-    """
-
-    nu: float
-    delay: float
 
 
 def chopper_timings(
@@ -265,9 +230,7 @@ def chopper_timings(
             on_beam = (fo_phase + FO_OFFSET) / US_PER_S
         else:  # when the neutrons of ei reach the disk
             on_beam = disk.distance / v_foc + pha_offset
-        # the zero mark passes the beam earlier, for the disk to have turned to its first slit
-        delay = on_beam - disk.phase() / (360 * speeds[name])
-        timings[name] = ChopperTiming(nu=speeds[name], delay=delay)
+        timings[name] = ChopperTiming.turning(speeds[name], on_beam=on_beam, phase=disk.phase())
     return timings
 
 

@@ -21,12 +21,11 @@ from matplotlib.figure import Figure
 from scipy.optimize import curve_fit
 
 from mcdgs.diagnostics import cli
+from mcdgs.diagnostics.sample_beams import BEAM_DIRECTION
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, kf_over_ki
 from mcdgs.reduction.mdnorm import momentum_transfer, q_e_coverage
 
-# the incident beam in the frame of sample_pos, the frame of a run from the sample: its z axis
-BEAM_DIRECTION = (0.0, 0.0, 1.0)
 ENERGY_STEP = 0.05  # meV, the bin width of the spectra
 FWHM_PER_SIGMA = 2 * np.sqrt(2 * np.log(2))  # the full width at half maximum of a Gaussian
 # the Gaussian is fitted to the bins of at least this fraction of the highest one: further out,
@@ -128,8 +127,8 @@ def energy_spectra(
 ) -> sc.DataArray:
     """Sum the neutrons of each sub-pulse into a histogram of their energy transfer.
 
-    The :func:`scattered_fractions`, summed over the pixels and divided by their solid angle, are S(E)
-    averaged over the detector. A bin has the error √Σw².
+    The :func:`scattered_fractions`, summed over the pixels and divided by their solid angle, are
+    S(E) averaged over the detector. A bin has the error √Σw².
 
     Parameters
     ----------
@@ -308,8 +307,9 @@ def lines_table(lines: sc.Dataset) -> str:
     -------
     :
         One row per sub-pulse: its λi and Ei, the center Ef, σ and FWHM of its Gaussian with
-        their errors, as :func:`with_error`, the FWHM as a fraction of Ei, the χ² of the fit per degree of freedom, and
-        the intensity of its spectrum. A line not fitted reads "not fitted" in place of its fit.
+        their errors, as :func:`with_error`, the FWHM as a fraction of Ei, the χ² of the fit per
+        degree of freedom, and the intensity of its spectrum. A line not fitted reads "not fitted"
+        in place of its fit.
     """
 
     def fitted(line: sc.DataArray, i: int) -> str:
@@ -368,8 +368,8 @@ def plot_spectra(
 ) -> Figure:
     """Draw the spectrum of every sub-pulse against E, with its Gaussian and its FWHM.
 
-    Every sub-pulse is drawn over its arrival window, on a linear scale, the empty bins too. They are
-    stacked from the highest Ei at the top to the lowest at the bottom.
+    Every sub-pulse is drawn over its arrival window, on a linear scale, the empty bins too. They
+    are stacked from the highest Ei at the top to the lowest at the bottom.
 
     Parameters
     ----------
@@ -380,7 +380,8 @@ def plot_spectra(
     window:
         The smallest and the largest ``E / Ei`` of the arrival windows.
     shift:
-        How far each sub-pulse is lifted above the one below, as a fraction of the highest bin of all.
+        How far each sub-pulse is lifted above the one below, as a fraction of the highest bin of
+        all.
     """
     spectra = spectra.transpose(["subpulse", "energy_transfer"])
     transfer = sc.midpoints(spectra.coords["energy_transfer"].to(unit="meV")).values
@@ -468,8 +469,8 @@ def plot_resolution(
 ) -> Figure:
     """Draw the FWHM of the elastic line, the FWHM / Ei and the flux of each sub-pulse against Ei.
 
-    The FWHM has the error of its fit. The flux has none: :func:`.find_patches` sums the intensity of the
-    monitor without its errors, which are small from 1e9 rays.
+    The FWHM has the error of its fit. The flux has none: :func:`.find_patches` sums the intensity
+    of the monitor without its errors, which are small from 1e9 rays.
 
     Parameters
     ----------
@@ -529,12 +530,12 @@ def combined_q_e_map(
 ) -> sc.DataArray:
     """Return one S(Q, E) of all the sub-pulses: their neutrons pooled, then normalized once.
 
-    The :func:`scattered_fractions` of every sub-pulse, times its flux, are histogrammed together, and each
-    bin is divided by the sum of the flux of each sub-pulse times its coverage, :func:`.q_e_coverage`: the
-    normalization of MDNorm for several incident energies. So each sub-pulse weighs by its flux times its
-    coverage. The sum of the maps of :func:`q_e_maps` would instead add S(Q, E) once for every sub-pulse
-    that reaches a bin, and their mean would give one that only grazes a bin the weight of one that covers
-    it.
+    The :func:`scattered_fractions` of every sub-pulse, times its flux, are histogrammed together,
+    and each bin is divided by the sum of the flux of each sub-pulse times its coverage,
+    :func:`.q_e_coverage`: the normalization of MDNorm for several incident energies. So each
+    sub-pulse weighs by its flux times its coverage. The sum of the maps of :func:`q_e_maps` would
+    instead add S(Q, E) once for every sub-pulse that reaches a bin, and their mean would give one
+    that only grazes a bin the weight of one that covers it.
 
     Parameters
     ----------
@@ -595,9 +596,10 @@ def q_e_maps(
 ) -> sc.DataArray:
     """Return S(Q, E) of each sub-pulse: its neutrons in |Q| and E, over the coverage of each bin.
 
-    In each bin, the :func:`scattered_fractions` are divided by the coverage of :func:`.q_e_coverage`: the
-    solid angle of every pixel times the length in E of its trajectory inside the bin, the normalization of
-    MDNorm. Every sub-pulse has the same bins, so that all the maps span the same range.
+    In each bin, the :func:`scattered_fractions` are divided by the coverage of
+    :func:`.q_e_coverage`: the solid angle of every pixel times the length in E of its trajectory
+    inside the bin, the normalization of MDNorm. Every sub-pulse has the same bins, so that all the
+    maps span the same range.
 
     Parameters
     ----------
@@ -721,8 +723,9 @@ def plot_q_e_maps(
 ) -> Figure:
     """Draw the S(Q,E) map of every sub-pulse, |Q| across and E up, from the highest Ei.
 
-    The maps share one color scale, that of :func:`map_color_scale`. A bin a sub-pulse cannot reach is
-    white, so the colored area of each map is its coverage; on a log scale the empty bins are white too.
+    The maps share one color scale, that of :func:`map_color_scale`. A bin a sub-pulse cannot reach
+    is white, so the colored area of each map is its coverage; on a log scale the empty bins are
+    white too.
 
     Parameters
     ----------
@@ -733,10 +736,11 @@ def plot_q_e_maps(
     percentile:
         The top of the color scale, as a percentile of the bins with neutrons.
     log:
-        True for a log color scale, for maps whose bins span decades, such as Bragg rings over a magnon.
+        True for a log color scale, for maps whose bins span decades, such as Bragg rings over a
+        magnon.
     scale_bins:
-        The bins that set the color scale, along ``energy_transfer`` then ``Q``, the same in every map,
-        or also along ``subpulse`` first. If ``None``, all.
+        The bins that set the color scale, along ``energy_transfer`` then ``Q``, the same in every
+        map, or also along ``subpulse`` first. If ``None``, all.
     """
     maps = maps.transpose(["subpulse", "energy_transfer", "Q"])
     q = maps.coords["Q"].to(unit="1/Å").values

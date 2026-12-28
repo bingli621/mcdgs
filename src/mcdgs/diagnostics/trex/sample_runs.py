@@ -19,10 +19,20 @@ The reduction, with :mod:`mcdgs.reduction`:
 
 from pathlib import Path
 
-import numpy as np
 import scipp as sc
 
-from mcdgs.diagnostics.sample_beams import beam_params, name_suffix, run_beam, sample_free
+from mcdgs.diagnostics.sample_beams import (
+    BEAM_DIRECTION,
+    BEAM_NCOUNT,
+    BEAM_SEED,
+    SAMPLE,
+    SAMPLE_PARAMS,
+    SAMPLE_SEED,
+    beam_params,
+    name_suffix,
+    run_beam,
+    sample_free,
+)
 from mcdgs.instruments.trex.detectors import (
     BANANA_HEIGHT,
     BANANA_RADIUS,
@@ -35,7 +45,7 @@ from mcdgs.mcstas import Run, read_detector_pixels, read_events, read_mcstas_map
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import time_at_sample
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight
-from mcdgs.reduction.solid_angle import rectangle_solid_angle
+from mcdgs.reduction.solid_angle import banana_solid_angle
 
 __all__ = [
     "BEAM_DIRECTION",
@@ -56,11 +66,6 @@ __all__ = [
 
 MONITORS = ("pre_sample_monitor", "beamstop_monitor")  # in beam order
 DETECTOR = "banana_detector"
-SAMPLE = "sample_pos"
-BEAM_DIRECTION = (0.0, 0.0, 1.0)  # the incident beam in the frame of sample_pos: along arm_mc
-BEAM_SEED = 1  # the random seed of every beam
-SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
-BEAM_NCOUNT = 1e9  # McStas rays of a beam, from the masked source
 # the beams with more rays, by name: those of the powder magnons, whose second parts need them.
 # The other diagnostics at these settings read the same beam.
 BEAM_NCOUNTS = {
@@ -70,8 +75,6 @@ BEAM_NCOUNTS = {
     "trex_beam_2A_ff_bender_out": 5e9,
     "trex_beam_3A_ff_bender_in": 5e9,
 }
-# the control parameters that act on the sample alone: a beam has their defaults
-SAMPLE_PARAMS = ("omega",)
 
 
 def beam_instrument(ctrl_params: TRexCtrlParams) -> TRex:
@@ -148,12 +151,7 @@ def beam_run(ctrl_params: TRexCtrlParams, mpi: int | str | None = "auto") -> Run
     )
 
 
-def subpulse_timing(
-    run: Run,
-    bins: dict[str, dict[str, sc.Variable]],
-    positions: dict[str, list[float]],
-    min_fraction: float = MIN_FRACTION,
-) -> sc.DataArray:
+def subpulse_timing(run: Run, instrument: TRex, min_fraction: float = MIN_FRACTION) -> sc.DataArray:
     """Find the sub-pulses at both monitors, and their incident energy and time at the sample.
 
     The n-th sub-pulse at one monitor is the n-th at the other (:func:`.subpulse_flight`).
@@ -162,10 +160,8 @@ def subpulse_timing(
     ----------
     run:
         The McStas run to the sample, with the monitors of ``MONITORS``.
-    bins:
-        The bin edges of the map of each monitor, by name, as :func:`.monitor_bins`.
-    positions:
-        The position of every component, in m, by name, as :meth:`.Instrument.get_positions`.
+    instrument:
+        The instrument of the run, as it ran.
     min_fraction:
         The weakest patch that counts as a sub-pulse, as a fraction of the strongest.
 
@@ -179,9 +175,12 @@ def subpulse_timing(
     Raises
     ------
     ValueError
-        If the monitors do not have as many sub-pulses, or one arrives at the beamstop monitor first.
+        If the monitors do not have as many sub-pulses, or one arrives at the beamstop monitor
+        first.
     """
-    maps = read_mcstas_maps(run, {name: bins[name] for name in MONITORS})
+    bins = {name: monitor_bins(getattr(instrument, name).bin_limits) for name in MONITORS}
+    maps = read_mcstas_maps(run, bins)
+    positions = instrument.get_positions()
     pre_sample, beamstop = (find_patches(maps[name].values, bins[name]) for name in MONITORS)
     pre_sample_position = sc.vector(positions["pre_sample_monitor"], unit="m")
     pulses = subpulse_flight(
@@ -211,16 +210,14 @@ def subpulse_timing_of_run(to_sample: str | Path, instrument: TRex) -> sc.DataAr
     to_sample:
         The folder of the run to the sample.
     instrument:
-        The instrument of the run, as it ran: it gives the bins of the monitors of ``MONITORS``
-        and the positions of the components.
+        The instrument of the run, as it ran, as :func:`subpulse_timing`.
 
     Returns
     -------
     :
         The sub-pulses of :func:`subpulse_timing`.
     """
-    bins = {monitor: monitor_bins(getattr(instrument, monitor).bin_limits) for monitor in MONITORS}
-    return subpulse_timing(Run.load(Path(to_sample)), bins, instrument.get_positions())
+    return subpulse_timing(Run.load(Path(to_sample)), instrument)
 
 
 def read_detector(from_sample: str | Path, entry: int = 1) -> sc.DataArray:
@@ -269,7 +266,7 @@ def pixel_solid_angle(binned: sc.DataArray) -> sc.Variable:
 
     A pixel is ``BANANA_THETA_BINS`` of the arc of ``BANANA_THETA_LIMITS`` wide, at
     ``BANANA_RADIUS``, and ``BANANA_Y_BINS`` of ``BANANA_HEIGHT`` high, on a cylinder around the
-    vertical through the sample, as :func:`.rectangle_solid_angle`.
+    vertical through the sample, as :func:`.banana_solid_angle`.
 
     Parameters
     ----------
@@ -282,12 +279,11 @@ def pixel_solid_angle(binned: sc.DataArray) -> sc.Variable:
     :
         The solid angle of each pixel, in sr, along the pixel dimension.
     """
-    theta_start, theta_stop = BANANA_THETA_LIMITS
-    width = BANANA_RADIUS * np.radians(theta_stop - theta_start) / BANANA_THETA_BINS
-    return rectangle_solid_angle(
-        binned.coords["position"],
-        binned.coords["sample_position"],
-        sc.scalar(width, unit="m"),
-        sc.scalar(BANANA_HEIGHT / BANANA_Y_BINS, unit="m"),
-        shape="cylinder",
+    return banana_solid_angle(
+        binned,
+        BANANA_RADIUS,
+        BANANA_HEIGHT,
+        BANANA_THETA_LIMITS,
+        BANANA_THETA_BINS,
+        BANANA_Y_BINS,
     )

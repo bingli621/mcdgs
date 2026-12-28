@@ -1,9 +1,9 @@
 """The S(Q, E) of the powder magnon of CSPEC in every sub-pulse of T-Rex at 3 Å, bender in.
 
-The page of :mod:`.diagnostics.trex.powder_magnon` at ``LAMBDA0`` with the bender in, so the beam goes
-through the cold guide 4b. The sub-pulses have an Ei of 15 to 6 meV, close to those of CSPEC, so the
-powder is that of :mod:`.diagnostics.cspec.powder_magnon`, and the maps are binned as there, to
-compare the two instruments. Only the height it scatters into is that of T-Rex.
+The page of :mod:`.diagnostics.trex.powder_magnon` at ``LAMBDA0`` with the bender in, so the beam
+goes through the cold guide 4b. The sub-pulses have an Ei of 15 to 6 meV, close to those of CSPEC,
+so the powder is that of :mod:`.diagnostics.cspec.powder_magnon`, and the maps are binned as there,
+to compare the two instruments. Only the height it scatters into is that of T-Rex.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 

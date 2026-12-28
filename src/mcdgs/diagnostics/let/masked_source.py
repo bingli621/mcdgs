@@ -1,9 +1,10 @@
 """The neutrons that reach the sample of LET, from Commodus_I3 and from Polygon_Commodus_I3.
 
-Both runs are the section of :class:`.LET` up to its sample monitor, with the same number of rays and
-the same seed, one with the plain source, one with that masked by the seven disks. The sample monitor is that of LET, with
-wavelength bins of 0.025 Å: the ``LAMBDA_RESOLUTION`` of T-Rex and CSPEC would make a map of
-32 million bins over 0.1 to 10 Å. :mod:`mcdgs.diagnostics.masked_source` runs and compares them.
+Both runs are the section of :class:`.LET` up to its sample monitor, with the same number of rays
+and the same seed, one with the plain source, one with that masked by the seven disks. The sample
+monitor is that of LET, with wavelength bins of 0.025 Å: the ``LAMBDA_RESOLUTION`` of T-Rex and
+CSPEC would make a map of 32 million bins over 0.1 to 10 Å. :mod:`mcdgs.diagnostics.masked_source`
+runs and compares them.
 
 Run it::
 

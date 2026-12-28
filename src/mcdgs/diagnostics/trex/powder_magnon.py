@@ -1,13 +1,14 @@
 """The S(Q, E) of a powder magnon on T-Rex: its instrument, its runs, their reduction and figures.
 
 The pages at 1 Å (:mod:`.diagnostics.trex.powder_magnon_short`), 2 Å
-(:mod:`.diagnostics.trex.powder_magnon_middle`) and 3 Å (:mod:`.diagnostics.trex.powder_magnon_long`)
-are each a :class:`PowderMagnonPage`, with their own ``define_instrument``, magnon and bins.
+(:mod:`.diagnostics.trex.powder_magnon_middle`) and 3 Å
+(:mod:`.diagnostics.trex.powder_magnon_long`) are each a :class:`PowderMagnonPage`, with their own
+``define_instrument``, magnon and bins.
 
-The reduction is that of vanadium (:meth:`.ElasticResolutionPage.reduce_runs`), but with every pixel,
-also those close to the beam, which hold the low |Q| of the magnon. The direct beam that passes the
-beamstop lands in a few bins at E = 0 and the smallest |Q|, far brighter than the magnon, so the
-color scale stops at a percentile of the bins, below them.
+The reduction is that of vanadium (:meth:`.ElasticResolutionPage.reduce_runs`), but with every
+pixel, also those close to the beam, which hold the low |Q| of the magnon. The direct beam that
+passes the beamstop lands in a few bins at E = 0 and the smallest |Q|, far brighter than the magnon,
+so the color scale stops at a percentile of the bins, below them.
 """
 
 from collections.abc import Callable
@@ -145,13 +146,15 @@ class PowderMagnonPage:
     ) -> dict[Mode, tuple[Path, Path]]:
         """Write the S(|Q|, E) file, then run McStas in each mode, in two parts.
 
-        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only if it is not
-        there yet; the second replaces that of an earlier run. Both are in the folders of :meth:`run_names`.
+        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only
+        if it is not there yet; the second replaces that of an earlier run. Both are in the folders
+        of :meth:`run_names`.
 
         Parameters
         ----------
         seed:
-            Seed of the second part, in every mode. The beam has its own, :data:`.sample_runs.BEAM_SEED`.
+            Seed of the second part, in every mode. The beam has its own,
+            :data:`.sample_runs.BEAM_SEED`.
         modes:
             The modes to run. If ``None``, those of the page.
 

@@ -1,9 +1,9 @@
 """The neutrons that reach the sample of T-Rex, from McStas and from tof.
 
 The instrument is the section of :class:`.TRex` up to its sample monitor, with a map of x against y
-in the same place, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to McStas
-at the source monitor, and by a transmission on top at the sample monitor, by default tuned so that
-both have the same total there.
+in the same place, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to
+McStas at the source monitor, and by a transmission on top at the sample monitor, by default tuned
+so that both have the same total there.
 
 The choppers cut the beam into sub-pulses, a bin or two wide and about 4 ms apart.
 :func:`subpulse_windows` gives each its arrival window at the banana detector, from the pre-sample
@@ -22,7 +22,7 @@ import tof
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.neutrons_on_sample import (
-    elastic_arrival,
+    add_arrival_windows,
     run_models,
     sample_xy_monitor,
     save_figures,
@@ -31,7 +31,7 @@ from mcdgs.instruments.trex.detectors import BANANA_RADIUS
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
 from mcdgs.reduction.binning import monitor_bins
-from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, arrival_window, time_at_sample
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, time_at_sample
 from mcdgs.reduction.patches import find_patches, subpulse_flight
 from mcdgs.tof import read_tof_maps
 
@@ -69,8 +69,8 @@ def subpulse_windows(
 ) -> sc.DataArray:
     """Give each sub-pulse of a tof run its arrival window at the banana detector.
 
-    As :mod:`.diagnostics.trex.diffraction` does with McStas, from the sub-pulses at the pre-sample and
-    beamstop monitors, in the first pulse.
+    As :mod:`.diagnostics.trex.diffraction` does with McStas, from the sub-pulses at the pre-sample
+    and beamstop monitors, in the first pulse.
 
     Parameters
     ----------
@@ -98,20 +98,7 @@ def subpulse_windows(
         positions["sample_pos"],
         pulses.coords["incident_energy"],
     )
-    window = arrival_window(
-        pulses.coords["time_at_sample"],
-        sc.scalar(BANANA_RADIUS, unit="m"),
-        pulses.coords["incident_energy"],
-        energy_transfer_ratio=energy_transfer_ratio,
-    )
-    pulses.coords.update(window)
-    # a neutron that flies through the sample without changing its speed
-    pulses.coords["elastic_arrival"] = elastic_arrival(
-        pulses.coords["time_at_sample"],
-        pulses.coords["incident_wavelength"],
-        sc.scalar(BANANA_RADIUS, unit="m"),
-    )
-    return pulses
+    return add_arrival_windows(pulses, BANANA_RADIUS, energy_transfer_ratio)
 
 
 def main(

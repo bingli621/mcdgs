@@ -296,8 +296,8 @@ def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
 class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
     """CSPEC with an Al2O3 powder, and the monitors of the beam before it.
 
-    ``sample_pos`` hangs off ``arm_guide_exchanger`` (:func:`sample_pos_after_exchanger`), so the beam can
-    be cut there. The monitors at ``sample_pos`` are :func:`sample_divergence_monitor`,
+    ``sample_pos`` hangs off ``arm_guide_exchanger`` (:func:`sample_pos_after_exchanger`), so the
+    beam can be cut there. The monitors at ``sample_pos`` are :func:`sample_divergence_monitor`,
     :func:`sample_lambda_monitor`, :func:`.sample_xy_monitor` and :func:`subpulse_monitors`.
 
     Parameters
@@ -305,8 +305,8 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
     slit:
         True puts :func:`guide_exit_slit` at the end of the guide, and makes the powder its size.
     vanadium:
-        True puts the cylinder of :func:`.vanadium`, as large as the powder, in its place, scattering
-        once into the window of :func:`.sample_runs.detector_window`.
+        True puts the cylinder of :func:`.vanadium`, as large as the powder, in its place,
+        scattering once into the window of :func:`.sample_runs.detector_window`.
     """
 
     name = "cspec_nose_comparison"  # the McStas instrument name
@@ -387,9 +387,9 @@ def simulate(
 ) -> tuple[Path, dict[str, Path], dict[str, Path], dict[str, Path]]:
     """Run :class:`CSPECNoseComparison` in McStas, split at ``arm_guide_exchanger``.
 
-    The first part runs from the source into :func:`to_exchanger`, only if that folder does not hold the
-    same beam already. From that beam, each of ``NOSES`` runs open, with the slit, and with the slit and
-    the vanadium (:func:`simulate_from_exchanger`).
+    The first part runs from the source into :func:`to_exchanger`, only if that folder does not hold
+    the same beam already. From that beam, each of ``NOSES`` runs open, with the slit, and with the
+    slit and the vanadium (:func:`simulate_from_exchanger`).
 
     Parameters
     ----------
@@ -425,8 +425,8 @@ def simulate_from_exchanger(
 ) -> dict[str, Path]:
     """Run :class:`CSPECNoseComparison` from the beam file of :func:`to_exchanger`, with each end.
 
-    The run to the guide exchanger of :func:`simulate` must be there: the slit is after the cut, so both
-    instruments share its beam.
+    The run to the guide exchanger of :func:`simulate` must be there: the slit is after the cut, so
+    both instruments share its beam.
 
     Parameters
     ----------
@@ -606,8 +606,8 @@ def reduce_vanadium(
 ) -> tuple[dict[str, sc.DataArray], dict[str, sc.Dataset]]:
     """Reduce the neutrons of the vanadium runs of ``NOSES`` to their elastic lines, without McStas.
 
-    As :mod:`.diagnostics.cspec.elastic_resolution`, binned and fitted as ``ELASTIC_BINNING`` gives for
-    ``lambda0``.
+    As :mod:`.diagnostics.cspec.elastic_resolution`, binned and fitted as ``ELASTIC_BINNING`` gives
+    for ``lambda0``.
 
     Parameters
     ----------
@@ -1243,10 +1243,10 @@ def analyze(
 ) -> list[Path]:
     """Reduce the runs of :func:`simulate` at ``LAMBDA0``, print the gains and save the figures.
 
-    It runs no McStas. The files start with ``cspec_nose_comparison``: from the runs without the slit
-    ``_divergence``, ``_wavelength``, ``_xy`` and ``_subpulses``; from those with it ``_q``, ``_q_log``,
-    ``_gain``, ``_xy_slit`` and ``_subpulses_slit``; and from those with the vanadium ``_vanadium``,
-    ``_resolution`` and the tables ``_lines_unfocused`` and ``_lines_focused``.
+    It runs no McStas. The files start with ``cspec_nose_comparison``: from the runs without the
+    slit ``_divergence``, ``_wavelength``, ``_xy`` and ``_subpulses``; from those with it ``_q``,
+    ``_q_log``, ``_gain``, ``_xy_slit`` and ``_subpulses_slit``; and from those with the vanadium
+    ``_vanadium``, ``_resolution`` and the tables ``_lines_unfocused`` and ``_lines_focused``.
 
     Parameters
     ----------
@@ -1395,8 +1395,8 @@ def plot_wavelength_scan(
 def analyze_wavelengths(out: Path | None = None) -> list[Path]:
     """Reduce the runs at each of ``LONG_LAMBDA0S``, and compare the gains at every wavelength.
 
-    It runs no McStas. The files of each wavelength, such as ``cspec_nose_comparison_8A``, are ``_xy``,
-    ``_xy_slit``, ``_vanadium``, ``_resolution`` and the tables of the lines of both ends;
+    It runs no McStas. The files of each wavelength, such as ``cspec_nose_comparison_8A``, are
+    ``_xy``, ``_xy_slit``, ``_vanadium``, ``_resolution`` and the tables of the lines of both ends;
     ``cspec_nose_comparison_wavelengths.png`` compares them, with ``LAMBDA0`` too.
 
     Parameters

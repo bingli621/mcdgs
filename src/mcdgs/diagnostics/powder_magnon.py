@@ -118,9 +118,9 @@ def measure_magnon(maps: sc.DataArray, js: float, gap: float, a: float = MAGNON_
     The band is that of :func:`.magnon_band`. The powder is as strong on both sides of E and has
     nothing between its bands but the elastic line, so any other intensity there is frame overlap or
     the tails of the resolution. Between the bands, the bins closer than ``EDGE_MARGIN`` of Ei to an
-    edge, or than twice that to E = 0, are left out. |Q| starts at ``Q_LOWEST``. Every
-    mean but ``stripe`` leaves out the ``STRIPE_ROWS`` rows of the highest E a sub-pulse reaches, which
-    frame overlap can fill.
+    edge, or than twice that to E = 0, are left out. |Q| starts at ``Q_LOWEST``. Every mean but
+    ``stripe`` leaves out the ``STRIPE_ROWS`` rows of the highest E a sub-pulse reaches, which frame
+    overlap can fill.
 
     Parameters
     ----------
@@ -231,9 +231,9 @@ def plot_magnon_maps(
 ) -> Figure:
     """Draw the S(Q, E) of every sub-pulse, with the edges of the band of the model over it.
 
-    The maps are those of :func:`.plot_q_e_maps`. The dashed lines are the lowest and the highest energy of
-    the magnon at each |Q|, :func:`.magnon_band`, at positive E, where the powder creates the magnon, and
-    mirrored at negative E, where it annihilates it.
+    The maps are those of :func:`.plot_q_e_maps`. The dashed lines are the lowest and the highest
+    energy of the magnon at each |Q|, :func:`.magnon_band`, at positive E, where the powder creates
+    the magnon, and mirrored at negative E, where it annihilates it.
 
     Parameters
     ----------
@@ -281,11 +281,12 @@ def plot_combined_magnon_map(
 ) -> Figure:
     """Draw the S(Q, E) of all the sub-pulses together beside that of the model, where they reach.
 
-    On the left, the map of :func:`.combined_q_e_map`; on the right, the model, :func:`.magnon_powder_map`,
-    in the same bins, without resolution. Each has its own color scale: the model is one magnon per side,
-    in 1/meV, and the map is per steradian and per incident neutron, so they differ by a factor this figure
-    does not set. The dashed lines are the edges of the band, as in :func:`plot_magnon_maps`; the solid
-    ones outline the bins each sub-pulse reaches.
+    On the left, the map of :func:`.combined_q_e_map`; on the right, the model,
+    :func:`.magnon_powder_map`, in the same bins, without resolution. Each has its own color scale:
+    the model is one magnon per side, in 1/meV, and the map is per steradian and per incident
+    neutron, so they differ by a factor this figure does not set. The dashed lines are the edges of
+    the band, as in :func:`plot_magnon_maps`; the solid ones outline the bins each sub-pulse
+    reaches.
 
     Parameters
     ----------
@@ -298,11 +299,12 @@ def plot_combined_magnon_map(
     percentile:
         The top of each color scale, as :func:`.plot_q_e_maps`.
     model_percentile:
-        That of the model, if not ``percentile``: the map of the neutrons is noisy where few sub-pulses
-        reach, which a lower ``percentile`` leaves out of its scale, while the model is smooth.
+        That of the model, if not ``percentile``: the map of the neutrons is noisy where few
+        sub-pulses reach, which a lower ``percentile`` leaves out of its scale, while the model is
+        smooth.
     directions:
-        The number of directions of :func:`.sphere_directions` the model averages over: more than the
-        table of the powder, so that it is smooth on the bins of the map.
+        The number of directions of :func:`.sphere_directions` the model averages over: more than
+        the table of the powder, so that it is smooth on the bins of the map.
     rings:
         True if the powder has the Bragg rings of its cell; the model then has them too, at E = 0.
     incoherent:
@@ -441,10 +443,11 @@ def plot_time_distance(
 ) -> Figure:
     """Draw the time-distance diagram of tof, from a monitor before the sample to the detector.
 
-    The color scale spans the wavelengths at ``monitor`` and ``TIME_DISTANCE_COLOR_HEADROOM`` more, so
-    before the sample each sub-pulse has its own color, and after it the energy gain and the energy loss
-    move the rays along the scale. The time axis ends at the ``TIME_DISTANCE_END_PERCENTILE`` percentile of
-    the arrivals. The neutrons the choppers stop are left out.
+    The color scale spans the wavelengths at ``monitor`` and ``TIME_DISTANCE_COLOR_HEADROOM`` more,
+    so before the sample each sub-pulse has its own color, and after it the energy gain and the
+    energy loss move the rays along the scale. The time axis ends at the
+    ``TIME_DISTANCE_END_PERCENTILE`` percentile of the arrivals. The neutrons the choppers stop are
+    left out.
 
     Parameters
     ----------

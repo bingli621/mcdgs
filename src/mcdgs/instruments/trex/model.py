@@ -3,9 +3,10 @@
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Annotated
 
-from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import CtrlParams, Instrument, ParamDict
 from mcdgs.core.components import Arm, Guide_gravity, Progress_bar
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
+from mcdgs.instruments.ess import chopper_instr_params
 
 from .choppers import Mode, chopper, chopper_timings, masked_chopper_train
 from .detectors import banana_detector
@@ -203,11 +204,4 @@ class TRex(Instrument):
         """
         p = self.ctrl_params
         timings = chopper_timings(p.lambda0, p.rrm, ESS_SOURCE_FREQUENCY, p.mode, p.t0_offset)
-        params = ParamDict()
-        for name, timing in timings.items():
-            params[f"nu_{name}"] = Param(timing.nu, "Hz", f"rotation frequency of chopper {name}")
-            params[f"delay_{name}"] = Param(timing.delay, "s", f"delay of chopper {name}")
-            params[f"park_{name}"] = Param(
-                timing.park_angle, "deg", f"park angle of chopper {name}"
-            )
-        return params
+        return chopper_instr_params(timings)

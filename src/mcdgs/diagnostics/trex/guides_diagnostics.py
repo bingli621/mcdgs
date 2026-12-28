@@ -1,8 +1,8 @@
 """McStasScript's diagnostics of T-Rex: the beam along the guides, and the intensity before each component.
 
-:func:`main` runs T-Rex in the white beam, 0.1 to 10 Å, with every chopper parked at 0 Hz on the slit
-of the mode, ``rrm`` 0, with :class:`.McStasScriptDiagnostics`, and writes the figures of the Guide
-transmission page. Its code is that of the how-to page on McStasScript's diagnostics.
+:func:`main` runs T-Rex in the white beam, 0.1 to 10 Å, with every chopper parked at 0 Hz on the
+slit of the mode, ``rrm`` 0, with :class:`.McStasScriptDiagnostics`, and writes the figures of the
+Guide transmission page. Its code is that of the how-to page on McStasScript's diagnostics.
 
 Run it::
 

@@ -2,7 +2,8 @@
 
 :func:`draw_components` draws the instrument with McStasScript, and :func:`label_components` places
 a name near each component with textalloc, on any side of it, over nothing that is drawn. The names
-are placed from the last component to the first. A thin arrow leads from the name to the center of the component, both in its color.
+are placed from the last component to the first. A thin arrow leads from the name to the center of
+the component, both in its color.
 """
 
 from collections.abc import Collection, Sequence

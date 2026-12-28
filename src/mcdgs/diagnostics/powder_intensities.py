@@ -613,8 +613,8 @@ def plot_integrated_intensities(
 ) -> Figure:
     """Draw the integrated intensity of each line against the expected one, for every sub-pulse.
 
-    On the left, one against the other, with the line where they are equal; on the right, their ratio along
-    |Q|, labeled with the Miller indices of the strongest reflection of each line.
+    On the left, one against the other, with the line where they are equal; on the right, their
+    ratio along |Q|, labeled with the Miller indices of the strongest reflection of each line.
 
     Parameters
     ----------

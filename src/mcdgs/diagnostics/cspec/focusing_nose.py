@@ -1,9 +1,9 @@
 """The two ends of the CSPEC guide exchanger, drawn from the side and from above.
 
 :func:`main` draws the end of :class:`.CSPEC`, z = 158.6 to 160.0 m, with ``focused`` 1 and with
-``focused`` 0. From the side it shows the first optic of the nose, which focuses in y, and from above
-the second, which focuses in x. mcdisplay draws every component, whatever its ``WHEN``, so the other
-end is left out, and so are the detector panels, which would cover the guide.
+``focused`` 0. From the side it shows the first optic of the nose, which focuses in y, and from
+above the second, which focuses in x. mcdisplay draws every component, whatever its ``WHEN``, so the
+other end is left out, and so are the detector panels, which would cover the guide.
 
 Run it::
 

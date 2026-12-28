@@ -15,12 +15,41 @@ import matplotlib.pyplot as plt
 import mcstasscript as ms
 import numpy as np
 from matplotlib.figure import Figure
+from mcstasscript.interface.instr import McStas_instr
 from numpy.typing import ArrayLike, NDArray
 
 from mcdgs.core import Instrument
 from mcdgs.mcstas.runs import Run, RunType
 from mcdgs.mcstas.simulation import Simulation
 from mcdgs.mcstas.workspace import Workspace
+
+
+def _set_mcstasscript_settings(inst: McStas_instr, run: Run, mpi: int | str) -> None:
+    """Give a run that McStasScript starts itself its settings.
+
+    The run writes McStas's own format, which McStasScript's diagnostics and diagram read, not
+    NeXus: its record then names a ``data_file`` that does not exist.
+
+    Parameters
+    ----------
+    inst:
+        The McStasScript instrument of the run.
+    run:
+        Its record: its folder, ``ncount`` and ``seed``.
+    mpi:
+        Number of MPI processes, or ``"auto"``.
+    """
+    settings: dict[str, Any] = {} if run.ncount is None else {"ncount": run.ncount}
+    inst.settings(
+        NeXus=False,
+        increment_folder_name=False,
+        suppress_output=True,
+        output_path=str(run.folder),
+        force_compile=True,
+        seed=run.seed,
+        mpi=mpi,
+        **settings,
+    )
 
 
 class McStasScriptDiagnostics:
@@ -152,7 +181,7 @@ class McStasScriptDiagnostics:
                 ncount=ncount,
                 seed=seed,
             )
-            Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi=mpi)
+            _set_mcstasscript_settings(inst, run, mpi)
             diagnostics = ms.Diagnostics(inst)  # runs a copy of inst, with its settings
             for point in self._points:
                 diagnostics.add_point(**point)
@@ -294,7 +323,7 @@ class McStasScriptDiagnostics:
                 ncount=ncount,
                 seed=seed,
             )
-            Simulation._set_mcstasscript_settings(inst, run, nexus=False, mpi=mpi)
+            _set_mcstasscript_settings(inst, run, mpi)
             with patch.object(plt, "show"):  # McStasScript shows the figure and returns None
                 inst.show_diagram(analysis=True)
             run = run.finish()

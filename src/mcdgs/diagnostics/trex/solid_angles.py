@@ -1,10 +1,10 @@
 """The banana detector of T-Rex lit by vanadium in the white beam.
 
 :class:`TRexWithVanadium` has every chopper parked with a slit on the beam and ``lambda0`` ``None``,
-so the vanadium is in the whole band, ``L_MIN`` to ``L_MAX``, at every time of the pulse. It scatters
-elastically and evenly in every direction, so each pixel counts in proportion to the solid angle it
-spans, less what the sample absorbs on the way out: the solid angle times one factor for the whole
-detector, :func:`intensity_per_solid_angle`, follows the intensity.
+so the vanadium is in the whole band, ``L_MIN`` to ``L_MAX``, at every time of the pulse. It
+scatters elastically and evenly in every direction, so each pixel counts in proportion to the solid
+angle it spans, less what the sample absorbs on the way out: the solid angle times one factor for
+the whole detector, :func:`intensity_per_solid_angle`, follows the intensity.
 
 Run it::
 

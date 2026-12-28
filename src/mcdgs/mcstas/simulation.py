@@ -20,8 +20,7 @@ now.
 
 ``_prepare`` is the step they all share: it gives the run its folder, its instrument and its
 record, which the caller finishes once McStas has run. :class:`.McStasScriptDiagnostics` starts
-with it too, for the runs that McStasScript starts itself, and gives them their McStasScript
-settings with ``_set_mcstasscript_settings``.
+with it too, for the runs that McStasScript starts itself.
 
 A run holds the :meth:`.Workspace.lock` from there until it has finished, so runs started by
 several programs in the workspace of an instrument follow one another.
@@ -332,39 +331,6 @@ class Simulation:
         if beam.arm != name:
             raise ValueError(f"{beam.name!r} cut the beam at {beam.arm!r}, not at {name!r}")
         return beam
-
-    @staticmethod
-    def _set_mcstasscript_settings(
-        inst: McStas_instr, run: Run, nexus: bool = True, **settings: object
-    ) -> None:
-        """Give a run that McStasScript starts itself its McStasScript settings.
-
-        These are the runs of :class:`.McStasScriptDiagnostics`.
-
-        Parameters
-        ----------
-        inst:
-            The McStasScript instrument, as :meth:`_prepare` builds it.
-        run:
-            Its record, as :meth:`_prepare` makes it: its folder, ``ncount`` and ``seed``.
-        nexus:
-            True writes McStas NeXus, the ``mccode.h5`` of the record. False writes McStas's own
-            format, which McStasScript's diagnostics and diagram read, and ``ms.load_data``:
-            the record then names a ``data_file`` that does not exist.
-        **settings:
-            The run's other McStasScript settings, e.g. ``mpi``.
-        """
-        if run.ncount is not None:
-            settings["ncount"] = run.ncount
-        inst.settings(
-            NeXus=nexus,
-            increment_folder_name=False,
-            suppress_output=True,
-            output_path=str(run.folder),
-            force_compile=True,
-            seed=run.seed,
-            **settings,  # pyright: ignore[reportArgumentType]
-        )
 
     @staticmethod
     def _run_mcrun(

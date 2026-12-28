@@ -86,8 +86,8 @@ def time_distance_diagram(
     Raises
     ------
     ValueError
-        If the instrument has no ``ESS_butterfly`` or ``Polygon_ESS_butterfly``, or more than
-        one; if a chopper is parked; or as :func:`zoom_between`.
+        If the instrument has no source, ``ESS_butterfly``, ``Polygon_ESS_butterfly`` or
+        ``Commodus_I3``, or more than one; if a chopper is parked; or as :func:`zoom_between`.
     """
     model = build_tof(instrument, neutrons=neutrons, seed=seed, n_pulses=n_pulses)
     result = model.run()

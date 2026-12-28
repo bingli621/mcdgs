@@ -12,7 +12,7 @@ choppers turns, and where each bandwidth chopper turns: the distance from the st
 chopper and the disks themselves are not in the sheet.
 
 Each disk's slits are centered on angles from its zero mark. A disk whose axle is above the beam
-has it at ``beam_angle`` 180, one whose axle is below at 0. :meth:`CSPECDisk.phase` is the
+has it at ``beam_angle`` 180, one whose axle is below at 0. :meth:`.Disk.phase` is the
 angle the disk turns past its zero mark to put the center of its first slit on the beam.
 
 Each disk has a beam window as wide as the exit of the guide in front of it, on the source
@@ -21,17 +21,16 @@ side, which the instrument gives :func:`chopper`.
 The flight path to a disk is the trajectory from the moderator to the start of its gap, from
 the sheet, plus the disk's place in the gap.
 
-:data:`DISKS` describes the design of each disk as a :class:`CSPECDisk`, with its flight path.
+:data:`DISKS` describes the design of each disk as a :class:`.Disk`, with its flight path.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
-from typing import NamedTuple
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import Guide_gravity, NXdisk_chopper
-from mcdgs.core.components.choppers import Disk
+from mcdgs.core.components.choppers import ChopperTiming, Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
+from mcdgs.instruments.ess import gap_chopper
 
 from .guides.bender import ARM_BWC1_PATH, ARM_BWC2_PATH
 from .guides.frame import MM_PER_M
@@ -59,30 +58,9 @@ SLIT_HEIGHT = 0.1  # FIXME, not in CSPEC_nl-specs_1.E.xlsx, in m
 PSC_FREQUENCY_RATIO = 0.5
 
 
-@dataclass(frozen=True, kw_only=True)
-class CSPECDisk(Disk):
-    """The design of one chopper disk of CSPEC: a :class:`.Disk` phased on its first slit."""
-
-    def phase(self) -> float:
-        """Compute the angle the disk turns past its zero mark to put its first slit on the beam.
-
-        Returns
-        -------
-        :
-            Angle from the center of the first slit to ``beam_angle``, in [0, 360) deg.
-
-        Examples
-        --------
-        >>> DISKS["bw1"].phase(), DISKS["mc2"].phase()
-        (180.0, 0.0)
-        """
-        center, _ = self.slits[0]
-        return float((self.beam_angle - center) % 360)
-
-
 # the eight disks, in beam order
-DISKS: dict[str, CSPECDisk] = {
-    "bw1": CSPECDisk(
+DISKS: dict[str, Disk] = {
+    "bw1": Disk(
         slits=((0, 40.7),),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=180,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -92,7 +70,7 @@ DISKS: dict[str, CSPECDisk] = {
         gap_z=ARM_BWC1_PATH,
         z=BWC1_GAP_BEFORE / MM_PER_M,  # distance 14.93342
     ),
-    "bw2": CSPECDisk(
+    "bw2": Disk(
         slits=((0, 41.7),),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=180,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -102,7 +80,7 @@ DISKS: dict[str, CSPECDisk] = {
         gap_z=ARM_BWC2_PATH,
         z=BWC2_GAP_BEFORE / MM_PER_M,  # distance 20.45545
     ),
-    "bw3": CSPECDisk(
+    "bw3": Disk(
         slits=((0, 193),),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=180,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -112,7 +90,7 @@ DISKS: dict[str, CSPECDisk] = {
         gap_z=ARM_BWC3_PATH,
         z=BWC3_GAP_BEFORE / MM_PER_M,  # distance 104.61213
     ),
-    "ps1": CSPECDisk(
+    "ps1": Disk(
         slits=((0, 24.23), (120, 24.23), (240, 24.23)),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=180,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -122,7 +100,7 @@ DISKS: dict[str, CSPECDisk] = {
         gap_z=ARM_PSC_PATH,
         z=PSC_GAP_BEFORE / MM_PER_M,  # distance 105.66872
     ),
-    "ps2": CSPECDisk(
+    "ps2": Disk(
         slits=((0, 24.23), (120, 24.23), (240, 24.23)),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=0,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -132,7 +110,7 @@ DISKS: dict[str, CSPECDisk] = {
         gap_z=ARM_PSC_PATH,
         z=(PSC_GAP_BEFORE + PSC_DISK_SPACING) / MM_PER_M,  # distance 105.67872
     ),
-    "rrm": CSPECDisk(
+    "rrm": Disk(
         slits=((0, 4.45),),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=0,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -142,7 +120,7 @@ DISKS: dict[str, CSPECDisk] = {
         gap_z=ARM_MC_PATH,
         z=RRM_GAP_BEFORE / MM_PER_M,  # distance 158.47993
     ),
-    "mc1": CSPECDisk(
+    "mc1": Disk(
         slits=((0, 4.45),),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=180,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -152,7 +130,7 @@ DISKS: dict[str, CSPECDisk] = {
         gap_z=ARM_MC_PATH,
         z=MC_GAP_BEFORE / MM_PER_M,  # distance 158.50404
     ),
-    "mc2": CSPECDisk(
+    "mc2": Disk(
         slits=((0, 4.45),),  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
         radius=DISK_RADIUS,
         beam_angle=0,  # FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -163,25 +141,6 @@ DISKS: dict[str, CSPECDisk] = {
         z=(MC_GAP_BEFORE + MC_DISK_SPACING) / MM_PER_M,  # distance 158.51404
     ),
 }
-
-
-class ChopperTiming(NamedTuple):
-    """The timing of one chopper, as the instrument parameters of its ``NXdisk_chopper``.
-
-    Attributes
-    ----------
-    nu:
-        Signed rotation frequency, in Hz. 0 parks the disk.
-    delay:
-        Time at which the disk's zero mark is on the beam, in s. 0 while parked.
-    park_angle:
-        Where the zero mark stands while parked, in deg: on the first slit. 0 while turning,
-        where ``NXdisk_chopper`` does not read it.
-    """
-
-    nu: float
-    delay: float
-    park_angle: float
 
 
 def chopper_timings(
@@ -203,7 +162,7 @@ def chopper_timings(
     leaving at ``t0_offset``, reaches it. ``bw3`` turns ``bw3_delay`` later still.
 
     ``nu_mc`` 0 parks every disk, the bandwidth choppers too: each stands still with its first
-    slit on the beam, its zero mark turned by :meth:`CSPECDisk.phase`. Nothing is then phased to
+    slit on the beam, its zero mark turned by :meth:`.Disk.phase`. Nothing is then phased to
     a wavelength, so ``lambda0`` may be ``None``, and ``bw3_delay`` is not used.
 
     Parameters
@@ -240,10 +199,7 @@ def chopper_timings(
     if nu_mc < 0:
         raise ValueError(f"nu_mc {nu_mc} is negative")
     if nu_mc == 0:
-        return {
-            name: ChopperTiming(nu=0.0, delay=0.0, park_angle=disk.phase())
-            for name, disk in DISKS.items()
-        }
+        return {name: ChopperTiming.parked(disk.phase()) for name, disk in DISKS.items()}
     if lambda0 is None:
         raise ValueError("lambda0 is None: the choppers have no wavelength to be phased to")
     nu_psc = PSC_FREQUENCY_RATIO * nu_mc
@@ -258,12 +214,12 @@ def chopper_timings(
         "mc2": nu_mc,  # the same way, from below the beam: counter-rotating with mc1
     }
     speed = speed_from_wavelength(lambda0)
-    timings = {}
-    for name, disk in DISKS.items():
-        arrival = t0_offset + disk.distance / speed
-        # the zero mark passes the beam earlier, for the disk to have turned to the slit
-        delay = arrival - disk.phase() / (360 * nu[name])
-        timings[name] = ChopperTiming(nu=nu[name], delay=delay, park_angle=0.0)
+    timings = {
+        name: ChopperTiming.turning(
+            nu[name], on_beam=t0_offset + disk.distance / speed, phase=disk.phase()
+        )
+        for name, disk in DISKS.items()
+    }
     timings["bw3"] = timings["bw3"]._replace(delay=timings["bw3"].delay + bw3_delay)
     return timings
 
@@ -286,22 +242,7 @@ def chopper(name: str, upstream_guide: Guide_gravity | None) -> NXdisk_chopper:
         instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and its beam
         window is as wide as ``upstream_guide.w2``, or 0 without a guide.
     """
-    disk = DISKS[name]
-    return NXdisk_chopper(
-        slit_edges=list(disk.slit_edges),
-        radius=disk.radius,
-        yheight=disk.slit_height,
-        xwidth=0.0 if upstream_guide is None else float(upstream_guide.w2),
-        nu=f"nu_{name}",
-        delay=f"delay_{name}",
-        park_angle=f"park_{name}",
-        beam_angle=disk.beam_angle,
-        zero_angle=disk.zero_angle,
-        abs_out=0,
-        verbose=1,
-        at=[0, 0, disk.z],
-        relative=disk.gap_arm,
-    )
+    return gap_chopper(name, DISKS[name], upstream_guide)
 
 
 def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:

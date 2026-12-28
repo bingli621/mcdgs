@@ -3,9 +3,9 @@
 The page of :mod:`.diagnostics.trex.powder_magnon` at the default ``lambda0`` of
 :class:`.TRexCtrlParams`, 2 Å, in ``"FF"``, for high flux: 15 sub-pulses, each with its own incident
 energy. The magnon runs from its gap of :data:`.MAGNON_GAP` at small |Q| to the top of its band,
-:data:`.MAGNON_TOP`. At each
-|Q|, its S(|Q|, E) is a band between sharp edges, with a line far narrower than the resolution: how
-much each sub-pulse blurs those edges is its resolution, across E and |Q|.
+:data:`.MAGNON_TOP`. At each |Q|, its S(|Q|, E) is a band between sharp edges, with a line far
+narrower than the resolution: how much each sub-pulse blurs those edges is its resolution, across E
+and |Q|.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 

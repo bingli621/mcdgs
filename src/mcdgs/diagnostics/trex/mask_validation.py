@@ -3,8 +3,8 @@
 ``Polygon_ESS_butterfly`` takes each disk to be reached over a flight path from its ``path``, along
 the guide axis, to ``path`` plus the depth of the moderator plus ``path_spread_fraction`` of
 ``path``: 1e-4 for T-Rex (``PATH_SPREAD_FRACTION``). A neutron bouncing along the guides flies
-further than the axis, about θ²/2 per meter at an angle θ to it. One that flies further than the mask
-allows passes the disks but is never emitted by the masked source, so the mask can only lose
+further than the axis, about θ²/2 per meter at an angle θ to it. One that flies further than the
+mask allows passes the disks but is never emitted by the masked source, so the mask can only lose
 intensity, never add it.
 
 The test, at ``LAMBDA0`` = 2 Å, runs T-Rex to its sample monitor twice, with the same seed: with the

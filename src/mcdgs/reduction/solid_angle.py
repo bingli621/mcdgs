@@ -14,7 +14,7 @@ import numpy as np
 import scipp as sc
 from numpy.typing import NDArray
 
-__all__ = ["DetectorShape", "pixel_normal", "rectangle_solid_angle"]
+__all__ = ["DetectorShape", "banana_solid_angle", "pixel_normal", "rectangle_solid_angle"]
 
 DetectorShape = Literal["cylinder", "sphere"]
 
@@ -133,3 +133,43 @@ def rectangle_solid_angle(
     # two triangles, split along the diagonal from c1 to c3
     omega = _triangle_solid_angle(c1, c2, c3) + _triangle_solid_angle(c1, c3, c4)
     return sc.array(dims=relative.dims, values=omega, unit="sr")
+
+
+def banana_solid_angle(
+    binned: sc.DataArray,
+    radius: float,
+    height: float,
+    theta_limits: tuple[float, float],
+    theta_bins: int,
+    y_bins: int,
+) -> sc.Variable:
+    """Return the solid angle of each pixel of a banana detector, seen from the sample.
+
+    The detector is a cylinder around the vertical through the sample, its pixels ``theta_bins``
+    of the arc of ``theta_limits`` wide and ``y_bins`` of ``height`` high, as
+    :func:`rectangle_solid_angle`.
+
+    Parameters
+    ----------
+    binned:
+        The neutrons by pixel, with the pixel ``position`` and the ``sample_position``.
+    radius, height:
+        The size of the detector, in m.
+    theta_limits:
+        Where its arc starts and stops, in deg.
+    theta_bins, y_bins:
+        How many pixels it has around and up.
+
+    Returns
+    -------
+    :
+        The solid angle of each pixel, in sr, along the pixel dimension.
+    """
+    start, stop = theta_limits
+    return rectangle_solid_angle(
+        binned.coords["position"],
+        binned.coords["sample_position"],
+        sc.scalar(radius * np.radians(stop - start) / theta_bins, unit="m"),
+        sc.scalar(height / y_bins, unit="m"),
+        shape="cylinder",
+    )

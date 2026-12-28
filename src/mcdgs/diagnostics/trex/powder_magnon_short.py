@@ -1,10 +1,10 @@
 """The S(Q, E) of a powder magnon in every sub-pulse of T-Rex at 1 Å, RR, bender out.
 
 The page of :mod:`.diagnostics.trex.powder_magnon` at ``LAMBDA0`` in ``"RR"``, for high resolution.
-The 12 sub-pulses have an Ei of 217 to 29 meV, about four times those at 2 Å, so the magnon is one of
-its own, in their reach: the cell of :data:`.MAGNON_A`, a gap of ``MAGNON_GAP``, a top of
-``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``, far narrower than the resolution at 1 Å. Its
-S(|Q|, E) table runs to ``SQW_Q_MAX``, past 2 ki at the highest Ei.
+The 12 sub-pulses have an Ei of 217 to 29 meV, about four times those at 2 Å, so the magnon is one
+of its own, in their reach: the cell of :data:`.MAGNON_A`, a gap of ``MAGNON_GAP``, a top of
+``MAGNON_TOP``, and a line of ``MAGNON_WIDTH``, far narrower than the resolution at 1 Å. Its S(|Q|,
+E) table runs to ``SQW_Q_MAX``, past 2 ki at the highest Ei.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 

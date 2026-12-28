@@ -71,17 +71,17 @@ def powder_patterns(
 ) -> sc.DataArray:
     """Return the intensity in the elastic |Q| of each sub-pulse, over the coverage of each bin.
 
-    Each neutron is put at the elastic |Q| of its pixel, ``2 ki sin θ``, not at that of its time of flight:
-    a neutron and its pixel then fall in the same bin, whose sum is divided by the solid angle of its
-    pixels. With the |Q| of the time of flight, a neutron could fall between two columns of pixels, in a
-    bin none of them covers. The powder scatters elastically, so the two differ only by the resolution. A
-    bin has the error √Σw².
+    Each neutron is put at the elastic |Q| of its pixel, ``2 ki sin θ``, not at that of its time of
+    flight: a neutron and its pixel then fall in the same bin, whose sum is divided by the solid
+    angle of its pixels. With the |Q| of the time of flight, a neutron could fall between two
+    columns of pixels, in a bin none of them covers. The powder scatters elastically, so the two
+    differ only by the resolution. A bin has the error √Σw².
 
     Parameters
     ----------
     events:
-        The neutrons of :func:`.normalized_events`, in 1/sr, with the ``solid_angle`` and ``two_theta``
-        of their pixel.
+        The neutrons of :func:`.normalized_events`, in 1/sr, with the ``solid_angle`` and
+        ``two_theta`` of their pixel.
     pulses:
         The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
     two_theta, solid_angle:
@@ -144,15 +144,16 @@ def plot_powder_patterns(
 ) -> Figure:
     """Draw the intensity in |Q| of every sub-pulse over each other, with its errors.
 
-    The intensity axis is linear, up to the highest bin past the direct beam, which runs off the top.
+    The intensity axis is linear, up to the highest bin past the direct beam, which runs off the
+    top.
 
     Parameters
     ----------
     patterns:
         The patterns of :func:`powder_patterns`.
     monitor:
-        The monitor the patterns are normalized by, such as ``"pre-sample monitor"``, for the label of
-        the intensity axis.
+        The monitor the patterns are normalized by, such as ``"pre-sample monitor"``, for the label
+        of the intensity axis.
     window:
         The smallest and the largest ``E / Ei`` of the arrival windows, which the patterns sum over.
     direct_beam_radius:
@@ -248,16 +249,16 @@ def detector_views(
 ) -> sc.DataArray:
     """Return the intensity of each sub-pulse on the detector, in θ and height.
 
-    Each neutron is put at the horizontal angle θ (:func:`horizontal_angle`) and the height of the center of
-    its pixel, as a detector shows it, unrolled about the vertical through the sample. In each bin, the
-    sum is divided by the solid angle of the pixels whose center falls in it, as in
+    Each neutron is put at the horizontal angle θ (:func:`horizontal_angle`) and the height of the
+    center of its pixel, as a detector shows it, unrolled about the vertical through the sample. In
+    each bin, the sum is divided by the solid angle of the pixels whose center falls in it, as in
     :func:`powder_patterns`. A bin wider than a pixel has at least one, inside the detector.
 
     Parameters
     ----------
     events:
-        The neutrons of :func:`.normalized_events`, in 1/sr, with the ``solid_angle`` and ``position``
-        of their pixel.
+        The neutrons of :func:`.normalized_events`, in 1/sr, with the ``solid_angle`` and
+        ``position`` of their pixel.
     pulses:
         The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
     position, solid_angle:
@@ -330,9 +331,9 @@ def plot_detector_views(
 ) -> Figure:
     """Draw the detector view of each sub-pulse on its own panel, θ across, from high to low, height up.
 
-    A degree of θ is as long as its arc on the detector, so that near the beam a Debye-Scherrer ring is
-    round. The panels share one log color scale, in turbo, with the bins without a neutron or a pixel in
-    white; the direct beam past the beamstop takes the color of its top.
+    A degree of θ is as long as its arc on the detector, so that near the beam a Debye-Scherrer ring
+    is round. The panels share one log color scale, in turbo, with the bins without a neutron or a
+    pixel in white; the direct beam past the beamstop takes the color of its top.
 
     Parameters
     ----------
@@ -347,8 +348,8 @@ def plot_detector_views(
     direct_beam_theta:
         The |θ| of the direct beam, in deg, that the color scale leaves out.
     headroom:
-        The top of the color scale, as a multiple of that highest bin. Above 1, the strongest lines are
-        no longer at the red end.
+        The top of the color scale, as a multiple of that highest bin. Above 1, the strongest lines
+        are no longer at the red end.
     columns:
         How many panels to a row.
     """

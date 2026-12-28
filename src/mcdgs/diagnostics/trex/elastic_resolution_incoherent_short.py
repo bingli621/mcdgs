@@ -1,8 +1,8 @@
 """The elastic resolution of T-Rex at a short wavelength, from vanadium: ``lambda0`` of 1 Å.
 
-The page of :mod:`.diagnostics.trex.elastic_resolution` at ``LAMBDA0`` with the bender out. The lines
-are 0.9 to 38 meV wide: on bins finer than ``ENERGY_STEP``, the tails of the widest are so sparse
-that the bins left empty, which the fit drops, widen its Gaussian.
+The page of :mod:`.diagnostics.trex.elastic_resolution` at ``LAMBDA0`` with the bender out. The
+lines are 0.9 to 38 meV wide: on bins finer than ``ENERGY_STEP``, the tails of the widest are so
+sparse that the bins left empty, which the fit drops, widen its Gaussian.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 

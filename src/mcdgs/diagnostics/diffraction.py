@@ -141,10 +141,10 @@ def plot_vertical_planes(
 ) -> Figure:
     """Draw the intensity in (Qy, Qz) of each sub-pulse on its own panel, Qz across and Qy up.
 
-    Only the neutrons with ``|Qx| < qx_half_width`` count. The panels share the axes and one log color
-    scale, in turbo, with the empty bins in white: from ``log_decades`` below the highest bin beyond the
-    direct beam up to ``vmax_fraction`` of it, so that the Bragg peaks, not only the one bin, reach the
-    red end.
+    Only the neutrons with ``|Qx| < qx_half_width`` count. The panels share the axes and one log
+    color scale, in turbo, with the empty bins in white: from ``log_decades`` below the highest bin
+    beyond the direct beam up to ``vmax_fraction`` of it, so that the Bragg peaks, not only the one
+    bin, reach the red end.
 
     Parameters
     ----------
@@ -300,8 +300,8 @@ def draw_plane(
 ) -> Figure:
     """Draw a histogram in (Qx, Qz) on a log color scale, turbo, with the empty bins in white.
 
-    The direct beam that passes the beamstop, a few bins far above all others, would leave the rest at the
-    bottom of the scale, so it takes the color of the top instead.
+    The direct beam that passes the beamstop, a few bins far above all others, would leave the rest
+    at the bottom of the scale, so it takes the color of the top instead.
 
     Parameters
     ----------

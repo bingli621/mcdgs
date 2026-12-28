@@ -23,8 +23,18 @@ import numpy as np
 import scipp as sc
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.diagnostics.elastic_resolution import BEAM_DIRECTION
-from mcdgs.diagnostics.sample_beams import beam_params, name_suffix, run_beam, sample_free
+from mcdgs.diagnostics.sample_beams import (
+    BEAM_DIRECTION,
+    BEAM_NCOUNT,
+    BEAM_SEED,
+    SAMPLE,
+    SAMPLE_PARAMS,
+    SAMPLE_SEED,
+    beam_params,
+    name_suffix,
+    run_beam,
+    sample_free,
+)
 from mcdgs.instruments.cspec.detectors import (
     PANEL_ARM_ANGLES,
     PANEL_DISTANCE,
@@ -41,9 +51,8 @@ from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
-from mcdgs.reduction.incident_energy import incident_flight
 from mcdgs.reduction.inelastic import time_at_sample
-from mcdgs.reduction.patches import MIN_FRACTION, find_patches
+from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source
 from mcdgs.reduction.solid_angle import rectangle_solid_angle
 
 __all__ = [
@@ -68,17 +77,11 @@ __all__ = [
 ]
 
 MONITOR = "mc_monitor"  # times the sub-pulses, before the sample
-SAMPLE = "sample_pos"
 MC_MONITOR_TIME_RESOLUTION = 5e-6  # s, as the pre-sample monitor of T-Rex
 FOCUS_MARGIN = 1.0  # deg, the focusing window of the sample is this much wider than the detector
-BEAM_SEED = 1  # the random seed of every beam
-SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
-BEAM_NCOUNT = 1e9  # McStas rays of a beam, from the masked source
 # the beams with more rays, by name: that of the powder magnon, whose second part needs them.
 # The other diagnostics at these settings read the same beam.
 BEAM_NCOUNTS = {"cspec_beam_3A": 5e9}
-# the control parameters that act on the sample alone: a beam has their defaults
-SAMPLE_PARAMS = ("omega",)
 
 
 def detector_window() -> dict[str, float]:
@@ -225,8 +228,8 @@ def subpulse_timing(
 ) -> sc.DataArray:
     """Find the sub-pulses at ``mc_monitor``, and their incident energy and time at the sample.
 
-    The incident energy comes from the flight from the source, leaving it at ``t0_offset``, and the time
-    at the sample from the flight on.
+    The incident energy comes from the flight from the source, leaving it at ``t0_offset``, and the
+    time at the sample from the flight on.
 
     Parameters
     ----------
@@ -245,22 +248,19 @@ def subpulse_timing(
     """
     bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
     intensity = read_mcstas_maps(run, bins)[MONITOR]
-    subpulses = find_patches(intensity.values, bins[MONITOR]).strongest(min_fraction)
     positions = instrument.get_positions()
     monitor_position = sc.vector(positions[MONITOR], unit="m")
-    at_monitor = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
-    flight = incident_flight(
+    pulses = subpulse_flight_from_source(
+        find_patches(intensity.values, bins[MONITOR]),
         sc.vector(positions["source"], unit="m"),
-        sc.scalar(instrument.ctrl_params.t0_offset, unit="s").to(unit="ms"),
+        sc.scalar(instrument.ctrl_params.t0_offset, unit="s"),
         monitor_position,
-        at_monitor,
+        min_fraction=min_fraction,
     )
-    pulses = sc.DataArray(
-        sc.array(dims=["subpulse"], values=subpulses.intensity, unit="1/s"),  # n/s
-        coords={"time_at_mc_monitor": at_monitor, **flight},
-    )
+    del pulses.coords["wavelength_at_end"]
+    pulses.coords["time_at_mc_monitor"] = pulses.coords.pop("time_at_end")
     pulses.coords["time_at_sample"] = time_at_sample(
-        at_monitor,
+        pulses.coords["time_at_mc_monitor"],
         monitor_position,
         sc.vector(positions[SAMPLE], unit="m"),
         pulses.coords["incident_energy"],

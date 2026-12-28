@@ -6,8 +6,7 @@ replaces that header with :func:`instr_header`, which keeps McStasScript's own:
 
 - the McStas copyright and the credit to McStasScript, word for word;
 - ``Written by``, which here is mcdgs and its version, ``Date`` and ``Origin``;
-- ``%INSTRUMENT_SITE``, which here is where the instrument is, such as ESS or ISIS.
-
+- ``%INSTRUMENT_SITE``, which here is where the instrument is, such as ESS or ISIS;
 - the ``%Example`` tests added with McStasScript's ``add_test``, which ``mctest`` runs, at the end
   of ``%Description``, word for word.
 

@@ -71,21 +71,21 @@ def main(
     """Draw the extraction from above, and run and compare both paths through guide 4.
 
     The view from above is ``trex_extraction_top.png``. The figures of a path are
-    ``trex_extraction_bender_out.png``, the comparison of McStas and tof at the beam monitor, and with
-    ``_diagnose`` and ``_intensity``, McStasScript's diagnostics and its diagram; or ``..._in``. The tof run
-    is the same on both paths.
+    ``trex_extraction_bender_out.png``, the comparison of McStas and tof at the beam monitor, and
+    with ``_diagnose`` and ``_intensity``, McStasScript's diagnostics and its diagram; or
+    ``..._in``. The tof run is the same on both paths.
 
     Parameters
     ----------
     out:
         Folder of the files; by default ``trex_extraction`` in the results folder.
     ncount:
-        Number of McStas neutrons of the run of the diagram and the monitors, on each path. The run with
-        the diagnostics has ``DIAGNOSTICS_NCOUNT``.
+        Number of McStas neutrons of the run of the diagram and the monitors, on each path. The run
+        with the diagnostics has ``DIAGNOSTICS_NCOUNT``.
     transmission:
         The factor on tof at the beam monitor, on top of the scale of the source monitor: 0.2 is an
-        estimate, close to the 0.17 McStas has with the bender out at the defaults, and the 0.12 with it
-        in.
+        estimate, close to the 0.17 McStas has with the bender out at the defaults, and the 0.12
+        with it in.
     """
     # from above: z along the beam, x across it, 16 x 4 in, within TOP_VIEW_LIMITS; mcdisplay
     # draws every component, whatever its WHEN

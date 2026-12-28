@@ -402,11 +402,16 @@ class Instrument:
         components = self.components
         names = list(components)
         for name in (after, before):
-            if name is not None and name not in components:
-                raise ValueError(f"{self.name} has no component {name!r}")
+            if name is not None:
+                self._check_name(name)
         start = 0 if after is None else names.index(after) + 1
         stop = None if before is None else names.index(before)
         return Components({name: components[name] for name in names[start:stop]})
+
+    def _check_name(self, name: str) -> None:
+        """Raise a ``ValueError`` if ``name`` is not the name of a component."""
+        if name not in self.components:
+            raise ValueError(f"{self.name} has no component {name!r}")
 
     def append_components(self, components: Mapping[str, Component]) -> None:
         """Set components as attributes under their names, after those there are, in their order.
@@ -526,8 +531,7 @@ class Instrument:
         ValueError
             If ``name`` is not the name of a component.
         """
-        if name not in self.components:
-            raise ValueError(f"{self.name} has no component {name!r}")
+        self._check_name(name)
         return self.get_positions()[name]
 
     def get_angle_of(self, name: str) -> list[float]:
@@ -548,8 +552,7 @@ class Instrument:
         ValueError
             If ``name`` is not the name of a component.
         """
-        if name not in self.components:
-            raise ValueError(f"{self.name} has no component {name!r}")
+        self._check_name(name)
         return self.get_angles()[name]
 
     @property

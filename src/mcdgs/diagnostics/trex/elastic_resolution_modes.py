@@ -390,10 +390,11 @@ def plot_resolutions(
 ) -> Figure:
     """Draw the FWHM of the elastic line and the flux of each sub-pulse against Ei, in every mode.
 
-    Four panels: the FWHM, with the analytic ``models`` as lines, the FWHM / Ei, the flux at the pre-sample
-    monitor, and the FWHM, open circles, and the flux, open squares, of each mode over those of the first:
-    the price of the resolution. The n-th sub-pulse of one mode is the n-th of another. The flux has no
-    errors: :func:`.find_patches` leaves out those of the monitor, which are small from 1e9 rays.
+    Four panels: the FWHM, with the analytic ``models`` as lines, the FWHM / Ei, the flux at the
+    pre-sample monitor, and the FWHM, open circles, and the flux, open squares, of each mode over
+    those of the first: the price of the resolution. The n-th sub-pulse of one mode is the n-th of
+    another. The flux has no errors: :func:`.find_patches` leaves out those of the monitor, which
+    are small from 1e9 rays.
 
     Parameters
     ----------

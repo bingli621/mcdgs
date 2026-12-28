@@ -25,7 +25,18 @@ from pathlib import Path
 import numpy as np
 import scipp as sc
 
-from mcdgs.diagnostics.sample_beams import beam_params, name_suffix, run_beam, sample_free
+from mcdgs.diagnostics.sample_beams import (
+    BEAM_DIRECTION,
+    BEAM_NCOUNT,
+    BEAM_SEED,
+    SAMPLE,
+    SAMPLE_PARAMS,
+    SAMPLE_SEED,
+    beam_params,
+    name_suffix,
+    run_beam,
+    sample_free,
+)
 from mcdgs.instruments.let.detectors import (
     BANANA_HEIGHT,
     BANANA_RADIUS,
@@ -37,9 +48,8 @@ from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.instruments.let.samples import ABSORB_UNSCATTERED
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
-from mcdgs.reduction.incident_energy import incident_flight
-from mcdgs.reduction.patches import MIN_FRACTION, find_patches
-from mcdgs.reduction.solid_angle import rectangle_solid_angle
+from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source
+from mcdgs.reduction.solid_angle import banana_solid_angle
 
 __all__ = [
     "ABSORB_UNSCATTERED",
@@ -62,13 +72,6 @@ __all__ = [
 
 MONITOR = "sample_monitor"  # times the sub-pulses, at the sample, before it
 DETECTOR = "banana_detector"
-SAMPLE = "sample_pos"
-BEAM_DIRECTION = (0.0, 0.0, 1.0)  # the incident beam in the frame of sample_pos
-BEAM_SEED = 1  # the random seed of every beam
-SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
-BEAM_NCOUNT = 1e9  # McStas rays of every beam, from the masked source
-# the control parameters that act on the sample alone: a beam has their defaults
-SAMPLE_PARAMS = ("omega",)
 
 
 def beam_instrument(ctrl_params: LETCtrlParams) -> LET:
@@ -141,8 +144,8 @@ def detector_half_height() -> float:
 def subpulse_timing(run: Run, instrument: LET, min_fraction: float = MIN_FRACTION) -> sc.DataArray:
     """Find the sub-pulses at ``sample_monitor``, and their incident energy and time at the sample.
 
-    ``sample_monitor`` is at the sample, so the time of a sub-pulse there is when it reaches the sample.
-    The incident energy comes from the flight from the source, leaving it at ``pha_offset``.
+    ``sample_monitor`` is at the sample, so the time of a sub-pulse there is when it reaches the
+    sample. The incident energy comes from the flight from the source, leaving it at ``pha_offset``.
 
     Parameters
     ----------
@@ -161,19 +164,17 @@ def subpulse_timing(run: Run, instrument: LET, min_fraction: float = MIN_FRACTIO
     """
     bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
     intensity = read_mcstas_maps(run, bins)[MONITOR]
-    subpulses = find_patches(intensity.values, bins[MONITOR]).strongest(min_fraction)
     positions = instrument.get_positions()
-    at_sample = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
-    flight = incident_flight(
+    pulses = subpulse_flight_from_source(
+        find_patches(intensity.values, bins[MONITOR]),
         sc.vector(positions["source"], unit="m"),
-        sc.scalar(instrument.ctrl_params.pha_offset, unit="s").to(unit="ms"),
+        sc.scalar(instrument.ctrl_params.pha_offset, unit="s"),
         sc.vector(positions[SAMPLE], unit="m"),
-        at_sample,
+        min_fraction=min_fraction,
     )
-    return sc.DataArray(
-        sc.array(dims=["subpulse"], values=subpulses.intensity, unit="1/s"),  # n/s
-        coords={"time_at_sample": at_sample, **flight},
-    )
+    del pulses.coords["wavelength_at_end"]
+    pulses.coords["time_at_sample"] = pulses.coords.pop("time_at_end")
+    return pulses
 
 
 def subpulse_timing_of_run(from_sample: str | Path, instrument: LET) -> sc.DataArray:
@@ -221,7 +222,7 @@ def pixel_solid_angle(binned: sc.DataArray) -> sc.Variable:
 
     A pixel is ``BANANA_THETA_BINS`` of the arc of ``BANANA_THETA_LIMITS`` wide, at
     ``BANANA_RADIUS``, and ``BANANA_Y_BINS`` of ``BANANA_HEIGHT`` high, on a cylinder around the
-    vertical through the sample, as :func:`.rectangle_solid_angle`.
+    vertical through the sample, as :func:`.banana_solid_angle`.
 
     Parameters
     ----------
@@ -234,12 +235,11 @@ def pixel_solid_angle(binned: sc.DataArray) -> sc.Variable:
     :
         The solid angle of each pixel, in sr, along the pixel dimension.
     """
-    theta_start, theta_stop = BANANA_THETA_LIMITS
-    width = BANANA_RADIUS * np.radians(theta_stop - theta_start) / BANANA_THETA_BINS
-    return rectangle_solid_angle(
-        binned.coords["position"],
-        binned.coords["sample_position"],
-        sc.scalar(width, unit="m"),
-        sc.scalar(BANANA_HEIGHT / BANANA_Y_BINS, unit="m"),
-        shape="cylinder",
+    return banana_solid_angle(
+        binned,
+        BANANA_RADIUS,
+        BANANA_HEIGHT,
+        BANANA_THETA_LIMITS,
+        BANANA_THETA_BINS,
+        BANANA_Y_BINS,
     )

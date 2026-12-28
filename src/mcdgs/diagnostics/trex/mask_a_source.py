@@ -72,8 +72,8 @@ def define_instrument(source_masked: bool = False) -> TRex:
     """Return an instrument of this diagnostic: T-Rex up to its sample monitor, with one source.
 
     As in :mod:`.masked_source`, with a finer source monitor. That monitor, at the entrance of guide
-    1, spans the band of ``lambda0`` and every time a ray of the source reaches it, from the earliest
-    fastest to the latest slowest, with bins of ``SOURCE_LAMBDA_RESOLUTION`` and
+    1, spans the band of ``lambda0`` and every time a ray of the source reaches it, from the
+    earliest fastest to the latest slowest, with bins of ``SOURCE_LAMBDA_RESOLUTION`` and
     ``SOURCE_TIME_RESOLUTION``, to show the region. The masked one has a name of its own, so that
     each is compiled in a build folder of its own.
 

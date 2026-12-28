@@ -2,9 +2,10 @@
 
 Both runs are the section of :class:`.TRex` up to its sample monitor, with the same number of rays
 and the same seed. In the first the mask of the source is off, so it emits as ``ESS_butterfly``. In
-the second it is on: ``Polygon_ESS_butterfly``, masked by the six choppers. The sample monitor of both has wavelength
-bins of ``LAMBDA_RESOLUTION`` and time bins of ``TIME_RESOLUTION``, finer than those of T-Rex, to
-show the shape of each sub-pulse. :mod:`mcdgs.diagnostics.masked_source` runs and compares them.
+the second it is on: ``Polygon_ESS_butterfly``, masked by the six choppers. The sample monitor of
+both has wavelength bins of ``LAMBDA_RESOLUTION`` and time bins of ``TIME_RESOLUTION``, finer than
+those of T-Rex, to show the shape of each sub-pulse. :mod:`mcdgs.diagnostics.masked_source` runs and
+compares them.
 
 :func:`main` runs both and saves the figures and the table. Run the module to do it::
 

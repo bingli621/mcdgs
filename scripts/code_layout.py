@@ -11,8 +11,9 @@ connection it cannot know: read the arrows as sentences and compare them with th
 
 The figure has four bands, from top to bottom: describe an instrument (samples, core, instruments),
 simulate it (mcstas, tof, io), reduce the data (reduction), study it (diagnostics). A package is a
-large box, a class or function a small one, with a few words on what it is. A solid arrow has a verb,
-as in "Simulation returns a Run"; a dashed one carries data. All positions are in px of the viewBox.
+large box, a class or function a small one, with a few words on what it is. A solid arrow has a
+verb, as in "Simulation returns a Run"; a dashed one carries data. All positions are in px of the
+viewBox.
 """
 
 import re

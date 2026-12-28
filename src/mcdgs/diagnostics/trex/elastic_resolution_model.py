@@ -1,17 +1,17 @@
 """The analytic elastic resolution of T-Rex: the width of the elastic line, without McStas.
 
-The Analytic elastic resolution page of T-Rex in the documentation derives the model step by step and
-compares it with McStas. In short, a neutron that passes the pulse-shaping and the monochromatic
+The Analytic elastic resolution page of T-Rex in the documentation derives the model step by step
+and compares it with McStas. In short, a neutron that passes the pulse-shaping and the monochromatic
 choppers ``δt_P`` and ``δt_M`` off the centers of their openings, and scatters off the center of the
 sample, which makes its path ``δpath`` longer, is measured with an energy transfer off by
 
     δE = (2 Ei v0 / L2) (A δt_M - B δt_P) + 2 Ei δpath / L2,    A = 1 + B,    B = L_MD / L_PM,
 
-with ``v0`` the speed of the sub-pulse, ``L_PM`` the path between the two pairs of choppers, ``L_MD``
-that from the monochromatic choppers to the detector and ``L2`` that from the sample to the detector.
-This is eq. (3) of Lechner (2000) on the elastic line, and eq. (19) of Gaspar (2007) at Ei = Ef.
-:func:`literature_resolution` gives the width by that equation as written. :func:`elastic_resolution`
-differs from it in two places:
+with ``v0`` the speed of the sub-pulse, ``L_PM`` the path between the two pairs of choppers,
+``L_MD`` that from the monochromatic choppers to the detector and ``L2`` that from the sample to the
+detector. This is eq. (3) of Lechner (2000) on the elastic line, and eq. (19) of Gaspar (2007) at
+Ei = Ef. :func:`literature_resolution` gives the width by that equation as written.
+:func:`elastic_resolution` differs from it in two places:
 
 - The opening of each pair of counter-rotating disks is that of the beam inside both slits, computed
   exactly (:func:`pair_transmission`), not the triangle of FWHM ``a / (2 u)`` of eq. (1) of Gaspar
@@ -20,10 +20,10 @@ differs from it in two places:
   triangles and trapezoids gives a line about 25 % too wide.
 
 The width is that of a Gaussian fitted to the core of the result, as :func:`.fit_elastic_lines` fits
-the simulated lines. The detector adds nothing: the simulated one has no depth. Left out are terms of
-second order in the offsets, the spread of path lengths in the guide, gravity, the scattering out of
-the horizontal plane, and the bandwidth choppers, which cut the outermost sub-pulses of a frame and
-make them narrower than the model.
+the simulated lines. The detector adds nothing: the simulated one has no depth. Left out are terms
+of second order in the offsets, the spread of path lengths in the guide, gravity, the scattering out
+of the horizontal plane, and the bandwidth choppers, which cut the outermost sub-pulses of a frame
+and make them narrower than the model.
 
 References
 ----------

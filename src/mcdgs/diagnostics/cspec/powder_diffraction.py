@@ -6,9 +6,9 @@ so every neutron in the arrival window of its sub-pulse counts. Each sub-pulse h
 Bragg neutrons lie where its circle of radius ki, through the origin, crosses the rings of the
 powder, of radius 2π / d.
 
-:mod:`.diagnostics.powder_diffraction` reduces the patterns in |Q| and the views of the detector, and
-:mod:`.diagnostics.powder_intensities` sets the integrated Bragg lines beside those the structure
-and the beam give.
+:mod:`.diagnostics.powder_diffraction` reduces the patterns in |Q| and the views of the detector,
+and :mod:`.diagnostics.powder_intensities` sets the integrated Bragg lines beside those the
+structure and the beam give.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 
@@ -172,9 +172,9 @@ def analyze(
 ) -> list[Path]:
     """Reduce the two parts of a McStas run, print the sub-pulses and save their figures.
 
-    It runs no McStas. The figures are ``cspec_powder_diffraction.png``, the (Qx, Qz) plane, and with
-    ``_q``, ``_detector`` and ``_intensities``, the patterns in |Q|, the detector views and the integrated
-    Bragg lines against the expected ones.
+    It runs no McStas. The figures are ``cspec_powder_diffraction.png``, the (Qx, Qz) plane, and
+    with ``_q``, ``_detector`` and ``_intensities``, the patterns in |Q|, the detector views and the
+    integrated Bragg lines against the expected ones.
 
     Parameters
     ----------

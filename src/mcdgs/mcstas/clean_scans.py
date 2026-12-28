@@ -83,9 +83,8 @@ def main(argv: Sequence[str] | None = None, root: Path | None = None) -> None:
     for name in dict.fromkeys(chosen):  # each once
         workspace = top.for_instrument(names[name])
         try:
-            with workspace.lock(
-                wait=False
-            ):  # without a run going on, an unfinished one is left over
+            # without a run going on, an unfinished one is left over
+            with workspace.lock(wait=False):
                 scans, leftovers = find_scans(workspace), workspace.leftover_folders()
         except BlockingIOError:
             print(f"Skipped {workspace.root}: McStas is running there")

@@ -24,6 +24,7 @@ N_PULSES = 2
 VISIBLE_RAYS = 2000
 """Most rays drawn per pulse, of the neutrons that reach the sample."""
 BLOCKED_RAYS = 5000
+"""Most rays drawn per pulse, in gray, of the neutrons a chopper stops."""
 
 
 # --8<-- [start:instrument]
@@ -34,7 +35,6 @@ def define_instrument() -> TRex:
 
 
 # --8<-- [end:instrument]
-"""Most rays drawn per pulse, in gray, of the neutrons a chopper stops."""
 
 
 def control_parameters(trex: TRex) -> list[tuple[str, str]]:

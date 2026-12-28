@@ -25,8 +25,8 @@ from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
-from mcdgs.reduction.incident_energy import incident_flight
-from mcdgs.reduction.patches import MIN_FRACTION, find_patches
+from mcdgs.reduction.incident_energy import FLIGHT_COORDS
+from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source
 from mcdgs.tof import build_tof, read_tof_maps
 
 MONITOR = "mc_monitor"  # the monitor the sub-pulses are timed at
@@ -92,24 +92,20 @@ def subpulse_flights(
         coordinates of :func:`.incident_flight`, with the prefix ``from_single_monitor_``; and
         ``reference_energy``, from the mean wavelength at the monitor.
     """
-    patches = find_patches(getattr(comparison, model).values, comparison.bins)
-    subpulses = patches.strongest(min_fraction)
-    time_at_monitor = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
-    flight = incident_flight(
+    pulses = subpulse_flight_from_source(
+        find_patches(getattr(comparison, model).values, comparison.bins),
         sc.vector(positions["source"], unit="m"),
-        time_on_source.to(unit="ms"),
+        time_on_source,
         sc.vector(positions[MONITOR], unit="m"),
-        time_at_monitor,
+        min_fraction=min_fraction,
     )
-    wavelength = sc.array(dims=["subpulse"], values=subpulses.wavelength, unit="Å")
-    return sc.DataArray(
-        sc.array(dims=["subpulse"], values=subpulses.intensity, unit="1/s"),  # n/s
-        coords={
-            "time_at_mc_monitor": time_at_monitor,
-            "reference_energy": tof_kernels.energy_from_wavelength(wavelength=wavelength),
-            **{f"{SINGLE_MONITOR}_{name}": value for name, value in flight.items()},
-        },
+    pulses.coords["time_at_mc_monitor"] = pulses.coords.pop("time_at_end")
+    pulses.coords["reference_energy"] = tof_kernels.energy_from_wavelength(
+        wavelength=pulses.coords.pop("wavelength_at_end")
     )
+    for name in FLIGHT_COORDS:
+        pulses.coords[f"{SINGLE_MONITOR}_{name}"] = pulses.coords.pop(name)
+    return pulses
 
 
 def print_incident_energies(flights: dict[str, sc.DataArray]) -> None:

@@ -401,8 +401,9 @@ def main(
     """Run the moderator alone, then T-Rex on each path, and save the brilliance and its transfer.
 
     The figures are ``trex_brilliance_transfer.png``, with the bender out, ``_bender_in``, and
-    ``_lambda0``: the intensity on the area of the window over the band of each of ``LAMBDA0_VALUES``. It
-    also prints the transfer of each path in the ``BANDS``, and its intensity at ``LAMBDA0_TABLE``.
+    ``_lambda0``: the intensity on the area of the window over the band of each of
+    ``LAMBDA0_VALUES``. It also prints the transfer of each path in the ``BANDS``, and its intensity
+    at ``LAMBDA0_TABLE``.
 
     Parameters
     ----------

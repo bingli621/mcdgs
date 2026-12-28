@@ -247,8 +247,8 @@ def shutter_monitor(ei: float, de: float | None) -> Monitor_nD:
 
     It is the entrance of the shutter, 1.68 m from the moderator, 40 mm wide and 90 mm high: the
     focusing rectangle of the source of LET. Its wavelength axis is the band of the source in
-    ``SHUTTER_LAMBDA_BINS`` bins; its time axis runs from the fastest neutron of the band, leaving at
-    once, to the slowest, leaving ``EMISSION_TIME`` late, in bins of ``SHUTTER_TIME_RESOLUTION``.
+    ``SHUTTER_LAMBDA_BINS`` bins; its time axis runs from the fastest neutron of the band, leaving
+    at once, to the slowest, leaving ``EMISSION_TIME`` late, in bins of ``SHUTTER_TIME_RESOLUTION``.
 
     Parameters
     ----------

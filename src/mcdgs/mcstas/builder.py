@@ -261,11 +261,14 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
     Raises
     ------
     ValueError
-        If a component is placed relative to one that is not before it (:meth:`.Instrument.validate`).
+        If a component is placed relative to one that is not before it
+        (:meth:`.Instrument.validate`).
     """
     instrument.validate()  # before anything is written
-    workspace = Workspace.find(instrument=model_name(instrument))
-    input_path = Path(input_path or workspace.build_folder(instrument.name))
+    if input_path is None:
+        workspace = Workspace.find(instrument=model_name(instrument))
+        input_path = workspace.build_folder(instrument.name)
+    input_path = Path(input_path)
     input_path.mkdir(parents=True, exist_ok=True)
     _copy_local_components(instrument, input_path)  # before McStasScript reads the components
 

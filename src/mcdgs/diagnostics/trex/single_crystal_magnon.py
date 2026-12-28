@@ -13,9 +13,9 @@ E of its trajectory inside the bin, over every angle. That is S(Q, E) per sterad
 each sub-pulse. Pooled, each sub-pulse weighs by its flux times its coverage, as in
 :func:`.combined_q_e_map`.
 
-The pooled maps stand beside the S(Q, E) of the model, :func:`model_cut` and :func:`model_plane`: the
-one-magnon cross-section of the crystal, as McStas weighs it, averaged over each bin, without the
-resolution of the instrument, scaled to the simulation by one factor.
+The pooled maps stand beside the S(Q, E) of the model, :func:`model_cut` and :func:`model_plane`:
+the one-magnon cross-section of the crystal, as McStas weighs it, averaged over each bin, without
+the resolution of the instrument, scaled to the simulation by one factor.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 
@@ -632,8 +632,8 @@ def plot_cut(
 ) -> Figure:
     """Draw the S(Q, E) along Qx of all the sub-pulses pooled beside that of the model.
 
-    The model is scaled to the simulation by one factor, least squares over the bins the simulation covers,
-    and drawn over them only, on the same linear color scale.
+    The model is scaled to the simulation by one factor, least squares over the bins the simulation
+    covers, and drawn over them only, on the same linear color scale.
 
     Parameters
     ----------

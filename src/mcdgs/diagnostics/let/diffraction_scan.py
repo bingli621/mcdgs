@@ -123,8 +123,8 @@ def reduce_angles(
     scan:
         The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder.
     from_sample:
-        A run from the same beam file, whose ``sample_monitor`` gives the sub-pulses of every angle. If
-        ``None``, that of :mod:`.diagnostics.let.diffraction`.
+        A run from the same beam file, whose ``sample_monitor`` gives the sub-pulses of every angle.
+        If ``None``, that of :mod:`.diagnostics.let.diffraction`.
     step:
         The bin width in Qx and Qz, in 1/Å.
     qy_half_width:

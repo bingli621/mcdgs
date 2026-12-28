@@ -2,8 +2,8 @@
 
 :class:`CSPECWithRotatingLa2Ni7` turns the crystal by ``omega`` about the vertical, which sweeps the
 plane of 2a* + b* and c* through the horizontal plane. Only the part from ``sample_pos`` runs, once
-per angle of ``OMEGAS``, from the beam file of :mod:`.diagnostics.cspec.diffraction`. mcrun counts an
-angle only with a histogram monitor after ``sample_pos``: here ``sample_monitor``, before the
+per angle of ``OMEGAS``, from the beam file of :mod:`.diagnostics.cspec.diffraction`. mcrun counts
+an angle only with a histogram monitor after ``sample_pos``: here ``sample_monitor``, before the
 crystal. :mod:`.diagnostics.diffraction_scan` reduces and draws the scan.
 
 Run McStas and reduce the scan, or only reduce it again::
@@ -40,10 +40,10 @@ Q_LIMIT = 6.0
 class CSPECWithRotatingLa2Ni7(runs.CSPECWithTimingMonitor):
     """CSPEC with a La2Ni7 crystal on a goniometer, turned by ``omega`` about the vertical.
 
-    The crystal is that of :func:`.la2ni7`, with ``IN_PLANE`` in the horizontal plane at
-    ``omega`` = 0, split ``SCAN_SPLIT`` times. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
-    as in every diagnostic with a sample, so the components up to the sample are those of the
-    beam it starts from.
+    The crystal is that of :func:`.la2ni7`, with ``IN_PLANE`` in the horizontal plane at ``omega`` =
+    0, split ``SCAN_SPLIT`` times. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`, as in
+    every diagnostic with a sample, so the components up to the sample are those of the beam it
+    starts from.
     """
 
     name = "cspec_la2ni7_scan"  # the McStas instrument name

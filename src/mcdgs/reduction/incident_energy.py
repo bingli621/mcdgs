@@ -14,7 +14,9 @@ from scipp.coords.rule import Kernel
 from scippneutron.conversion import beamline as beamline_kernels
 from scippneutron.conversion import tof as tof_kernels
 
-__all__ = ["EI_GRAPH", "incident_flight", "time_of_flight"]
+__all__ = ["EI_GRAPH", "FLIGHT_COORDS", "incident_flight", "time_of_flight"]
+
+FLIGHT_COORDS = ("Ltotal", "tof", "incident_wavelength", "incident_energy")  # of incident_flight
 
 
 # --8<-- [start:ei_graph]
@@ -86,8 +88,8 @@ def incident_flight(
             "time_at_end": time_at_end,
         },
     )
-    names = ["Ltotal", "tof", "incident_wavelength", "incident_energy"]
     flight = cast(
-        sc.DataArray, flight.transform_coords(names, graph=EI_GRAPH, keep_intermediate=False)
+        sc.DataArray,
+        flight.transform_coords(FLIGHT_COORDS, graph=EI_GRAPH, keep_intermediate=False),
     )
-    return {name: flight.coords[name] for name in names}
+    return {name: flight.coords[name] for name in FLIGHT_COORDS}

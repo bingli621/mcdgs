@@ -5,7 +5,8 @@ patches of its time and wavelength map, a few bins wide and some ms apart, and, 
 the patches of the neutrons that leak between them. :func:`find_patches` gives the center of
 mass, width and intensity of each patch. :func:`subpulse_flight` keeps the patches strong enough
 to be sub-pulses at two monitors, pairs them, and gives each sub-pulse the incident energy of its
-flight between the monitors, with :func:`.incident_flight`.
+flight between the monitors, with :func:`.incident_flight`. With one monitor only,
+:func:`subpulse_flight_from_source` takes the flight from the source.
 """
 
 from collections.abc import Mapping
@@ -17,7 +18,14 @@ from numpy.typing import NDArray
 
 from mcdgs.reduction.incident_energy import incident_flight
 
-__all__ = ["MIN_FRACTION", "PATCH_GAP", "Patches", "find_patches", "subpulse_flight"]
+__all__ = [
+    "MIN_FRACTION",
+    "PATCH_GAP",
+    "Patches",
+    "find_patches",
+    "subpulse_flight",
+    "subpulse_flight_from_source",
+]
 
 PATCH_GAP = 1.0  # ms: a longer gap in time starts a new patch; they are at least 2 ms apart
 MIN_FRACTION = 0.02  # a patch weaker than this fraction of the strongest is not a sub-pulse
@@ -184,6 +192,66 @@ def subpulse_flight(
             "time_at_start": time_at_start,
             "time_at_end": time_at_end,
             "wavelength_at_start": sc.array(dims=["subpulse"], values=start.wavelength, unit="Å"),
+            **flight,
+        },
+    )
+
+
+def subpulse_flight_from_source(
+    patches: Patches,
+    source_position: sc.Variable,
+    emission_time: sc.Variable,
+    end_position: sc.Variable,
+    min_fraction: float = MIN_FRACTION,
+) -> sc.DataArray:
+    """Compute the flight of the sub-pulses at one monitor from the source.
+
+    The sub-pulses are the patches with at least ``min_fraction`` of the intensity of the
+    strongest, as :meth:`Patches.strongest`. All are taken to leave the source at
+    ``emission_time``, the time the choppers are phased to.
+
+    Parameters
+    ----------
+    patches:
+        The patches at the monitor.
+    source_position, end_position:
+        Where the source and the monitor are, as vectors.
+    emission_time:
+        When every sub-pulse leaves the source.
+    min_fraction:
+        The weakest patch that counts as a sub-pulse, as a fraction of the strongest.
+
+    Returns
+    -------
+    :
+        The intensity of each sub-pulse, in n/s, along ``subpulse``, with ``time_at_end``, in ms,
+        ``wavelength_at_end``, its mean wavelength at the monitor, and the coordinates of
+        :func:`.incident_flight`.
+
+    Examples
+    --------
+    A sub-pulse of 2 Å takes 80.89 ms over 160 m:
+
+    >>> one = np.ones(1)
+    >>> flight = subpulse_flight_from_source(
+    ...     Patches(82.59 * one, one, 2 * one, one, one),
+    ...     sc.vector([0.0, 0.0, 0.0], unit="m"),
+    ...     sc.scalar(0.0017, unit="s"),
+    ...     sc.vector([0.0, 0.0, 160.0], unit="m"),
+    ... )
+    >>> print(f"{flight.coords['incident_wavelength'].to(unit='Å').values[0]:.3f}")
+    2.000
+    """
+    subpulses = patches.strongest(min_fraction)
+    time_at_end = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
+    flight = incident_flight(
+        source_position, emission_time.to(unit="ms"), end_position, time_at_end
+    )
+    return sc.DataArray(
+        sc.array(dims=["subpulse"], values=subpulses.intensity, unit="1/s"),  # n/s
+        coords={
+            "time_at_end": time_at_end,
+            "wavelength_at_end": sc.array(dims=["subpulse"], values=subpulses.wavelength, unit="Å"),
             **flight,
         },
     )

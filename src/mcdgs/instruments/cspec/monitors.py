@@ -35,6 +35,10 @@ from .guides.frame import MM_PER_M
 from .guides.straight import ARM_MC_PATH, ARM_PSC_PATH, SAMPLE_PATH
 from .sources import L_MAX, L_MIN
 
+# Å, what the source of CSPEC simulates at most: the axis of a monitor without lambda_limits. That
+# of time_lambda_options, the band of mcdgs.core.components.sources.ess, ends at 10 Å
+WIDEST_BAND = (L_MIN, L_MAX)
+
 SOURCE_MONITOR_LAMBDA_RESOLUTION = 0.05  # Å, the width of a wavelength bin, as for T-Rex
 SOURCE_MONITOR_TIME_RESOLUTION = 5e-5  # s, the width of a time bin, 0.05 ms, as for T-Rex
 
@@ -72,35 +76,6 @@ SAMPLE_MONITOR_LAMBDA_RESOLUTION = 0.02  # Å, FIXME, as the sample monitor of T
 SAMPLE_MONITOR_TIME_RESOLUTION = 5e-5  # s, FIXME, as the sample monitor of T-Rex
 
 
-def _time_lambda_options(
-    distance: float,
-    time_limits: tuple[float, float] | None,
-    lambda_limits: tuple[float, float] | None,
-    lambda_resolution: float,
-    time_resolution: float,
-) -> str:
-    """Return :func:`.time_lambda_options`, but ``lambda_limits`` ``None`` is CSPEC's widest band.
-
-    Parameters
-    ----------
-    distance, time_limits, lambda_resolution, time_resolution:
-        As in :func:`.time_lambda_options`.
-    lambda_limits:
-        Start and stop of the wavelength axis, in Å. ``None`` takes the widest band the source
-        of CSPEC simulates, ``L_MIN`` to ``L_MAX`` of :mod:`.sources`.
-
-    Returns
-    -------
-    :
-        The ``options`` of the monitor.
-    """
-    if lambda_limits is None:
-        lambda_limits = (L_MIN, L_MAX)
-    return time_lambda_options(
-        distance, time_limits, lambda_limits, lambda_resolution, time_resolution
-    )
-
-
 def source_monitor(
     lambda_resolution: float = SOURCE_MONITOR_LAMBDA_RESOLUTION,
     time_resolution: float = SOURCE_MONITOR_TIME_RESOLUTION,
@@ -132,7 +107,9 @@ def source_monitor(
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=_time_lambda_options(GUIDE_START_Z, None, None, lambda_resolution, time_resolution),
+        options=time_lambda_options(
+            GUIDE_START_Z, None, WIDEST_BAND, lambda_resolution, time_resolution
+        ),
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),
         rotated=list(entrance.rotated),
@@ -180,8 +157,8 @@ def _gap_monitor(
         xwidth=width / MM_PER_M,
         yheight=height / MM_PER_M,
         restore_neutron=1,
-        options=_time_lambda_options(
-            path, time_limits, lambda_limits, lambda_resolution, time_resolution
+        options=time_lambda_options(
+            path, time_limits, lambda_limits or WIDEST_BAND, lambda_resolution, time_resolution
         ),
         filename=name,
         at=[0, 0, z / MM_PER_M],
@@ -340,8 +317,12 @@ def sample_monitor(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
-        options=_time_lambda_options(
-            SAMPLE_PATH, time_limits, lambda_limits, lambda_resolution, time_resolution
+        options=time_lambda_options(
+            SAMPLE_PATH,
+            time_limits,
+            lambda_limits or WIDEST_BAND,
+            lambda_resolution,
+            time_resolution,
         ),
         filename="sample_monitor",
         relative="sample_pos",

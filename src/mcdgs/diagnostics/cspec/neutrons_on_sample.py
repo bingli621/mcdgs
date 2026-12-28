@@ -1,9 +1,9 @@
 """The neutrons that reach the sample of CSPEC, from McStas and from tof.
 
 The instrument is the section of :class:`.CSPEC` up to its sample monitor, with a map of x against y
-in the same place, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to McStas
-at the source monitor, and by a transmission on top at the sample monitor, by default tuned so that
-both have the same total there.
+in the same place, from McStas alone: tof has no x and y. tof has no guides either: it is scaled to
+McStas at the source monitor, and by a transmission on top at the sample monitor, by default tuned
+so that both have the same total there.
 
 The choppers cut the beam into sub-pulses, a bin or two wide and about 4.5 ms apart.
 :func:`subpulse_windows` gives each its arrival window at the detector panels, with the incident
@@ -22,7 +22,7 @@ import tof
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.neutrons_on_sample import (
-    elastic_arrival,
+    add_arrival_windows,
     run_models,
     sample_xy_monitor,
     save_figures,
@@ -31,9 +31,8 @@ from mcdgs.instruments.cspec.detectors import PANEL_DISTANCE
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.monitors import SAMPLE_MONITOR_HEIGHT, SAMPLE_MONITOR_WIDTH
 from mcdgs.reduction.binning import monitor_bins
-from mcdgs.reduction.incident_energy import incident_flight
-from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, arrival_window
-from mcdgs.reduction.patches import MIN_FRACTION, find_patches
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
+from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source
 from mcdgs.tof import read_tof_maps
 
 MONITOR = "sample_monitor"  # gives the incident energy, and when the sub-pulses reach the sample
@@ -72,8 +71,8 @@ def subpulse_windows(
 ) -> sc.DataArray:
     """Give each sub-pulse of a tof run its arrival window at the detector panels.
 
-    The sub-pulses are found at the sample monitor. Their incident energy comes from the flight from the
-    source, leaving it at ``t0_offset``, and their time there is that at the sample.
+    The sub-pulses are found at the sample monitor. Their incident energy comes from the flight from
+    the source, leaving it at ``t0_offset``, and their time there is that at the sample.
 
     Parameters
     ----------
@@ -94,28 +93,17 @@ def subpulse_windows(
     positions = instrument.get_positions()
     bins = {MONITOR: monitor_bins(getattr(instrument, MONITOR).bin_limits)}
     tof_map = read_tof_maps(tof_run, bins)[MONITOR]
-    subpulses = find_patches(tof_map.values, bins[MONITOR]).strongest(min_fraction)
-    at_sample = sc.array(dims=["subpulse"], values=subpulses.time, unit="ms")
-    flight = incident_flight(
+    pulses = subpulse_flight_from_source(
+        find_patches(tof_map.values, bins[MONITOR]),
         sc.vector(positions["source"], unit="m"),
-        sc.scalar(instrument.ctrl_params.t0_offset, unit="s").to(unit="ms"),
+        sc.scalar(instrument.ctrl_params.t0_offset, unit="s"),
         sc.vector(positions[MONITOR], unit="m"),
-        at_sample,
+        min_fraction=min_fraction,
     )
-    pulses = sc.DataArray(
-        sc.array(dims=["subpulse"], values=subpulses.intensity),  # tof neutrons, not n/s
-        coords={"time_at_sample": at_sample, **flight},
-    )
-    L2 = sc.scalar(PANEL_DISTANCE, unit="m")
-    window = arrival_window(
-        at_sample, L2, pulses.coords["incident_energy"], energy_transfer_ratio=energy_transfer_ratio
-    )
-    pulses.coords.update(window)
-    # a neutron that flies through the sample without changing its speed
-    pulses.coords["elastic_arrival"] = elastic_arrival(
-        at_sample, pulses.coords["incident_wavelength"], L2
-    )
-    return pulses
+    del pulses.coords["wavelength_at_end"]
+    pulses.unit = "one"  # tof neutrons, not n/s
+    pulses.coords["time_at_sample"] = pulses.coords.pop("time_at_end")
+    return add_arrival_windows(pulses, PANEL_DISTANCE, energy_transfer_ratio)
 
 
 def main(

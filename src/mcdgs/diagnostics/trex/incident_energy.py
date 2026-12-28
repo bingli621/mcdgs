@@ -1,14 +1,14 @@
 """The incident energy of T-Rex, from the direct beam at the pre-sample and beamstop monitors.
 
-The instrument is the section of :class:`.TRex` with the La2Ni7 crystal, without the beamstop and the
-detector. The beamstop monitor is ``BEAMSTOP_DISTANCE`` after the sample in space, but before it
+The instrument is the section of :class:`.TRex` with the La2Ni7 crystal, without the beamstop and
+the detector. The beamstop monitor is ``BEAMSTOP_DISTANCE`` after the sample in space, but before it
 in beam order: it counts the direct beam as if there were no sample. So both monitors see the same
 sub-pulses, the beamstop monitor later by the flight between them.
 
 The incident energy of each sub-pulse follows from that flight, and also from its flight from the
 source to the pre-sample monitor alone, leaving the source at ``t0_offset``, the time the choppers
-are phased to. The mean wavelength the monitors record gives the energy it should have. tof is scaled
-as in :mod:`.diagnostics.trex.neutrons_on_sample`, with one transmission for both monitors.
+are phased to. The mean wavelength the monitors record gives the energy it should have. tof is
+scaled as in :mod:`.diagnostics.trex.neutrons_on_sample`, with one transmission for both monitors.
 
 Run it::
 
@@ -25,7 +25,7 @@ from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
-from mcdgs.reduction.incident_energy import incident_flight
+from mcdgs.reduction.incident_energy import FLIGHT_COORDS, incident_flight
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight
 from mcdgs.samples import la2ni7
 from mcdgs.tof import build_tof, read_tof_maps
@@ -41,7 +41,6 @@ METHODS = {  # each method, its color and its label
     TWO_MONITORS: ("tab:blue", "between the monitors"),
     SINGLE_MONITOR: ("tab:orange", "pre-sample monitor alone"),
 }
-FLIGHT_COORDS = ("Ltotal", "tof", "incident_wavelength", "incident_energy")  # of each flight
 
 
 # --8<-- [start:instrument]
@@ -81,9 +80,9 @@ def subpulse_flights(
 ) -> sc.DataArray:
     """Pair the sub-pulses of one model at both monitors, and compute their incident energy.
 
-    The flight between the monitors is shorter than the time between sub-pulses, so the n-th sub-pulse at
-    one is the n-th at the other. The incident energy comes from that flight, and from the flight from the
-    source to the pre-sample monitor alone.
+    The flight between the monitors is shorter than the time between sub-pulses, so the n-th
+    sub-pulse at one is the n-th at the other. The incident energy comes from that flight, and from
+    the flight from the source to the pre-sample monitor alone.
 
     Parameters
     ----------
@@ -109,7 +108,8 @@ def subpulse_flights(
     Raises
     ------
     ValueError
-        If the monitors do not have as many sub-pulses, or one arrives at the beamstop monitor first.
+        If the monitors do not have as many sub-pulses, or one arrives at the beamstop monitor
+        first.
     """
     pre_sample_patches, beamstop_patches = (
         find_patches(getattr(comparison, model).values, comparison.bins)

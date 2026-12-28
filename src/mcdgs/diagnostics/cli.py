@@ -1,13 +1,12 @@
 """The command line of the diagnostics modules, and the files they write.
 
 Each module with a ``main`` runs as ``python -m <module> [--out FOLDER] [--simulate]``
-(:func:`parse_args`, :func:`parse_out`). Without ``--out``, its files go into a folder of its own in the results
-folder of the workspace of its instrument (:func:`output_folder`), apart from the McStas runs
-they are made from. A module that runs McStas in its ``main`` but, run as a module, only reduces
-the runs already there, runs ``main`` with ``--simulate`` (:func:`run_page`); the others take the
-option and run as they always do.
-:func:`save_figure` and :func:`save_text` write a file and say where, and
-:func:`markdown_table` lays out the tables the documentation includes.
+(:func:`parse_args`, :func:`parse_out`). Without ``--out``, its files go into a folder of its own in
+the results folder of the workspace of its instrument (:func:`output_folder`), apart from the McStas
+runs they are made from. A module that runs McStas in its ``main`` but, run as a module, only
+reduces the runs already there, runs ``main`` with ``--simulate`` (:func:`run_page`); the others
+take the option and run as they always do. :func:`save_figure` and :func:`save_text` write a file
+and say where, and :func:`markdown_table` lays out the tables the documentation includes.
 """
 
 import argparse

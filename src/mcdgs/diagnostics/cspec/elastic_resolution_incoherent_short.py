@@ -1,6 +1,7 @@
 """The elastic resolution of CSPEC, from vanadium, at the ``lambda0`` of its defaults, 3 Å.
 
-The page of :mod:`.diagnostics.cspec.elastic_resolution` at the defaults of :class:`.CSPECCtrlParams`.
+The page of :mod:`.diagnostics.cspec.elastic_resolution` at the defaults of
+:class:`.CSPECCtrlParams`.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
 

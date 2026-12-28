@@ -145,13 +145,15 @@ class ElasticResolutionPage:
     ) -> dict[Mode, tuple[Path, Path]]:
         """Run the instrument in McStas in each mode, in two parts split at ``sample_pos``.
 
-        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only if it is not
-        there yet; the second replaces that of an earlier run. Both are in the folders of :meth:`run_names`.
+        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only
+        if it is not there yet; the second replaces that of an earlier run. Both are in the folders
+        of :meth:`run_names`.
 
         Parameters
         ----------
         seed:
-            Seed of the second part, in every mode. The beam has its own, :data:`.sample_runs.BEAM_SEED`.
+            Seed of the second part, in every mode. The beam has its own,
+            :data:`.sample_runs.BEAM_SEED`.
         modes:
             The modes to run.
 
@@ -219,10 +221,11 @@ class ElasticResolutionPage:
     def analyze(self, out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Path]:
         """Reduce the runs of every mode, save their spectra and fits, and compare the modes.
 
-        It runs no McStas. The files start with the name of the page: for each mode, such as ``_ff``, its
-        spectra, its S(Q, E) maps, ``_sqe``, and the table of its lines, ``_lines``; with more than one mode,
-        ``_modes``, their comparison, ``_model``, ``_terms`` and ``_literature_terms``, the analytic model and
-        its terms, ``_calculations``, the model and the literature against McStas, and ``_lechner``.
+        It runs no McStas. The files start with the name of the page: for each mode, such as
+        ``_ff``, its spectra, its S(Q, E) maps, ``_sqe``, and the table of its lines, ``_lines``;
+        with more than one mode, ``_modes``, their comparison, ``_model``, ``_terms`` and
+        ``_literature_terms``, the analytic model and its terms, ``_calculations``, the model and
+        the literature against McStas, and ``_lechner``.
 
         Parameters
         ----------

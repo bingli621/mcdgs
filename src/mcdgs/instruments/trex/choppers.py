@@ -30,12 +30,13 @@ and the slit of each mode.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal, NamedTuple, get_args
+from typing import Literal, get_args
 
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import Guide_gravity, NXdisk_chopper
-from mcdgs.core.components.choppers import Disk
+from mcdgs.core.components.choppers import ChopperTiming, Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
+from mcdgs.instruments.ess import gap_chopper
 
 from .guides.curve import (
     ARM_BWC1_Z,
@@ -98,8 +99,7 @@ class TRexDisk(Disk):
         >>> DISKS["ps1"].phase_from_mode("RF"), DISKS["mc1"].phase_from_mode("RF")
         (0.0, 175.0)
         """
-        center, _ = self.slits[self.mode_slit[mode]]
-        return float((self.beam_angle - center) % 360)
+        return self.phase(self.mode_slit[mode])
 
 
 # the six disks, in beam order
@@ -176,25 +176,6 @@ DISKS: dict[str, TRexDisk] = {
 }
 
 
-class ChopperTiming(NamedTuple):
-    """The timing of one chopper, as the instrument parameters of its ``NXdisk_chopper``.
-
-    Attributes
-    ----------
-    nu:
-        Signed rotation frequency, in Hz. 0 parks the disk.
-    delay:
-        Time at which the disk's zero mark is on the beam, in s. 0 while parked.
-    park_angle:
-        Where the zero mark stands while parked, in deg: on the slit of the mode. 0 while
-        turning, where ``NXdisk_chopper`` does not read it.
-    """
-
-    nu: float
-    delay: float
-    park_angle: float
-
-
 def chopper_timings(
     lambda0: float | None, rrm: int, source_frequency: float, mode: Mode, t0_offset: float
 ) -> dict[str, ChopperTiming]:
@@ -254,8 +235,7 @@ def chopper_timings(
         raise ValueError(f"rrm {rrm} is negative")
     if rrm == 0:
         return {
-            name: ChopperTiming(nu=0.0, delay=0.0, park_angle=disk.phase_from_mode(mode))
-            for name, disk in DISKS.items()
+            name: ChopperTiming.parked(disk.phase_from_mode(mode)) for name, disk in DISKS.items()
         }
     if lambda0 is None:
         raise ValueError("lambda0 is None: the choppers have no wavelength to be phased to")
@@ -270,14 +250,14 @@ def chopper_timings(
         "mc2": nu_mc,
     }
     speed = speed_from_wavelength(lambda0)
-    timings = {}
-    for name, disk in DISKS.items():
-        arrival = t0_offset + disk.distance / speed
-        # the zero mark passes the beam earlier, for the disk to have turned to the slit
-        phase = disk.phase_from_mode(mode)
-        delay = arrival - phase / (360 * nu[name])
-        timings[name] = ChopperTiming(nu=nu[name], delay=delay, park_angle=0.0)
-    return timings
+    return {
+        name: ChopperTiming.turning(
+            nu[name],
+            on_beam=t0_offset + disk.distance / speed,
+            phase=disk.phase_from_mode(mode),
+        )
+        for name, disk in DISKS.items()
+    }
 
 
 def chopper(name: str, upstream_guide: Guide_gravity | None) -> NXdisk_chopper:
@@ -298,22 +278,7 @@ def chopper(name: str, upstream_guide: Guide_gravity | None) -> NXdisk_chopper:
         instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and its beam
         window is as wide as ``upstream_guide.w2``, or 0 without a guide.
     """
-    disk = DISKS[name]
-    return NXdisk_chopper(
-        slit_edges=list(disk.slit_edges),
-        radius=disk.radius,
-        yheight=disk.slit_height,
-        xwidth=0.0 if upstream_guide is None else float(upstream_guide.w2),
-        nu=f"nu_{name}",
-        delay=f"delay_{name}",
-        park_angle=f"park_{name}",
-        beam_angle=disk.beam_angle,
-        zero_angle=disk.zero_angle,
-        abs_out=0,
-        verbose=1,
-        at=[0, 0, disk.z],
-        relative=disk.gap_arm,
-    )
+    return gap_chopper(name, DISKS[name], upstream_guide)
 
 
 def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:
