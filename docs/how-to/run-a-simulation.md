@@ -59,8 +59,8 @@ to the delays of the choppers and the band of the source.
 !!! note "Faster choppers can pass more than one wavelength"
 
     The choppers open again every turn, so the pair can also pass wavelengths
-    $h / (m_n\, \nu\, \Delta L)$ apart, with $\Delta L$ = 26 m between them. At 56 Hz that is
-    2.72 Å, outside the simulated band of ±2.47 Å. At a higher `nu` it falls inside it.
+    $h / (m_n\, \nu\, \Delta L)$ apart, with $\Delta L$ = 19 m between them. At 56 Hz that is
+    3.72 Å, outside the simulated band of ±2.47 Å. At a higher `nu` it falls inside it.
 
 An instrument parameter given as a keyword of a run, such as `dgs_simulation.run(delay_mc=0.032)`, holds
 for that run only: the instrument keeps its own value.

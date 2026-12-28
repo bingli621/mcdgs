@@ -33,7 +33,7 @@ from mcdgs.tof import acceptance_diagram
 ```
 <!-- fmt:on -->
 
-![The chopper acceptance diagram of SimpleDGS at 56 Hz: a rectangle, two slanted stripes across it, and a thin piece in the middle of the lower one](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_acceptance.png)
+![The chopper acceptance diagram of SimpleDGS at 56 Hz: a rectangle, three slanted stripes across it, and a thin piece along the middle one](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_acceptance.png)
 
 Each point is a neutron, by the time it leaves the source and its wavelength. Each chopper is drawn
 over the ones before it, so the last color, that of `mc`, is what reaches the sample.
@@ -62,8 +62,8 @@ chopper spectrometers](https://doi.org/10.1016/S0168-9002(03)01731-5).
 
 ### Read it
 
-`ps` opens twice for neutrons of this band, so there are two stripes, 2.21 Å apart. `mc` keeps
-a piece of the lower one, and nothing of the upper one. To see that piece, draw a narrower band:
+`ps` opens three times for neutrons of this band, so there are three stripes, 1.86 Å apart. `mc`
+keeps a piece of the middle one, and nothing of the others. To see that piece, draw a narrower band:
 
 <!-- fmt:off -->
 ```python
@@ -86,12 +86,13 @@ from mcdgs.tof import chopper_cascade
 
 ```text
 source: 0.00 to 3.50 ms, 0.100 to 4.470 Å
-ps: 0.00 to 3.50 ms, 1.747 to 2.241 Å
-ps: 0.00 to 3.50 ms, 3.954 to 4.448 Å
-mc: 0.84 to 2.56 ms, 1.925 to 2.075 Å
+ps: 0.00 to 2.34 ms, 0.100 to 0.344 Å
+ps: -0.00 to 3.50 ms, 1.787 to 2.203 Å
+ps: 0.00 to 3.50 ms, 3.646 to 4.062 Å
+mc: 0.46 to 2.94 ms, 1.897 to 2.103 Å
 ```
 
-So the neutrons on the sample have 1.925 to 2.075 Å, and leave the source from 0.84 to 2.56 ms.
+So the neutrons on the sample have 1.897 to 2.103 Å, and leave the source from 0.46 to 2.94 ms.
 
 An ISIS moderator has no pulse length: give the end of the rectangle, `time_max`, in s, as for
 [LET](../instruments/let/choppers.md#acceptance-diagrams).
@@ -143,13 +144,13 @@ from mcdgs.tof import build_tof
 Result:
   Source: 1 pulses, 1000000 neutrons per pulse.
   Choppers:
-    ps: visible=19661, blocked=980339
-    mc: visible=2863, blocked=16798
+    ps: visible=31387, blocked=968613
+    mc: visible=3900, blocked=27487
   Detectors:
-    pre_sample_monitor: visible=2863
-    sample_monitor: visible=2863
-    beamstop_monitor: visible=2863
-    detector: visible=2863
+    pre_sample_monitor: visible=3900
+    sample_monitor: visible=3900
+    beamstop_monitor: visible=3900
+    detector: visible=3900
 ```
 
 `visible` neutrons pass, and `blocked` ones are stopped. `tof_run.plot()` then draws the diagram, with
@@ -173,7 +174,7 @@ on the end of the instrument, name two components:
 time_distance_diagram(instrument, seed=1, between=("pre_sample_monitor", "detector"))
 ```
 
-## Find unwanted wavelengths
+## Find the other wavelengths
 
 The choppers open again every turn, so at a higher frequency the pair can pass other
 wavelengths too. The diagrams show it at once. Here both choppers turn at 168 Hz:
@@ -185,32 +186,37 @@ FAST_NU = 168.0  # Hz
 ```
 <!-- fmt:on -->
 
-![The chopper acceptance diagram of SimpleDGS at 168 Hz: six stripes, with a short piece left on three of them](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_acceptance_fast.png)
+![The chopper acceptance diagram of SimpleDGS at 168 Hz: eight stripes, with a short piece left on every other one, all at the same time](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_acceptance_fast.png)
 
-`ps` now has six stripes, and `mc` keeps a piece of three. Their centers are
-$h / (m_n\, \nu\, \Delta L)$ = 0.906 Å apart, with $\Delta L$ = 26 m between the choppers:
+`ps` now has eight stripes, and `mc` keeps a piece of four. Their centers are
+$h / (m_n\, \nu\, \Delta L)$ = 1.239 Å apart, with $\Delta L$ = 19 m between the choppers:
 
 | Wavelength | Leaves the source |
 | ---------- | ----------------- |
-| 1.069 to 1.119 Å | 2.79 to 3.36 ms |
-| 1.975 to 2.025 Å, `lambda0` | 1.41 to 1.99 ms |
-| 2.881 to 2.931 Å | 0.04 to 0.61 ms |
+| 0.726 to 0.795 Å | 1.29 to 2.11 ms |
+| 1.966 to 2.034 Å, `lambda0` | 1.29 to 2.11 ms |
+| 3.205 to 3.274 Å | 1.29 to 2.11 ms |
+| 4.444 to 4.470 Å, cut by the end of the band | 1.74 to 2.11 ms |
 
-![The time-distance diagram of SimpleDGS at 168 Hz, two pulses: from each, three bundles of colored lines from the source to the detector, and from the second also a single dark red line](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_time_distance_fast.png)
+![The time-distance diagram of SimpleDGS at 168 Hz, two pulses: from each, four bundles of colored lines from the source to the detector](../instruments/simple_dgs/figures/simulate-the-choppers-with-tof/simple_dgs_time_distance_fast.png)
 
-Three bundles of each pulse reach the detector, each of another incident energy. A
-narrower line at `lambda0` is what the higher frequency is for, but `SimpleDGS` has no chopper to remove the other two. Some
-instruments want them: T-Rex and CSPEC measure with
-[several incident energies](determine-the-incident-energy.md#several-sub-pulses) in each pulse.
+Four bundles of each pulse reach the detector, each of another incident energy. The line at `lambda0`
+is narrower than at 56 Hz, which is what the higher frequency is for. T-Rex and CSPEC measure with
+[several incident energies](determine-the-incident-energy.md#several-sub-pulses) in each pulse on
+purpose. For one alone, `SimpleDGS` would need another chopper.
 
-The dark red line in the second pulse, at 3.8 Å, is not in the acceptance diagram. It is two
-neutrons of the million in that pulse, from the tail of the source: they left 5 ms after the pulse
-began, and the rectangle ends at 3.5 ms. With a longer rectangle, the acceptance diagram shows them
-too:
+### Why they leave the source together
 
-```python
-acceptance_diagram(instrument, time_max=0.006)  # s
-```
+All the wavelengths leave the source around `t0_offset`, because `mc` is 3/2 times as far from it as
+`ps`: 57 m and 38 m. Neutrons that leave together and reach `mc` some time apart reach `ps` 38/57 = 2/3
+of that time apart. So those that pass `mc` three turns apart pass `ps` two turns apart, and find both
+open.
+
+- **At another ratio**, the other wavelengths would leave earlier or later than `lambda0`, some from
+  the weak ends of the pulse.
+- **Two of three openings of `mc` pass nothing here**, since both choppers open equally often. To use
+  them all, `ps` must open 3/2 times as often as `mc`, as on
+  [T-Rex](../instruments/trex/choppers.md#frequencies).
 
 ## Which diagram to use
 
@@ -260,8 +266,8 @@ the way. With `tof_run` at 56 Hz, from [above](#the-time-distance-diagram):
 <!-- fmt:on -->
 
 ```text
-1.927 to 2.072 Å
-31.75 to 32.32 ms
+1.897 to 2.101 Å
+31.71 to 32.36 ms
 ```
 
 The wavelengths are within the limits of the acceptance diagram. The coordinates also hold the

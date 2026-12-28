@@ -1,7 +1,7 @@
 """The choppers of SimpleDGS, of the how-to page Simulate the choppers with tof.
 
 The page shows how the chopper acceptance diagram and the time-distance diagram are made: at 56 Hz,
-where the choppers let one wavelength through, and at ``FAST_NU``, where they let three. It needs no
+where the choppers let one wavelength through, and at ``FAST_NU``, where they let four. It needs no
 McStas.
 
 Run it::

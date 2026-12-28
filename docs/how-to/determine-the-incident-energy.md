@@ -56,8 +56,8 @@ from mcdgs.reduction.patches import find_patches
 ![The intensity at both monitors of SimpleDGS against time, with the mean time of the pulse at each](../instruments/simple_dgs/figures/determine-the-incident-energy/determine_the_incident_energy.png)
 
 The intensity at both monitors against time, summed over wavelength, with four time bins of the
-monitors to a point. The dashed lines are the mean times, `pulses[name].time`: 31.277 ms at
-`pre_sample_monitor` and 33.300 ms at `beamstop_monitor`. So the flight takes 2.023 ms.
+monitors to a point. The dashed lines are the mean times, `pulses[name].time`: 31.279 ms at
+`pre_sample_monitor` and 33.302 ms at `beamstop_monitor`. So the flight takes 2.023 ms.
 
 ## Ei from the two monitors
 
@@ -82,7 +82,7 @@ from mcdgs.reduction.patches import subpulse_flight
 ```
 <!-- fmt:on -->
 
-`flight.coords["incident_energy"]` is Ei: 20.444 meV here, from a flight of 4 m in 2.0226 ms.
+`flight.coords["incident_energy"]` is Ei: 20.434 meV here, from a flight of 4 m in 2.0231 ms.
 Nothing is assumed about the source or the choppers.
 
 ### How it is calculated
@@ -133,7 +133,7 @@ from mcdgs.reduction.incident_energy import incident_flight
 ```
 <!-- fmt:on -->
 
-`from_source["incident_energy"]` is 20.448 meV, from a flight of 58.5 m in 29.577 ms.
+`from_source["incident_energy"]` is 20.446 meV, from a flight of 58.5 m in 29.579 ms.
 
 ## Check the result
 
@@ -150,9 +150,9 @@ from scippneutron.conversion import tof as tof_kernels
 
 | | $L$ | $t$ | λi | Ei | Difference |
 | - | --- | --- | -- | -- | ---------- |
-| Two monitors | 4 m | 2.0226 ms | 2.0003 Å | 20.444 meV | +0.02 % |
-| One monitor | 58.5 m | 29.577 ms | 2.0001 Å | 20.448 meV | +0.04 % |
-| Mean wavelength | | | 2.0005 Å | 20.440 meV | |
+| Two monitors | 4 m | 2.0231 ms | 2.0008 Å | 20.434 meV | +0.05 % |
+| One monitor | 58.5 m | 29.579 ms | 2.0003 Å | 20.446 meV | +0.10 % |
+| Mean wavelength | | | 2.0013 Å | 20.425 meV | |
 
 ## Which method to use
 

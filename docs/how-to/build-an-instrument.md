@@ -4,9 +4,9 @@ An instrument is a Python class. This page writes one step by step: `SimpleDGS`,
 spectrometer reduced to its principle, with a source, a straight guide, two disk
 choppers, three monitors and a detector.
 
-- The **pulse-shaping chopper**, `ps`, at 32 m, cuts a short pulse out of the long one of the
+- The **pulse-shaping chopper**, `ps`, at 38 m, cuts a short pulse out of the long one of the
   source.
-- The **monochromatic chopper**, `mc`, at 58 m, lets through the neutrons of that pulse that arrive
+- The **monochromatic chopper**, `mc`, at 57 m, lets through the neutrons of that pulse that arrive
   at one time, so those of one wavelength.
 - The **pre-sample monitor**, `pre_sample_monitor`, is at 58.5 m, after the guide and `mc`.
 - The **sample position** is at 60 m. `sample_monitor` records the beam there, which only a
@@ -17,7 +17,10 @@ choppers, three monitors and a detector.
 - The **detector**, `banana_detector`, is part of a cylinder 3 m around the sample, from −30° to
   120° in the horizontal plane and 2 m high.
 
-`SimpleDGS` is no real instrument, and its dimensions are round numbers.
+`SimpleDGS` is no real instrument, and its dimensions are round numbers. `mc` is 3/2 times as far from
+the source as `ps`, as on [T-Rex](../instruments/trex/choppers.md#frequencies). For one wavelength
+any two distances would do, but at higher frequencies the choppers pass several, and with this ratio
+[they all leave the source at the same time](simulate-the-choppers-with-tof.md#find-the-other-wavelengths).
 
 In the views below, a name with an arrow, in the color of the component, marks the center of every
 component but the two parts of the guide. Components at the same place share a label.
@@ -156,7 +159,7 @@ chopper, so
 
 $$t_\mathrm{delay} = t_0 + \frac{L}{v(\lambda_0)}, \qquad v(\lambda_0) = \frac{h}{m_n \lambda_0}.$$
 
-For `ps` at 2 Å it is 1.70 ms + 16.18 ms = 17.88 ms.
+For `ps` at 2 Å it is 1.70 ms + 19.21 ms = 20.91 ms.
 
 It is a property, computed each time it is read, so it always follows the control parameters.
 Read it as `instrument.instr_params`.

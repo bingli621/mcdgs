@@ -23,8 +23,8 @@ from mcdgs.core.components.monitors import time_lambda_options
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ess_wavelength_band
 
 GUIDE_IN_Z = 2.0  # m, all distances from the moderator
-PS_Z = 32.0  # m, the pulse-shaping chopper
-MC_Z = 58.0  # m, the monochromatic chopper
+PS_Z = 38.0  # m, the pulse-shaping chopper
+MC_Z = 57.0  # m, the monochromatic chopper, 3/2 as far as ps, as on T-Rex
 PRE_SAMPLE_MONITOR_Z = 58.5  # m, after the guide and the monochromatic chopper
 SAMPLE_Z = 60.0  # m
 BEAMSTOP_MONITOR_Z = 62.5  # m, after the sample and before the detector
