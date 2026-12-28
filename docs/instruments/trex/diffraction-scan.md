@@ -81,18 +81,19 @@ reaches it.
 
 ## Making the figures
 
-The GIF and the figure need McStas, so they are not made with the site: `pixi run docs-diagnostics`
-makes them again, with the other files of the T-Rex pages. The scan starts from the beam of
-[Diffraction (single-crystal)](diffraction.md), and runs it first if it is not there yet:
+The GIF and the figure need McStas, so they are not made with the site. The scan starts from the
+beam of [Diffraction (single-crystal)](diffraction.md), and runs it first if it is not there yet. To
+run McStas and make them, run:
 
 ```bash
-pixi run python -m mcdgs.diagnostics.trex.diffraction_scan
+pixi run python -c "from mcdgs.diagnostics.trex.diffraction_scan import main; main()"
 ```
 
 `main` runs the 31 angles, then saves the GIF and the figure to
-`mcdgs_workspace/TRex/results/trex_diffraction_scan/`, or to the folder given with `--out`. To
-reduce the scan again without McStas:
+`mcdgs_workspace/TRex/results/trex_diffraction_scan/`, or to the folder given as `out`. Running the
+module, as `pixi run docs-diagnostics` does, only reduces the scan again, without McStas; with
+`--simulate`, it runs `main`, McStas first:
 
 ```bash
-pixi run python -c "from mcdgs.diagnostics.trex.diffraction_scan import analyze; analyze()"
+pixi run python -m mcdgs.diagnostics.trex.diffraction_scan
 ```

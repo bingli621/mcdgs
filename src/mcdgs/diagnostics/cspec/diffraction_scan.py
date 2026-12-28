@@ -6,10 +6,9 @@ per angle of ``OMEGAS``, from the beam file of :mod:`.diagnostics.cspec.diffract
 an angle only with a histogram monitor after ``sample_pos``: here ``sample_monitor``, before the
 crystal. :mod:`.diagnostics.diffraction_scan` reduces and draws the scan.
 
-Run McStas and reduce the scan, or only reduce it again::
+Reduce the scan already there, or with ``--simulate`` run McStas first::
 
-    pixi run python -m mcdgs.diagnostics.cspec.diffraction_scan
-    pixi run python -c "from mcdgs.diagnostics.cspec.diffraction_scan import analyze; analyze()"
+    pixi run python -m mcdgs.diagnostics.cspec.diffraction_scan [--simulate]
 """
 
 from pathlib import Path
@@ -178,4 +177,4 @@ def main(out: Path | None = None) -> list[Path]:
 
 
 if __name__ == "__main__":
-    main(out=cli.parse_out(__doc__))
+    cli.run_page(__doc__, analyze, main)

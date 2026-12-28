@@ -7,10 +7,9 @@ each neutron ``SCAN_SPLIT`` times, fewer than there: from the 5e9 rays of the sh
 of 10 would give each angle 163 million neutrons, more than its reduction holds in memory.
 :mod:`.diagnostics.diffraction_scan` reduces and draws the scan.
 
-Run McStas and reduce the scan, or only reduce it again::
+Reduce the scan already there, or with ``--simulate`` run McStas first::
 
-    pixi run python -m mcdgs.diagnostics.trex.diffraction_scan
-    pixi run python -c "from mcdgs.diagnostics.trex.diffraction_scan import analyze; analyze()"
+    pixi run python -m mcdgs.diagnostics.trex.diffraction_scan [--simulate]
 """
 
 from pathlib import Path
@@ -177,4 +176,4 @@ def main(out: Path | None = None) -> list[Path]:
 
 
 if __name__ == "__main__":
-    main(out=cli.parse_out(__doc__))
+    cli.run_page(__doc__, analyze, main)
