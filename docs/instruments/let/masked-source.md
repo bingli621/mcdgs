@@ -39,7 +39,7 @@ the disks.
 from mcdgs.instruments.let.model import LET, LETCtrlParams
 
 ctrl_params = LETCtrlParams(source_masked=True)
-let = LET(ctrl_params=ctrl_params)
+let = LET(ctrl_params)
 ```
 
 The source stays masked when `update_ctrl_params` changes `ei`, `de` or `res`, with the new slit of

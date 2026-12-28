@@ -8,6 +8,8 @@ See the [technical details of T-Rex](../instruments/trex/details.md) for the des
 
 ::: mcdgs.instruments.trex.choppers
 
+::: mcdgs.instruments.ess
+
 ::: mcdgs.instruments.trex.monitors
 
 ::: mcdgs.instruments.trex.detectors

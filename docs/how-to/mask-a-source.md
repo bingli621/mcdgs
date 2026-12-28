@@ -1,16 +1,16 @@
 # Mask a source
 
 A chopper spectrometer throws away almost every neutron its source emits: at their defaults, the
-disks of T-Rex let through 0.7 % of what the source draws in time and wavelength, and those of
-CSPEC 1.9 %. A McStas run with the plain source spends the other 98 to 99 % of its rays on
-neutrons a disk stops long before the sample. Masking the source makes it emit only the neutrons
+disks of T-Rex let through 0.7 % of what the source draws in time and wavelength, those of CSPEC
+1.9 % and those of LET 0.8 %. A McStas run with the plain source spends the other 98 to 99 % of its
+rays on neutrons a disk stops long before the sample. Masking the source makes it emit only the neutrons
 the choppers can let through, so the same rays give a far smaller error, with the same intensity.
 
 This page shows how to mask a source, how the masked source works, and what to watch out for,
 with T-Rex at `lambda0` = 2 Å as the worked example. The Masked source page of each instrument
 compares both sources at its sample, sub-pulse by sub-pulse:
-[T-Rex](../instruments/trex/masked-source.md) and
-[CSPEC](../instruments/cspec/masked-source.md).
+[T-Rex](../instruments/trex/masked-source.md),
+[CSPEC](../instruments/cspec/masked-source.md) and [LET](../instruments/let/masked-source.md).
 
 !!! note "Credit"
 
@@ -18,7 +18,9 @@ compares both sources at its sample, sub-pulse by sub-pulse:
     [`Polygon_ESS_butterfly`](https://github.com/mcdotstar/mcstas-chopper-lib/blob/main/Polygon_ESS_butterfly.comp),
     written by Gregory Tucker (ESS), with the exact transmitted region of his
     [chopper-lib](https://github.com/mcdotstar/mcstas-chopper-lib). It ships with McStas as a
-    contributed component. mcdgs only describes the chopper train to it.
+    contributed component. mcdgs only describes the chopper train to it. That of LET,
+    `Polygon_Commodus_I3`, is a component of mcdgs written after it, since McStas has none for an
+    ISIS moderator.
 
 ## Mask the source of an instrument
 
@@ -31,7 +33,7 @@ from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation
 
 ctrl_params = TRexCtrlParams(lambda0=2.0, source_masked=True)
-trex = TRex(ctrl_params=ctrl_params)
+trex = TRex(ctrl_params)
 run = Simulation(trex).run(ncount=1e7, seed=1)
 ```
 
@@ -44,6 +46,7 @@ stands in for both.
 | ---------- | ------------ | ------------- | ----------------- | ------- |
 | `TRex` | `ESS_butterfly` | `Polygon_ESS_butterfly` | `lambda0`, `rrm`, the mode | `rrm` 0 |
 | `CSPEC` | `ESS_butterfly` | `Polygon_ESS_butterfly` | `lambda0`, `nu_mc`, `n` | `nu_mc` 0 |
+| `LET` | `Commodus_I3` | `Polygon_Commodus_I3` | `ei`, `res`, the speeds and the phases | Nothing |
 
 Nothing else changes: the source keeps every value of the plain one, its band and its focusing, and
 gains the description of the disks. It stays masked or not when `update_ctrl_params` changes the
@@ -87,6 +90,10 @@ train that does not match the disks biases the result (see
 [What to watch out for](#what-to-watch-out-for)).
 
 ## How the masked source works
+
+This section describes `Polygon_ESS_butterfly`. That of LET finds its region the same way, but draws
+from it by the table of its moderator: see
+[Drawing from the table](../instruments/let/masked-source.md#drawing-from-the-table).
 
 ### One disk
 
@@ -218,6 +225,7 @@ The gain is largest where the choppers pass least. At their defaults, at 1e8 ray
 | ---------- | ---------- | ------------------------ | ---------------------------------- |
 | [T-Rex](../instruments/trex/masked-source.md) | 0.0069 | 12 | about 150 |
 | [CSPEC](../instruments/cspec/masked-source.md) | 0.019 | 7 | about 44 |
+| [LET](../instruments/let/masked-source.md) | 0.0079 | 7 | about 22 |
 
 ## Check a run
 

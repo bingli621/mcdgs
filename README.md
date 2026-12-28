@@ -33,7 +33,7 @@ the site shows to `docs/instruments/<instrument>/figures/`, such as `trex/figure
 src/mcdgs/
   core/          entities shared by any instrument: Instrument, components, params, geometry
   instruments/   the instruments, one package each, T-Rex, CSPEC and LET: their sources, guides,
-                 choppers, monitors and detectors
+                 choppers, monitors and detectors; ess.py holds what T-Rex and CSPEC share
   samples/       ready-made samples
   io/            save an instrument to a YAML file, a record for reading only
   mcstas/        write the instrument with McStasScript, run it with mcrun, read the NeXus
@@ -52,8 +52,8 @@ docs/            the documentation site, built with Zensical
 ```
 
 What the simulations write goes next to the clone, not in it, to `../mcdgs_workspace/`: a folder per
-instrument, with the generated McStas files (`builds/`), the files the runs read (`inputs/`), a folder per run (`runs/`) and what is made
-from the runs (`results/`). The environment variable `MCDGS_WORKSPACE` names another folder.
+instrument, with the generated McStas files (`builds/`), the files the runs read (`inputs/`), a
+folder per run (`runs/`) and what is made from the runs (`results/`). The environment variable `MCDGS_WORKSPACE` names another folder.
 
 Dependencies point inwards: `core` imports nothing from the other layers; `instruments` and
 `samples` build on it; `io`, `mcstas`, `tof` and `reduction` import only `core`, so they work with

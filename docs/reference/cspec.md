@@ -8,6 +8,9 @@ See the [technical details of CSPEC](../instruments/cspec/details.md) for the de
 
 ::: mcdgs.instruments.cspec.choppers
 
+The choppers and their instrument parameters are made with the functions of
+[`mcdgs.instruments.ess`](trex.md#mcdgs.instruments.ess), which CSPEC shares with T-Rex.
+
 ::: mcdgs.instruments.cspec.monitors
 
 ::: mcdgs.instruments.cspec.guides.frame

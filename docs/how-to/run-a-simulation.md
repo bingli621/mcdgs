@@ -63,8 +63,9 @@ for that run only: the instrument keeps its own value.
 
 ## A scan
 
-`scan` runs once per value of an instrument parameter, into one file with one entry per value. This is the [bender scan](../instruments/trex/bender-scan.md#the-scan), with fewer
-neutrons and at the sample position:
+`scan` runs once per value of an instrument parameter, into one file with one entry per value. This
+is the [bender scan](../instruments/trex/bender-scan.md#the-scan), with fewer neutrons and at the
+sample position:
 
 ```python
 scan = simulation.scan(
@@ -141,9 +142,8 @@ starts when the first has finished. If both need the same beam, the second uses 
 
 A run that finished leaves its record, `run.json`, in its folder: the instrument, the type of the
 run, when it started and finished, the number of neutrons, the seed, and the value of every
-instrument parameter. A folder
-without one is not a finished run. The runs are found by that record, also in a later session and
-without the instrument:
+instrument parameter. A folder without one is not a finished run. The runs are found by that record,
+also in a later session and without the instrument:
 
 ```python
 from mcdgs.mcstas import RunType

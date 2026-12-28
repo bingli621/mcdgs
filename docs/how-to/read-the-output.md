@@ -10,10 +10,10 @@ Every run writes a McStas NeXus (HDF5) file, `mccode.h5`. A scan has one entry p
 
 [`read_mcstas_maps`](../reference/mcstas.md), as in [Install and first run](../getting-started.md),
 reads the maps of monitors of a run into [scipp](https://scipp.github.io), in n/s per bin, with
-the square of their errors as variances, on the bin edges of each monitor, which [`monitor_bins`](../reference/reduction.md) gives from its
-`bin_limits`. It takes the record of the run and the bins by monitor, and gives the maps by
-monitor: a single run it loads once, as McStasScript loads it, a scan entry by entry with
-mcstastox.
+the square of their errors as variances. It takes the record of the run and the bin edges of each
+monitor, which [`monitor_bins`](../reference/reduction.md) gives from its `bin_limits`, and returns
+the maps by monitor. It loads a single run once, as McStasScript does, and a scan entry by entry,
+with mcstastox.
 
 ```python
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
@@ -64,9 +64,9 @@ with h5py.File(run.data_file) as file:
     error = time_map["errors"][()]
 ```
 
-Component groups are numbered in beam order, such as `0076_sample_monitor`, which is why this
+Component groups are numbered in beam order, such as `0077_sample_monitor`, which is why this
 finds the group by the name after the number: matching its end would also find
-`0073_pre_sample_monitor`. McStas adds a suffix for the variables to the file name, `_t_L` for
+`0074_pre_sample_monitor`. McStas adds a suffix for the variables to the file name, `_t_L` for
 time and wavelength. To see what a monitor wrote, use `list(monitor["output"])`.
 
 Next to the `mccode.h5` of a scan, `mcrun` writes `mccode.dat`: for each value, the total

@@ -2,57 +2,41 @@
 
 Setups that study one part of an instrument, and what reads their results. Each module with a
 `main` runs as `python -m <module> [--out FOLDER] [--simulate]`, and makes the files of one page of
-the documentation. The diagnostics with a sample share their beam at the sample, as
-`sample_beams` says. See [Source](../instruments/trex/source.md),
-[Extraction guides](../instruments/trex/extraction.md),
-[Bender](../instruments/trex/bender-scan.md), [Guide transmission](../instruments/trex/guides.md),
-[Brilliance transfer](../instruments/trex/brilliance-transfer.md),
-[Beam monitor](../instruments/trex/beam-monitor.md),
-[Choppers](../instruments/trex/choppers.md),
-[Time-distance diagram](../instruments/trex/time-distance.md),
-[Neutrons on sample](../instruments/trex/neutrons-on-sample.md),
-[Masked source](../instruments/trex/masked-source.md),
+the documentation:
+
+| What it studies | T-Rex | CSPEC | LET |
+| --------------- | ----- | ----- | --- |
+| The model | [T-Rex](../instruments/trex/index.md) | [CSPEC](../instruments/cspec/index.md) | [LET](../instruments/let/index.md) |
+| Source | [T-Rex](../instruments/trex/source.md) | [CSPEC](../instruments/cspec/source.md) | [LET](../instruments/let/source.md) |
+| Extraction guides | [T-Rex](../instruments/trex/extraction.md) | | |
+| Bender | [T-Rex](../instruments/trex/bender-scan.md) | | |
+| Guide transmission | [T-Rex](../instruments/trex/guides.md) | [CSPEC](../instruments/cspec/guides.md) | |
+| Brilliance transfer | [T-Rex](../instruments/trex/brilliance-transfer.md) | | |
+| Beam monitor | [T-Rex](../instruments/trex/beam-monitor.md) | [CSPEC](../instruments/cspec/beam-monitor.md) | |
+| Choppers | [T-Rex](../instruments/trex/choppers.md) | [CSPEC](../instruments/cspec/choppers.md) | [LET](../instruments/let/choppers.md) |
+| Time-distance diagram | [T-Rex](../instruments/trex/time-distance.md) | [CSPEC](../instruments/cspec/time-distance.md) | [LET](../instruments/let/time-distance.md) |
+| Neutrons on sample | [T-Rex](../instruments/trex/neutrons-on-sample.md) | [CSPEC](../instruments/cspec/neutrons-on-sample.md) | [LET](../instruments/let/neutrons-on-sample.md) |
+| Masked source | [T-Rex](../instruments/trex/masked-source.md) | [CSPEC](../instruments/cspec/masked-source.md) | [LET](../instruments/let/masked-source.md) |
+| Incident energy | [T-Rex](../instruments/trex/incident-energy.md) | [CSPEC](../instruments/cspec/incident-energy.md) | |
+| Elastic resolution | [short](../instruments/trex/elastic-resolution-incoherent-short.md), [middle](../instruments/trex/elastic-resolution-incoherent-middle.md), [long wavelength](../instruments/trex/elastic-resolution-incoherent-long.md), [analytic](../instruments/trex/elastic-resolution-model.md) | [short](../instruments/cspec/elastic-resolution-incoherent-short.md), [long wavelength](../instruments/cspec/elastic-resolution-incoherent-long.md) | [LET](../instruments/let/elastic-resolution.md) |
+| Diffraction, single-crystal | [T-Rex](../instruments/trex/diffraction.md) | [CSPEC](../instruments/cspec/diffraction.md) | [LET](../instruments/let/diffraction.md) |
+| Diffraction scan | [T-Rex](../instruments/trex/diffraction-scan.md) | [CSPEC](../instruments/cspec/diffraction-scan.md) | [LET](../instruments/let/diffraction-scan.md) |
+| Diffraction, powder | [T-Rex](../instruments/trex/powder-diffraction.md) | [CSPEC](../instruments/cspec/powder-diffraction.md) | |
+| Powder magnon | [short](../instruments/trex/powder-magnon-short.md), [middle](../instruments/trex/powder-magnon-middle.md), [long wavelength](../instruments/trex/powder-magnon-long.md) | [CSPEC](../instruments/cspec/powder-magnon.md) | [LET](../instruments/let/powder-magnon.md) |
+| Single-crystal magnon | [T-Rex](../instruments/trex/single-crystal-magnon.md) | | |
+| Focusing nose comparison | | [CSPEC](../instruments/cspec/nose-comparison.md) | |
+
+The modules of `simple_dgs` make the figures of three how-to guides:
 [Build an instrument](../how-to/build-an-instrument.md),
-[Mask a source](../how-to/mask-a-source.md),
-[Determine the incident energy](../how-to/determine-the-incident-energy.md),
-[Incident energy](../instruments/trex/incident-energy.md),
-[Elastic resolution (short wavelength)](../instruments/trex/elastic-resolution-incoherent-short.md),
-[Elastic resolution (middle wavelength)](../instruments/trex/elastic-resolution-incoherent-middle.md),
-[Elastic resolution (long wavelength)](../instruments/trex/elastic-resolution-incoherent-long.md),
-[Analytic resolution](../instruments/trex/elastic-resolution-model.md),
-[Diffraction (single-crystal)](../instruments/trex/diffraction.md),
-[Diffraction scan](../instruments/trex/diffraction-scan.md),
-[Diffraction (powder)](../instruments/trex/powder-diffraction.md),
-[Powder magnon (short wavelength)](../instruments/trex/powder-magnon-short.md),
-[Powder magnon (middle wavelength)](../instruments/trex/powder-magnon-middle.md),
-[Powder magnon (long wavelength)](../instruments/trex/powder-magnon-long.md) and
-[Single-crystal magnon](../instruments/trex/single-crystal-magnon.md) for what they show for
-T-Rex, and
-[Source](../instruments/cspec/source.md),
-[Guide transmission](../instruments/cspec/guides.md),
-[Beam monitor](../instruments/cspec/beam-monitor.md),
-[Choppers](../instruments/cspec/choppers.md),
-[Time-distance diagram](../instruments/cspec/time-distance.md),
-[Neutrons on sample](../instruments/cspec/neutrons-on-sample.md),
-[Masked source](../instruments/cspec/masked-source.md),
-[Incident energy](../instruments/cspec/incident-energy.md),
-[Elastic resolution (short wavelength)](../instruments/cspec/elastic-resolution-incoherent-short.md),
-[Elastic resolution (long wavelength)](../instruments/cspec/elastic-resolution-incoherent-long.md),
-[Diffraction (single-crystal)](../instruments/cspec/diffraction.md),
-[Diffraction scan](../instruments/cspec/diffraction-scan.md),
-[Diffraction (powder)](../instruments/cspec/powder-diffraction.md),
-[Powder magnon](../instruments/cspec/powder-magnon.md) and
-[Focusing nose comparison](../instruments/cspec/nose-comparison.md) for CSPEC, and the [overview](../instruments/let/index.md), the
-[source](../instruments/let/source.md), the [choppers](../instruments/let/choppers.md), the
-[time-distance diagram](../instruments/let/time-distance.md), the
-[neutrons on sample](../instruments/let/neutrons-on-sample.md), the
-[masked source](../instruments/let/masked-source.md), the
-[elastic resolution](../instruments/let/elastic-resolution.md), the
-[single-crystal diffraction](../instruments/let/diffraction.md), the
-[diffraction scan](../instruments/let/diffraction-scan.md) and the
-[powder magnon](../instruments/let/powder-magnon.md) for LET.
-[Run McStasScript's diagnostics](../how-to/run-mcstasscript-diagnostics.md) has the code of
-`guides_diagnostics`, and [Guide transmission](../instruments/trex/guides.md) its figures.
+[Simulate the choppers with tof](../how-to/simulate-the-choppers-with-tof.md) and
+[Determine the incident energy](../how-to/determine-the-incident-energy.md). Two more guides show
+code of the diagnostics of T-Rex: [Mask a source](../how-to/mask-a-source.md) and
+[Run McStasScript's diagnostics](../how-to/run-mcstasscript-diagnostics.md).
+
+The modules directly in `mcdgs.diagnostics` come first: what the instruments share. Those of each
+instrument follow, in the order of its pages. The diagnostics with a sample share their beam at the
+sample: `sample_beams` has the settings of the beam, which are the same for every instrument, and
+the `sample_runs` of each instrument runs and reduces both parts of a run split at the sample.
 
 ::: mcdgs.diagnostics.compare
 
