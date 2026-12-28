@@ -1,7 +1,7 @@
 """The whole of T-Rex as McStas sees it: its printout, its instrument file and its views.
 
 :func:`main` writes them at the default control parameters, with the functions of
-:mod:`.diagnostics.drawing`. :func:`write_repository_instr` writes ``TREX_main.instr`` for the ESS
+:mod:`.mcstas.drawing`. :func:`write_repository_instr` writes ``TREX_main.instr`` for the ESS
 repository of the T-Rex model, https://git.esss.dk/dmsc-instrumentmodels/t-rex.
 
 Run it::
@@ -13,16 +13,15 @@ from pathlib import Path
 
 from mcdgs.core.components import Arm, Guide_gravity
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.drawing import (
+from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.mcstas import (
     built_to_draw,
     component_range,
     draw_diagram,
     draw_instrument,
     write_instr_file,
-    write_printout,
+    write_tested_instr,
 )
-from mcdgs.instruments.trex.model import CtrlParams, TRex
-from mcdgs.mcstas import write_tested_instr
 
 
 # --8<-- [start:instrument]
@@ -54,93 +53,107 @@ def main(out: Path | None = None) -> list[Path]:
     components = trex.components
     labels = [name for name, c in components.items() if not isinstance(c, Guide_gravity)]
     with built_to_draw(trex) as mcstas_instr:
+        legend, diagram = draw_diagram(mcstas_instr)
         return [
-            write_printout(trex, folder / "trex_print.txt"),
+            cli.save_text(f"{trex}\n", folder / "trex_print.txt"),
             write_instr_file(mcstas_instr, folder),
-            *draw_diagram(
-                mcstas_instr, folder / "trex_diagram_legend.png", folder / "trex_diagram.png"
+            cli.save_figure(
+                legend, folder / "trex_diagram_legend.png", dpi=100, bbox_inches="tight"
             ),
+            cli.save_figure(diagram, folder / "trex_diagram.png", dpi=100, bbox_inches="tight"),
             # from above, from the source to the banana detector, at the same scale on both axes: the guide
             # segments keep their shape, but the guide is a thin line; 10 m before the source and from
             # -10 to 8 m across, for the whole of the drawing of the source
-            draw_instrument(
-                mcstas_instr,
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    projection="zx",
+                    limits=[-10.0, 170.0, -10.0, 8.0],  # along, then across
+                    width=1600,
+                    height=250,
+                ),
                 folder / "overview_top_equal.png",
                 dpi=800,  # 12800 px wide: the guide is a thin line, to zoom in on
-                projection="zx",
-                limits=[-10.0, 170.0, -10.0, 8.0],  # along, then across
-                width=1600,
-                height=250,
             ),
             # from above: z along the beam, x across it, 20 x 9 in, 4000 px wide, to zoom in on in
             # the documentation. x stretched, or the 0.83 m the curve takes the beam across would
             # not show; a stretch of x alone turns the tilted rectangles of the guide segments into
             # parallelograms. The limits leave room for the names, here and below
-            draw_instrument(
-                mcstas_instr,
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    equal_aspect=False,
+                    labels=labels,
+                    opacity=0.5,
+                    projection="zx",
+                    limits=[-25.0, 190.0, -0.7, 1.4],  # along, then across
+                    width=2000,
+                    height=900,
+                ),
                 folder / "overview_top.png",
                 dpi=200,
-                equal_aspect=False,
-                labels=labels,
-                opacity=0.5,
-                projection="zx",
-                limits=[-25.0, 190.0, -0.7, 1.4],  # along, then across
-                width=2000,
-                height=900,
             ),
             # from the side: z along the beam, y up, likewise; without the detector, which would
             # cover the choppers before the sample
-            draw_instrument(
-                mcstas_instr,
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    equal_aspect=False,
+                    labels=labels,
+                    opacity=0.5,
+                    projection="zy",
+                    index_max=last,
+                    limits=[-25.0, 190.0, -1.1, 1.1],  # along, then up
+                    width=2000,
+                    height=900,
+                ),
                 folder / "overview_side.png",
                 dpi=200,
-                equal_aspect=False,
-                labels=labels,
-                opacity=0.5,
-                projection="zy",
-                index_max=last,
-                limits=[-25.0, 190.0, -1.1, 1.1],  # along, then up
-                width=2000,
-                height=900,
             ),
             # from the detector to the source; limits in m: [min, max] across, then up. Nearly
             # transparent, as the components are drawn on top of each other
-            draw_instrument(
-                mcstas_instr,
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    labels=[name for name in labels if not isinstance(components[name], Arm)],
+                    opacity=0.1,
+                    projection="xy",
+                    index_min=first,
+                    index_max=last,
+                    limits=[-0.8, 1.7, -1.2, 1.2],
+                    width=1000,
+                    height=1000,
+                ),
                 folder / "overview_along_beam.png",
                 dpi=150,
-                labels=[name for name in labels if not isinstance(components[name], Arm)],
-                opacity=0.1,
-                projection="xy",
-                index_min=first,
-                index_max=last,
-                limits=[-0.8, 1.7, -1.2, 1.2],
-                width=1000,
-                height=1000,
             ),
             # the end of the beamline and the detector, from above and from the side, at the same
             # scale on both axes: from 159 m, before the choppers, to 2 m past the detector
-            draw_instrument(
-                mcstas_instr,
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    labels=labels,
+                    opacity=0.5,
+                    projection="zx",
+                    limits=[159.0, 169.0, -2.0, 5.0],  # along, then across
+                    width=1500,
+                    height=1100,
+                ),
                 folder / "overview_sample_top.png",
                 dpi=150,
-                labels=labels,
-                opacity=0.5,
-                projection="zx",
-                limits=[159.0, 169.0, -2.0, 5.0],  # along, then across
-                width=1500,
-                height=1100,
             ),
-            draw_instrument(
-                mcstas_instr,
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    labels=labels,
+                    opacity=0.3,  # through the detector
+                    projection="zy",
+                    limits=[159.0, 169.0, -2.7, 2.1],  # along, then up
+                    width=1600,
+                    height=1000,
+                ),
                 folder / "overview_sample_side.png",
                 dpi=150,
-                labels=labels,
-                opacity=0.3,  # through the detector
-                projection="zy",
-                limits=[159.0, 169.0, -2.7, 2.1],  # along, then up
-                width=1600,
-                height=1000,
             ),
         ]
 

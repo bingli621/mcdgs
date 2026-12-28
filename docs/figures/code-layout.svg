@@ -79,7 +79,7 @@
 <path class="arrow" d="M638 226H740V314" marker-end="url(#layout-head)"/>
 <text class="note end" x="475" y="218">any Instrument, such as TRex, goes into</text>
 <text class="name" x="14" y="272">mcstas</text>
-<text class="note" x="14" y="287">runs any instrument in McStas and reads the output</text>
+<text class="note" x="14" y="287">draws and runs any instrument in McStas, and reads the output</text>
 <rect class="in" x="14" y="306" width="164" height="34" rx="5"/>
 <text class="code mid" x="96" y="320">McStasScriptDiagnostics</text>
 <text class="note mid" x="96" y="333">rays and views of McStasScript</text>
@@ -198,5 +198,5 @@
 <text class="note" x="14" y="900">with a sample</text>
 <text class="module" x="122" y="900">diffraction, diffraction_scan, powder_diffraction, powder_magnon</text>
 <text class="note" x="14" y="916">shared by the pages</text>
-<text class="module" x="122" y="916">sample_runs, compare, drawing, component_labels, phase_space, cli</text>
+<text class="module" x="122" y="916">sample_runs, compare, phase_space, cli</text>
 </svg>

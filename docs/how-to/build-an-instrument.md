@@ -19,19 +19,32 @@ choppers, three monitors and a detector.
 
 `SimpleDGS` is no real instrument, and its dimensions are round numbers.
 
+In the views below, a name with an arrow, in the color of the component, marks the center of every
+component but the two parts of the guide. Components at the same place share a label.
+
 ![SimpleDGS seen from above, from the source to the detector](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_top.png)
 
-The whole instrument from above: z along the beam and x across it, in m. x is
-stretched, so the detector does not look round. In gray on the left is the source, with the moderator
-and the beam ports around it. The guide is in green up to `ps`, in yellow, and in blue up to `mc`,
-in magenta. The short lines are `pre_sample_monitor`, in cyan, and `beamstop_monitor`, in orange. The
-sample position is in dark gray, between them, and the detector in red.
+The whole instrument from above: z along the beam and x across it, in m. x is stretched about 22
+times more than z, or the guide, 3 cm wide, would be a thin line; so the detector looks like a
+line, not an arc. In gray on the left is the source, with the moderator and the beam ports around
+it. The guide is in green up to `ps` and in blue up to `mc`. The choppers are the longest lines
+across the guide: their disks, seen edge on.
 
-![The end of SimpleDGS seen from above, with the detector around the sample position](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_detector.png){ width="600" }
+![SimpleDGS seen from the side, from the source to the beamstop monitor](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_side.png)
 
-The last meters, with the same scale on both axes: `pre_sample_monitor` is 1.5 m before the sample
-position, at z = 60 m, `beamstop_monitor` 2.5 m after it, and the detector 3 m from it. The
-detector's angles are positive toward +x, so it reaches 120° at the top and −30° at the bottom.
+The same from the side, with y up, stretched likewise and without the detector, which would cover the
+end of the beamline. The disks reach below the beam, which crosses them at the top.
+
+![The end of SimpleDGS and its detector, from above, at the same scale on both axes](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_sample_top.png)
+
+The last meters from above, with the same scale on both axes: `pre_sample_monitor` is 1.5 m before
+the sample position, at z = 60 m, `beamstop_monitor` 2.5 m after it, and the detector 3 m from it.
+The detector's angles are positive toward +x, so it reaches 120° at the top and −30° at the bottom.
+
+![The end of SimpleDGS and its detector, from the side, at the same scale on both axes](../instruments/simple_dgs/figures/build-an-instrument/simple_dgs_sample_side.png)
+
+The same from the side. The detector is 2 m high, centered on the beam, and drawn transparent, so that
+the sample position and `beamstop_monitor` show through it.
 
 ![The disk of both choppers, with one slit of 10°](../instruments/simple_dgs/figures/build-an-instrument/chopper_ps.svg){ width="300" }
 

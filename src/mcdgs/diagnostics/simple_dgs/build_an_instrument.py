@@ -12,11 +12,17 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from mcdgs.core.components import Guide_gravity
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.compare import plot_profile
-from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument, write_printout
 from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
-from mcdgs.mcstas import Simulation, read_mcstas_maps
+from mcdgs.mcstas import (
+    Simulation,
+    built_to_draw,
+    component_range,
+    draw_instrument,
+    read_mcstas_maps,
+)
 from mcdgs.reduction.binning import bins_title, monitor_bins
 from mcdgs.tof import get_choppers
 
@@ -34,32 +40,78 @@ def define_instrument() -> SimpleDGS:
 
 
 def draw(instrument: SimpleDGS, folder: Path) -> list[Path]:
-    """Draw the instrument from above, whole and around the sample, and the disk of a chopper.
+    """Draw the instrument from above and from the side, whole and around the sample, and a disk.
 
-    The files are ``simple_dgs_top.png``, ``simple_dgs_detector.png`` and ``chopper_ps.svg``: the
-    disk of ``mc`` is the same.
+    The files are ``simple_dgs_top.png``, ``simple_dgs_side.png``, ``simple_dgs_sample_top.png``,
+    ``simple_dgs_sample_side.png`` and ``chopper_ps.svg``: the disk of ``mc`` is the same. The views
+    name every component but the two parts of the guide.
     """
     disk = get_choppers(instrument)["ps"].make_svg(image_size=300)
+    # seen from the side, the detector covers the end of the beamline
+    _, detector = component_range(instrument, after="source", before="banana_detector")
+    components = instrument.components
+    labels = [name for name, c in components.items() if not isinstance(c, Guide_gravity)]
     with built_to_draw(instrument) as mcstas_instr:
         return [
             cli.save_text(disk, folder / "chopper_ps.svg"),
-            # x stretched, or the guide, 3 cm wide, would be a thin line
-            draw_instrument(
-                mcstas_instr,
+            # from above: z along the beam, x across it. x stretched, or the guide, 3 cm wide, would
+            # be a thin line. The limits leave room for the names, here and below
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    equal_aspect=False,
+                    labels=labels,
+                    opacity=0.5,
+                    projection="zx",
+                    limits=[-8.0, 72.0, -0.8, 0.8],  # along, then across
+                    width=2000,
+                    height=900,
+                ),
                 folder / "simple_dgs_top.png",
-                equal_aspect=False,
-                projection="zx",
-                limits=[-3.0, 64.0, -2.0, 3.5],  # along, then across
-                width=1400,
-                height=450,
+                dpi=200,
             ),
-            draw_instrument(
-                mcstas_instr,
-                folder / "simple_dgs_detector.png",
-                projection="zx",
-                limits=[56.0, 64.0, -2.5, 3.5],
-                width=900,
-                height=700,
+            # from the side: z along the beam, y up, likewise, without the detector
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    equal_aspect=False,
+                    labels=labels,
+                    opacity=0.5,
+                    projection="zy",
+                    index_max=detector,
+                    limits=[-8.0, 72.0, -0.9, 0.5],  # along, then up
+                    width=2000,
+                    height=900,
+                ),
+                folder / "simple_dgs_side.png",
+                dpi=200,
+            ),
+            # the last meters and the detector, at the same scale on both axes
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    labels=labels,
+                    opacity=0.5,
+                    projection="zx",
+                    limits=[56.0, 65.0, -2.5, 4.0],  # along, then across
+                    width=1500,
+                    height=1100,
+                ),
+                folder / "simple_dgs_sample_top.png",
+                dpi=150,
+            ),
+            cli.save_figure(
+                draw_instrument(
+                    mcstas_instr,
+                    labels=labels,
+                    opacity=0.3,  # through the detector
+                    projection="zy",
+                    limits=[56.0, 65.0, -2.0, 2.0],  # along, then up
+                    width=1600,
+                    height=1000,
+                ),
+                folder / "simple_dgs_sample_side.png",
+                dpi=150,
             ),
         ]
 
@@ -80,7 +132,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
     name = "build_an_instrument"
     folder = cli.output_folder(out, name, SimpleDGS.name)
     instrument = define_instrument()
-    printout = write_printout(instrument, folder / f"{name}.txt")
+    printout = cli.save_text(f"{instrument}\n", folder / f"{name}.txt")
     drawings = draw(instrument, folder)
     simulation = Simulation(instrument)
     fig, ax = plt.subplots(figsize=(7, 4), layout="constrained")

@@ -18,11 +18,12 @@ Run it::
 from pathlib import Path
 
 from mcdgs.diagnostics import cli, compare
-from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
 from mcdgs.instruments.trex.model import CtrlParams, TRex
 from mcdgs.mcstas import (
     McStasScriptDiagnostics,
+    built_to_draw,
+    draw_instrument,
     read_mcstas_maps,
 )
 from mcdgs.reduction.binning import monitor_bins
@@ -91,14 +92,16 @@ def main(
     above = define_instrument()
     figure_folder = cli.output_folder(out, above.name, TRex.name)
     with built_to_draw(above) as mcstas_instr:
-        top = draw_instrument(
-            mcstas_instr,
+        top = cli.save_figure(
+            draw_instrument(
+                mcstas_instr,
+                equal_aspect=False,
+                projection="zx",
+                limits=list(TOP_VIEW_LIMITS),
+                width=1600,
+                height=400,
+            ),
             figure_folder / "trex_extraction_top.png",
-            equal_aspect=False,
-            projection="zx",
-            limits=list(TOP_VIEW_LIMITS),
-            width=1600,
-            height=400,
         )
     figures = [top]
     # --8<-- [start:paths]

@@ -123,7 +123,7 @@ def output_folder(out: Path | None, name: str, workfolder: str) -> Path:
     return folder
 
 
-def save_figure(fig: Figure, path: Path, dpi: int = 150) -> Path:
+def save_figure(fig: Figure, path: Path, dpi: int = 150, bbox_inches: str | None = None) -> Path:
     """Save a figure, close it and say where it went.
 
     Parameters
@@ -132,8 +132,10 @@ def save_figure(fig: Figure, path: Path, dpi: int = 150) -> Path:
         The file, whose extension gives the format.
     dpi:
         Its resolution, in dots per inch.
+    bbox_inches:
+        ``"tight"`` cuts off the empty margins; None keeps the size of the figure.
     """
-    fig.savefig(path, dpi=dpi)
+    fig.savefig(path, dpi=dpi, bbox_inches=bbox_inches)
     plt.close(fig)
     print(f"Saved {path}")
     return path

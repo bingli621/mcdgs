@@ -1,7 +1,7 @@
 # McStas
 
-Everything that talks to McStas: building the instrument, running it, and finding and reading
-what it writes.
+Everything that talks to McStas: building the instrument, drawing it, running it, and finding
+and reading what it writes.
 
 ::: mcdgs.mcstas.simulation
 
@@ -12,6 +12,10 @@ what it writes.
 ::: mcdgs.mcstas.builder
 
 ::: mcdgs.mcstas.instr_file
+
+::: mcdgs.mcstas.drawing
+
+::: mcdgs.mcstas.component_labels
 
 ::: mcdgs.mcstas.tested_instr
 

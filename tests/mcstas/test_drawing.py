@@ -1,7 +1,7 @@
 import pytest
 
-from mcdgs.diagnostics.drawing import component_range
 from mcdgs.instruments.trex.model import CtrlParams, TRex
+from mcdgs.mcstas import component_range
 
 
 def test_the_components_between_two_leave_out_both():

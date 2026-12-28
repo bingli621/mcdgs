@@ -16,9 +16,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.drawing import built_to_draw, draw_instrument
 from mcdgs.instruments.cspec.detectors import detector_panels
 from mcdgs.instruments.cspec.model import CSPEC, CtrlParams
+from mcdgs.mcstas import built_to_draw, draw_instrument
 
 NAME = "cspec_focusing_nose"
 # the figure of each end, by focused
@@ -82,17 +82,15 @@ def draw_end(focused: bool, path: Path) -> Path:
         tempfile.TemporaryDirectory() as views_folder,  # each view, before they are joined
     ):
         for ax, (projection, (title, across)) in zip(axes, VIEWS.items(), strict=True):
-            view = draw_instrument(
+            fig_view = draw_instrument(
                 mcstas_instr,
-                Path(views_folder) / f"{projection}.png",
-                dpi=150,
                 equal_aspect=False,  # the nose is 0.75 m long and a few cm across
                 projection=projection,
                 limits=[*Z_LIMITS, *across],
                 width=800,
                 height=600,
             )
-            plt.close(plt.gcf())  # the figure of the view, saved: the current one
+            view = cli.save_figure(fig_view, Path(views_folder) / f"{projection}.png")
             ax.imshow(plt.imread(view))
             ax.set_title(title)
             ax.axis("off")

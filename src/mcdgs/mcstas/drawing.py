@@ -1,8 +1,9 @@
-"""Describe and draw any instrument: its printout, its McStas instrument file and its views.
+"""Draw any instrument with McStasScript: its views and the diagram of its components.
 
 McStasScript's drawings end in ``plt.show()`` and return None, so they are drawn with ``plt.show``
-held back, and the figures they would show are saved instead. The instrument is built in a
-temporary folder (:func:`built_to_draw`).
+held back, and the figures they would show are returned instead. The instrument is built in a
+temporary folder (:func:`built_to_draw`), which also gives its McStas instrument file
+(:func:`write_instr_file`).
 """
 
 import shutil
@@ -14,23 +15,12 @@ from typing import Any
 from unittest.mock import patch
 
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 from mcstasscript.interface.instr import McStas_instr
 
 from mcdgs.core import Instrument
-from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.component_labels import draw_components, label_components
-from mcdgs.mcstas import build_mcstas
-
-
-def write_printout(instrument: Instrument, path: Path) -> Path:
-    """Write ``print(instrument)``: its parameters and the position of every component.
-
-    Parameters
-    ----------
-    path:
-        The file, such as ``trex_print.txt``.
-    """
-    return cli.save_text(f"{instrument}\n", path)
+from mcdgs.mcstas.builder import build_mcstas
+from mcdgs.mcstas.component_labels import draw_components, label_components
 
 
 @contextmanager
@@ -103,15 +93,13 @@ def component_range(instrument: Instrument, after: str, before: str) -> tuple[in
 
 def draw_instrument(
     mcstas_instr: McStas_instr,
-    path: Path,
     *,
-    dpi: int = 150,
     equal_aspect: bool = True,
     labels: bool | Collection[str] = False,
     opacity: float | None = None,
     **view: Any,
-) -> Path:
-    """Draw the instrument with McStasScript's ``show_instrument``, and save the figure.
+) -> Figure:
+    """Draw the instrument with McStasScript's ``show_instrument``, and return the figure.
 
     mcdisplay draws every component, whatever its ``WHEN``.
 
@@ -119,8 +107,6 @@ def draw_instrument(
     ----------
     mcstas_instr:
         The McStasScript instrument.
-    dpi:
-        Its resolution, in dots per inch.
     equal_aspect:
         True gives both axes the same scale, which ``show_instrument`` has no option for.
     labels:
@@ -144,35 +130,32 @@ def draw_instrument(
     if labels:
         names = None if isinstance(labels, bool) else labels
         if without_room := label_components(plt.gca(), drawn, names):
-            print(f"No room in {path.name} for the names {without_room}")
-    return cli.save_figure(plt.gcf(), path, dpi=dpi)
+            print(f"No room for the names {without_room}")
+    return plt.gcf()
 
 
-def draw_diagram(mcstas_instr: McStas_instr, legend_path: Path, diagram_path: Path) -> list[Path]:
-    """Draw McStasScript's diagram of how the components are placed and its legend, and save them.
+def draw_diagram(mcstas_instr: McStas_instr) -> tuple[Figure, Figure]:
+    """Draw McStasScript's diagram of how the components are placed, and its legend.
 
     ``show_diagram()`` lists the components in beam order, each with an arrow to the component
     it is placed ``AT ... RELATIVE`` to, in blue, and ``ROTATED ... RELATIVE`` to, in red. It
     draws its legend first, in a figure of its own: the color of each kind of McStas component,
-    and the dashed box of a component with a ``WHEN``. Both are saved without their empty
-    margins.
+    and the dashed box of a component with a ``WHEN``. Save both with
+    ``bbox_inches="tight"``, without their empty margins.
 
     Parameters
     ----------
     mcstas_instr:
         The McStasScript instrument.
-    legend_path:
-        The file of the legend.
-    diagram_path:
-        The file of the diagram.
+
+    Returns
+    -------
+    :
+        The legend, then the diagram.
     """
-    plt.close("all")  # the two figures it draws are then the only ones
+    before = plt.get_fignums()
     with patch.object(plt, "show"):
         mcstas_instr.show_diagram()
-    legend, diagram = (plt.figure(number) for number in plt.get_fignums())  # in drawing order
-    paths = [legend_path, diagram_path]
-    for figure, path in zip((legend, diagram), paths, strict=True):
-        figure.savefig(path, dpi=100, bbox_inches="tight")
-        print(f"Saved {path}")
-    plt.close("all")
-    return paths
+    # those it drew, in drawing order
+    legend, diagram = (plt.figure(n) for n in plt.get_fignums() if n not in before)
+    return legend, diagram

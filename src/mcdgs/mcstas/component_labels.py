@@ -1,9 +1,8 @@
 """Write the names of the components in a drawing of an instrument, where there is room.
 
-:func:`draw_components` draws the instrument with McStasScript, and
-:func:`label_components` places a name above or below each with textalloc: over nothing that
-is drawn. The names are placed from the last component to the first.
-A thin arrow leads from the name to the center of the component, both in its color.
+:func:`draw_components` draws the instrument with McStasScript, and :func:`label_components` places
+a name near each component with textalloc, on any side of it, over nothing that is drawn. The names
+are placed from the last component to the first. A thin arrow leads from the name to the center of the component, both in its color.
 """
 
 from collections.abc import Collection, Sequence
@@ -102,7 +101,7 @@ def label_components(
     ax.figure.canvas.draw()  # applies the aspect
     groups: list[list[DrawnComponent]] = []
     anchors: list[np.ndarray] = []  # where the arrow of each group leads, in pixels
-    for component in reversed(drawn):  # leaves the most arrows vertical
+    for component in reversed(drawn):
         anchor = _anchor(ax, component)
         if anchor is None or (names is not None and component.name not in names):
             continue
@@ -151,7 +150,6 @@ def _place(
         y_scatter=y_drawn,
         textsize=FONT_SIZE,
         va="bottom",  # in the room found for it; the default, "baseline", is below that
-        direction=["north", "south"],  # above or below, for vertical arrows
         # distances as fractions of the axes
         margin=0.004,
         min_distance=0.025,

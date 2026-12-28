@@ -169,7 +169,14 @@ def simulate(d: Drawing, top: float, height: float) -> None:
     rows = [top + 54, top + 122, top + 190, top + 254]
     x = LEFT
 
-    d.start("mcstas", x, top, 446, height, "runs any instrument in McStas and reads the output")
+    d.start(
+        "mcstas",
+        x,
+        top,
+        446,
+        height,
+        "draws and runs any instrument in McStas, and reads the output",
+    )
     d.box(x + 10, rows[0], 164, "McStasScriptDiagnostics", "rays and views of McStasScript")
     d.box(x + 242, rows[0], 194, "Simulation", "runs, scans, runs split at an arm")
     d.box(x + 10, rows[1], 122, "OutdatedRunError", "stops a stale redraw")
@@ -250,7 +257,7 @@ def study(d: Drawing, top: float) -> None:
         "the beam": "source, guides_diagnostics, beam_monitor, masked_source, neutrons_on_sample",
         "time and energy": "choppers, time_distance, incident_energy, elastic_resolution",
         "with a sample": "diffraction, diffraction_scan, powder_diffraction, powder_magnon",
-        "shared by the pages": "sample_runs, compare, drawing, component_labels, phase_space, cli",
+        "shared by the pages": "sample_runs, compare, phase_space, cli",
     }
     for i, (group, names) in enumerate(modules.items()):
         d.text("note", x + 10, y + 62 + 16 * i, group)
