@@ -17,12 +17,12 @@ dependencies = [
     "mcstastox @ git+https://github.com/mads-bertelsen-agentic/McStasToX@af80792680397168f5fd185afa392116bd4cf848",
     "numpy",
     "pyyaml",
-    "scipp>=26.11.0,<27",
-    "scippneutron>=26.10.0,<27",
+    "scipp>=26.11.0",
+    "scippneutron>=26.10.0",
     "scipy",
-    "tabulate>=0.10.0,<0.11",
-    "textalloc>=1.2.4,<2",
-    "tof>=26.10.0,<27",
+    "tabulate>=0.10.0",
+    "textalloc>=1.2.4",
+    "tof>=26.10.0",
 ]
 
 [project.optional-dependencies]
