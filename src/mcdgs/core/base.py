@@ -20,7 +20,7 @@ beam, each time the components change.
 """
 
 from collections.abc import Mapping
-from dataclasses import replace
+from dataclasses import fields, replace
 from typing import Any, Self
 
 from .components import Arm, Component, Guide_gravity, NXdisk_chopper
@@ -49,11 +49,14 @@ class Instrument:
     - set the class attributes :attr:`name`, :attr:`summary`, what it is, such as ``"the cold
       chopper spectrometer at ESS"``, and :attr:`facility`, where it is, unless their defaults
       are right;
-    - create its components in ``__init__`` in beam order, after calling
-      ``super().__init__(ctrl_params)``;
-    - implement ``_all_instr_params``, if it has McStas instrument parameters;
-    - work without the components a :meth:`section` leaves out: its ``_all_instr_params`` reads
-      none, and its :meth:`update_ctrl_params` sets them with :meth:`replace_components`.
+    - set its components in :meth:`create_components`, in beam order. Whatever depends on the
+      control parameters goes there, so that :meth:`update_ctrl_params` follows it;
+    - implement ``_all_instr_params``, if it has McStas instrument parameters. It reads no
+      components, since a :meth:`section` leaves some out.
+
+    An ``__init__`` of its own is only for what does not depend on the control parameters, such as
+    the sample. An attribute that :meth:`create_components` reads is set before
+    ``super().__init__(ctrl_params)``, which calls it.
 
     A subclass may also set :attr:`user_vars`, the McStas user variables of every neutron, such
     as ``(("double", "t_emit"),)``: a component's ``extend`` sets them and a ``Monitor_nD``
@@ -98,6 +101,26 @@ class Instrument:
 
     def __init__(self, ctrl_params: Any) -> None:
         self._ctrl_params = ctrl_params
+        self.create_components()
+
+    def create_components(self) -> None:
+        """Set the components as attributes, in beam order, from :attr:`ctrl_params`.
+
+        There are none here: a subclass implements this. ``__init__`` calls it, and
+        :meth:`update_ctrl_params` calls it on another instance, to see what the new values change.
+        It only sets attributes of the instrument, and gives the same components each time.
+        """
+
+    def _created_with(self, ctrl_params: Any) -> Components:
+        """Return the components :meth:`create_components` sets for some control parameters.
+
+        This instrument stays as it is: they are set on another one, with the same attributes.
+        """
+        other = object.__new__(type(self))
+        settings = {n: v for n, v in vars(self).items() if not isinstance(v, Component)}
+        vars(other).update({**settings, "_ctrl_params": ctrl_params})
+        other.create_components()
+        return other.components
 
     @classmethod
     def section(
@@ -197,7 +220,12 @@ class Instrument:
         return ParamDict({name: params[name] for name in self._section_params})
 
     def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters.
+        """Change control parameters, and the values of the components that depend on them.
+
+        The components are created with the old and with the new parameters, and only the values
+        that differ between the two are changed. The others stay, also those changed by hand. A
+        component that was removed, such as by :meth:`section`, does not come back, and one that
+        was replaced by another kind of component stays.
 
         Parameters
         ----------
@@ -208,11 +236,25 @@ class Instrument:
         ------
         TypeError
             If a name is not a field of :attr:`ctrl_params`, or not one given to a :meth:`section`.
+        ValueError
+            If the control parameters refuse a value; the instrument is then as it was.
         """
         names = values if self._section_params is None else self._section_params
         if unknown := [name for name in values if name not in names]:
             raise TypeError(f"{unknown}: not control parameters of the section {self.name}")
-        self._ctrl_params = replace(self._ctrl_params, **values)
+        ctrl_params = replace(self._ctrl_params, **values)
+        before, after = self._created_with(self._ctrl_params), self._created_with(ctrl_params)
+        self._ctrl_params = ctrl_params
+        for name, component in self.components.items():
+            old, new = before.get(name), after.get(name)
+            if old == new or type(component) is not type(new):
+                continue  # it does not depend on them, or was replaced by another kind
+            changed = {
+                f.name: getattr(new, f.name)
+                for f in fields(component)
+                if getattr(old, f.name) != getattr(new, f.name)
+            }
+            setattr(self, name, replace(component, **changed))
 
     @property
     def instr_params(self) -> ParamDict:
@@ -238,8 +280,8 @@ class Instrument:
     def components(self) -> Components:
         """Components by name, in beam order.
 
-        These are the attributes that hold a component, in the order ``__init__`` first sets
-        them. An attribute set to ``None`` is left out.
+        These are the attributes that hold a component, in the order :meth:`create_components`
+        first sets them. An attribute set to ``None`` is left out.
         """
         return Components({n: v for n, v in vars(self).items() if isinstance(v, Component)})
 

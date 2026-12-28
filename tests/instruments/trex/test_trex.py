@@ -1,4 +1,5 @@
 import math
+from dataclasses import replace
 from itertools import pairwise
 from typing import get_args
 
@@ -74,6 +75,14 @@ def test_a_new_lambda0_moves_the_band_of_the_source_and_the_time_and_wavelength_
         assert getattr(trex, name) == getattr(fresh, name)
         assert getattr(trex, name).bin_limits["lambda"][0] == pytest.approx(4.0 - HALF_BAND)
     assert list(trex.components) == names  # in their place
+
+
+def test_a_new_lambda0_keeps_what_was_changed_by_hand():
+    trex = TRex(CtrlParams())
+    trex.sample_monitor.xwidth = 0.077
+    trex.update_ctrl_params(lambda0=4.0)
+    fresh = TRex(CtrlParams(lambda0=4.0)).sample_monitor
+    assert trex.sample_monitor == replace(fresh, xwidth=0.077)
 
 
 @pytest.mark.parametrize("mode", get_args(Mode))

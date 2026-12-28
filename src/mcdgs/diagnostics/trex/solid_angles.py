@@ -123,7 +123,11 @@ class TRexWithVanadium(TRex):
             name="sample", radius=SAMPLE_RADIUS, split=SAMPLE_SPLIT, **detector_window()
         )
         super().__init__(sample=sample, ctrl_params=ctrl_params)
-        band = wavelength_band(ctrl_params.lambda0)
+
+    def create_components(self) -> None:
+        """Set the components of T-Rex, with finer time bins in the monitors near the sample."""
+        super().create_components()
+        band = wavelength_band(self.ctrl_params.lambda0)
         for monitor in (pre_sample_monitor, beamstop_monitor, sample_monitor):
             wide = monitor(lambda_limits=band, time_resolution=MONITOR_TIME_RESOLUTION)
             setattr(self, monitor.__name__, wide)

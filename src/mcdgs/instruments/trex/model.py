@@ -1,7 +1,7 @@
 """The T-Rex instrument and its control parameters."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated
 
 from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
@@ -130,10 +130,12 @@ class TRex(Instrument):
     name = "TRex"  # the McStas instrument name
     summary = "the bispectral chopper spectrometer at ESS"
 
+    sample: Component | None
+
     if TYPE_CHECKING:  # the arms and the guides are set by name: see append_components
 
         def __getattr__(self, name: str) -> Arm | Guide_gravity:
-            """Type the attributes that ``__init__`` sets by name."""
+            """Type the attributes that ``create_components`` sets by name."""
             ...
 
     def __init__(self, ctrl_params: CtrlParams, sample: Component | None = None) -> None:
@@ -141,7 +143,18 @@ class TRex(Instrument):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
         super().__init__(ctrl_params)
+        if sample is not None:  # in the place create_components keeps for it
+            self.sample = replace(
+                sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
+            )
 
+    def create_components(self) -> None:
+        """Set the components of T-Rex, in beam order.
+
+        ``lambda0`` gives the source and the time and wavelength monitors their band,
+        :func:`.sources.wavelength_band`. The source has the chopper train that masks it, unless
+        ``rrm`` is 0, which parks the choppers.
+        """
         to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
         to_psc, to_mc, to_slit = guides_straight()
         # the source simulates the band of lambda0, and the time and wavelength monitors span it
@@ -183,11 +196,7 @@ class TRex(Instrument):
         # sample position
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.sample = (
-            None
-            if sample is None
-            else replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
-        )
+        self.sample = None  # the place of the sample, set by __init__
         # detectors: the beamstop stops the direct beam through the sample
         self.beamstop = beamstop()
         self.banana_detector = banana_detector()
@@ -197,18 +206,8 @@ class TRex(Instrument):
         choppers = self._create_choppers()
         for name, (nx_chopper, _) in choppers.items():
             setattr(self, name, nx_chopper)
-        self._chopper_train = chopper_train(list(choppers.values()))
-        self._mask_source()
-
-    def _mask_source(self) -> None:
-        """Give the source the choppers that mask it: none while they are parked.
-
-        The chopper train does not say where a parked disk stands, so it only describes turning
-        ones. A :meth:`section` without the source has nothing to mask.
-        """
-        if "source" in self.components:
-            train = [] if self.ctrl_params.rrm == 0 else self._chopper_train
-            self.source = replace(self.source, choppers=train)
+        if self.ctrl_params.rrm != 0:  # the train does not say where a parked disk stands
+            self.source = replace(self.source, choppers=chopper_train(list(choppers.values())))
 
     def _create_choppers(self) -> dict[str, tuple[NXdisk_chopper, float]]:
         """Create the choppers, each with a beam window as wide as the guide in front.
@@ -221,41 +220,6 @@ class TRex(Instrument):
             has an unrestricted window.
         """
         return {name: chopper(name, self.get_upstream_guide_of(name)) for name in self.choppers}
-
-    def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters.
-
-        A new ``lambda0`` also gives the source the band of :func:`.sources.wavelength_band`,
-        and creates the time and wavelength monitors again (the beam, pre-sample, beamstop and
-        sample monitors) with it. The source keeps everything else. A new ``rrm`` gives the source
-        its chopper train, or none if it is 0.
-
-        Parameters
-        ----------
-        **values:
-            New values by parameter name, e.g. ``update_ctrl_params(lambda0=4.0)``.
-
-        Raises
-        ------
-        TypeError
-            If a name is not a field of :class:`CtrlParams`.
-        ValueError
-            If ``rrm`` 0 and ``source_masked`` True would come together; the parameters are then
-            left as they were.
-        """
-        super().update_ctrl_params(**values)
-        if "rrm" in values:
-            self._mask_source()
-        if "lambda0" in values:
-            band = wavelength_band(self.ctrl_params.lambda0)
-            if "source" in self.components:
-                self.source = replace(self.source, Lmin=band[0], Lmax=band[1])
-            self.replace_components(
-                beam_monitor=beam_monitor(lambda_limits=band),
-                pre_sample_monitor=pre_sample_monitor(lambda_limits=band),
-                beamstop_monitor=beamstop_monitor(lambda_limits=band),
-                sample_monitor=sample_monitor(lambda_limits=band),
-            )
 
     @property
     def _all_instr_params(self) -> ParamDict:
