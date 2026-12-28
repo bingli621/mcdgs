@@ -164,7 +164,7 @@ class TRex(Instrument):
         # sample position
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.sample = self.given_sample()
+        self.place_sample()
         # detectors: the beamstop stops the direct beam through the sample
         self.beamstop = beamstop()
         self.banana_detector = banana_detector()

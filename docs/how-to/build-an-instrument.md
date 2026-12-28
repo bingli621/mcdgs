@@ -219,9 +219,9 @@ instrument is created:
   `ValueError` at once.
 - **An `Arm` is a frame to place others in.** The detector is relative to `sample_pos`, and so is a
   sample. The arm must have this name.
-- **The sample has a place in the beam too.** `given_sample` returns the one the instrument is
-  created with ([Add a sample](#add-a-sample)), or `None`. An instrument without this line refuses a
-  sample.
+- **The sample has a place in the beam too.** `place_sample` sets the one the instrument is created
+  with ([Add a sample](#add-a-sample)) at `sample_pos`. Without a sample it does nothing. An
+  instrument without this line, or without `sample_pos`, refuses a sample.
 - **The beam order need not be the order in space.** `beamstop_monitor` stands after the sample, but
   comes before it in the beam order. Each neutron is taken to the monitor, counted, and given back
   unchanged (`restore_neutron=1`), so the monitor records the direct beam as if there were no

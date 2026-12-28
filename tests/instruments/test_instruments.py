@@ -81,24 +81,6 @@ def test_a_sample_is_at_the_sample_position(cls, defaults):
 
 
 @pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
-def test_a_sample_relative_to_another_component_is_refused(cls, defaults):
-    with pytest.raises(ValueError, match="'source', not to 'sample_pos'"):
-        cls(defaults, sample=aluminum(relative="source"))
-    with pytest.raises(ValueError, match="'source', not to 'sample_pos'"):
-        cls(defaults, sample=aluminum(_rotated_reference="source"))
-
-
-@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
-def test_a_sample_placed_or_turned_from_the_sample_position_is_relative_to_it(cls, defaults):
-    sample = cls(defaults, sample=aluminum(_at_reference="sample_pos")).sample
-    assert (sample.at_relative, sample._at_reference, sample._rotated_reference) == (
-        "sample_pos",
-        None,
-        None,
-    )
-
-
-@pytest.mark.parametrize(("cls", "defaults"), INSTRUMENT_CLASSES)
 def test_the_given_sample_is_not_changed(cls, defaults):
     crystal = aluminum()
     instrument = cls(defaults, sample=crystal)

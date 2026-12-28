@@ -32,20 +32,6 @@ from .params import ParamDict
 from .utils import format_value
 
 
-def _at_sample_pos(sample: Component) -> Component:
-    """Return a copy of a sample, relative to ``sample_pos``.
-
-    Raises
-    ------
-    ValueError
-        If it is relative to another component.
-    """
-    for frame in (sample.at_relative, sample.rotated_relative):
-        if frame not in (None, "sample_pos"):
-            raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
-    return replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
-
-
 def _changed_values(old: Component, new: Component) -> dict[str, Any]:
     """Return the values of ``new`` that differ from those of ``old``, by field name."""
     return {
@@ -68,15 +54,14 @@ class Instrument:
         Control parameters, a frozen dataclass that extends :class:`.CtrlParams`.
     sample:
         The sample, if any: any component, such as those of :mod:`mcdgs.samples`, a
-        ``Single_crystal`` or a ``Phonon_simple``, relative to ``sample_pos`` or to nothing
-        (``relative`` ``None``). A copy goes in the instrument, relative to ``sample_pos``;
-        ``sample`` itself is not changed.
+        ``Single_crystal`` or a ``Phonon_simple``. A copy goes in the instrument, its ``at`` and
+        ``rotated`` relative to ``sample_pos``; ``sample`` itself is not changed.
 
     Raises
     ------
     ValueError
-        If ``sample`` is relative to a component other than ``sample_pos``, or the instrument
-        takes no sample: its :meth:`create_components` does not set one.
+        If there is a ``sample``, but the instrument has no :class:`.Arm` named ``sample_pos``, or
+        its :meth:`create_components` does not call :meth:`place_sample`.
 
     Notes
     -----
@@ -87,8 +72,8 @@ class Instrument:
       are right;
     - set its components in :meth:`create_components`, in beam order. Whatever depends on the
       control parameters goes there, so that :meth:`update_ctrl_params` follows it. To take a
-      sample, it also sets ``sample_pos``, the arm the sample is relative to, and ``sample``, from
-      :meth:`given_sample`, before the detectors;
+      sample, it also sets ``sample_pos``, the arm the sample is relative to, and calls
+      :meth:`place_sample` before the detectors;
     - implement ``_all_instr_params``, if it has McStas instrument parameters. It reads no
       components, since a :meth:`section` leaves some out.
 
@@ -110,17 +95,16 @@ class Instrument:
     # the names of the control parameters of a section; None for a whole instrument
     _section_params: tuple[str, ...] | None = None
 
-    # set by a subclass that takes a sample
-    sample_pos: Arm
-    sample: Component | None
+    sample_pos: Arm  # set by a subclass that takes a sample
+    sample: Component  # set by place_sample, if the instrument is given one
 
     def __init__(self, ctrl_params: Any, sample: Component | None = None) -> None:
         self._ctrl_params = ctrl_params
         # in a tuple: a component set as an attribute would be one of the instrument
-        self._given_sample = () if sample is None else (_at_sample_pos(sample),)
+        self._given_sample = (sample,)
         self.create_components()
         if sample is not None and "sample" not in self.components:
-            raise ValueError(f"{self.name} takes no sample: create_components does not set it")
+            raise ValueError(f"{self.name}: create_components does not call place_sample")
 
     def create_components(self) -> None:
         """Set the components as attributes, in beam order, from :attr:`ctrl_params`.
@@ -130,13 +114,26 @@ class Instrument:
         It only sets attributes of the instrument, and gives the same components each time.
         """
 
-    def given_sample(self) -> Component | None:
-        """Return the sample given to the instrument, relative to ``sample_pos``, or ``None``.
+    def place_sample(self) -> None:
+        """Set the sample given to the instrument, if any, as ``sample``, at ``sample_pos``.
 
-        :meth:`create_components` sets it in its place in the beam, after ``sample_pos`` and before
-        the detectors: ``self.sample = self.given_sample()``.
+        :meth:`create_components` calls it where the sample is in the beam: after ``sample_pos``
+        and before the detectors.
+
+        Raises
+        ------
+        ValueError
+            If there is a sample, but no :class:`.Arm` named ``sample_pos`` to place it at.
         """
-        return self._given_sample[0] if self._given_sample else None
+        (sample,) = self._given_sample
+        if sample is None:
+            return
+        arms = [name for name, c in self.components.items() if isinstance(c, Arm)]
+        if "sample_pos" not in arms:
+            raise ValueError(f"{self.name} has no Arm named 'sample_pos' to place the sample at")
+        self.sample = replace(
+            sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
+        )
 
     @classmethod
     def section(

@@ -168,7 +168,7 @@ class CSPEC(Instrument):
         # sample position, and the beam reaching it
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.sample = self.given_sample()
+        self.place_sample()
         # detectors: the direct beam passes between the two panels closest to it
         self.append_components(detector_panels())
 

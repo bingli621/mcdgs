@@ -176,7 +176,7 @@ class LET(Instrument):
         # sample position, and the beam reaching it
         self.sample_pos = sample_pos()
         self.append_components(sample_monitors(p.ei, p.de))
-        self.sample = self.given_sample()
+        self.place_sample()
         # the detector
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()

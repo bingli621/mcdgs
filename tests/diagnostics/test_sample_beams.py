@@ -65,7 +65,7 @@ def test_a_diagnostic_has_the_components_of_its_beam_up_to_the_sample(name):
     for instrument in _instruments(module):
         beam = _sample_runs(name).beam_instrument(instrument.ctrl_params)
         assert _up_to_sample(instrument) == _up_to_sample(beam)
-        assert beam.sample is None
+        assert "sample" not in beam.components
 
 
 def test_the_second_parts_never_share_a_folder():

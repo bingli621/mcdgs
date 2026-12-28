@@ -162,7 +162,7 @@ class SimpleDGS(Instrument):
         self.beamstop_monitor = monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0)
         self.sample_pos = Arm(at=[0, 0, SAMPLE_Z])
         self.sample_monitor = monitor("sample_monitor", SAMPLE_Z, lambda0)
-        self.sample = self.given_sample()
+        self.place_sample()
         self.banana_detector = banana_detector()
 
     # --8<-- [end:components]
