@@ -1,7 +1,7 @@
 """The LET instrument of ISIS and its control parameters, as ISIS_LET.instr has them."""
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated
 
 from mcdgs.core import BaseCtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
@@ -9,13 +9,11 @@ from mcdgs.core.components import (
     Component,
     Guide_channeled,
     Monitor_nD,
-    NXdisk_chopper,
     Polygon_Commodus_I3,
     Progress_bar,
 )
 
 from .choppers import (
-    RESOLUTION_CHOPPERS,
     RESOLUTIONS,
     chopper,
     chopper_timings,
@@ -35,7 +33,7 @@ from .guides import (
     snout,
     tank_section,
 )
-from .monitors import TIME_MONITORS, movable_monitors, sample_monitors, time_monitor
+from .monitors import movable_monitors, sample_monitors, time_monitor
 from .sources import energy_band, source
 
 
@@ -114,10 +112,6 @@ class CtrlParams(BaseCtrlParams):
             raise ValueError(f"snout {self.snout!r}: one of {', '.join(SNOUT_LENGTHS)}")
 
 
-BAND_PARAMS = {"ei", "de"}  # change the band of the source and the axes of sample_monitor
-TIME_PARAMS = {"ei", "de", "pha_offset"}  # change the limits of monitor1 to monitor6
-
-
 class LET(Instrument):
     """The LET instrument of ISIS, as ISIS_LET.instr has it.
 
@@ -147,17 +141,34 @@ class LET(Instrument):
     summary = "the cold multi-chopper spectrometer at ISIS"
     facility = "ISIS"
 
+    sample: Component | None
+
     if TYPE_CHECKING:  # the guides and the monitors are set by name: see append_components
 
         def __getattr__(self, name: str) -> Guide_channeled | Monitor_nD:
-            """Type the attributes that ``__init__`` sets by name."""
+            """Type the attributes that ``create_components`` sets by name."""
             ...
 
     def __init__(self, ctrl_params: CtrlParams, sample: Component | None = None) -> None:
         for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
             if frame not in (None, "sample_pos"):
                 raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
+        # as create_components sets it, in its place in the beam
+        self._placed_sample: dict[str, Component] = {}
+        if sample is not None:
+            self._placed_sample["sample"] = replace(
+                sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
+            )
         super().__init__(ctrl_params)
+
+    def create_components(self) -> None:
+        """Set the components of LET, in beam order.
+
+        ``ei`` and ``de`` give the source its band and ``sample_monitor`` its axes; with
+        ``pha_offset``, they give ``monitor1`` to ``monitor6`` their limits. ``res`` gives the
+        resolution choppers their slit, and the source the chopper train with them. ``snout``
+        gives the snout its length.
+        """
         p = self.ctrl_params
         e_min, e_max = energy_band(p.ei, p.de)
         movable = movable_monitors()
@@ -193,61 +204,11 @@ class LET(Instrument):
         # the sample position, the beam reaching it, the sample and the detector
         self.sample_pos: Arm = sample_pos()
         self.append_components(sample_monitors(p.ei, p.de))
-        self.sample = (
-            None
-            if sample is None
-            else replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
-        )
+        self.sample = self._placed_sample.get("sample")
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
         assert list(disks(p.res)) == list(self.choppers)  # every disk, in beam order
         self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
-
-    def update_ctrl_params(self, **values: Any) -> None:
-        """Change control parameters, and what they set.
-
-        A new ``ei`` or ``de`` gives the source its band, and creates ``sample_monitor`` again
-        with its axes; a new ``ei``, ``de`` or ``pha_offset`` creates ``monitor1`` to
-        ``monitor6`` again with their limits; a new ``res`` gives the resolution choppers their
-        slit, and the source its chopper train with them; a new ``snout`` gives the snout its
-        length. Each keeps its other values.
-
-        Parameters
-        ----------
-        **values:
-            New values by parameter name, e.g. ``update_ctrl_params(ei=5.0)``.
-
-        Raises
-        ------
-        TypeError
-            If a name is not a field of :class:`CtrlParams`.
-        ValueError
-            If a value is one :class:`CtrlParams` refuses; the parameters are then left as they
-            were.
-        """
-        super().update_ctrl_params(**values)
-        p = self.ctrl_params
-        e_min, e_max = energy_band(p.ei, p.de)
-        there = self.components  # a section leaves some out
-        if BAND_PARAMS & values.keys():
-            if "source" in there:
-                self.source = replace(self.source, E0=e_min, E1=e_max)
-            self.replace_components(sample_monitor=sample_monitors(p.ei, p.de)["sample_monitor"])
-        if TIME_PARAMS & values.keys():
-            self.replace_components(
-                **{name: time_monitor(name, e_min, e_max, p.pha_offset) for name in TIME_MONITORS}
-            )
-        if "res" in values:
-            designs = disks(p.res)
-            for name in RESOLUTION_CHOPPERS:
-                if name in there:
-                    disk: NXdisk_chopper = getattr(self, name)
-                    setattr(self, name, replace(disk, slit_edges=list(designs[name].slit_edges)))
-            if "source" in there:  # masked by every disk, also by those left out
-                choppers = {name: chopper(name, p.res) for name in designs} | self.choppers
-                self.source = replace(self.source, choppers=masked_chopper_train(choppers))
-        if "snout" in values and "snout" in there:
-            self.snout = replace(self.snout, l=SNOUT_LENGTHS[p.snout])
 
     @property
     def _all_instr_params(self) -> ParamDict:

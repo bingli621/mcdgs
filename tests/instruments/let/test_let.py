@@ -181,8 +181,9 @@ def test_a_new_ei_gives_the_source_and_the_monitors_their_band_and_keeps_the_res
     let.update_ctrl_params(ei=5.0, de=1.1)
     fresh = LET(ctrl_params=let.ctrl_params)
     assert let.source == fresh.source
+    assert let.monitor1 == replace(fresh.monitor1, restore_neutron=0)  # its limits only
     assert all(
-        let.components[f"monitor{n}"] == fresh.components[f"monitor{n}"] for n in range(1, 7)
+        let.components[f"monitor{n}"] == fresh.components[f"monitor{n}"] for n in range(2, 7)
     )
     assert let.sample_monitor == fresh.sample_monitor != LET(CtrlParams()).sample_monitor
     assert let.shutter.R0 == 0.99
