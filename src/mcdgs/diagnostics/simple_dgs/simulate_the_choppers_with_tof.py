@@ -1,6 +1,6 @@
 """The choppers of SimpleDGS, of the how-to page Simulate the choppers with tof.
 
-The page shows how the chopper acceptance diagram and the time-distance diagram are made, at
+The page shows how to make the chopper acceptance diagram and the time-distance diagram, at
 the default ``rrm`` and at ``HIGH_RRM``, where the choppers let more wavelengths through. It needs
 no McStas.
 
@@ -32,7 +32,7 @@ def define_instrument() -> SimpleDGS:
 def print_accepted(instrument: SimpleDGS) -> None:
     """Print the times at the source and the wavelengths that each chopper accepts."""
     # --8<-- [start:cascade]
-    frames, names = chopper_cascade(instrument)
+    frames, names = chopper_cascade(instrument, time_max=0.01)
     source = frames.frames[0].distance
     for name, frame in zip(names, frames.frames, strict=True):
         for polygon in frame.propagate_to(source).subframes:
@@ -78,10 +78,16 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
     print_tof_run(instrument, neutrons, seed)
 
     # --8<-- [start:acceptance]
-    acceptance = acceptance_diagram(instrument)
+    acceptance = acceptance_diagram(instrument, time_max=0.01)  # s, so 10 ms
     # --8<-- [end:acceptance]
     # --8<-- [start:acceptance_zoom]
-    acceptance_zoom = acceptance_diagram(instrument, wavelength_min=1.7, wavelength_max=2.3)
+    acceptance_zoom = acceptance_diagram(
+        instrument,
+        wavelength_min=1.7,  # Å
+        wavelength_max=2.3,
+        time_min=0.0005,  # s, so 0.5 ms
+        time_max=0.01,  # s, so 10 ms
+    )
     # --8<-- [end:acceptance_zoom]
     # --8<-- [start:time_distance]
     time_distance = time_distance_diagram(instrument, neutrons, seed=seed, n_pulses=N_PULSES)
@@ -89,7 +95,7 @@ def main(out: Path | None = None, neutrons: int = 1_000_000, seed: int = 1) -> l
 
     # --8<-- [start:high_rrm]
     instrument.update_ctrl_params(rrm=HIGH_RRM)
-    high_rrm_acceptance = acceptance_diagram(instrument)
+    high_rrm_acceptance = acceptance_diagram(instrument, time_max=0.01)
     high_rrm_time_distance = time_distance_diagram(
         instrument, neutrons, seed=seed, n_pulses=N_PULSES
     )

@@ -1,9 +1,9 @@
 """The SimpleDGS instrument and its control parameters.
 
-A chopper spectrometer reduced to its principle: a straight guide, a pulse-shaping and a
-monochromatic chopper, a monitor before the sample and one at the beamstop, and a banana detector
-around the sample position. As on T-Rex, the choppers let several wavelengths of each source pulse
-through: repetition rate multiplication. It is no real instrument: the how-to page Build an
+A chopper spectrometer reduced to its principle: a straight guide, a bandwidth, a pulse-shaping and
+a monochromatic chopper, a monitor before the sample and one at the beamstop, and a banana detector
+around the sample position. It is about as long as T-Rex, and as there the choppers let several
+wavelengths of each source pulse through: repetition rate multiplication. It is no real instrument: the how-to page Build an
 instrument writes it step by step, so its dimensions are round numbers.
 """
 
@@ -24,12 +24,15 @@ from mcdgs.core.components.monitors import time_lambda_options
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ess_wavelength_band
 
 GUIDE_IN_Z = 2.0  # m, all distances from the moderator
-PS_Z = 38.0  # m, the pulse-shaping chopper
-MC_Z = 57.0  # m, the monochromatic chopper, 3/2 as far as ps, as on T-Rex
-PRE_SAMPLE_MONITOR_Z = 58.5  # m, after the guide and the monochromatic chopper
-SAMPLE_Z = 60.0  # m
-BEAMSTOP_MONITOR_Z = 62.5  # m, after the sample and before the detector
+BW_Z = 20.0  # m, the bandwidth chopper
+PS_Z = 108.0  # m, the pulse-shaping chopper
+MC_Z = 162.0  # m, the monochromatic chopper, 3/2 as far as ps, as on T-Rex
+PRE_SAMPLE_MONITOR_Z = 162.5  # m, after the guide and the monochromatic chopper
+SAMPLE_Z = 164.0  # m
+BEAMSTOP_MONITOR_Z = 166.5  # m, after the sample and before the detector
 CHOPPER_GAP = 0.02  # m, the gap in the guide, with the disk in the middle
+BW_SLIT = 30.6  # deg, open for a band of 1.2 Å at 14 Hz and BW_Z
+SLIT = 10.0  # deg, of the pulse-shaping and the monochromatic chopper
 GUIDE_SIZE = 0.03  # m, the width and the height of the guide
 DETECTOR_RADIUS = 3.0  # m, from the sample
 DETECTOR_HEIGHT = 2.0  # m, centered on the beam: 18.4 deg up and down
@@ -69,10 +72,10 @@ def guide(z_in: float, z_out: float) -> Guide_gravity:
     )
 
 
-def chopper(name: str, z: float) -> NXdisk_chopper:
-    """Create a disk with one slit, whose frequency and delay are instrument parameters."""
+def chopper(name: str, z: float, slit: float) -> NXdisk_chopper:
+    """Create a disk with one slit, in deg; its frequency and delay are instrument parameters."""
     return NXdisk_chopper(
-        slit_edges=[-5, 5],  # deg, from the zero mark of the disk
+        slit_edges=[-slit / 2, slit / 2],  # deg, from the zero mark of the disk
         radius=0.35,
         yheight=0.05,
         xwidth=GUIDE_SIZE,
@@ -138,7 +141,7 @@ def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
 
 # --8<-- [start:components]
 class SimpleDGS(Instrument):
-    """A source, a straight guide, two disk choppers, three monitors and a detector."""
+    """A source, a straight guide, three disk choppers, three monitors and a detector."""
 
     name = "SimpleDGS"  # the name of the instrument
     summary = "a simple direct geometry spectrometer, to show how an instrument is built"
@@ -148,10 +151,12 @@ class SimpleDGS(Instrument):
         # in beam order
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = source(self.ctrl_params.lambda0)
-        self.guide_1 = guide(GUIDE_IN_Z, PS_Z - CHOPPER_GAP / 2)
-        self.ps = chopper("ps", PS_Z)
-        self.guide_2 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
-        self.mc = chopper("mc", MC_Z)
+        self.guide_1 = guide(GUIDE_IN_Z, BW_Z - CHOPPER_GAP / 2)
+        self.bw = chopper("bw", BW_Z, BW_SLIT)
+        self.guide_2 = guide(BW_Z + CHOPPER_GAP / 2, PS_Z - CHOPPER_GAP / 2)
+        self.ps = chopper("ps", PS_Z, SLIT)
+        self.guide_3 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
+        self.mc = chopper("mc", MC_Z, SLIT)
         lambda0 = self.ctrl_params.lambda0
         self.pre_sample_monitor = monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0)
         # after the sample in space, but before it here: it counts the direct beam
@@ -170,7 +175,8 @@ class SimpleDGS(Instrument):
         nu_ps = MC_Z / PS_Z * nu_mc  # 3/2: ps opens once for each wavelength of mc
         speed = speed_from_wavelength(self.ctrl_params.lambda0)
         params = ParamDict()
-        for name, z, nu in (("ps", PS_Z, nu_ps), ("mc", MC_Z, nu_mc)):
+        choppers = (("bw", BW_Z, ESS_SOURCE_FREQUENCY), ("ps", PS_Z, nu_ps), ("mc", MC_Z, nu_mc))
+        for name, z, nu in choppers:
             delay = self.ctrl_params.t0_offset + z / speed
             params[f"nu_{name}"] = Param(nu, "Hz", f"frequency of chopper {name}")
             params[f"delay_{name}"] = Param(delay, "s", f"delay of chopper {name}")

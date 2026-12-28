@@ -25,7 +25,7 @@ from mcdgs.instruments.simple_dgs.model import CtrlParams, SimpleDGS
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bins_title, monitor_bins
 from mcdgs.reduction.incident_energy import incident_flight
-from mcdgs.reduction.patches import Patches, find_patches, subpulse_flight
+from mcdgs.reduction.patches import MIN_FRACTION, Patches, find_patches, subpulse_flight
 
 MONITORS = ("pre_sample_monitor", "beamstop_monitor")  # in the order the neutrons reach them
 TIME_BINS_SUMMED = 4  # time bins of the monitors to one of the figure
@@ -128,11 +128,14 @@ def plot_pulses(
 ) -> Figure:
     """Draw the intensity of both monitors against time, with the mean time of each sub-pulse.
 
+    The weak patches, which :func:`.subpulse_flight` leaves out, are not marked.
+
     Parameters
     ----------
     maps, pulses:
         The time and wavelength map of each monitor, and the sub-pulses in it, by its name.
     """
+    times = {name: found.strongest(MIN_FRACTION).time for name, found in pulses.items()}
     fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
     for name, color in zip(MONITORS, ("tab:blue", "tab:orange")):
         profile = maps[name].sum("wavelength")
@@ -144,9 +147,9 @@ def plot_pulses(
         )
         ax.set_prop_cycle(color=[color])
         plot_profile(ax, profile, f"{name}\n{bins_title({'toa': profile.coords['toa']})}")
-        for i, time in enumerate(pulses[name].time):
+        for i, time in enumerate(times[name]):
             ax.axvline(time, color=color, ls="--", lw=1, label=None if i else "mean times")
-    first, last = pulses[MONITORS[0]].time[0], pulses[MONITORS[-1]].time[-1]
+    first, last = times[MONITORS[0]][0], times[MONITORS[-1]][-1]
     ax.set(title=title, xlim=(first - 2, last + 2))
     ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.4)
@@ -176,7 +179,7 @@ def main(out: Path | None = None, ncount: float = 1e8, seed: int = 1) -> list[Pa
 
     pulses = find_pulses(maps, bins)
     for monitor, found in pulses.items():
-        print(f"{monitor}: {found.time.size} sub-pulses")
+        print(f"{monitor}: {found.time.size} patches")
         for time, width, intensity in zip(found.time, found.time_width, found.intensity):
             print(f"  {intensity:.4g} n/s, at {time:.4f} ms, width {width:.4f} ms")
     # --8<-- [start:positions]

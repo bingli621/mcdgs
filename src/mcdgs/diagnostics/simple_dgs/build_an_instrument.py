@@ -40,20 +40,25 @@ def define_instrument() -> SimpleDGS:
 
 
 def draw(instrument: SimpleDGS, folder: Path) -> list[Path]:
-    """Draw the instrument from above and from the side, whole and around the sample, and a disk.
+    """Draw the instrument from above and from the side, whole and around the sample, and two disks.
 
     The files are ``simple_dgs_top.png``, ``simple_dgs_side.png``, ``simple_dgs_sample_top.png``,
-    ``simple_dgs_sample_side.png`` and ``chopper_ps.svg``: the disk of ``mc`` is the same. The views
-    name every component but the two parts of the guide.
+    ``simple_dgs_sample_side.png``, ``chopper_bw.svg`` and ``chopper_ps.svg``: the disk of ``mc`` is
+    the same as that of ``ps``. The views name every component but the parts of the guide.
     """
-    disk = get_choppers(instrument)["ps"].make_svg(image_size=300)
+    choppers = get_choppers(instrument)
     # seen from the side, the detector covers the end of the beamline
     _, detector = component_range(instrument, after="source", before="banana_detector")
     components = instrument.components
     labels = [name for name, c in components.items() if not isinstance(c, Guide_gravity)]
     with built_to_draw(instrument) as mcstas_instr:
         return [
-            cli.save_text(disk, folder / "chopper_ps.svg"),
+            *(
+                cli.save_text(
+                    choppers[name].make_svg(image_size=300), folder / f"chopper_{name}.svg"
+                )
+                for name in ("bw", "ps")
+            ),
             # from above: z along the beam, x across it. x stretched, or the guide, 3 cm wide, would
             # be a thin line. The limits leave room for the names, here and below
             cli.save_figure(
@@ -63,7 +68,7 @@ def draw(instrument: SimpleDGS, folder: Path) -> list[Path]:
                     labels=labels,
                     opacity=0.5,
                     projection="zx",
-                    limits=[-8.0, 72.0, -0.8, 0.8],  # along, then across
+                    limits=[-15.0, 190.0, -0.8, 0.8],  # along, then across
                     width=2000,
                     height=900,
                 ),
@@ -79,7 +84,7 @@ def draw(instrument: SimpleDGS, folder: Path) -> list[Path]:
                     opacity=0.5,
                     projection="zy",
                     index_max=detector,
-                    limits=[-8.0, 72.0, -0.9, 0.5],  # along, then up
+                    limits=[-15.0, 190.0, -0.9, 0.5],  # along, then up
                     width=2000,
                     height=900,
                 ),
@@ -93,7 +98,7 @@ def draw(instrument: SimpleDGS, folder: Path) -> list[Path]:
                     labels=labels,
                     opacity=0.5,
                     projection="zx",
-                    limits=[56.0, 65.0, -2.5, 4.0],  # along, then across
+                    limits=[160.0, 169.0, -2.5, 4.0],  # along, then across
                     width=1500,
                     height=1100,
                 ),
@@ -106,7 +111,7 @@ def draw(instrument: SimpleDGS, folder: Path) -> list[Path]:
                     labels=labels,
                     opacity=0.3,  # through the detector
                     projection="zy",
-                    limits=[56.0, 65.0, -2.0, 2.0],  # along, then up
+                    limits=[160.0, 169.0, -2.0, 2.0],  # along, then up
                     width=1600,
                     height=1000,
                 ),

@@ -10,22 +10,26 @@ rrm        4                repetition rate multiplication factor
 Instrument parameters (McStas):
 name      value      unit    comment
 --------  ---------  ------  -----------------------
+nu_bw     14         Hz      frequency of chopper bw
+delay_bw  0.0118111  s       delay of chopper bw
 nu_ps     84         Hz      frequency of chopper ps
-delay_ps  0.0209112  s       delay of chopper ps
+delay_ps  0.0563001  s       delay of chopper ps
 nu_mc     56         Hz      frequency of chopper mc
-delay_mc  0.0305167  s       delay of chopper mc
+delay_mc  0.0836002  s       delay of chopper mc
 
 Components, in the order of the beam (m, deg):
-name                component       at             at_relative    rotated    rotated_relative    position       angles
-------------------  --------------  -------------  -------------  ---------  ------------------  -------------  ---------
-origin              Progress_bar    [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
-source              ESS_butterfly   [0, 0, 0]      -              [0, 0, 0]  -                   [0, 0, 0]      [0, 0, 0]
-guide_1             Guide_gravity   [0, 0, 2]      -              [0, 0, 0]  -                   [0, 0, 2]      [0, 0, 0]
-ps                  NXdisk_chopper  [0, 0, 38]     -              [0, 0, 0]  -                   [0, 0, 38]     [0, 0, 0]
-guide_2             Guide_gravity   [0, 0, 38.01]  -              [0, 0, 0]  -                   [0, 0, 38.01]  [0, 0, 0]
-mc                  NXdisk_chopper  [0, 0, 57]     -              [0, 0, 0]  -                   [0, 0, 57]     [0, 0, 0]
-pre_sample_monitor  Monitor_nD      [0, 0, 58.5]   -              [0, 0, 0]  -                   [0, 0, 58.5]   [0, 0, 0]
-beamstop_monitor    Monitor_nD      [0, 0, 62.5]   -              [0, 0, 0]  -                   [0, 0, 62.5]   [0, 0, 0]
-sample_pos          Arm             [0, 0, 60]     -              [0, 0, 0]  -                   [0, 0, 60]     [0, 0, 0]
-sample_monitor      Monitor_nD      [0, 0, 60]     -              [0, 0, 0]  -                   [0, 0, 60]     [0, 0, 0]
-banana_detector     Monitor_nD      [0, 0, 0]      sample_pos     [0, 0, 0]  sample_pos          [0, 0, 60]     [0, 0, 0]
+name                component       at              at_relative    rotated    rotated_relative    position        angles
+------------------  --------------  --------------  -------------  ---------  ------------------  --------------  ---------
+origin              Progress_bar    [0, 0, 0]       -              [0, 0, 0]  -                   [0, 0, 0]       [0, 0, 0]
+source              ESS_butterfly   [0, 0, 0]       -              [0, 0, 0]  -                   [0, 0, 0]       [0, 0, 0]
+guide_1             Guide_gravity   [0, 0, 2]       -              [0, 0, 0]  -                   [0, 0, 2]       [0, 0, 0]
+bw                  NXdisk_chopper  [0, 0, 20]      -              [0, 0, 0]  -                   [0, 0, 20]      [0, 0, 0]
+guide_2             Guide_gravity   [0, 0, 20.01]   -              [0, 0, 0]  -                   [0, 0, 20.01]   [0, 0, 0]
+ps                  NXdisk_chopper  [0, 0, 108]     -              [0, 0, 0]  -                   [0, 0, 108]     [0, 0, 0]
+guide_3             Guide_gravity   [0, 0, 108.01]  -              [0, 0, 0]  -                   [0, 0, 108.01]  [0, 0, 0]
+mc                  NXdisk_chopper  [0, 0, 162]     -              [0, 0, 0]  -                   [0, 0, 162]     [0, 0, 0]
+pre_sample_monitor  Monitor_nD      [0, 0, 162.5]   -              [0, 0, 0]  -                   [0, 0, 162.5]   [0, 0, 0]
+beamstop_monitor    Monitor_nD      [0, 0, 166.5]   -              [0, 0, 0]  -                   [0, 0, 166.5]   [0, 0, 0]
+sample_pos          Arm             [0, 0, 164]     -              [0, 0, 0]  -                   [0, 0, 164]     [0, 0, 0]
+sample_monitor      Monitor_nD      [0, 0, 164]     -              [0, 0, 0]  -                   [0, 0, 164]     [0, 0, 0]
+banana_detector     Monitor_nD      [0, 0, 0]       sample_pos     [0, 0, 0]  sample_pos          [0, 0, 164]     [0, 0, 0]
