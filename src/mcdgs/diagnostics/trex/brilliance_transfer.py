@@ -214,8 +214,8 @@ class ModeratorView(Instrument):
     source: ESS_butterfly
     plane: Arm
 
-    def __init__(self, ctrl_params: ModeratorViewCtrlParams) -> None:
-        super().__init__(ctrl_params)
+    def create_components(self) -> None:
+        """Set the source and the plane."""
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = replace(
             source(), dist=REFERENCE_DISTANCE, focus_xw=REFERENCE_WIDTH, focus_yh=REFERENCE_HEIGHT

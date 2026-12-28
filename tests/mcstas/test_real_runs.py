@@ -52,8 +52,7 @@ class _CtrlParams(CtrlParams):
 class _Small(Instrument):
     name = "small"
 
-    def __init__(self, ctrl_params):
-        super().__init__(ctrl_params)
+    def create_components(self):
         self.origin = Progress_bar()
         self.source = ESS_butterfly(Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05)
         self.sample_pos = Arm(at=[0, 0, 2], rotated=[0, 0.5, 0])  # the detector stays in the beam
@@ -367,8 +366,7 @@ class _Let(Instrument):
 
     name = "let_moderator"
 
-    def __init__(self, ctrl_params):
-        super().__init__(ctrl_params)
+    def create_components(self):
         self.origin = Progress_bar()
         self.source = Commodus_I3(
             Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas",

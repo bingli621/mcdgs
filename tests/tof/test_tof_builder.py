@@ -31,8 +31,7 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def __init__(self, ctrl_params):
-        super().__init__(ctrl_params)
+    def create_components(self):
         self.origin = Progress_bar(at=[0, 0, 0])
         self.source = ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0])
         self.guide = Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source")

@@ -5,8 +5,6 @@ from typing import TYPE_CHECKING, Annotated
 
 from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
-    Arm,
-    Component,
     Guide_channeled,
     Monitor_nD,
     Polygon_Commodus_I3,
@@ -120,9 +118,8 @@ class LET(Instrument):
     ctrl_params:
         Control parameters.
     sample:
-        The sample, if any: any component, such as :func:`.samples.vanadium_tube`, relative to
-        ``sample_pos`` or to nothing (``relative`` ``None``). A copy goes in the instrument,
-        relative to ``sample_pos``, after the monitors there; ``sample`` itself is not changed.
+        The sample, if any, as :class:`.Instrument` takes it. It goes after the monitors at
+        ``sample_pos``.
 
     Notes
     -----
@@ -130,36 +127,17 @@ class LET(Instrument):
     disks. The instrument parameter ``source_masked`` switches its mask on or off, so a run can
     switch it without building the instrument again; off, every ray is that of ``Commodus_I3``.
     McStas cannot hold both components in one instrument: they define the same functions.
-
-    Raises
-    ------
-    ValueError
-        If ``sample`` is relative to a component other than ``sample_pos``.
     """
 
     name = "LET"  # the McStas instrument name
     summary = "the cold multi-chopper spectrometer at ISIS"
     facility = "ISIS"
 
-    sample: Component | None
-
     if TYPE_CHECKING:  # the guides and the monitors are set by name: see append_components
 
         def __getattr__(self, name: str) -> Guide_channeled | Monitor_nD:
             """Type the attributes that ``create_components`` sets by name."""
             ...
-
-    def __init__(self, ctrl_params: LETCtrlParams, sample: Component | None = None) -> None:
-        for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
-            if frame not in (None, "sample_pos"):
-                raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
-        # as create_components sets it, in its place in the beam
-        self._placed_sample: dict[str, Component] = {}
-        if sample is not None:
-            self._placed_sample["sample"] = replace(
-                sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
-            )
-        super().__init__(ctrl_params)
 
     def create_components(self) -> None:
         """Set the components of LET, in beam order.
@@ -202,9 +180,9 @@ class LET(Instrument):
         self.tank_section = tank_section()
         self.snout = snout(p.snout)
         # the sample position, the beam reaching it, the sample and the detector
-        self.sample_pos: Arm = sample_pos()
+        self.sample_pos = sample_pos()
         self.append_components(sample_monitors(p.ei, p.de))
-        self.sample = self._placed_sample.get("sample")
+        self.sample = self.given_sample()
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
         assert list(disks(p.res)) == list(self.choppers)  # every disk, in beam order

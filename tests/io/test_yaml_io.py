@@ -55,8 +55,7 @@ class _Tiny(Instrument):
 
     name = "tiny"
 
-    def __init__(self, ctrl_params):
-        super().__init__(ctrl_params)
+    def create_components(self):
         self.origin = Progress_bar(at=[0, 0, 0])
         self.slit = Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin")
 

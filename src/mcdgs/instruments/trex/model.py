@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Annotated
 from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
-    Component,
     Guide_gravity,
     NXdisk_chopper,
     Progress_bar,
@@ -108,10 +107,8 @@ class TRex(Instrument):
     ctrl_params:
         Control parameters.
     sample:
-        The sample, if any: any component, such as those of :mod:`mcdgs.samples`, a
-        ``Single_crystal`` or a ``Phonon_simple``, relative to ``sample_pos`` or to nothing
-        (``relative`` ``None``). A copy goes in the instrument, relative to ``sample_pos``;
-        ``sample`` itself is not changed.
+        The sample, if any, as :class:`.Instrument` takes it. It goes after the monitors at
+        ``sample_pos``.
 
     Notes
     -----
@@ -120,35 +117,16 @@ class TRex(Instrument):
     can switch it without building the instrument again; off, every ray is that of
     ``ESS_butterfly``. McStas cannot hold both components in one instrument: they define the
     same functions.
-
-    Raises
-    ------
-    ValueError
-        If ``sample`` is relative to a component other than ``sample_pos``.
     """
 
     name = "TRex"  # the McStas instrument name
     summary = "the bispectral chopper spectrometer at ESS"
-
-    sample: Component | None
 
     if TYPE_CHECKING:  # the arms and the guides are set by name: see append_components
 
         def __getattr__(self, name: str) -> Arm | Guide_gravity:
             """Type the attributes that ``create_components`` sets by name."""
             ...
-
-    def __init__(self, ctrl_params: TRexCtrlParams, sample: Component | None = None) -> None:
-        for frame in () if sample is None else (sample.at_relative, sample.rotated_relative):
-            if frame not in (None, "sample_pos"):
-                raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
-        # as create_components sets it, in its place in the beam
-        self._placed_sample: dict[str, Component] = {}
-        if sample is not None:
-            self._placed_sample["sample"] = replace(
-                sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
-            )
-        super().__init__(ctrl_params)
 
     def create_components(self) -> None:
         """Set the components of T-Rex, in beam order.
@@ -198,7 +176,7 @@ class TRex(Instrument):
         # sample position
         self.sample_pos = sample_pos()
         self.sample_monitor = sample_monitor(lambda_limits=band)
-        self.sample = self._placed_sample.get("sample")
+        self.sample = self.given_sample()
         # detectors: the beamstop stops the direct beam through the sample
         self.beamstop = beamstop()
         self.banana_detector = banana_detector()

@@ -30,6 +30,20 @@ from .params import ParamDict
 from .utils import format_value
 
 
+def _at_sample_pos(sample: Component) -> Component:
+    """Return a copy of a sample, relative to ``sample_pos``.
+
+    Raises
+    ------
+    ValueError
+        If it is relative to another component.
+    """
+    for frame in (sample.at_relative, sample.rotated_relative):
+        if frame not in (None, "sample_pos"):
+            raise ValueError(f"the sample is relative to {frame!r}, not to 'sample_pos'")
+    return replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
+
+
 class Instrument:
     """Base class of an instrument made of components.
 
@@ -41,6 +55,17 @@ class Instrument:
     ----------
     ctrl_params:
         Control parameters, a frozen dataclass that extends :class:`.CtrlParams`.
+    sample:
+        The sample, if any: any component, such as those of :mod:`mcdgs.samples`, a
+        ``Single_crystal`` or a ``Phonon_simple``, relative to ``sample_pos`` or to nothing
+        (``relative`` ``None``). A copy goes in the instrument, relative to ``sample_pos``;
+        ``sample`` itself is not changed.
+
+    Raises
+    ------
+    ValueError
+        If ``sample`` is relative to a component other than ``sample_pos``, or the instrument has
+        no ``sample_pos``.
 
     Notes
     -----
@@ -50,13 +75,18 @@ class Instrument:
       chopper spectrometer at ESS"``, and :attr:`facility`, where it is, unless their defaults
       are right;
     - set its components in :meth:`create_components`, in beam order. Whatever depends on the
-      control parameters goes there, so that :meth:`update_ctrl_params` follows it;
+      control parameters goes there, so that :meth:`update_ctrl_params` follows it. That includes
+      ``sample_pos``, the arm the sample is relative to, and ``sample``, from
+      :meth:`given_sample`, each in its place in the beam;
     - implement ``_all_instr_params``, if it has McStas instrument parameters. It reads no
       components, since a :meth:`section` leaves some out.
 
+    An instrument without a ``sample_pos`` takes no sample. A sample that
+    :meth:`create_components` does not set goes at the end of the beam.
+
     An ``__init__`` of its own is only for what does not depend on the control parameters, such as
-    the sample. An attribute that :meth:`create_components` reads is set before
-    ``super().__init__(ctrl_params)``, which calls it.
+    a choice of sample. An attribute that :meth:`create_components` reads is set before
+    ``super().__init__``, which calls it.
 
     A subclass may also set :attr:`user_vars`, the McStas user variables of every neutron, such
     as ``(("double", "t_emit"),)``: a component's ``extend`` sets them and a ``Monitor_nD``
@@ -71,6 +101,9 @@ class Instrument:
     user_vars: tuple[tuple[str, str], ...] = ()
     # the names of the control parameters of a section; None for a whole instrument
     _section_params: tuple[str, ...] | None = None
+
+    sample_pos: Arm  # where the sample is: set by the subclass, if it takes one
+    sample: Component | None
 
     def __setattr__(self, attr: str, value: Any) -> None:
         """Set an attribute, naming a component after the attribute it is set on.
@@ -99,9 +132,13 @@ class Instrument:
             value.name = attr
         super().__setattr__(attr, value)
 
-    def __init__(self, ctrl_params: Any) -> None:
+    def __init__(self, ctrl_params: Any, sample: Component | None = None) -> None:
         self._ctrl_params = ctrl_params
+        # in a tuple: a component set as an attribute would be one of the instrument
+        self._given_sample = () if sample is None else (_at_sample_pos(sample),)
         self.create_components()
+        if sample is not None and "sample" not in self.components:
+            self.sample = self.given_sample()
 
     def create_components(self) -> None:
         """Set the components as attributes, in beam order, from :attr:`ctrl_params`.
@@ -110,6 +147,14 @@ class Instrument:
         :meth:`update_ctrl_params` calls it on another instance, to see what the new values change.
         It only sets attributes of the instrument, and gives the same components each time.
         """
+
+    def given_sample(self) -> Component | None:
+        """Return the sample given to the instrument, relative to ``sample_pos``, or ``None``.
+
+        :meth:`create_components` sets it in its place in the beam, after ``sample_pos`` and before
+        the detectors: ``self.sample = self.given_sample()``.
+        """
+        return self._given_sample[0] if self._given_sample else None
 
     def _created_with(self, ctrl_params: Any) -> Components:
         """Return the components :meth:`create_components` sets for some control parameters.

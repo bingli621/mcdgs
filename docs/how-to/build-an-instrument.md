@@ -217,8 +217,10 @@ instrument is created:
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.
   Without `relative`, it is in the lab frame. A reference that does not come before it raises a
   `ValueError` at once.
-- **An `Arm` is a frame to place others in.** The detector is relative to `sample_pos`, and a
-  sample would be too.
+- **An `Arm` is a frame to place others in.** The detector is relative to `sample_pos`, and so is a
+  sample. The arm must have this name: without a `sample_pos`, the instrument refuses a sample.
+- **The sample has a place in the beam too.** `given_sample` returns the one the instrument is
+  created with ([Add a sample](#add-a-sample)), or `None`.
 - **The beam order need not be the order in space.** `beamstop_monitor` stands after the sample, but
   comes before it in the beam order. Each neutron is taken to the monitor, counted, and given back
   unchanged (`restore_neutron=1`), so the monitor records the direct beam as if there were no
@@ -292,17 +294,16 @@ shows there.
 
 ## Add a sample
 
-Without a sample, only the direct beam reaches the detector, near 0°. A sample goes after
-`sample_monitor` in beam order, and so before the detector:
+Without a sample, only the direct beam reaches the detector, near 0°. Give one when you create the
+instrument:
 
 ```python
 from mcdgs.samples import vanadium
 
-sample = vanadium(relative="sample_pos")
-simple_dgs.insert_components_after("sample_monitor", {"sample": sample})
+simple_dgs = SimpleDGS(ctrl_params, sample=vanadium())
 ```
 
-Give the sample `relative="sample_pos"`: without it, it would be at the origin, at the source.
+It goes to `sample_pos`, after `sample_monitor` in beam order, and so before the detector.
 
 ## Where to go from here
 
