@@ -9,10 +9,10 @@ An instrument is two things:
 
 The io/ and mcstas/ layers rely only on what this base class provides: ``name``, ``ctrl_params``,
 ``update_ctrl_params``, ``components``, ``instr_params``, ``get_positions``, ``get_angles``,
-equality and the summary (``repr``). ``append_components`` sets several components at once at the end of the beam,
-``insert_components_after`` after another component, ``replace_components`` replaces those there
-are, ``remove_components`` takes several out, and ``get_components`` gives those of a stretch of
-the beam. The class method ``section`` creates the instrument with that stretch only.
+equality and the summary (``repr``). ``append_components`` sets several components at once at the
+end of the beam, ``insert_components_after`` after another component, ``remove_components`` takes
+several out, and ``get_components`` gives those of a stretch of the beam. The class method
+``section`` creates the instrument with that stretch only.
 ``running_conditions`` describes the control parameters of a run, such as for the title of a
 figure. ``validate`` checks that every component is placed relative to one before it in the
 beam, each time the components change.
@@ -178,8 +178,25 @@ class Instrument:
         (['lambda0', 'rrm', 'bender_in'], ['source_masked', 'bender_in', 'b_rot'])
         """
         instrument = cls(ctrl_params, **kwargs)
-        components = instrument.components
-        kept = instrument.get_components(after=after, before=before)
+        instrument._keep_only(after=after, before=before)
+        if name is not None:
+            instrument.name = name
+        instrument._section_params = ctrl_params.given
+        return instrument
+
+    def _keep_only(self, *, after: str | None, before: str | None) -> None:
+        """Remove the components outside a stretch of the beam, that of :meth:`get_components`.
+
+        One that a component of the stretch is placed relative to is replaced by an
+        :class:`.Arm`, at its place in the lab frame, so that the stretch stays where it is.
+
+        Raises
+        ------
+        ValueError
+            As :meth:`section`; the instrument is then as it was.
+        """
+        components = self.components
+        kept = self.get_components(after=after, before=before)
         references = {r for c in kept.values() for r in (c.at_relative, c.rotated_relative)}
         left_out = [n for n in components if n not in kept]
         to_arms = [n for n in left_out if n in references]
@@ -188,17 +205,13 @@ class Instrument:
                 f"{moving} move with an instrument parameter, and components of the section are "
                 "placed relative to them: include them in the section"
             )
-        numbers = instrument.instr_params.numbers()
+        numbers = self.instr_params.numbers()
         positions = place_absolute(components, numbers)
         angles = rotate_absolute(components, numbers)
         for n in to_arms:
             at = (positions[n][0].round(12) + 0.0).tolist()  # + 0.0: never -0.0
-            setattr(instrument, n, Arm(at=at, rotated=[*angles[n]]))
-        instrument.remove_components(*(n for n in left_out if n not in to_arms))
-        if name is not None:
-            instrument.name = name
-        instrument._section_params = ctrl_params.given
-        return instrument
+            setattr(self, n, Arm(at=at, rotated=[*angles[n]]))
+        self.remove_components(*(n for n in left_out if n not in to_arms))
 
     @property
     def ctrl_params(self) -> Any:
@@ -388,22 +401,6 @@ class Instrument:
         # what followed goes back to the end, after them
         self.remove_components(*downstream)
         self.append_components(downstream)
-
-    def replace_components(self, **components: Component) -> None:
-        """Replace components, each in its place, leaving out those the instrument does not have.
-
-        :meth:`update_ctrl_params` creates components again with it, so that one that was removed,
-        such as by :meth:`section`, does not come back.
-
-        Parameters
-        ----------
-        **components:
-            The new components by name, e.g. ``replace_components(sample_monitor=monitor)``.
-        """
-        there = self.components
-        for name, component in components.items():
-            if name in there:
-                setattr(self, name, component)
 
     def remove_components(self, *names: str) -> None:
         """Remove components.
