@@ -15,7 +15,7 @@ The io/ and mcstas/ layers rely only on what this base class provides:
   beam or of a type, such as ``type="NXdisk_chopper"``;
 - changing the components: set one as an attribute, or use ``append_components``,
   ``insert_components_after`` and ``remove_components``. ``validate`` checks before each change
-  that every component has a free name and is placed relative to one before it in the beam;
+  the name of every component, and that it is placed relative to one before it in the beam;
 - where they are in the lab frame: ``get_positions`` and ``get_angles``;
 - ``section``, which creates the instrument with a stretch of the beam only;
 - ``name``, equality and the summary (``repr``).
@@ -354,10 +354,11 @@ class Instrument:
         super().__setattr__(name, value)
 
     def validate(self, components: Mapping[str, Component] | None = None) -> None:
-        """Check that every component has a free name, and is placed relative to one before it.
+        """Check the name of every component, and that it is placed relative to one before it.
 
-        A name is free if no method, property or other attribute of the instrument has it. McStas
-        knows a component only once it is listed, so its reference comes before it.
+        A name is one McStas takes, and no method, property or other attribute of the instrument
+        has it. A component has one name: a second one needs a copy. McStas knows a component only
+        once it is listed, so its reference comes before it.
 
         This runs before any change to the components of the instrument, and before its positions
         are computed or its ``.instr`` file is written, as the ``relative`` of a component can
@@ -371,19 +372,27 @@ class Instrument:
         Raises
         ------
         ValueError
-            If the name of a component is not free, or if it is placed relative to one that is not
-            there, or that comes after it.
+            If a name is not one McStas takes or is not free, if a component is there under two
+            names, or if it is placed relative to one that is not there, or that comes after it.
         """
         attributes = vars(self)
         components = self.components if components is None else components
         before: set[str | None] = {None}  # None: the lab frame
+        names: dict[int, str] = {}  # the name of each component, by its id
         for name, component in components.items():
+            if not (name.isidentifier() and name.isascii()):
+                raise ValueError(
+                    f"{name!r} is not a McStas name: it takes letters, digits and _, and does not "
+                    "start with a digit"
+                )
             taken = name in attributes and not isinstance(attributes[name], Component)
             if taken or hasattr(type(self), name):
                 raise ValueError(
                     f"{name}: reserved name, already used by {type(self).__name__}; "
                     "give the component another name"
                 )
+            if (other := names.setdefault(id(component), name)) != name:
+                raise ValueError(f"{name} is the component {other} itself: set a copy, by replace")
             for reference in (component.at_relative, component.rotated_relative):
                 if reference not in before:
                     where = "comes after it" if reference in components else "is not there"

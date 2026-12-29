@@ -1,5 +1,6 @@
 import pytest
 
+from mcdgs.core.components import Arm
 from mcdgs.instruments import TRex
 from mcdgs.instruments.trex.model import TRexCtrlParams
 from mcdgs.io.dict_io import to_dict
@@ -39,6 +40,6 @@ def test_the_references_are_written_as_read():
 
 def test_a_component_named_like_a_key_of_the_file_is_refused():
     trex = TRex(TRexCtrlParams())
-    trex.instrument = trex.origin
+    trex.instrument = Arm()
     with pytest.raises(ValueError, match="instrument: reserved name in a file"):
         to_dict(trex)

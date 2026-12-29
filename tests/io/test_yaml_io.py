@@ -5,7 +5,7 @@ import pytest
 import yaml
 
 from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
-from mcdgs.core.components import Progress_bar, Slit
+from mcdgs.core.components import Arm, Progress_bar, Slit
 from mcdgs.instruments import TRex
 from mcdgs.instruments.trex.model import TRexCtrlParams
 from mcdgs.io import save
@@ -39,7 +39,7 @@ def test_an_instrument_that_cannot_be_saved_leaves_the_file_as_it_was(tmp_path):
     path = tmp_path / "trex.yaml"
     path.write_text("kept")
     trex = TRex(TRexCtrlParams())
-    trex.instrument = trex.origin
+    trex.instrument = Arm()
     with pytest.raises(ValueError, match="reserved name in a file"):
         save(trex, path)
     assert path.read_text() == "kept"
