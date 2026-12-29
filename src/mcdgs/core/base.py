@@ -24,7 +24,6 @@ The io/ and mcstas/ layers rely only on what this base class provides:
 from collections.abc import Mapping
 from copy import copy
 from dataclasses import fields, replace
-from types import MappingProxyType
 from typing import Any, Self
 
 from . import components as component_types
@@ -324,10 +323,10 @@ class Instrument:
     def components(self) -> Mapping[str, Component]:
         """Components by name, in beam order: the attributes that hold one.
 
-        They are read-only: to add, replace or remove a component, set the attribute of the
-        instrument or use its methods.
+        They are in a new dict each time: to add, replace or remove a component, set the attribute
+        of the instrument or use its methods.
         """
-        return MappingProxyType({n: v for n, v in vars(self).items() if isinstance(v, Component)})
+        return {n: v for n, v in vars(self).items() if isinstance(v, Component)}
 
     def __setattr__(self, name: str, value: Any) -> None:
         """Set an attribute, naming a component after the attribute it is set on.
