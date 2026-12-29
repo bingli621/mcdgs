@@ -35,15 +35,6 @@ from .params import ParamDict
 from .utils import format_table, format_value
 
 
-def _changed_values(old: Component, new: Component) -> dict[str, Any]:
-    """Return the values of ``new`` that differ from those of ``old``, by field name."""
-    return {
-        f.name: getattr(new, f.name)
-        for f in fields(new)
-        if getattr(old, f.name) != getattr(new, f.name)
-    }
-
-
 class Instrument:
     """Base class of an instrument made of components.
 
@@ -291,7 +282,12 @@ class Instrument:
             if old is None or new is None or old == new:
                 continue  # it does not depend on the control parameters
             if type(component) is type(new):  # else it was replaced by another kind
-                setattr(self, name, replace(component, **_changed_values(old, new)))
+                changed = {
+                    f.name: getattr(new, f.name)
+                    for f in fields(new)
+                    if getattr(old, f.name) != getattr(new, f.name)
+                }
+                setattr(self, name, replace(component, **changed))
 
     def _created_with(self, ctrl_params: Any) -> Mapping[str, Component]:
         """Return the components :meth:`create_components` sets for some control parameters.
