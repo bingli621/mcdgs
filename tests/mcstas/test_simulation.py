@@ -39,7 +39,7 @@ def _split_runs(arm):
 def test_a_split_run_at_an_arm_not_of_the_instrument_raises_before_anything(tmp_path, split):
     trex = TRex(TRexCtrlParams())
     arm = trex.sample_pos
-    trex.remove_components(*trex.get_components(after="mc2"))  # sample_pos and all on it
+    trex.remove_components(*trex.components.get_components(after="mc2"))  # sample_pos and all on it
     sim = Simulation(trex, Workspace(tmp_path))
     with pytest.raises(ValueError, match="TRex has no arm 'sample_pos'"):
         _split_runs(arm)[split](sim)

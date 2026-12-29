@@ -54,8 +54,7 @@ def define_instrument() -> TRex:
         source_masked=False,
     )
     trex = TRex.section(ctrl_params, before="beamstop", name="trex_to_sample")
-    xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
-    trex.append_components({"sample_xy_monitor": xy_monitor})
+    trex.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
     return trex
 
 

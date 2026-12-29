@@ -12,11 +12,11 @@ The io/ and mcstas/ layers rely only on what this base class provides:
 
 - the parameters: ``ctrl_params``, ``update_ctrl_params`` to change them, ``instr_params``, and
   ``running_conditions``, which describes them in one line, such as for the title of a figure;
-- the components: ``components``, all of them, ``get_components``, those of a stretch of the beam,
-  and ``choppers``, the disk choppers;
-- changing the components: ``append_components``, ``insert_components_after`` and
-  ``remove_components``. ``validate`` checks after each change that every component is placed
-  relative to one before it in the beam;
+- the components: ``components``, a :class:`.Beamline`, whose methods read the beam, such as
+  :meth:`.Beamline.get_components` for a stretch of it, and ``choppers``, the disk choppers;
+- changing the components: set one as an attribute, or use ``insert_components_after`` and
+  ``remove_components``. Each checks that every component is placed relative to one before it in
+  the beam;
 - where they are in the lab frame: ``get_positions`` and ``get_angles``;
 - ``section``, which creates the instrument with a stretch of the beam only;
 - ``name``, equality and the summary (``repr``).
@@ -26,7 +26,7 @@ from collections.abc import Mapping
 from dataclasses import fields, replace
 from typing import Any, Self
 
-from .components import Arm, Component, Guide_gravity, NXdisk_chopper
+from .components import Arm, Component, NXdisk_chopper
 from .components.beamline import Beamline
 from .geometry import moves_with_params, place_absolute, rotate_absolute
 from .params import ParamDict
@@ -97,14 +97,14 @@ class Instrument:
     facility: str = "ESS"  # where the instrument is, its %INSTRUMENT_SITE in the .instr file
     # the McStas USERVARS, (C type, name) each: none, unless a subclass sets them
     user_vars: tuple[tuple[str, str], ...] = ()
-    # the names of the control parameters of a section; None for a whole instrument
-    _section_params: tuple[str, ...] | None = None
 
     sample_pos: Arm  # set by a subclass that takes a sample
     sample: Component  # only if the instrument is given one
 
     def __init__(self, ctrl_params: Any, sample: Component | None = None) -> None:
         self._ctrl_params = ctrl_params
+        # the names of the control parameters of a section; None for a whole instrument
+        self._section_params: tuple[str, ...] | None = None
         self._components = self.create_components(ctrl_params, sample)
         for name in self._components:
             self._check_free(name)
@@ -197,9 +197,9 @@ class Instrument:
         return instrument
 
     def _keep_only(self, *, after: str | None, before: str | None) -> None:
-        """Remove the components outside a stretch of the beam, that of :meth:`get_components`.
+        """Remove the components outside a stretch of the beam.
 
-        One that a component of the stretch is placed relative to is replaced by an
+        The stretch is that of :meth:`.Beamline.get_components`. One that a component of the stretch is placed relative to is replaced by an
         :class:`.Arm`, at its place in the lab frame, so that the stretch stays where it is.
 
         Raises
@@ -208,7 +208,7 @@ class Instrument:
             As :meth:`section`; the instrument is then as it was.
         """
         components = self.components
-        kept = self.get_components(after=after, before=before)
+        kept = components.get_components(after=after, before=before)
         references = {r for c in kept.values() for r in (c.at_relative, c.rotated_relative)}
         left_out = [name for name in components if name not in kept]
         to_arms = [name for name in left_out if name in references]
@@ -336,7 +336,7 @@ class Instrument:
             If ``value`` is a component and ``name`` is already taken by something that is not
             a component: a method, a property or another attribute of the instrument (e.g.
             ``components``, ``name``, ``_ctrl_params``). Or if the components would not be valid
-            with it (:meth:`validate`). The instrument is then as it was.
+            with it (:meth:`.Beamline.validate`). The instrument is then as it was.
         TypeError
             If ``name`` is that of a component, but ``value`` is not one.
         """
@@ -348,40 +348,14 @@ class Instrument:
         else:
             super().__setattr__(name, value)
 
-    def validate(self) -> None:
-        """Check that every component is placed relative to one before it in the beam.
-
-        This runs before any change to the components of the instrument, and before its positions
-        are computed or its ``.instr`` file is written, as the ``relative`` of a component can
-        change on its own.
-
-        Raises
-        ------
-        ValueError
-            As :meth:`.Beamline.validate`.
-        """
-        self._components.validate()
-
-    def get_components(self, *, after: str | None = None, before: str | None = None) -> Beamline:
-        """Return the components of a stretch of the beam: :meth:`.Beamline.get_components`."""
-        return self._components.get_components(after=after, before=before)
-
-    def append_components(self, components: Mapping[str, Component]) -> None:
-        """Add components at the end of the beam: :meth:`.Beamline.append_components`."""
-        self._insert(None, components)
-
     def insert_components_after(self, name: str, components: Mapping[str, Component]) -> None:
-        """Add components after another one: :meth:`.Beamline.insert_components_after`."""
-        self._insert(name, components)
+        """Add components after another one: :meth:`.Beamline.insert_components_after`.
 
-    def _insert(self, name: str | None, components: Mapping[str, Component]) -> None:
-        """Add components after the component ``name``, or at the end if it is ``None``."""
+        To add one at the end of the beam, set it as an attribute.
+        """
         for new in components:
             self._check_free(new)
-        if name is None:
-            self._components.append_components(components)
-        else:
-            self._components.insert_components_after(name, components)
+        self._components.insert_components_after(name, components)
 
     def remove_components(self, *names: str) -> None:
         """Remove components: :meth:`.Beamline.remove_components`.
@@ -402,9 +376,9 @@ class Instrument:
         Raises
         ------
         ValueError
-            If the components are not valid (:meth:`validate`).
+            If the components are not valid (:meth:`.Beamline.validate`).
         """
-        self.validate()
+        self._components.validate()
         placed = place_absolute(self.components, self.instr_params.numbers())
         return {name: (position.round(9) + 0.0).tolist() for name, (position, _) in placed.items()}
 
@@ -420,9 +394,9 @@ class Instrument:
         Raises
         ------
         ValueError
-            If the components are not valid (:meth:`validate`).
+            If the components are not valid (:meth:`.Beamline.validate`).
         """
-        self.validate()
+        self._components.validate()
         return rotate_absolute(self.components, self.instr_params.numbers())
 
     def get_position_of(self, name: str) -> list[float]:
@@ -478,10 +452,6 @@ class Instrument:
             change made to them since.
         """
         return self._components.choppers
-
-    def get_upstream_guide_of(self, name: str) -> Guide_gravity | None:
-        """Return the guide in front of one: :meth:`.Beamline.get_upstream_guide_of`."""
-        return self._components.get_upstream_guide_of(name)
 
     def running_conditions(self, *leave_out: str) -> str:
         """Describe the settings of the instrument in one line, such as for the title of a figure.

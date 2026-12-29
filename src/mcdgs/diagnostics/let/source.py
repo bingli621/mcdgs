@@ -41,7 +41,7 @@ def define_instrument(ei: float = 3.7, de: float | None = None) -> LET:
     """
     ctrl_params = LETCtrlParams(ei=ei, de=de)
     let = LET.section(ctrl_params, before="shutter", name="let_source")
-    let.append_components({"source_monitor": shutter_monitor(ei, de)})
+    let.source_monitor = shutter_monitor(ei, de)
     return let
 
 

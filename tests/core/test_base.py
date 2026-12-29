@@ -66,41 +66,41 @@ def test_the_upstream_guide_of_a_component_is_the_last_guide_before_it():
     toy.arm = Arm()
     toy.first = NXdisk_chopper()
     toy.second = NXdisk_chopper()
-    assert toy.get_upstream_guide_of("unguided") is None
-    assert toy.get_upstream_guide_of("guide_2") is toy.guide_1  # not itself
-    assert toy.get_upstream_guide_of("first") is toy.guide_2
-    assert toy.get_upstream_guide_of("second") is toy.guide_2
+    assert toy.components.get_upstream_guide_of("unguided") is None
+    assert toy.components.get_upstream_guide_of("guide_2") is toy.guide_1  # not itself
+    assert toy.components.get_upstream_guide_of("first") is toy.guide_2
+    assert toy.components.get_upstream_guide_of("second") is toy.guide_2
     with pytest.raises(ValueError, match="no component 'missing'"):
-        toy.get_upstream_guide_of("missing")
+        toy.components.get_upstream_guide_of("missing")
 
 
 def test_get_components_gives_those_between_two_in_beam_order():
     toy = Toy(ToyCtrlParams())
-    assert toy.get_components() == toy.components
-    assert list(toy.get_components(after="sample_pos")) == ["sample", "detector"]
-    assert list(toy.get_components(before="sample")) == ["progress", "sample_pos"]
-    assert toy.get_components(after="sample_pos", before="detector") == {"sample": toy.sample}
-    assert toy.get_components(after="detector", before="sample_pos") == {}
+    assert toy.components.get_components() == toy.components
+    assert list(toy.components.get_components(after="sample_pos")) == ["sample", "detector"]
+    assert list(toy.components.get_components(before="sample")) == ["progress", "sample_pos"]
+    assert toy.components.get_components(after="sample_pos", before="detector") == {
+        "sample": toy.sample
+    }
+    assert toy.components.get_components(after="detector", before="sample_pos") == {}
     for wrong in ({"after": "missing"}, {"before": "missing"}):
         with pytest.raises(ValueError, match="missing"):
-            toy.get_components(**wrong)
+            toy.components.get_components(**wrong)
 
 
-def test_components_are_appended_at_the_end_and_inserted_after_another():
+def test_a_new_component_goes_at_the_end_or_after_another():
     toy = Toy(ToyCtrlParams())
-    toy.append_components({"last_1": Arm(), "last_2": Arm()})
+    toy.last = Arm()
     toy.insert_components_after("sample_pos", {"slit_1": Arm(), "slit_2": Arm()})
     assert list(toy.components) == (
-        ["progress", "sample_pos", "slit_1", "slit_2", "sample", "detector", "last_1", "last_2"]
+        ["progress", "sample_pos", "slit_1", "slit_2", "sample", "detector", "last"]
     )
     assert toy.slit_1.name == "slit_1"
 
 
-def test_appending_or_inserting_a_component_already_there_changes_nothing():
+def test_inserting_a_component_already_there_changes_nothing():
     toy = Toy(ToyCtrlParams())
     components = {"slit": Arm(), "sample": Arm()}
-    with pytest.raises(ValueError, match="already has .*sample"):
-        toy.append_components(components)
     with pytest.raises(ValueError, match="already has .*sample"):
         toy.insert_components_after("sample_pos", components)
     with pytest.raises(ValueError, match="no component 'missing'"):

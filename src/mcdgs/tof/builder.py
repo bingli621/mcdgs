@@ -328,5 +328,5 @@ def distances_from_source(
     origin = positions[source_name]
     return source, [
         (name, component, float(np.linalg.norm(positions[name] - origin)))
-        for name, component in instrument.get_components(after=source_name).items()
+        for name, component in components.get_components(after=source_name).items()
     ]
