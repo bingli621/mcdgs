@@ -3,9 +3,38 @@
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
-from typing import Any, ClassVar
+from typing import Any, ClassVar, NamedTuple
 
 from mcdgs.core.utils import format_table, format_value
+
+
+class Placement(NamedTuple):
+    """Where a component sits, as McStas places it: AT and ROTATED, each with its RELATIVE.
+
+    A reference is the name of a component, or ``None`` for the lab frame.
+    """
+
+    at: list[float | str]
+    at_relative: str | None
+    rotated: list[float | str]
+    rotated_relative: str | None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the values by name, with one ``relative`` if both references are the same.
+
+        Returns
+        -------
+        :
+            ``at``, ``rotated`` and ``relative`` when ``at`` and ``rotated`` are relative to the
+            same component (or both to the lab frame, ``None``), else the four fields.
+        """
+        if self.at_relative == self.rotated_relative:
+            return {"at": self.at, "rotated": self.rotated, "relative": self.at_relative}
+        return self._asdict()
+
+    def to_row(self) -> list[str]:
+        """Return the text of each field, for a table; ``"-"`` is the lab frame."""
+        return ["-" if value is None else format_value(value) for value in self]
 
 
 @dataclass(kw_only=True, repr=False)  # repr: its own, below; each subclass keeps it
@@ -162,25 +191,9 @@ class Component:
                 values.extend(value)
         return names
 
-    def placement(self) -> dict[str, Any]:
-        """Return where the component sits, as McStas places it.
-
-        Returns
-        -------
-        :
-            ``at``, ``rotated`` and ``relative`` when ``at`` and ``rotated`` are relative to the
-            same component (or both to the lab frame, ``None``), else ``at``, ``at_relative``,
-            ``rotated`` and ``rotated_relative``, in that order. The references are as read:
-            ``relative`` here is the one both share, whichever way it was set.
-        """
-        if self.at_relative == self.rotated_relative:
-            return {"at": self.at, "rotated": self.rotated, "relative": self.at_relative}
-        return {
-            "at": self.at,
-            "at_relative": self.at_relative,
-            "rotated": self.rotated,
-            "rotated_relative": self.rotated_relative,
-        }
+    def placement(self) -> Placement:
+        """Return where the component sits. The references are as read, whichever way they were set."""
+        return Placement(self.at, self.at_relative, self.rotated, self.rotated_relative)
 
     def mcstas_parameters(self) -> dict[str, Any]:
         """Return the McStas parameters of the component.
@@ -202,7 +215,7 @@ class Component:
         shown.
         """
         title = self.component_name if self.name is None else f"{self.name} ({self.component_name})"
-        placement = self.placement()
+        placement = self.placement().to_dict()
         exclude = {"name", "relative", *placement}  # relative: only as placement gives it
         keywords = {  # the other instance keywords, when set
             key: getattr(self, key)

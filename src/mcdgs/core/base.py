@@ -28,6 +28,7 @@ from types import MappingProxyType
 from typing import Any, Self
 
 from .components import Arm, Component, NXdisk_chopper
+from .components.base import Placement
 from .geometry import moves_with_params, place_absolute, rotate_absolute
 from .params import ParamDict
 from .utils import format_table, format_value
@@ -627,23 +628,19 @@ class Instrument:
 
     def _components_table(self) -> str:
         """Return the placement of each component as a table, and where it is in the lab frame."""
-        headers = ("name", "component", "at", "at_relative", "rotated", "rotated_relative")
+        headers = ("name", "component", *Placement._fields, "position", "angles")
         positions, angles = self.get_positions(), self.get_angles()
         rows = [
-            # both references, whether or not they differ; "-": the lab frame
             (
                 name,
                 c.component_name,
-                format_value(c.at),
-                c.at_relative or "-",
-                format_value(c.rotated),
-                c.rotated_relative or "-",
+                *c.placement().to_row(),
                 format_value(positions[name]),
                 format_value(angles[name]),
             )
             for name, c in self.components.items()
         ]
-        return format_table((*headers, "position", "angles"), rows)
+        return format_table(headers, rows)
 
     def __eq__(self, other: object) -> bool:  # also makes it unhashable: its components change
         if type(other) is not type(self):

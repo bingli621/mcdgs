@@ -77,7 +77,7 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
     """Convert the components to sections, keyed by name, in beam order.
 
     Each section holds ``component``, the component's parameters and instance keywords (those
-    left unset, ``None``, left out), its placement (:meth:`.Component.placement`: ``at``,
+    left unset, ``None``, left out), its placement (:meth:`.Placement.to_dict`: ``at``,
     ``rotated`` and ``relative`` when both share a reference, else ``at``, ``at_relative``,
     ``rotated``, ``rotated_relative``), and last its lab-frame ``position`` in m at the
     instrument's params. The name is the section's key, so it is not in the section. The
@@ -91,7 +91,7 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
     positions = instrument.get_positions()
     sections = {}
     for name, component in instrument.components.items():
-        placement = component.placement()  # moved last
+        placement = component.placement().to_dict()  # moved last
         left_out = {"name", "relative", *placement}  # name: the key of the section
         values = {
             key: value

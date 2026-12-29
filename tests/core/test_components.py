@@ -80,7 +80,7 @@ def test_at_relative_set_to_none_follows_relative_again_and_replace_keeps_it():
 def test_placement_gives_at_and_rotated_with_their_references():
     slit = Slit(at=[0, 0, 1], relative="arm", xwidth=0.1, yheight=0.2)
     slit.rotated_relative = "origin"
-    assert slit.placement() == {
+    assert slit.placement().to_dict() == {
         "at": [0, 0, 1],
         "at_relative": "arm",
         "rotated": [0, 0, 0],
@@ -103,7 +103,7 @@ def test_placement_gives_relative_alone_when_both_share_a_reference(
     slit = Slit(at=[0, 0, 1], relative=relative, xwidth=0.1, yheight=0.2)
     slit.at_relative = at_relative
     slit.rotated_relative = rotated_relative
-    assert slit.placement() == {"at": [0, 0, 1], "rotated": [0, 0, 0], "relative": shared}
+    assert slit.placement().to_dict() == {"at": [0, 0, 1], "rotated": [0, 0, 0], "relative": shared}
 
 
 def ess_butterfly(**values):
