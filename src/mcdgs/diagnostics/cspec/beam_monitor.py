@@ -38,7 +38,7 @@ def define_instrument() -> CSPEC:
     The white beam, 0.1 to 20 Å, needs ``nu_mc`` 0, also without a chopper in the section.
     """
     ctrl_params = CSPECCtrlParams(lambda0=None, nu_mc=0.0)
-    return CSPEC.section(ctrl_params, before="guide_03_01", name="cspec_beam_monitor")
+    return CSPEC(ctrl_params).section(before="guide_03_01", name="cspec_beam_monitor")
 
 
 # --8<-- [end:instrument]

@@ -38,7 +38,7 @@ def define_instrument(lambda0: float | None = None) -> TRex:
         to 10 Å.
     """
     ctrl_params = TRexCtrlParams(lambda0=lambda0, rrm=0)
-    return TRex.section(ctrl_params, before="arm_nboa", name="trex_source")
+    return TRex(ctrl_params).section(before="arm_nboa", name="trex_source")
 
 
 # --8<-- [end:instrument]

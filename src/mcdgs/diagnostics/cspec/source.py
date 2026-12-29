@@ -32,7 +32,7 @@ def define_instrument(lambda0: float | None = None) -> CSPEC:
         to 20 Å.
     """
     ctrl_params = CSPECCtrlParams(lambda0=lambda0, nu_mc=0.0)
-    return CSPEC.section(ctrl_params, before="guide_01_011", name="cspec_source")
+    return CSPEC(ctrl_params).section(before="guide_01_011", name="cspec_source")
 
 
 # --8<-- [end:instrument]

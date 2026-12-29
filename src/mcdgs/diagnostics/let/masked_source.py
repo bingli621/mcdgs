@@ -48,7 +48,7 @@ def define_instrument(source_masked: bool = False) -> LET:
         source_masked=source_masked,
     )
     name = "let_to_sample_monitor_masked" if source_masked else "let_to_sample_monitor"
-    return LET.section(ctrl_params, before="detector_arm", name=name)
+    return LET(ctrl_params).section(before="detector_arm", name=name)
 
 
 # --8<-- [end:instrument]

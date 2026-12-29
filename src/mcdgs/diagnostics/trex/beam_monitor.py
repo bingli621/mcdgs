@@ -30,7 +30,7 @@ def define_instrument() -> TRex:
     The white beam, 0.1 to 10 Å, needs ``rrm`` 0, also without a chopper in the section.
     """
     ctrl_params = TRexCtrlParams(lambda0=None, rrm=0, bender_in=False)
-    return TRex.section(ctrl_params, before="arm_start_of_curve", name="trex_beam_monitor")
+    return TRex(ctrl_params).section(before="arm_start_of_curve", name="trex_beam_monitor")
 
 
 # --8<-- [end:instrument]

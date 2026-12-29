@@ -47,7 +47,7 @@ def define_instrument() -> TRex:
     ctrl_params = TRexCtrlParams(
         lambda0=None, rrm=0, mode="FF", bender_in=True, b_rot=BENDER_ROTATION
     )
-    trex = TRex.section(ctrl_params, before="beamstop", name="trex_bender_scan")
+    trex = TRex(ctrl_params).section(before="beamstop", name="trex_bender_scan")
     trex.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
     return trex
 

@@ -53,7 +53,7 @@ def define_instrument() -> TRex:
         bender_in=False,
         source_masked=False,
     )
-    trex = TRex.section(ctrl_params, before="beamstop", name="trex_to_sample")
+    trex = TRex(ctrl_params).section(before="beamstop", name="trex_to_sample")
     trex.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
     return trex
 

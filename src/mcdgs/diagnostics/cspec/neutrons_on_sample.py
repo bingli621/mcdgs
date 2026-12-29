@@ -54,7 +54,7 @@ def define_instrument() -> CSPEC:
         focused=False,
         source_masked=False,
     )
-    cspec = CSPEC.section(ctrl_params, before="detector_panel_0", name="cspec_to_sample")
+    cspec = CSPEC(ctrl_params).section(before="detector_panel_0", name="cspec_to_sample")
     cspec.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
     return cspec
 

@@ -17,12 +17,12 @@ The io/ and mcstas/ layers rely only on what this base class provides:
   ``insert_components_after`` and ``remove_components``. ``validate`` checks before each change
   the name of every component, and that it is placed relative to one before it in the beam;
 - where they are in the lab frame: ``get_positions`` and ``get_angles``;
-- ``section``, which creates the instrument with a stretch of the beam only;
+- ``section``, which returns a copy with a stretch of the beam only;
 - ``name``, equality and the summary (``repr``).
 """
 
 from collections.abc import Mapping
-from copy import copy
+from copy import copy, deepcopy
 from dataclasses import fields, replace
 from typing import Any, Self
 
@@ -139,24 +139,15 @@ class Instrument:
             sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
         )
 
-    @classmethod
     def section(
-        cls,
-        ctrl_params: Any,
-        *,
-        after: str | None = None,
-        before: str | None = None,
-        name: str | None = None,
-        **kwargs: Any,
+        self, *, after: str | None = None, before: str | None = None, name: str | None = None
     ) -> Self:
-        """Create the instrument with the components of a stretch of the beam only.
+        """Return a copy of the instrument with the components of a stretch of the beam only.
+
+        The instrument itself stays whole, and shares no component with the copy.
 
         Parameters
         ----------
-        ctrl_params:
-            Control parameters, as the class takes them. Those given here, such as ``lambda0``
-            and ``rrm`` for ``TRexCtrlParams(lambda0=None, rrm=0)``, are those of the section: its
-            :attr:`shown_ctrl_params`. The others keep their defaults and are not shown.
         after:
             Name of the component the section starts after, itself left out. ``None`` starts at
             the first component.
@@ -165,18 +156,18 @@ class Instrument:
             the last component.
         name:
             McStas instrument name of the section, which gives it a build folder of its own.
-            ``None`` keeps that of the class.
-        **kwargs:
-            The other arguments of the class, such as ``sample``.
+            ``None`` keeps that of the instrument.
 
         Returns
         -------
         :
-            An instrument of this class with the components between the two, each where it is in
-            the whole instrument. A component left out that one of them is placed relative to is
+            An instrument of the same class with the components between the two, each where it is
+            in the whole instrument. A component left out that one of them is placed relative to is
             replaced by an :class:`.Arm`, at its place in the lab frame. Without the source, the
             section has no neutrons of its own. Its :attr:`instr_params` are those its components
-            use.
+            use. Its :attr:`shown_ctrl_params` are those given to the instrument, such as
+            ``lambda0`` and ``rrm`` for ``TRexCtrlParams(lambda0=None, rrm=0)``; the others keep
+            their values and are not shown.
 
         Raises
         ------
@@ -188,18 +179,19 @@ class Instrument:
         --------
         >>> from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
         >>> ctrl_params = TRexCtrlParams(lambda0=None, rrm=0, bender_in=True)
-        >>> front_end = TRex.section(ctrl_params, before="bw1", name="trex_front_end")
-        >>> type(front_end).__name__, list(front_end.components)[-1]
-        ('TRex', 'arm_bwc1')
+        >>> trex = TRex(ctrl_params)
+        >>> front_end = trex.section(before="bw1", name="trex_front_end")
+        >>> list(front_end.components)[-1], list(trex.components)[-1]
+        ('arm_bwc1', 'banana_detector')
         >>> list(front_end.shown_ctrl_params), list(front_end.instr_params)
         (['lambda0', 'rrm', 'bender_in'], ['source_masked', 'bender_in', 'b_rot'])
         """
-        instrument = cls(ctrl_params, **kwargs)
-        instrument._keep_only(after=after, before=before)
+        part = deepcopy(self)
+        part._keep_only(after=after, before=before)
         if name is not None:
-            instrument.name = name
-        instrument._section_params = ctrl_params.given
-        return instrument
+            part.name = name
+        part._section_params = part._ctrl_params.given
+        return part
 
     def _keep_only(self, *, after: str | None, before: str | None) -> None:
         """Remove the components outside a stretch of the beam, that of :meth:`get_components`.
@@ -273,7 +265,7 @@ class Instrument:
         section = self._section_params
         if section is not None and (unknown := [name for name in values if name not in section]):
             raise TypeError(f"{unknown}: not control parameters of the section {self.name}")
-        ctrl_params = replace(self._ctrl_params, **values)
+        ctrl_params = self._ctrl_params.updated(**values)
         before, after = self._created_with(self._ctrl_params), self._created_with(ctrl_params)
         self._ctrl_params = ctrl_params
         for name, component in self.components.items():

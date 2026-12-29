@@ -14,7 +14,7 @@ Design parameters are the components' own values. How they are stored in a file 
 io/, and how McStas runs belongs to mcstas/.
 """
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from typing import Any, NamedTuple, Self, get_type_hints
 
 from .utils import format_table, format_value
@@ -95,6 +95,22 @@ class CtrlParams:
         """
         given: tuple[str, ...] = vars(self)["_given"]
         return given
+
+    def updated(self, **values: Any) -> Self:
+        """Return the parameters with new values, by name.
+
+        Those :attr:`given` are the ones given before, and these.
+
+        Examples
+        --------
+        >>> from mcdgs.instruments.trex.model import TRexCtrlParams
+        >>> TRexCtrlParams(lambda0=3.0).updated(mode="RR").given
+        ('lambda0', 'mode')
+        """
+        params = replace(self, **values)
+        given = dict.fromkeys((*self.given, *values))  # each name once
+        object.__setattr__(params, "_given", tuple(given))  # the class is frozen
+        return params
 
     def to_dict(self) -> ParamDict:
         """Return the parameters by name, each with its value, unit and comment.

@@ -58,7 +58,7 @@ def define_instrument(
         source_masked=source_masked,
     )
     name = "cspec_to_sample_monitor_masked" if source_masked else "cspec_to_sample_monitor"
-    cspec = CSPEC.section(ctrl_params, before="detector_panel_0", name=name)
+    cspec = CSPEC(ctrl_params).section(before="detector_panel_0", name=name)
     cspec.sample_monitor = sample_monitor(  # in its place, with finer bins
         lambda_limits=wavelength_band(ctrl_params.lambda0),
         lambda_resolution=lambda_resolution,
