@@ -215,9 +215,8 @@ class LET(Instrument):
         choppers = self.get_components(type="NXdisk_chopper")
         self.source = replace(self.source, choppers=masked_chopper_train(choppers))
 
-    @property
-    def _all_instr_params(self) -> ParamDict:
-        """McStas instrument parameters.
+    def create_instr_params(self) -> ParamDict:
+        """Create the McStas instrument parameters.
 
         Whether the source is masked, the rotation of the goniometer, the frequency and delay of
         each disk, from :func:`.chopper_timings`, and whether the monitors record,

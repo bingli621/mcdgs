@@ -204,9 +204,8 @@ class TRex(Instrument):
             choppers = self.get_components(type="NXdisk_chopper")
             self.source = replace(self.source, choppers=masked_chopper_train(choppers))
 
-    @property
-    def _all_instr_params(self) -> ParamDict:
-        """McStas instrument parameters.
+    def create_instr_params(self) -> ParamDict:
+        """Create the McStas instrument parameters.
 
         Whether the source is masked, the choice of guide 4, the rotation of the bender and of
         the goniometer, and the frequency, delay and park angle of each chopper, computed from

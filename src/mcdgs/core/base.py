@@ -67,7 +67,7 @@ class Instrument:
       control parameters goes there, so that :meth:`update_ctrl_params` follows it. To take a
       sample, it also sets ``sample_pos``, the arm the sample is relative to, and calls
       :meth:`place_sample` before the detectors;
-    - implement ``_all_instr_params``, if it has McStas instrument parameters. It reads no
+    - implement :meth:`create_instr_params`, if it has McStas instrument parameters. It reads no
       components, since a :meth:`section` leaves some out.
 
     An ``__init__`` of its own is only for what does not depend on the control parameters, such as
@@ -305,17 +305,17 @@ class Instrument:
 
         A :meth:`section` has those its components use.
         """
-        params = self._all_instr_params
+        params = self.create_instr_params()
         if self._section_params is None:
             return params
         used = {name for c in self.components.values() for name in c.names_used()}
         return ParamDict({name: param for name, param in params.items() if name in used})
 
-    @property
-    def _all_instr_params(self) -> ParamDict:
-        """The McStas instrument parameters of the whole instrument.
+    def create_instr_params(self) -> ParamDict:
+        """Create the McStas instrument parameters of the whole instrument.
 
-        There are none here: a subclass that has them implements this.
+        There are none here: a subclass that has them implements this. :attr:`instr_params` calls it
+        each time it is read, so they follow the control parameters.
         """
         return ParamDict()
 

@@ -183,9 +183,8 @@ class SimpleDGS(Instrument):
     # --8<-- [end:components]
 
     # --8<-- [start:instr_params]
-    @property
-    def _all_instr_params(self) -> ParamDict:
-        """The frequency and the delay of each chopper, from the control parameters."""
+    def create_instr_params(self) -> ParamDict:
+        """Create the frequency and the delay of each chopper, from the control parameters."""
         nu_mc = self.ctrl_params.rrm * ESS_SOURCE_FREQUENCY
         nu_ps = MC_Z / PS_Z * nu_mc  # 3/2: ps opens once for each wavelength of mc
         speed = speed_from_wavelength(self.ctrl_params.lambda0)

@@ -16,7 +16,7 @@ Before writing any code, decide what kind of parameter each value is.
 | ------------ | ------- | ---------- | -------------- |
 | is fixed when the instrument is built | Design parameter | A field of a component | The width of the guide, the slit of a chopper |
 | is chosen for an experiment | Control parameter | `SimpleDGSCtrlParams` | `lambda0`, `rrm`, `t0_offset` |
-| follows from that choice, such as the frequency and the delay of a chopper | Instrument parameter | `_all_instr_params`, computed from the control parameters | `nu_ps`, `delay_ps`, and those of `bw` and `mc` |
+| follows from that choice, such as the frequency and the delay of a chopper | Instrument parameter | `create_instr_params`, computed from the control parameters | `nu_ps`, `delay_ps`, and those of `bw` and `mc` |
 | says how to simulate, not what | Simulation parameter | Not in the instrument: a keyword of the run | `ncount`, `seed` |
 
 So a user sets `lambda0` and `rrm`, and never the frequency or the delay of a chopper: the
@@ -107,7 +107,7 @@ instrument is created. It sets them one by one as attributes of the instrument, 
 
 ## 3. The instrument parameters
 
-`_all_instr_params` gives the values of these names, computed from the control parameters:
+`create_instr_params` gives the values of these names, computed from the control parameters:
 
 <!-- fmt:off -->
 ```python
@@ -119,8 +119,8 @@ The [frequencies](design-the-choppers-for-rrm.md#what-rrm-changes) and the
 [delays](design-the-choppers-for-rrm.md#6-set-the-delays) are those of the design: at `rrm` = 4, 14 Hz for
 `bw`, 84 Hz for `ps` and 56 Hz for `mc`, all three phased to `lambda0`.
 
-`_all_instr_params` is a property, computed each time it is read, so it always follows the control
-parameters. Read it as `instrument.instr_params`.
+Read them as `instrument.instr_params`. It calls `create_instr_params` each time, so they always
+follow the control parameters.
 
 ## Change a control parameter
 
