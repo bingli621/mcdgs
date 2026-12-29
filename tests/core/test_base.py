@@ -120,7 +120,7 @@ def test_positions_follow_the_instrument_parameters():
     toy.update_ctrl_params(omega=90)
     assert toy.get_position_of("detector") == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
     assert toy.get_positions()["detector"] == [2.0, 0.0, 1.0]
-    with pytest.raises(ValueError, match="no component 'missing'"):
+    with pytest.raises(KeyError, match="missing"):
         toy.get_position_of("missing")
 
 

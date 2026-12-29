@@ -353,11 +353,6 @@ class Instrument:
             raise TypeError(f"{name} is a component: to remove it, use remove_components")
         super().__setattr__(name, value)
 
-    def _check_name(self, name: str) -> None:
-        """Raise a ``ValueError`` if ``name`` is not the name of a component."""
-        if name not in self.components:
-            raise ValueError(f"there is no component {name!r}")
-
     def validate(self, components: Mapping[str, Component] | None = None) -> None:
         """Check that every component has a free name, and is placed relative to one before it.
 
@@ -425,10 +420,10 @@ class Instrument:
             If ``type`` is not the name of a class of :mod:`mcdgs.core.components` or of a component
             of the instrument, or ``after`` or ``before`` not the name of a component.
         """
-        for name in (after, before):
-            if name is not None:
-                self._check_name(name)
         components = self.components
+        for name in (after, before):
+            if name is not None and name not in components:
+                raise ValueError(f"there is no component {name!r}")
         types = {*component_types.__all__, *(c.component_name for c in components.values())}
         if type is not None and type not in types:
             raise ValueError(f"there is no component type {type!r}")
@@ -543,10 +538,9 @@ class Instrument:
 
         Raises
         ------
-        ValueError
+        KeyError
             If ``name`` is not the name of a component.
         """
-        self._check_name(name)
         return self.get_positions()[name]
 
     def get_angle_of(self, name: str) -> list[float]:
@@ -564,10 +558,9 @@ class Instrument:
 
         Raises
         ------
-        ValueError
+        KeyError
             If ``name`` is not the name of a component.
         """
-        self._check_name(name)
         return self.get_angles()[name]
 
     def running_conditions(self, *leave_out: str) -> str:
