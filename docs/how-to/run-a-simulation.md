@@ -54,9 +54,8 @@ run_4A = dgs_simulation.run(ncount=1e8, seed=1)
 ![The wavelength spectrum at the sample position of SimpleDGS, at lambda0 = 2 and 4 Å](../instruments/simple_dgs/figures/build-an-instrument/build_an_instrument.png)
 
 Each run gives a line at its `lambda0`, and others 0.44 Å apart on both sides, as the choppers let
-several wavelengths through
-([How the choppers work together](build-an-instrument.md#how-the-choppers-work-together)). This checks
-the whole chain, from the control parameter to the delays of the choppers and the band of the source.
+several wavelengths through ([Design the choppers for RRM](design-the-choppers-for-rrm.md)).
+This checks the whole chain, from the control parameter to the delays of the choppers and the band of the source.
 
 An instrument parameter given as a keyword of a run, such as `dgs_simulation.run(delay_mc=0.032)`, holds
 for that run only: the instrument keeps its own value.

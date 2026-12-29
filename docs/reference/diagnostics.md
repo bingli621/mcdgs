@@ -26,7 +26,8 @@ the documentation:
 | Single-crystal magnon | [T-Rex](../instruments/trex/single-crystal-magnon.md) | | |
 | Focusing nose comparison | | [CSPEC](../instruments/cspec/nose-comparison.md) | |
 
-The modules of `simple_dgs` make the figures of three how-to guides:
+The modules of `simple_dgs` make the figures of four how-to guides:
+[Design the choppers for RRM](../how-to/design-the-choppers-for-rrm.md),
 [Build an instrument](../how-to/build-an-instrument.md),
 [Simulate the choppers with tof](../how-to/simulate-the-choppers-with-tof.md) and
 [Determine the incident energy](../how-to/determine-the-incident-energy.md). Two more guides show

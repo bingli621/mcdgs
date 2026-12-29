@@ -49,7 +49,7 @@ reach the sample.
 
 `bw` opens once, so it has one broad stripe, and nothing outside it passes. Inside that
 stripe, `mc` keeps three pieces: these are the wavelengths that reach the sample, 0.44 Å apart. The pieces are one above the other: all the wavelengths leave the source at the same time, as
-they should ([How the choppers work together](build-an-instrument.md#how-the-choppers-work-together)).
+they should ([Design the choppers for RRM](design-the-choppers-for-rrm.md#3-open-ps-for-each-of-them)).
 If the frequencies did not match the distances, the pieces would be at different times, or missing.
 
 ### Set the time and wavelength range

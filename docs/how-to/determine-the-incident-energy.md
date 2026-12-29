@@ -6,8 +6,7 @@ them, and Ei follows from the distance between them and the time the neutrons ta
 
 This page shows how, with `SimpleDGS` of [Build an instrument](build-an-instrument.md) at
 `lambda0` = 2 Å and `rrm` = 4. For each pulse of the source, its choppers let three sub-pulses through,
-each with its own Ei
-([How the choppers work together](build-an-instrument.md#how-the-choppers-work-together)). It also
+each with its own Ei ([Design the choppers for RRM](design-the-choppers-for-rrm.md)). It also
 shows how to get Ei from one monitor, for an instrument that does not have two, and
 [what to watch with several sub-pulses](#several-sub-pulses).
 
