@@ -506,7 +506,7 @@ def main(out: Path | None = None, ncounts: Sequence[float] = NCOUNTS, seed: int 
     masked_folder = runs[-1][1].folder
 
     train = numeric_train(masked_instrument)
-    names = list(masked_instrument.choppers)
+    names = list(masked_instrument.get_components(type="NXdisk_chopper"))
     emission_z = read_emission_depth(masked_folder)
     spread = masked_instrument.source.path_spread_fraction
     written = read_region(masked_folder)

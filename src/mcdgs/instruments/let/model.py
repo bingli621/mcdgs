@@ -212,7 +212,8 @@ class LET(Instrument):
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
 
-        self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
+        choppers = self.get_components(type="NXdisk_chopper")
+        self.source = replace(self.source, choppers=masked_chopper_train(choppers))
 
     @property
     def _all_instr_params(self) -> ParamDict:

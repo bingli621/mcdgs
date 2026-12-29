@@ -48,12 +48,17 @@ def test_components_are_named_after_their_attribute_in_beam_order():
     assert toy.sample.name == "sample"
 
 
-def test_the_choppers_are_the_disk_choppers_in_beam_order():
+def test_get_components_selects_a_type_in_beam_order():
     toy = Toy(ToyCtrlParams())
     toy.first = NXdisk_chopper()
     toy.second = NXdisk_chopper()
-    assert toy.choppers == {"first": toy.first, "second": toy.second}
-    assert toy.choppers["first"] is toy.first
+    choppers = toy.get_components(type="NXdisk_chopper")
+    assert choppers == {"first": toy.first, "second": toy.second}
+    assert choppers["first"] is toy.first
+    assert list(toy.get_components(type="NXdisk_chopper", after="first")) == ["second"]
+    assert toy.get_components(type="Slit") == {}
+    with pytest.raises(ValueError, match="no component type 'NCdisk_chopper'"):
+        toy.get_components(type="NCdisk_chopper")
 
 
 def test_get_components_gives_those_between_two_in_beam_order():

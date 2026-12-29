@@ -173,12 +173,13 @@ def read_pair(instrument: TRex, names: tuple[str, str]) -> ChopperPair:
     _, second_deg = second.slits[second.mode_slit[mode]]
     if slit_deg != second_deg:
         raise ValueError(f"{names}: the slits on the beam are {slit_deg} and {second_deg} deg")
+    choppers = instrument.get_components(type="NXdisk_chopper")
     return ChopperPair(
         distance=(first.distance + second.distance) / 2,
         spacing=second.distance - first.distance,
         slit_arc=float(np.deg2rad(slit_deg) * first.radius),
         rim_speed=float(2 * np.pi * abs(nu[f"nu_{names[0]}"]) * first.radius),
-        beam_width=float(instrument.choppers[names[0]].xwidth),
+        beam_width=float(choppers[names[0]].xwidth),
     )
 
 

@@ -42,7 +42,8 @@ def _page(name, module):
 @pytest.mark.parametrize("name", INSTRUMENTS)
 def test_the_choppers_page_draws_every_disk_and_the_acceptance_diagram(name, tmp_path):
     paths = _page(name, "choppers").main(out=tmp_path / "figures")
-    disks = [f"chopper_{chopper}.svg" for chopper in _default(name).choppers]
+    choppers = _default(name).get_components(type="NXdisk_chopper")
+    disks = [f"chopper_{chopper}.svg" for chopper in choppers]
     names = [p.name for p in paths]
     assert names[: len(disks) + 1] == [*disks, f"{name}_acceptance.png"]
     assert all(p.parent == tmp_path / "figures" and p.stat().st_size > 0 for p in paths)
@@ -58,7 +59,8 @@ def test_the_time_distance_page_draws_the_diagram_and_lists_its_parameters(name,
     assert all(p.parent == tmp_path / "figures" and p.stat().st_size > 0 for p in paths)
     table = paths[1].read_text()
     assert "| `neutrons`, per pulse | 10,000 |" in table
-    assert all(f"| `{chopper}` | " in table for chopper in _default(name).choppers)
+    choppers = _default(name).get_components(type="NXdisk_chopper")
+    assert all(f"| `{chopper}` | " in table for chopper in choppers)
 
 
 @pytest.mark.parametrize("name", INSTRUMENTS)

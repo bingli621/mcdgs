@@ -207,7 +207,8 @@ class CSPEC(Instrument):
         self.append_components(detector_panels())
 
         if self.ctrl_params.nu_mc != 0:  # parked choppers do not mask the source
-            self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
+            choppers = self.get_components(type="NXdisk_chopper")
+            self.source = replace(self.source, choppers=masked_chopper_train(choppers))
 
     @property
     def _all_instr_params(self) -> ParamDict:

@@ -11,8 +11,8 @@ The io/ and mcstas/ layers rely only on what this base class provides:
 
 - the parameters: ``ctrl_params``, ``update_ctrl_params`` to change them, ``instr_params``, and
   ``running_conditions``, which describes them in one line, such as for the title of a figure;
-- the components: ``components``, all of them, ``get_components``, those of a stretch of the beam,
-  and ``choppers``, the disk choppers;
+- the components: ``components``, all of them, and ``get_components``, those of a stretch of the
+  beam or of a type, such as ``type="NXdisk_chopper"``;
 - changing the components: set one as an attribute, or use ``append_components``,
   ``insert_components_after`` and ``remove_components``. ``validate`` checks before each change
   that every component is placed relative to one before it in the beam;
@@ -27,7 +27,8 @@ from dataclasses import fields, replace
 from types import MappingProxyType
 from typing import Any, Self
 
-from .components import Arm, Component, NXdisk_chopper
+from . import components as component_types
+from .components import Arm, Component
 from .components.base import Placement
 from .geometry import moves_with_params, place_absolute, rotate_absolute
 from .params import ParamDict
@@ -398,12 +399,15 @@ class Instrument:
             before.add(name)
 
     def get_components(
-        self, *, after: str | None = None, before: str | None = None
-    ) -> Mapping[str, Component]:
-        """Return the components of a stretch of the beam, by name, in beam order.
+        self, *, type: str | None = None, after: str | None = None, before: str | None = None
+    ) -> Mapping[str, Any]:
+        """Return the components of a type, or of a stretch of the beam, by name, in beam order.
 
         Parameters
         ----------
+        type:
+            McStas component to select, the name of its class, such as ``"NXdisk_chopper"``.
+            ``None`` selects every type.
         after:
             Name of the component the stretch starts after, itself left out. ``None`` starts at
             the first component.
@@ -414,21 +418,28 @@ class Instrument:
         Returns
         -------
         :
-            The components between the two, none if ``before`` does not come after ``after``.
+            The components of the type, between the two. There are none if ``before`` does not
+            come after ``after``. They are ``Any`` to mypy, which does not know a class from its
+            name.
 
         Raises
         ------
         ValueError
-            If ``after`` or ``before`` is not the name of a component.
+            If ``type`` is not the name of a class of :mod:`mcdgs.core.components` or of a component
+            of the instrument, or ``after`` or ``before`` not the name of a component.
         """
         for name in (after, before):
             if name is not None:
                 self._check_name(name)
         components = self.components
+        types = {*component_types.__all__, *(c.component_name for c in components.values())}
+        if type is not None and type not in types:
+            raise ValueError(f"there is no component type {type!r}")
         names = list(components)
         start = 0 if after is None else names.index(after) + 1
         stop = None if before is None else names.index(before)
-        return {name: components[name] for name in names[start:stop]}
+        stretch = {name: components[name] for name in names[start:stop]}
+        return {n: c for n, c in stretch.items() if type in (None, c.component_name)}
 
     def append_components(self, components: Mapping[str, Component]) -> None:
         """Add components at the end of the beam: :meth:`insert_components_after` ``None``."""
@@ -563,18 +574,6 @@ class Instrument:
         """
         self._check_name(name)
         return self.get_angles()[name]
-
-    @property
-    def choppers(self) -> dict[str, NXdisk_chopper]:
-        """The disk choppers of the instrument, by name, in beam order.
-
-        Returns
-        -------
-        :
-            Every :class:`.NXdisk_chopper` in :attr:`components`: the instrument's own, with any
-            change made to them since.
-        """
-        return {n: c for n, c in self.components.items() if isinstance(c, NXdisk_chopper)}
 
     def running_conditions(self, *leave_out: str) -> str:
         """Describe the settings of the instrument in one line, such as for the title of a figure.

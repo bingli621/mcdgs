@@ -425,7 +425,7 @@ def _let_on_the_axis():
         yh=1e-4,
         dist=let_detectors.L_SAMPLE,
     )
-    for name, disk in let.choppers.items():
+    for name, disk in let.get_components(type="NXdisk_chopper").items():
         setattr(let, name, replace(disk, jitter=0.0))
     return let
 

@@ -201,7 +201,7 @@ def test_a_new_resolution_gives_the_resolution_choppers_their_slits_and_a_new_sn
 def test_masking_the_source_changes_only_the_instrument_parameter():
     ctrl_params = LETCtrlParams(source_masked=True)
     plain, masked = LET(LETCtrlParams()), LET(ctrl_params=ctrl_params)
-    train = masked_chopper_train(plain.choppers)
+    train = masked_chopper_train(plain.get_components(type="NXdisk_chopper"))
     mask = source(plain.source.E0, plain.source.E1, choppers=train, mask="source_masked")
     assert masked.source == plain.source == mask
     assert mask.path_spread_fraction == PATH_SPREAD_FRACTION
@@ -215,7 +215,8 @@ def test_the_chopper_train_is_the_disks_of_let_with_the_width_of_the_beam():
     let = LET(LETCtrlParams())
     train = let.source.choppers
     assert [disk["path"] for disk in train] == [disk.z for disk in disks("HF").values()]
-    for disk, (name, chopper) in zip(train, let.choppers.items(), strict=True):
+    choppers = let.get_components(type="NXdisk_chopper")
+    for disk, (name, chopper) in zip(train, choppers.items(), strict=True):
         assert (disk["speed"], disk["delay"]) == (f"nu_{name}", f"delay_{name}")
         assert (disk["beam"], disk["edges"]) == (chopper.beam_angle, chopper.slit_edges)
         assert disk["aperture"] == aperture(replace(chopper, xwidth=BEAM_WIDTHS[name]))
