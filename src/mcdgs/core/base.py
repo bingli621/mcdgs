@@ -431,29 +431,20 @@ class Instrument:
         return {name: components[name] for name in names[start:stop]}
 
     def append_components(self, components: Mapping[str, Component]) -> None:
-        """Add components at the end of the beam, in their order.
+        """Add components at the end of the beam: :meth:`insert_components_after` ``None``."""
+        self.insert_components_after(None, components)
 
-        Parameters
-        ----------
-        components:
-            Components by name, in beam order, such as the pieces of a guide.
-
-        Raises
-        ------
-        ValueError
-            As :meth:`insert_components_after`; none is then added.
-        """
-        self._add(components, downstream={})
-
-    def insert_components_after(self, name: str, components: Mapping[str, Component]) -> None:
-        """Add components right after another one.
+    def insert_components_after(
+        self, name: str | None, components: Mapping[str, Component]
+    ) -> None:
+        """Add components right after another one, in their order.
 
         Parameters
         ----------
         name:
-            Name of the component they follow.
+            Name of the component they follow. ``None`` adds them at the end of the beam.
         components:
-            Components by name, in beam order.
+            Components by name, in beam order, such as the pieces of a guide.
 
         Raises
         ------
@@ -462,23 +453,18 @@ class Instrument:
             the components would not be valid with them (:meth:`validate`); none is then added. To
             replace a component, in its place, set its attribute.
         """
-        self._add(components, downstream=self.get_components(after=name))
-
-    def _add(
-        self, components: Mapping[str, Component], downstream: Mapping[str, Component]
-    ) -> None:
-        """Add components, all or none, before those of the instrument that are ``downstream``."""
         present = self.components
-        if taken := [name for name in components if name in present]:
+        downstream = {} if name is None else self.get_components(after=name)
+        if taken := [new for new in components if new in present]:
             raise ValueError(f"the beam already has the components {taken}")
-        for name in components:
-            self._check_free(name)
+        for new in components:
+            self._check_free(new)
         upstream = {n: c for n, c in present.items() if n not in downstream}
         self.validate({**upstream, **components, **downstream})
-        for name in downstream:  # they go back after the new ones
-            delattr(self, name)
-        for name, component in {**components, **downstream}.items():
-            setattr(self, name, component)
+        for moved in downstream:  # they go back after the new ones
+            delattr(self, moved)
+        for new, component in {**components, **downstream}.items():
+            setattr(self, new, component)
 
     def remove_components(self, *names: str) -> None:
         """Remove components, such as ``remove_components("beamstop", "banana_detector")``.
