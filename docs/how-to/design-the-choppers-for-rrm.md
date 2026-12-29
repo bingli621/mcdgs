@@ -131,13 +131,27 @@ time; but each has fewer neutrons.
 The flight of the neutrons between `pre_sample_monitor` and `beamstop_monitor` gives their incident
 energy (see [Determine the incident energy](determine-the-incident-energy.md)).
 
-## A real instrument: T-Rex
+## Real instruments: T-Rex and CSPEC
 
-[T-Rex](../instruments/trex/choppers.md#frequencies) works the same way, with the same ratio of
-distances, 162/108 = 3/2. Its pulse-shaping disks have two slits for each mode, so they open twice per
-turn, and turn at 3/4 of the frequency of the monochromatic choppers. It has two disks where
+Both work the same way, with more disks.
+
+[T-Rex](../instruments/trex/choppers.md#frequencies) has the same ratio of distances,
+162/108 = 3/2. Its pulse-shaping disks have two slits for each mode, so they open twice per
+turn, and turn at 3/4 of the frequency of the monochromatic choppers. A half turn swaps the two slits,
+so they need not make whole turns per source period, only open a whole number of times: `rrm` must be
+even here too. T-Rex has two disks where
 `SimpleDGS` has one: the pairs of pulse-shaping and monochromatic disks open and close the beam faster,
 and the second bandwidth chopper also stops the slow neutrons that the first lets through a turn later.
+
+[CSPEC](../instruments/cspec/choppers.md#frequencies) has that ratio too, 158.5/105.7 = 3/2. Its
+pulse-shaping disks have three slits, so they turn at 1/2 of the frequency of the monochromatic
+choppers. These disks are in pairs as well, and there are three bandwidth choppers. Instead of `rrm`,
+you set the frequency of the monochromatic choppers, `nu_mc`, and a number `n`.
+
+What `SimpleDGS` does not have is the **RRM chopper** of CSPEC, just before the monochromatic ones. It
+turns at `nu_mc` / `n`, so it passes only every `n`-th of their openings. The wavelengths are then `n`
+times as far apart, and as sharp as before. In `SimpleDGS`, a lower `rrm` also spreads the wavelengths
+out, but makes them less sharp, since `ps` and `mc` turn more slowly.
 
 ## Where to go from here
 

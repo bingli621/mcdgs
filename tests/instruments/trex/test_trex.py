@@ -125,6 +125,11 @@ def test_rrm_0_parks_every_chopper_on_the_slit_of_the_mode(mode):
         assert (on_beam - center) % 360 == pytest.approx(0), name
 
 
+def test_choppers_that_the_next_pulse_would_find_elsewhere_are_refused():
+    with pytest.raises(ValueError, match="even"):
+        TRexCtrlParams(rrm=17)
+
+
 def test_a_negative_rrm_raises():
     with pytest.raises(ValueError, match="rrm -1 is negative"):
         chopper_timings(lambda0=2.4, rrm=-1, source_frequency=14, mode="FF", t0_offset=0.0017)

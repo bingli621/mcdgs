@@ -91,8 +91,8 @@ def name_suffix(ctrl_params: object, named: Iterable[str]) -> str:
     Examples
     --------
     >>> from mcdgs.instruments.trex.model import TRexCtrlParams
-    >>> name_suffix(TRexCtrlParams(mode="RR", b_rot=-0.5, rrm=9), ["mode"])
-    '_rrm_9_b_rot_-0.5'
+    >>> name_suffix(TRexCtrlParams(mode="RR", b_rot=-0.5, rrm=12), ["mode"])
+    '_rrm_12_b_rot_-0.5'
     >>> name_suffix(TRexCtrlParams(mode="RR"), ["mode"])
     ''
     """

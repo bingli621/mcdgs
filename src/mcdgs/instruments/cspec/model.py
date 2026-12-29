@@ -52,9 +52,11 @@ class CSPECCtrlParams(CtrlParams):
         ``nu_mc`` must be 0, which parks them.
     nu_mc:
         Frequency of the monochromatic choppers, in Hz. The pulse-shaping choppers turn at half
-        of it. 0 parks every chopper, the bandwidth choppers too, on its first slit.
+        of it, so it is a multiple of 28 Hz: each chopper then turns a whole number of times per
+        source period, and every pulse finds it in the same place. 0 parks every chopper, the
+        bandwidth choppers too, on its first slit.
     n:
-        The RRM chopper turns at ``nu_mc / n``.
+        The RRM chopper turns at ``nu_mc / n``, a multiple of 14 Hz for the same reason.
     bw3_delay:
         Delay added to that of the bandwidth chopper ``bw3``, in s.
     omega:
@@ -69,7 +71,8 @@ class CSPECCtrlParams(CtrlParams):
     Raises
     ------
     ValueError
-        If ``source_masked`` is True while ``nu_mc`` is 0.
+        If ``nu_mc`` is not a multiple of 28 Hz, if ``n`` is not positive or ``nu_mc / n`` not a
+        multiple of 14 Hz, or if ``source_masked`` is True while ``nu_mc`` is 0.
     """
 
     t0_offset: Annotated[
@@ -87,6 +90,17 @@ class CSPECCtrlParams(CtrlParams):
     source_masked: Annotated[bool, "", "source masked = 1, not = 0"] = False
 
     def __post_init__(self) -> None:
+        # whole turns per source period, or the next pulse finds the choppers in another place
+        mc_turns = self.nu_mc / ESS_SOURCE_FREQUENCY
+        if mc_turns % 2 != 0:  # the pulse-shaping choppers turn half as often
+            raise ValueError(
+                f"nu_mc is {self.nu_mc} Hz: it must be a multiple of {2 * ESS_SOURCE_FREQUENCY} Hz"
+            )
+        if self.n <= 0 or mc_turns % self.n != 0:
+            raise ValueError(
+                f"n is {self.n}: it must be positive, and nu_mc / n a multiple of "
+                f"{ESS_SOURCE_FREQUENCY} Hz"
+            )
         # the masked source emits where the choppers open as they turn: parked, they do not
         if self.source_masked and self.nu_mc == 0:
             raise ValueError("nu_mc 0 parks the choppers, and the masked source needs them turning")

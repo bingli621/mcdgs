@@ -168,6 +168,12 @@ def test_a_negative_nu_mc_is_refused():
         chopper_timings(3.0, -224.0, 1, 14, 0.0017)
 
 
+@pytest.mark.parametrize(("nu_mc", "n"), [(210.0, 1), (224.0, 3)])
+def test_choppers_that_the_next_pulse_would_find_elsewhere_are_refused(nu_mc, n):
+    with pytest.raises(ValueError, match="multiple"):
+        CSPECCtrlParams(nu_mc=nu_mc, n=n)
+
+
 def test_the_white_beam_with_the_choppers_parked_runs():
     cspec = CSPEC(ctrl_params=CSPECCtrlParams(lambda0=None, nu_mc=0.0))
     values = {name: p.value for name, p in cspec.instr_params.items()}

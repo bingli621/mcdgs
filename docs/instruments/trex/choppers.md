@@ -33,6 +33,12 @@ multiplication factor `rrm`; `lambda0` sets the delays, below.
   disks have two slits of each kind, 180° apart, so they open twice per turn and turn at
   $3/2 \times 1/2 = 0.75$ times the frequency of the monochromatic choppers.
 
+**Even `rrm`.** Every source pulse must find the choppers open at the same times
+([Repeat with every source pulse](../../how-to/design-the-choppers-for-rrm.md#5-repeat-with-every-source-pulse)).
+The pulse-shaping choppers open $3/2 \times \texttt{rrm}$ times per source period, which is a whole number only if `rrm`
+is even, so `TRexCtrlParams` refuses an odd one. At `rrm` = 18 they turn 13.5 times per period: the
+half turn only swaps their two equal slits.
+
 **Counter-rotation.** Both pairs are counter-rotating: the slit edges of the two disks of a pair
 cross the beam in opposite directions, so a pair opens and closes the beam faster than one disk.
 The two pairs do this in different ways:

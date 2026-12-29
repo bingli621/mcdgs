@@ -34,6 +34,12 @@ delays, below.
   disks have three slits, 120° apart, so they open three times per turn and turn at
   $1.5 / 3 = 0.5$ times `nu_mc`. That gives them the same $\Delta\lambda$, to 1 part in $10^5$.
 
+**Whole turns.** Each chopper must turn a whole number of times per source period, or the next
+pulse would find it in another place
+([Repeat with every source pulse](../../how-to/design-the-choppers-for-rrm.md#5-repeat-with-every-source-pulse)).
+The pulse-shaping choppers turn at `nu_mc` / 2, so `nu_mc` must be a multiple of 28 Hz, and for the
+RRM chopper `nu_mc` / `n` a multiple of 14 Hz. `CSPECCtrlParams` refuses other values.
+
 **Counter-rotation.** Both pairs are counter-rotating: the slit edges of the two disks of a pair
 cross the beam in opposite directions, so a pair opens and closes the beam faster than one disk.
 The second disk of each pair, `ps2` and `mc2`, has its axle below the beam (`beam_angle` 0°),

@@ -24,8 +24,8 @@ component with its position. The code is in
 | --------- | ------- | ------- |
 | `t0_offset` | 1.7 ms | Time from the start of the pulse at which the neutrons the choppers are phased to leave the moderator. |
 | `lambda0` | 3.0 Å | Central wavelength. `None` is the white beam, 0.1 to 20 Å, with `nu_mc` 0 only: turning choppers need a wavelength to be phased to. |
-| `nu_mc` | 224 Hz | Frequency of the monochromatic choppers. 0 parks every chopper on its first slit, the bandwidth choppers too (see [Chopper timing](#chopper-timing)). |
-| `n` | 1 | The RRM chopper turns at `nu_mc / n`. |
+| `nu_mc` | 224 Hz | Frequency of the monochromatic choppers, a multiple of 28 Hz (see [Frequencies](choppers.md#frequencies)). 0 parks every chopper on its first slit, the bandwidth choppers too (see [Chopper timing](#chopper-timing)). |
+| `n` | 1 | The RRM chopper turns at `nu_mc / n`, a multiple of 14 Hz. |
 | `bw3_delay` | 0.0 s | Delay added to that of the bandwidth chopper `bw3`. |
 | `omega` | 0.0 deg | Goniometer rotation about +y. |
 | `focused` | False | True puts the focusing nose in the guide exchanger, False the unfocused guide W03-10-01 (see [Focusing nose comparison](nose-comparison.md#the-focusing-nose)). |

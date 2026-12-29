@@ -53,8 +53,9 @@ class TRexCtrlParams(CtrlParams):
         of ``L_MIN`` to ``L_MAX``. The choppers then have no wavelength to be phased to, so
         ``rrm`` must be 0, which parks them.
     rrm:
-        Repetition rate multiplication factor. 0 parks every chopper, the bandwidth choppers
-        too, with the slit of ``mode`` on the beam.
+        Repetition rate multiplication factor, even: the pulse-shaping choppers open 3/2 ``rrm``
+        times per source period, a whole number, so every pulse finds them open at the same times.
+        0 parks every chopper, the bandwidth choppers too, with the slit of ``mode`` on the beam.
     mode:
         ``"FF"`` puts the wide slits of the pulse-shaping and monochromatic choppers on the beam,
         for high flux; ``"RR"`` the narrow ones, for high resolution; ``"RF"`` the narrow slits
@@ -74,7 +75,7 @@ class TRexCtrlParams(CtrlParams):
     Raises
     ------
     ValueError
-        If ``source_masked`` is True while ``rrm`` is 0.
+        If ``rrm`` is odd, or if ``source_masked`` is True while ``rrm`` is 0.
     """
 
     t0_offset: Annotated[
@@ -94,6 +95,10 @@ class TRexCtrlParams(CtrlParams):
     source_masked: Annotated[bool, "", "source masked = 1, not = 0"] = False
 
     def __post_init__(self) -> None:
+        # the pulse-shaping choppers open 3/2 rrm times per source period: a whole number, or the
+        # next pulse finds them open at other times
+        if self.rrm % 2 != 0:
+            raise ValueError(f"rrm is {self.rrm}: it must be even")
         # the masked source emits where the choppers open as they turn: parked, they do not
         if self.source_masked and self.rrm == 0:
             raise ValueError("rrm 0 parks the choppers, and the masked source needs them turning")

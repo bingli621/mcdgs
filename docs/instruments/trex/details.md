@@ -20,7 +20,7 @@ gives.
 | `bender_in` | `False` | `True` uses the bender and the cold guide 4b, `False` the thermal guide 4a. |
 | `b_rot` | −0.398 deg | Rotation of the bender about +y. |
 | `lambda0` | 2.0 Å | Central wavelength. `None` is the white beam, 0.1 to 10 Å, with `rrm` 0 only: turning choppers need a wavelength to be phased to. |
-| `rrm` | 18 | Repetition rate multiplication factor. 0 parks every chopper on the slit of the mode, the bandwidth choppers too (see [Chopper timing](#chopper-timing)). |
+| `rrm` | 18 | Repetition rate multiplication factor, an even number (see [Frequencies](choppers.md#frequencies)). 0 parks every chopper on the slit of the mode, the bandwidth choppers too (see [Chopper timing](#chopper-timing)). |
 | `mode` | `"FF"` | The slits of the pulse-shaping, then the monochromatic choppers, `F` wide and `R` narrow: `"FF"` puts the wide slits of both on the beam, for high flux; `"RR"` the narrow ones, for high resolution; `"RF"` the narrow slits of the pulse-shaping choppers and the wide ones of the monochromatic choppers, and `"FR"` the other way around. |
 | `t0_offset` | 1.7 ms | Time from the start of the pulse at which the neutrons the choppers are phased to leave the moderator. |
 | `omega` | 0.0 deg | Goniometer rotation about +y. |
