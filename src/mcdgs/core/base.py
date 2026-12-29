@@ -617,17 +617,6 @@ class Instrument:
         Those of the parameters are also printed on their own, such as
         ``print(trex.instr_params)``.
         """
-        return "\n\n".join(
-            [
-                f"{type(self).__name__} {self.name!r}",
-                f"Control parameters:\n{self.shown_ctrl_params}",
-                f"Instrument parameters (McStas):\n{self.instr_params}",
-                f"Components, in the order of the beam (m, deg):\n{self._components_table()}",
-            ]
-        )
-
-    def _components_table(self) -> str:
-        """Return the placement of each component as a table, and where it is in the lab frame."""
         headers = ("name", "component", *Placement._fields, "position", "angles")
         positions, angles = self.get_positions(), self.get_angles()
         rows = [
@@ -640,7 +629,14 @@ class Instrument:
             )
             for name, c in self.components.items()
         ]
-        return format_table(headers, rows)
+        return "\n\n".join(
+            [
+                f"{type(self).__name__} {self.name!r}",
+                f"Control parameters:\n{self.shown_ctrl_params}",
+                f"Instrument parameters (McStas):\n{self.instr_params}",
+                f"Components, in the order of the beam (m, deg):\n{format_table(headers, rows)}",
+            ]
+        )
 
     def __eq__(self, other: object) -> bool:  # also makes it unhashable: its components change
         if type(other) is not type(self):
