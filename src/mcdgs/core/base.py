@@ -15,7 +15,7 @@ The io/ and mcstas/ layers rely only on what this base class provides:
   beam or of a type, such as ``type="NXdisk_chopper"``;
 - changing the components: set one as an attribute, or use ``append_components``,
   ``insert_components_after`` and ``remove_components``. ``validate`` checks before each change
-  that every component is placed relative to one before it in the beam;
+  that every component has a free name and is placed relative to one before it in the beam;
 - where they are in the lab frame: ``get_positions`` and ``get_angles``;
 - ``section``, which creates the instrument with a stretch of the beam only;
 - ``name``, equality and the summary (``repr``).
@@ -342,30 +342,20 @@ class Instrument:
         Raises
         ------
         ValueError
-            If ``value`` is a component and ``name`` is already taken by something that is not
-            a component: a method, a property or another attribute of the instrument (e.g.
-            ``components``, ``name``, ``_ctrl_params``). Or if the components would not be valid
-            with it (:meth:`validate`). The instrument is then as it was.
+            If ``value`` is a component and the components would not be valid with it
+            (:meth:`validate`), such as with a name already taken by a method or another attribute
+            of the instrument (e.g. ``components``, ``name``, ``_ctrl_params``). The instrument is
+            then as it was.
         TypeError
             If ``name`` is that of a component, but ``value`` is not one.
         """
         components = self.components
         if isinstance(value, Component):
-            self._check_free(name)
             self.validate({**components, name: value})
             value.name = name
         elif name in components:
             raise TypeError(f"{name} is a component: to remove it, use remove_components")
         super().__setattr__(name, value)
-
-    def _check_free(self, name: str) -> None:
-        """Raise a ``ValueError`` if an attribute that is not a component has this name."""
-        taken = name in vars(self) and name not in self.components
-        if taken or hasattr(type(self), name):
-            raise ValueError(
-                f"{name}: reserved name, already used by {type(self).__name__}; "
-                "give the component another name"
-            )
 
     def _check_name(self, name: str) -> None:
         """Raise a ``ValueError`` if ``name`` is not the name of a component."""
@@ -373,11 +363,14 @@ class Instrument:
             raise ValueError(f"there is no component {name!r}")
 
     def validate(self, components: Mapping[str, Component] | None = None) -> None:
-        """Check that every component is placed relative to one before it in the beam.
+        """Check that every component has a free name, and is placed relative to one before it.
 
-        McStas knows a component only once it is listed. This runs before any change to the
-        components of the instrument, and before its positions are computed or its ``.instr`` file
-        is written, as the ``relative`` of a component can change on its own.
+        A name is free if no method, property or other attribute of the instrument has it. McStas
+        knows a component only once it is listed, so its reference comes before it.
+
+        This runs before any change to the components of the instrument, and before its positions
+        are computed or its ``.instr`` file is written, as the ``relative`` of a component can
+        change on its own.
 
         Parameters
         ----------
@@ -387,11 +380,19 @@ class Instrument:
         Raises
         ------
         ValueError
-            If a component is placed relative to one that is not there, or that comes after it.
+            If the name of a component is not free, or if it is placed relative to one that is not
+            there, or that comes after it.
         """
+        attributes = vars(self)
         components = self.components if components is None else components
         before: set[str | None] = {None}  # None: the lab frame
         for name, component in components.items():
+            taken = name in attributes and not isinstance(attributes[name], Component)
+            if taken or hasattr(type(self), name):
+                raise ValueError(
+                    f"{name}: reserved name, already used by {type(self).__name__}; "
+                    "give the component another name"
+                )
             for reference in (component.at_relative, component.rotated_relative):
                 if reference not in before:
                     where = "comes after it" if reference in components else "is not there"
@@ -468,8 +469,6 @@ class Instrument:
         downstream = {} if name is None else self.get_components(after=name)
         if taken := [new for new in components if new in present]:
             raise ValueError(f"the beam already has the components {taken}")
-        for new in components:
-            self._check_free(new)
         upstream = {n: c for n, c in present.items() if n not in downstream}
         self.validate({**upstream, **components, **downstream})
         for moved in downstream:  # they go back after the new ones
