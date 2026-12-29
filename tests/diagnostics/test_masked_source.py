@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from mcdgs.core import Beamline, CtrlParams, Instrument
+from mcdgs.core import CtrlParams, Instrument
 from mcdgs.core.components import Arm, Polygon_Commodus_I3
 from mcdgs.diagnostics.let.masked_source import define_instrument
 from mcdgs.diagnostics.masked_source import read_acceptance, run_source
@@ -20,11 +20,9 @@ def test_run_source_needs_a_time_and_wavelength_monitor():
 
         name = "no_monitor"
 
-        def create_components(self, ctrl_params, sample=None):
-            beamline = Beamline()
-            beamline.source = Arm()
-            beamline.sample_monitor = Arm()
-            return beamline
+        def create_components(self, sample=None):
+            self.source = Arm()
+            self.sample_monitor = Arm()
 
     with pytest.raises(TypeError, match="sample_monitor is a Arm, not a Monitor_nD"):
         run_source(NoMonitor(NoCtrlParams()), "never_run", ncount=1, seed=1)

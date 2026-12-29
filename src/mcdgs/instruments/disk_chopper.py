@@ -9,13 +9,11 @@ or park it.
 from collections.abc import Mapping
 
 from mcdgs.core import Param, ParamDict
-from mcdgs.core.components import Guide_gravity, NXdisk_chopper
+from mcdgs.core.components import Component, Guide_gravity, NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
 
 
-def chopper_from_disk(
-    name: str, disk: Disk, upstream_guide: Guide_gravity | None
-) -> NXdisk_chopper:
+def chopper_from_disk(name: str, disk: Disk, upstream: Mapping[str, Component]) -> NXdisk_chopper:
     """Create the chopper of a disk, in its gap.
 
     Parameters
@@ -24,22 +22,23 @@ def chopper_from_disk(
         Chopper name, such as ``"ps1"``.
     disk:
         The design of the disk.
-    upstream_guide:
-        The guide in front of the disk, on the source side: the beam window is as wide as its
-        exit. ``None`` leaves the window unrestricted.
+    upstream:
+        The components in front of the disk, on the source side, in beam order: the beam window is
+        as wide as the exit of the last guide of them. Without a guide, it is unrestricted.
 
     Returns
     -------
     :
         A new chopper, relative to the arm of its gap. Its frequency, delay and park angle are the
         instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and its beam
-        window is as wide as ``upstream_guide.w2``, or 0 without a guide.
+        window, ``xwidth``, is 0 if unrestricted.
     """
+    exit_widths = [float(c.w2) for c in upstream.values() if isinstance(c, Guide_gravity)]
     return NXdisk_chopper(
         slit_edges=list(disk.slit_edges),
         radius=disk.radius,
         yheight=disk.slit_height,
-        xwidth=0.0 if upstream_guide is None else float(upstream_guide.w2),
+        xwidth=exit_widths[-1] if exit_widths else 0.0,
         nu=f"nu_{name}",
         delay=f"delay_{name}",
         park_angle=f"park_{name}",

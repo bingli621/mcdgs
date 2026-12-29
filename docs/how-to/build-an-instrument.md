@@ -72,7 +72,7 @@ that reaches the sample in one source period, and the monitors cover the same ba
 <!-- fmt:on -->
 
 The instrument creates its components in `create_components`, which `Instrument` calls when the
-instrument is created. It sets them one by one on `beamline`, an empty `Beamline`, and returns it:
+instrument is created. It sets them one by one as attributes of the instrument, `self`:
 
 <!-- fmt:off -->
 ```python
@@ -80,14 +80,14 @@ instrument is created. It sets them one by one on `beamline`, an empty `Beamline
 ```
 <!-- fmt:on -->
 
-- **The attribute is the name.** `beamline.ps` is the component `ps` in the `.instr` file. On the
-  instrument it is `simple_dgs.ps`.
+- **The attribute is the name.** `self.ps` is the component `ps` in the `.instr` file, and
+  `simple_dgs.ps` once the instrument is created.
 - **The list at the top sets nothing.** `ps: NXdisk_chopper` tells mypy and your editor what
   `simple_dgs.ps` is. The instrument works without it.
 - **The order is the beam order.** The neutrons meet the components in the order `create_components`
   sets them. The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
 - **What depends on a control parameter is set here too.** The source and the monitors take
-  `lambda0` from `ctrl_params`, the argument.
+  `lambda0` from `self.ctrl_params`.
 - **A value can be the name of an instrument parameter.** `ps` has `nu="nu_ps"` and
   `delay="delay_ps"`, which step 3 defines.
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.

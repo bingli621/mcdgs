@@ -27,7 +27,7 @@ def _components() -> dict[str, Component]:
     components["nose_horizontal"] = nose_horizontal()
     components["sample_pos"] = sample_pos()
     for name in DISKS:
-        components[name] = chopper(name, None)
+        components[name] = chopper(name, {})
     return components
 
 

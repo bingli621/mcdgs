@@ -19,7 +19,6 @@ import numpy as np
 import scipp as sc
 from matplotlib.figure import Figure
 
-from mcdgs.core import Beamline
 from mcdgs.core.components import Component
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.trex.sample_runs import pixel_solid_angle
@@ -126,16 +125,13 @@ class TRexWithVanadium(TRex):
         )
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 
-    def create_components(
-        self, ctrl_params: TRexCtrlParams, sample: Component | None = None
-    ) -> Beamline:
+    def create_components(self, sample: Component | None = None) -> None:
         """Create the components of T-Rex, with finer time bins in the monitors near the sample."""
-        beamline = super().create_components(ctrl_params, sample)
-        band = wavelength_band(ctrl_params.lambda0)
+        super().create_components(sample)
+        band = wavelength_band(self.ctrl_params.lambda0)
         for monitor in (pre_sample_monitor, beamstop_monitor, sample_monitor):
             wide = monitor(lambda_limits=band, time_resolution=MONITOR_TIME_RESOLUTION)
-            setattr(beamline, monitor.__name__, wide)
-        return beamline
+            setattr(self, monitor.__name__, wide)
 
 
 def define_instrument() -> TRexWithVanadium:

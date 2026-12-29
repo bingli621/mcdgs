@@ -3,8 +3,8 @@ from typing import Annotated
 
 import pytest
 
-from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict
-from mcdgs.core.components import Arm, Guide_gravity, NXdisk_chopper, Progress_bar
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
+from mcdgs.core.components import Arm, NXdisk_chopper, Progress_bar
 
 
 @dataclass(frozen=True)
@@ -16,13 +16,11 @@ class ToyCtrlParams(CtrlParams):
 class Toy(Instrument):
     name = "toy"
 
-    def create_components(self, ctrl_params, sample=None):
-        beamline = Beamline()
-        beamline.progress = Progress_bar()
-        beamline.sample_pos = Arm()
-        beamline.sample = Arm(at=[0, 0, 1], rotated=[0, "omega", 0], relative="sample_pos")
-        beamline.detector = Arm(at=[0, 0, 2], relative="sample")
-        return beamline
+    def create_components(self, sample=None):
+        self.progress = Progress_bar()
+        self.sample_pos = Arm()
+        self.sample = Arm(at=[0, 0, 1], rotated=[0, "omega", 0], relative="sample_pos")
+        self.detector = Arm(at=[0, 0, 2], relative="sample")
 
     @property
     def instr_params(self) -> ParamDict:
@@ -58,34 +56,16 @@ def test_the_choppers_are_the_disk_choppers_in_beam_order():
     assert toy.choppers["first"] is toy.first
 
 
-def test_the_upstream_guide_of_a_component_is_the_last_guide_before_it():
-    toy = Toy(ToyCtrlParams())
-    toy.unguided = NXdisk_chopper()
-    toy.guide_1 = Guide_gravity(w1=0.03, h1=0.1, l=1)
-    toy.guide_2 = Guide_gravity(w1=0.03, h1=0.1, l=1)
-    toy.arm = Arm()
-    toy.first = NXdisk_chopper()
-    toy.second = NXdisk_chopper()
-    assert toy.components.get_upstream_guide_of("unguided") is None
-    assert toy.components.get_upstream_guide_of("guide_2") is toy.guide_1  # not itself
-    assert toy.components.get_upstream_guide_of("first") is toy.guide_2
-    assert toy.components.get_upstream_guide_of("second") is toy.guide_2
-    with pytest.raises(ValueError, match="no component 'missing'"):
-        toy.components.get_upstream_guide_of("missing")
-
-
 def test_get_components_gives_those_between_two_in_beam_order():
     toy = Toy(ToyCtrlParams())
-    assert toy.components.get_components() == toy.components
-    assert list(toy.components.get_components(after="sample_pos")) == ["sample", "detector"]
-    assert list(toy.components.get_components(before="sample")) == ["progress", "sample_pos"]
-    assert toy.components.get_components(after="sample_pos", before="detector") == {
-        "sample": toy.sample
-    }
-    assert toy.components.get_components(after="detector", before="sample_pos") == {}
+    assert toy.get_components() == toy.components
+    assert list(toy.get_components(after="sample_pos")) == ["sample", "detector"]
+    assert list(toy.get_components(before="sample")) == ["progress", "sample_pos"]
+    assert toy.get_components(after="sample_pos", before="detector") == {"sample": toy.sample}
+    assert toy.get_components(after="detector", before="sample_pos") == {}
     for wrong in ({"after": "missing"}, {"before": "missing"}):
         with pytest.raises(ValueError, match="missing"):
-            toy.components.get_components(**wrong)
+            toy.get_components(**wrong)
 
 
 def test_a_new_component_goes_at_the_end_or_after_another():
@@ -101,6 +81,8 @@ def test_a_new_component_goes_at_the_end_or_after_another():
 def test_inserting_a_component_already_there_changes_nothing():
     toy = Toy(ToyCtrlParams())
     components = {"slit": Arm(), "sample": Arm()}
+    with pytest.raises(ValueError, match="already has .*sample"):
+        toy.append_components(components)
     with pytest.raises(ValueError, match="already has .*sample"):
         toy.insert_components_after("sample_pos", components)
     with pytest.raises(ValueError, match="no component 'missing'"):

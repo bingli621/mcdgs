@@ -131,7 +131,7 @@ def main(
     instrument = define_instrument()
     name = "trex_neutrons_on_sample"
     models = run_models(instrument, name, ncount, neutrons, seed, transmission)
-    xy_monitor = instrument.sample_xy_monitor
+    xy_monitor = instrument.components["sample_xy_monitor"]
     assert isinstance(xy_monitor, Monitor_nD)
     return save_figures(
         models,

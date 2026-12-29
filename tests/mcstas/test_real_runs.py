@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -52,16 +52,13 @@ class _CtrlParams(CtrlParams):
 class _Small(Instrument):
     name = "small"
 
-    def create_components(self, ctrl_params, sample=None):
-        beamline = Beamline()
-        beamline.origin = Progress_bar()
-        beamline.source = ESS_butterfly(Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05)
-        beamline.sample_pos = Arm(
-            at=[0, 0, 2], rotated=[0, 0.5, 0]
-        )  # the detector stays in the beam
+    def create_components(self, sample=None):
+        self.origin = Progress_bar()
+        self.source = ESS_butterfly(Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05)
+        self.sample_pos = Arm(at=[0, 0, 2], rotated=[0, 0.5, 0])  # the detector stays in the beam
         # a histogram, after sample_pos: mcrun counts a value of a scan only if one prints its
         # "Detector:" line, which the event list of the detector does not
-        beamline.monitor = Monitor_nD(
+        self.monitor = Monitor_nD(
             xwidth=0.2,
             yheight=0.2,
             options="t limits=[0 0.1] bins=10",
@@ -69,14 +66,13 @@ class _Small(Instrument):
             at=[0, 0, DETECTOR_AT / 2],
             relative="sample_pos",
         )
-        beamline.detector = Monitor_nD(
+        self.detector = Monitor_nD(
             xwidth="width",
             yheight=0.1,
             options="x bins=4, y bins=3, list all, pixel id, t",
             at=[0, 0, DETECTOR_AT],
             relative="sample_pos",
         )
-        return beamline
 
     @property
     def instr_params(self):
@@ -370,10 +366,9 @@ class _Let(Instrument):
 
     name = "let_moderator"
 
-    def create_components(self, ctrl_params, sample=None):
-        beamline = Beamline()
-        beamline.origin = Progress_bar()
-        beamline.source = Commodus_I3(
+    def create_components(self, sample=None):
+        self.origin = Progress_bar()
+        self.source = Commodus_I3(
             Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas",
             E0=3.7 / 1.1,
             E1=3.7 * 1.1,
@@ -383,7 +378,7 @@ class _Let(Instrument):
             xw=0.001,
             yh=0.001,
         )
-        beamline.sample_pos = Arm(at=[0, 0, 1])
+        self.sample_pos = Arm(at=[0, 0, 1])
         for name, options in [
             ("wavelength_monitor", "lambda limits=[4.48 4.94] bins=23"),
             ("time_monitor", "time limits=[0.0011 0.0041] bins=30"),
@@ -391,8 +386,7 @@ class _Let(Instrument):
             monitor = Monitor_nD(
                 xwidth=1, yheight=1, options=options, restore_neutron=1, at=[0, 0, 1]
             )
-            setattr(beamline, name, monitor)
-        return beamline
+            setattr(self, name, monitor)
 
 
 def test_the_tof_pulse_of_an_isis_moderator_is_the_one_mcstas_draws(tmp_path):

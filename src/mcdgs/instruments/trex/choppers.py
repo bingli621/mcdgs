@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from typing import Literal, get_args
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components import Guide_gravity, NXdisk_chopper
+from mcdgs.core.components import Component, NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
 from mcdgs.instruments.disk_chopper import chopper_from_disk
@@ -260,25 +260,23 @@ def chopper_timings(
     }
 
 
-def chopper(name: str, upstream_guide: Guide_gravity | None) -> NXdisk_chopper:
+def chopper(name: str, upstream: Mapping[str, Component]) -> NXdisk_chopper:
     """Create a chopper.
 
     Parameters
     ----------
     name:
         Chopper name, such as ``"ps1"``: a key of :data:`DISKS`.
-    upstream_guide:
-        The guide in front of the disk, on the source side: the beam window is as wide as its
-        exit. ``None`` leaves the window unrestricted.
+    upstream:
+        The components in front of the disk, on the source side, in beam order: the beam window is
+        as wide as the exit of the last guide of them. Without a guide, it is unrestricted.
 
     Returns
     -------
     :
-        A new chopper, relative to the arm of its gap. Its frequency, delay and park angle are the
-        instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and its beam
-        window is as wide as ``upstream_guide.w2``, or 0 without a guide.
+        A new chopper, relative to the arm of its gap, as :func:`.chopper_from_disk` creates it.
     """
-    return chopper_from_disk(name, DISKS[name], upstream_guide)
+    return chopper_from_disk(name, DISKS[name], upstream)
 
 
 def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:

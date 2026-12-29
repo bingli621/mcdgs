@@ -30,7 +30,7 @@ import scipp as sc
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from mcdgs.core import Beamline, bins_from_limits
+from mcdgs.core import bins_from_limits
 from mcdgs.core.components import Arm, Component, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
@@ -347,24 +347,19 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
                 **runs.detector_window(),
             )
 
-    def create_components(
-        self, ctrl_params: CSPECCtrlParams, sample: Component | None = None
-    ) -> Beamline:
+    def create_components(self, sample: Component | None = None) -> None:
         """Create the components of CSPEC, with ``sample_pos`` moved and the monitors of the beam."""
-        beamline = super().create_components(ctrl_params, sample)
+        super().create_components(sample)
         # in the same place, but hanging off the guide exchanger, where the beam is cut
-        beamline.sample_pos = sample_pos_after_exchanger(
-            beamline.arm_guide_exchanger, beamline.sample_pos
-        )
-        band = wavelength_band(ctrl_params.lambda0)
+        self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
+        band = wavelength_band(self.ctrl_params.lambda0)
         monitors = {
             "sample_divergence_monitor": sample_divergence_monitor(),
             "sample_lambda_monitor": sample_lambda_monitor(band),
             "sample_xy_monitor": sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION),
             **subpulse_monitors(band),
         }
-        beamline.insert_components_after("sample_monitor", monitors)  # before the powder
-        return beamline
+        self.insert_components_after("sample_monitor", monitors)  # before the powder
 
 
 def define_instrument(

@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from typing import Annotated
 
-from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -159,9 +159,7 @@ class LET(Instrument):
     detector_arm: Arm
     banana_detector: Monitor_nD
 
-    def create_components(
-        self, ctrl_params: LETCtrlParams, sample: Component | None = None
-    ) -> Beamline:
+    def create_components(self, sample: Component | None = None) -> None:
         """Create the components of LET, in beam order.
 
         ``ei`` and ``de`` give the source its band and ``sample_monitor`` its axes; with
@@ -169,54 +167,52 @@ class LET(Instrument):
         resolution choppers their slit, and the source the chopper train with them. ``snout``
         gives the snout its length.
         """
-        p = ctrl_params
+        p = self.ctrl_params
         e_min, e_max = energy_band(p.ei, p.de)
         time_limits = (e_min, e_max, p.pha_offset)  # of monitor1 to monitor6
         movable = movable_monitors()
 
-        beamline = Beamline()
-        beamline.origin = Progress_bar(at=[0, 0, 0])
+        self.origin = Progress_bar(at=[0, 0, 0])
         # the choppers that mask it are given at the end, once they are set
-        beamline.source = source(e_min, e_max, choppers=[], mask="source_masked")
+        self.source = source(e_min, e_max, choppers=[], mask="source_masked")
         # the pulse-shaping choppers
-        beamline.append_components(guides_to_ps())
-        beamline.monitor1 = time_monitor("monitor1", *time_limits)
-        beamline.ps1 = chopper("ps1", p.res)
-        beamline.ps2 = chopper("ps2", p.res)
-        beamline.monitor2 = time_monitor("monitor2", *time_limits)
+        self.append_components(guides_to_ps())
+        self.monitor1 = time_monitor("monitor1", *time_limits)
+        self.ps1 = chopper("ps1", p.res)
+        self.ps2 = chopper("ps2", p.res)
+        self.monitor2 = time_monitor("monitor2", *time_limits)
         # the frame-overlap, pulse-removal and contaminant-removal choppers
-        beamline.between_ps_and_fo = guide_ps_to_fo()
-        beamline.fo = chopper("fo", p.res)
-        beamline.monitor3 = time_monitor("monitor3", *time_limits)
-        beamline.between_fo_and_pr = guide_fo_to_pr()
-        beamline.pr = chopper("pr", p.res)
-        beamline.monitor4 = time_monitor("monitor4", *time_limits)
-        beamline.between_pr_and_cr = guide_pr_to_cr()
-        beamline.cr = chopper("cr", p.res)
-        beamline.monitor5 = time_monitor("monitor5", *time_limits)
-        beamline.between_cr_and_movable = guide_cr_to_movable()
+        self.between_ps_and_fo = guide_ps_to_fo()
+        self.fo = chopper("fo", p.res)
+        self.monitor3 = time_monitor("monitor3", *time_limits)
+        self.between_fo_and_pr = guide_fo_to_pr()
+        self.pr = chopper("pr", p.res)
+        self.monitor4 = time_monitor("monitor4", *time_limits)
+        self.between_pr_and_cr = guide_pr_to_cr()
+        self.cr = chopper("cr", p.res)
+        self.monitor5 = time_monitor("monitor5", *time_limits)
+        self.between_cr_and_movable = guide_cr_to_movable()
         # the movable guide, between its monitors
-        beamline.append_components(movable["front"])
-        beamline.movable_guide = movable_guide()
-        beamline.append_components(movable["back"])
+        self.append_components(movable["front"])
+        self.movable_guide = movable_guide()
+        self.append_components(movable["back"])
         # the resolution choppers
-        beamline.funnel = funnel()
-        beamline.res1 = chopper("res1", p.res)
-        beamline.res2 = chopper("res2", p.res)
-        beamline.monitor6 = time_monitor("monitor6", *time_limits)
+        self.funnel = funnel()
+        self.res1 = chopper("res1", p.res)
+        self.res2 = chopper("res2", p.res)
+        self.monitor6 = time_monitor("monitor6", *time_limits)
         # the end of the guide
-        beamline.tank_section = tank_section()
-        beamline.snout = snout(p.snout)
+        self.tank_section = tank_section()
+        self.snout = snout(p.snout)
         # sample position, and the beam reaching it
-        beamline.sample_pos = sample_pos()
-        beamline.append_components(sample_monitors(p.ei, p.de))
-        beamline.place_sample(sample)
+        self.sample_pos = sample_pos()
+        self.append_components(sample_monitors(p.ei, p.de))
+        self.place_sample(sample)
         # the detector
-        beamline.detector_arm = detector_arm()
-        beamline.banana_detector = banana_detector()
+        self.detector_arm = detector_arm()
+        self.banana_detector = banana_detector()
 
-        beamline.source = replace(beamline.source, choppers=masked_chopper_train(beamline.choppers))
-        return beamline
+        self.source = replace(self.source, choppers=masked_chopper_train(self.choppers))
 
     @property
     def _all_instr_params(self) -> ParamDict:

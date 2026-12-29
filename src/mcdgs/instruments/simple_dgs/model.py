@@ -11,7 +11,7 @@ the how-to page Build an instrument writes it step by step, so its dimensions ar
 from dataclasses import dataclass
 from typing import Annotated
 
-from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -161,28 +161,24 @@ class SimpleDGS(Instrument):
     sample_monitor: Monitor_nD
     banana_detector: Monitor_nD
 
-    def create_components(
-        self, ctrl_params: SimpleDGSCtrlParams, sample: Component | None = None
-    ) -> Beamline:
+    def create_components(self, sample: Component | None = None) -> None:
         """Create the components, in beam order; ``lambda0`` gives source and monitors their band."""
-        lambda0 = ctrl_params.lambda0
-        beamline = Beamline()
-        beamline.origin = Progress_bar(at=[0, 0, 0])
-        beamline.source = source(lambda0)
-        beamline.guide_1 = guide(GUIDE_IN_Z, BW_Z - CHOPPER_GAP / 2)
-        beamline.bw = chopper("bw", BW_Z, BW_SLIT)
-        beamline.guide_2 = guide(BW_Z + CHOPPER_GAP / 2, PS_Z - CHOPPER_GAP / 2)
-        beamline.ps = chopper("ps", PS_Z, SLIT)
-        beamline.guide_3 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
-        beamline.mc = chopper("mc", MC_Z, SLIT)
-        beamline.pre_sample_monitor = monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0)
+        lambda0 = self.ctrl_params.lambda0
+        self.origin = Progress_bar(at=[0, 0, 0])
+        self.source = source(lambda0)
+        self.guide_1 = guide(GUIDE_IN_Z, BW_Z - CHOPPER_GAP / 2)
+        self.bw = chopper("bw", BW_Z, BW_SLIT)
+        self.guide_2 = guide(BW_Z + CHOPPER_GAP / 2, PS_Z - CHOPPER_GAP / 2)
+        self.ps = chopper("ps", PS_Z, SLIT)
+        self.guide_3 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
+        self.mc = chopper("mc", MC_Z, SLIT)
+        self.pre_sample_monitor = monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0)
         # after the sample in space, but before it here: it counts the direct beam
-        beamline.beamstop_monitor = monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0)
-        beamline.sample_pos = Arm(at=[0, 0, SAMPLE_Z])
-        beamline.sample_monitor = monitor("sample_monitor", SAMPLE_Z, lambda0)
-        beamline.place_sample(sample)
-        beamline.banana_detector = banana_detector()
-        return beamline
+        self.beamstop_monitor = monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0)
+        self.sample_pos = Arm(at=[0, 0, SAMPLE_Z])
+        self.sample_monitor = monitor("sample_monitor", SAMPLE_Z, lambda0)
+        self.place_sample(sample)
+        self.banana_detector = banana_detector()
 
     # --8<-- [end:components]
 

@@ -9,7 +9,7 @@ Dependencies point inwards, so an instrument never depends on how it is simulate
 
 | Package | Role |
 | ------- | ---- |
-| `core` | `Instrument`, the components and the `Beamline` that holds them in beam order, parameters and geometry. It imports nothing else from `mcdgs`. |
+| `core` | `Instrument`, which holds its components in beam order, the components, parameters and geometry. It imports nothing else from `mcdgs`. |
 | `instruments`, `samples` | The instruments, T-Rex, CSPEC and LET, and the example SimpleDGS, one folder each; `disk_chopper.py`, the choppers T-Rex and CSPEC make the same way; and ready-made samples. Built on `core`. |
 | `mcstas` | An adapter that works with any instrument: builds it with McStasScript, draws it with the names of its components, runs it with `mcrun`, reads the output. |
 | `tof` | An adapter that works with any instrument: builds its chopper cascade as a tof model, gives its disks as scippneutron disk choppers, draws its chopper acceptance and time-distance diagrams, and counts the neutrons of a run on the bins of a McStas monitor. |

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import Beamline, CtrlParams, Instrument, Param, ParamDict, evaluate
+from mcdgs.core import CtrlParams, Instrument, Param, ParamDict, evaluate
 from mcdgs.core.components import (
     Arm,
     Commodus_I3,
@@ -31,16 +31,14 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def create_components(self, ctrl_params, sample=None):
-        beamline = Beamline()
-        beamline.origin = Progress_bar(at=[0, 0, 0])
-        beamline.source = ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0])
-        beamline.guide = Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source")
-        beamline.axis = Arm(at=[0, 0, 12], rotated=[0, 10, 0], relative="source")
-        beamline.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 3], relative="axis")
-        beamline.sample_monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 4], relative="axis")
-        beamline.sample_pos = Arm(at=[0, 0, 4], relative="axis")
-        return beamline
+    def create_components(self, sample=None):
+        self.origin = Progress_bar(at=[0, 0, 0])
+        self.source = ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0])
+        self.guide = Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source")
+        self.axis = Arm(at=[0, 0, 12], rotated=[0, 10, 0], relative="source")
+        self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 3], relative="axis")
+        self.sample_monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 4], relative="axis")
+        self.sample_pos = Arm(at=[0, 0, 4], relative="axis")
 
     @property
     def instr_params(self):

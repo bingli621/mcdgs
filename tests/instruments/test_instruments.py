@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from mcdgs.core.components import Polygon_ESS_butterfly
+from mcdgs.core.components import Guide_gravity, Polygon_ESS_butterfly
 from mcdgs.instruments import CSPEC, LET, TRex, cspec, let, trex
 from mcdgs.instruments.cspec.model import CSPECCtrlParams
 from mcdgs.instruments.let.model import LETCtrlParams
@@ -138,7 +138,9 @@ def test_every_when_names_an_instrument_parameter(cls, defaults):
 def test_each_chopper_window_is_as_wide_as_the_exit_of_the_guide_in_front(cls, defaults):
     instrument = cls(defaults)
     for name, disk in instrument.choppers.items():
-        assert disk.xwidth == instrument.components.get_upstream_guide_of(name).w2
+        upstream = instrument.get_components(before=name).values()
+        guides = [c for c in upstream if isinstance(c, Guide_gravity)]
+        assert disk.xwidth == guides[-1].w2
 
 
 @pytest.mark.parametrize(

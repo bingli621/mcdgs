@@ -84,7 +84,7 @@ def main(
     # --8<-- [end:run_tof]
 
     # the bins of the map of the monitor, time and wavelength, read from the monitor
-    monitor = instrument.source_monitor
+    monitor = instrument.components["source_monitor"]
     assert isinstance(monitor, Monitor_nD)
     bins = {"source_monitor": monitor_bins(monitor.bin_limits)}
     # the map of each model on those bins, a scipp data array with its errors as variances:

@@ -41,9 +41,8 @@ chopper.
 every component in the order of the beam. For each component, `at` and `rotated` are its
 placement in the `.instr` file, `at` relative to the component named under `at_relative` and
 `rotated` to the one under `rotated_relative`, or to the origin where that is `-`. `position` and
-`angles` are where it ends up in the lab frame. Lengths are in m and angles in deg. `print(cspec.ctrl_params)`,
-`print(cspec.instr_params)` and `print(cspec.components)` print one table each, the last without
-`position` and `angles`.
+`angles` are where it ends up in the lab frame. Lengths are in m and angles in deg. `print(cspec.ctrl_params)`
+and `print(cspec.instr_params)` print one table each.
 
 ??? abstract "print(cspec)"
 

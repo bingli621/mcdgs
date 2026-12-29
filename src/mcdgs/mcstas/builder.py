@@ -262,9 +262,9 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
     ------
     ValueError
         If a component is placed relative to one that is not before it
-        (:meth:`.Beamline.validate`).
+        (:meth:`.Instrument.validate`).
     """
-    instrument.components.validate()  # before anything is written
+    instrument.validate()  # before anything is written
     if input_path is None:
         workspace = Workspace.find(instrument=model_name(instrument))
         input_path = workspace.build_folder(instrument.name)
