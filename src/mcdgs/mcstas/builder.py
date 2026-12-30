@@ -36,7 +36,7 @@ from typing import Any
 
 from mcstasscript.interface import instr
 
-from mcdgs.core import Instrument, Param
+from mcdgs.core import Instrument, Param, Section
 from mcdgs.core.components import Component
 from mcdgs.core.components.sources import MaskedSource
 from mcdgs.mcstas.instr_file import McdgsInstr
@@ -232,13 +232,16 @@ def model_name(instrument: Instrument) -> str:
 
     The model is the first subclass of :class:`.Instrument` it derives from, e.g. :class:`.TRex`
     for every variant of T-Rex, so they all work in ``"TRex"`` and can share a beam. An
-    instrument that derives from :class:`.Instrument` directly is its own model.
+    instrument that derives from :class:`.Instrument` directly is its own model. The model of a
+    :class:`.Section` is that of the instrument it is cut from.
 
     Returns
     -------
     :
         The class attribute ``name`` of its model, whatever name the instance gave itself.
     """
+    if isinstance(instrument, Section):
+        return model_name(instrument.cut_from)
     model = [cls for cls in type(instrument).__mro__ if issubclass(cls, Instrument)][-2]
     return model.name
 

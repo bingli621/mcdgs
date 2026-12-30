@@ -30,6 +30,7 @@ from matplotlib.figure import Figure
 from matplotlib.path import Path as MplPath
 from numpy.typing import NDArray
 
+from mcdgs.core import Section
 from mcdgs.core.components import Monitor_nD
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
 from mcdgs.diagnostics import cli
@@ -64,7 +65,7 @@ SOURCE_EXTEND = "t_emit = t; inv_v_emit = 1.0 / sqrt(vx * vx + vy * vy + vz * vz
 
 
 # --8<-- [start:instrument]
-def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> TRex:
+def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> Section:
     """Return an instrument of this diagnostic: T-Rex up to its sample monitor, masked.
 
     The masked source sets the user variables :data:`USER_VARS` of every neutron it emits, and

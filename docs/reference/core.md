@@ -6,6 +6,8 @@ small helpers they share. See
 
 ::: mcdgs.core.base
 
+::: mcdgs.core.section
+
 ::: mcdgs.core.params
 
 ::: mcdgs.core.geometry

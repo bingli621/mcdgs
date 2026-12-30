@@ -22,7 +22,7 @@ import scipp as sc
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from mcdgs.core import CtrlParams
+from mcdgs.core import CtrlParams, Section
 from mcdgs.diagnostics import cli
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
@@ -49,7 +49,7 @@ class BenderScanCtrlParams(CtrlParams):
     b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
 
 
-def define_instrument() -> TRex:
+def define_instrument() -> Section:
     """Return the instrument of this diagnostic: T-Rex up to its sample monitor, without a sample.
 
     The white beam, 0.1 to 10 Å, with every chopper parked on the wide slits of ``"FF"``, and the
@@ -62,7 +62,7 @@ def define_instrument() -> TRex:
     the run without it with it out.
     """
     ctrl_params = BenderScanCtrlParams()
-    trex = TRex().section(before="beamstop", name="trex_bender_scan", ctrl_params=ctrl_params)
+    trex = Section(TRex(), before="beamstop", name="trex_bender_scan", ctrl_params=ctrl_params)
     trex.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
     return trex
 
@@ -71,7 +71,7 @@ def define_instrument() -> TRex:
 
 
 def run_bender_scan(
-    instrument: TRex,
+    instrument: Section,
     angles: NDArray | None = None,
     ncount: float = 1e7,
     seed: int = 1,
@@ -124,7 +124,7 @@ def run_bender_scan(
     return bender_in_scan, bender_out_run
 
 
-def plot_bender_scan(instrument: TRex, bender_in_scan: Run, bender_out_run: Run) -> Figure:
+def plot_bender_scan(instrument: Section, bender_in_scan: Run, bender_out_run: Run) -> Figure:
     """Draw the scan of :func:`run_bender_scan`.
 
     Each curve is one wavelength band, divided by the same band without the bender, so the

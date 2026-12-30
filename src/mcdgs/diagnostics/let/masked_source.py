@@ -13,6 +13,7 @@ Run it::
 
 from pathlib import Path
 
+from mcdgs.core import Section
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import (
     find_peaks,
@@ -25,7 +26,7 @@ from mcdgs.instruments.let.model import LET, LETCtrlParams
 
 
 # --8<-- [start:instrument]
-def define_instrument(source_masked: bool = False) -> LET:
+def define_instrument(source_masked: bool = False) -> Section:
     """Return an instrument of this diagnostic: LET up to its sample monitor, with one source.
 
     The detector and its arm, after the sample monitor, are left out. The masked one has a name of
@@ -48,7 +49,7 @@ def define_instrument(source_masked: bool = False) -> LET:
         source_masked=source_masked,
     )
     name = "let_to_sample_monitor_masked" if source_masked else "let_to_sample_monitor"
-    return LET(ctrl_params).section(before="detector_arm", name=name)
+    return Section(LET(ctrl_params), before="detector_arm", name=name)
 
 
 # --8<-- [end:instrument]

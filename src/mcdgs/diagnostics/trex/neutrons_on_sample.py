@@ -19,6 +19,7 @@ from pathlib import Path
 import scipp as sc
 import tof
 
+from mcdgs.core import Section
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.neutrons_on_sample import (
@@ -39,7 +40,7 @@ MONITORS = ("pre_sample_monitor", "beamstop_monitor")  # give the incident energ
 
 
 # --8<-- [start:instrument]
-def define_instrument() -> TRex:
+def define_instrument() -> Section:
     """Return the instrument of this diagnostic: T-Rex up to its sample monitor, without a sample.
 
     The beamstop and the banana detector, after the sample, are left out. In their place is
@@ -53,7 +54,7 @@ def define_instrument() -> TRex:
         bender_in=False,
         source_masked=False,
     )
-    trex = TRex(ctrl_params).section(before="beamstop", name="trex_to_sample")
+    trex = Section(TRex(ctrl_params), before="beamstop", name="trex_to_sample")
     trex.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
     return trex
 
@@ -62,7 +63,7 @@ def define_instrument() -> TRex:
 
 
 def subpulse_windows(
-    instrument: TRex,
+    instrument: Section,
     tof_run: tof.Result,
     energy_transfer_ratio: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
 ) -> sc.DataArray:

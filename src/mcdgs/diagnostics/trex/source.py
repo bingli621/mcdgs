@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
-from mcdgs.core import CtrlParams
+from mcdgs.core import CtrlParams, Section
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -37,7 +37,7 @@ class SourceCtrlParams(CtrlParams):
     rrm: Annotated[int, "", "repetition rate multiplication factor"] = 0
 
 
-def define_instrument(lambda0: float | None = None) -> TRex:
+def define_instrument(lambda0: float | None = None) -> Section:
     """Return the instrument of this diagnostic: T-Rex up to its source monitor.
 
     ``rrm`` is 0, which the white beam needs, also without a chopper in the section.
@@ -49,7 +49,7 @@ def define_instrument(lambda0: float | None = None) -> TRex:
         to 10 Å.
     """
     ctrl_params = SourceCtrlParams(lambda0=lambda0)
-    return TRex().section(before="arm_nboa", name="trex_source", ctrl_params=ctrl_params)
+    return Section(TRex(), before="arm_nboa", name="trex_source", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

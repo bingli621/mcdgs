@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
-from mcdgs.core import CtrlParams
+from mcdgs.core import CtrlParams, Section
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.let.model import LET
@@ -40,7 +40,7 @@ class SourceCtrlParams(CtrlParams):
     ] = None
 
 
-def define_instrument(ei: float = 3.7, de: float | None = None) -> LET:
+def define_instrument(ei: float = 3.7, de: float | None = None) -> Section:
     """Return the instrument of this diagnostic: the source of LET and a monitor after it.
 
     The monitor is the entrance of the shutter, the focusing rectangle of the source. It spans
@@ -55,7 +55,7 @@ def define_instrument(ei: float = 3.7, de: float | None = None) -> LET:
         10 Å.
     """
     ctrl_params = SourceCtrlParams(ei=ei, de=de)
-    let = LET().section(before="shutter", name="let_source", ctrl_params=ctrl_params)
+    let = Section(LET(), before="shutter", name="let_source", ctrl_params=ctrl_params)
     let.source_monitor = shutter_monitor(ei, de)
     return let
 

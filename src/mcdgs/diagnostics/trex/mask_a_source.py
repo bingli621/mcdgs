@@ -28,6 +28,7 @@ from matplotlib.patches import Rectangle
 from numpy.typing import NDArray
 from scipy.spatial import ConvexHull
 
+from mcdgs.core import Section
 from mcdgs.core.components.monitors import time_lambda_options
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
 from mcdgs.diagnostics import cli
@@ -68,7 +69,7 @@ ESS_SOURCE_DURATION = 2.857e-3  # s, the pulse McStas draws emission times in, t
 
 
 # --8<-- [start:instrument]
-def define_instrument(source_masked: bool = False) -> TRex:
+def define_instrument(source_masked: bool = False) -> Section:
     """Return an instrument of this diagnostic: T-Rex up to its sample monitor, with one source.
 
     As in :mod:`.masked_source`, with a finer source monitor. That monitor, at the entrance of guide

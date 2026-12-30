@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
-from mcdgs.core import CtrlParams
+from mcdgs.core import CtrlParams, Section
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
 from mcdgs.instruments.trex.model import TRex
@@ -36,14 +36,14 @@ class BeamMonitorCtrlParams(CtrlParams):
     bender_in: Annotated[bool, "", "bender in = 1, out = 0"] = False
 
 
-def define_instrument() -> TRex:
+def define_instrument() -> Section:
     """Return the instrument of this diagnostic: T-Rex up to its beam monitor, bender out.
 
     The white beam, 0.1 to 10 Å, needs ``rrm`` 0, also without a chopper in the section.
     """
     ctrl_params = BeamMonitorCtrlParams()  # the white beam, bender out
-    return TRex().section(
-        before="arm_start_of_curve", name="trex_beam_monitor", ctrl_params=ctrl_params
+    return Section(
+        TRex(), before="arm_start_of_curve", name="trex_beam_monitor", ctrl_params=ctrl_params
     )
 
 

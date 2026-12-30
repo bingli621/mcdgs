@@ -20,7 +20,7 @@ from typing import Annotated
 import numpy as np
 import scipp as sc
 
-from mcdgs.core import CtrlParams
+from mcdgs.core import CtrlParams, Section
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
 from mcdgs.instruments.cspec.model import CSPEC
@@ -43,13 +43,15 @@ class BeamMonitorCtrlParams(CtrlParams):
     nu_mc: Annotated[float, "Hz", "frequency of the monochromatic choppers"] = 0.0
 
 
-def define_instrument() -> CSPEC:
+def define_instrument() -> Section:
     """Return the instrument of this diagnostic: CSPEC up to its beam monitor.
 
     The white beam, 0.1 to 20 Å, needs ``nu_mc`` 0, also without a chopper in the section.
     """
     ctrl_params = BeamMonitorCtrlParams()  # the white beam
-    return CSPEC().section(before="guide_03_01", name="cspec_beam_monitor", ctrl_params=ctrl_params)
+    return Section(
+        CSPEC(), before="guide_03_01", name="cspec_beam_monitor", ctrl_params=ctrl_params
+    )
 
 
 # --8<-- [end:instrument]

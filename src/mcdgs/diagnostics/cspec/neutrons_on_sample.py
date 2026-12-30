@@ -19,6 +19,7 @@ from pathlib import Path
 import scipp as sc
 import tof
 
+from mcdgs.core import Section
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.neutrons_on_sample import (
@@ -39,7 +40,7 @@ MONITOR = "sample_monitor"  # gives the incident energy, and when the sub-pulses
 
 
 # --8<-- [start:instrument]
-def define_instrument() -> CSPEC:
+def define_instrument() -> Section:
     """Return the instrument of this diagnostic: CSPEC up to its sample monitor, without a sample.
 
     The detector panels, after the sample, are left out. In their place is
@@ -54,7 +55,7 @@ def define_instrument() -> CSPEC:
         focused=False,
         source_masked=False,
     )
-    cspec = CSPEC(ctrl_params).section(before="detector_panel_0", name="cspec_to_sample")
+    cspec = Section(CSPEC(ctrl_params), before="detector_panel_0", name="cspec_to_sample")
     cspec.sample_xy_monitor = sample_xy_monitor(SAMPLE_MONITOR_WIDTH, SAMPLE_MONITOR_HEIGHT)
     return cspec
 
@@ -63,7 +64,7 @@ def define_instrument() -> CSPEC:
 
 
 def subpulse_windows(
-    instrument: CSPEC,
+    instrument: Section,
     tof_run: tof.Result,
     energy_transfer_ratio: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
     min_fraction: float = MIN_FRACTION,

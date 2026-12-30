@@ -17,6 +17,7 @@ from pathlib import Path
 import scipp as sc
 from scippneutron.conversion import tof as tof_kernels
 
+from mcdgs.core import Section
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
@@ -37,7 +38,7 @@ METHODS = {SINGLE_MONITOR: ("tab:orange", "mc_monitor alone")}  # its color and 
 
 
 # --8<-- [start:instrument]
-def define_instrument() -> CSPEC:
+def define_instrument() -> Section:
     """Return the instrument of this diagnostic: CSPEC up to ``mc_monitor``, with a masked source.
 
     W03-09-02, ``sample_pos``, the sample monitor and the detector panels, after ``mc_monitor``,
@@ -52,7 +53,7 @@ def define_instrument() -> CSPEC:
         bw3_delay=0.0,
         source_masked=True,
     )
-    cspec = CSPEC(ctrl_params).section(before="guide_09_02", name="cspec_to_mc_monitor")
+    cspec = Section(CSPEC(ctrl_params), before="guide_09_02", name="cspec_to_mc_monitor")
     cspec.mc_monitor = mc_monitor(  # in its place, with finer time bins
         lambda_limits=wavelength_band(ctrl_params.lambda0),
         time_resolution=MC_MONITOR_TIME_RESOLUTION,

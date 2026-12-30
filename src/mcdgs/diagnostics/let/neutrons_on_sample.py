@@ -20,6 +20,7 @@ from pathlib import Path
 import scipp as sc
 import tof
 
+from mcdgs.core import Section
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.neutrons_on_sample import (
@@ -40,7 +41,7 @@ MONITOR = "sample_monitor"  # gives the incident energy, and when the sub-pulses
 
 
 # --8<-- [start:instrument]
-def define_instrument(de: float | None = None) -> LET:
+def define_instrument(de: float | None = None) -> Section:
     """Return the instrument of this diagnostic: LET up to the sample, with one more monitor.
 
     It has no sample, and the detector and the arm of ISIS_LET.instr at the sample are left out.
@@ -64,7 +65,7 @@ def define_instrument(de: float | None = None) -> LET:
         snout="out",
         source_masked=False,
     )
-    let = LET(ctrl_params).section(before="detector_arm", name="let_to_sample")
+    let = Section(LET(ctrl_params), before="detector_arm", name="let_to_sample")
     source_monitor = shutter_monitor(ctrl_params.ei, ctrl_params.de)
     let.insert_components_after("source", {"source_monitor": source_monitor})
     return let
@@ -74,7 +75,7 @@ def define_instrument(de: float | None = None) -> LET:
 
 
 def subpulse_windows(
-    instrument: LET,
+    instrument: Section,
     tof_run: tof.Result,
     energy_transfer_ratio: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
     min_fraction: float = MIN_FRACTION,

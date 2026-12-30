@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from mcdgs.core import Section
 from mcdgs.core.components import Arm
 from mcdgs.instruments import CSPEC, LET
 from mcdgs.instruments.cspec.model import CSPECCtrlParams
@@ -129,6 +130,7 @@ def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(
     variant = Variant(ctrl_params)
     variant.name = "renamed"  # an instance may change its own name
     assert model_name(cls(ctrl_params)) == model_name(variant) == cls.name
+    assert model_name(Section(variant, before="sample_pos")) == cls.name
     assert Simulation(variant, Workspace(tmp_path)).workfolder == cls.name
 
 

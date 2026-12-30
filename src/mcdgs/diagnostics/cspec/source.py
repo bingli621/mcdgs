@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
-from mcdgs.core import CtrlParams
+from mcdgs.core import CtrlParams, Section
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -31,7 +31,7 @@ class SourceCtrlParams(CtrlParams):
     nu_mc: Annotated[float, "Hz", "frequency of the monochromatic choppers"] = 0.0
 
 
-def define_instrument(lambda0: float | None = None) -> CSPEC:
+def define_instrument(lambda0: float | None = None) -> Section:
     """Return the instrument of this diagnostic: CSPEC up to its source monitor.
 
     ``nu_mc`` is 0, which the white beam needs, also without a chopper in the section.
@@ -43,7 +43,7 @@ def define_instrument(lambda0: float | None = None) -> CSPEC:
         to 20 Å.
     """
     ctrl_params = SourceCtrlParams(lambda0=lambda0)
-    return CSPEC().section(before="guide_01_011", name="cspec_source", ctrl_params=ctrl_params)
+    return Section(CSPEC(), before="guide_01_011", name="cspec_source", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

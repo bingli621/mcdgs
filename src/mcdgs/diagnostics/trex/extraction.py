@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
-from mcdgs.core import CtrlParams
+from mcdgs.core import CtrlParams, Section
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
 from mcdgs.instruments.trex.model import TRex
@@ -56,7 +56,7 @@ class ExtractionCtrlParams(CtrlParams):
     b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
 
 
-def define_instrument(bender_in: bool = False) -> TRex:
+def define_instrument(bender_in: bool = False) -> Section:
     """Return the instrument of this diagnostic: T-Rex up to its beam monitor.
 
     The bender is at its nominal rotation. The white beam, 0.1 to 10 Å, needs ``rrm`` 0, also
@@ -68,8 +68,8 @@ def define_instrument(bender_in: bool = False) -> TRex:
         The path through guide 4: True for the bender and guide 4b, False for guide 4a.
     """
     ctrl_params = ExtractionCtrlParams(bender_in=bender_in)
-    return TRex().section(
-        before="arm_start_of_curve", name="trex_extraction", ctrl_params=ctrl_params
+    return Section(
+        TRex(), before="arm_start_of_curve", name="trex_extraction", ctrl_params=ctrl_params
     )
 
 

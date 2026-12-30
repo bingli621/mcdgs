@@ -4,6 +4,7 @@
 :mod:`.diagnostics.trex.mask_validation` run it.
 """
 
+from mcdgs.core import Section
 from mcdgs.diagnostics.masked_source import LAMBDA_RESOLUTION, TIME_RESOLUTION
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import sample_monitor
@@ -15,7 +16,7 @@ def cut_to_sample_monitor(
     name: str,
     lambda_resolution: float = LAMBDA_RESOLUTION,
     time_resolution: float = TIME_RESOLUTION,
-) -> TRex:
+) -> Section:
     """Return T-Rex from the source to its sample monitor, without a sample, with finer bins there.
 
     The beamstop and the banana detector, after the sample, are left out. The sample monitor
@@ -33,7 +34,7 @@ def cut_to_sample_monitor(
     time_resolution:
         Its time bin, in s.
     """
-    trex = TRex(ctrl_params).section(before="beamstop", name=name)
+    trex = Section(TRex(ctrl_params), before="beamstop", name=name)
     trex.sample_monitor = sample_monitor(  # in its place, with finer bins
         lambda_limits=wavelength_band(ctrl_params.lambda0),
         lambda_resolution=lambda_resolution,

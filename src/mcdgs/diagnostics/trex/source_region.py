@@ -22,9 +22,8 @@ from matplotlib.patches import Polygon as PolygonPatch
 from matplotlib.patches import Rectangle
 from numpy.typing import NDArray
 
-from mcdgs.core import speed_from_wavelength
+from mcdgs.core import Section, speed_from_wavelength
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
-from mcdgs.instruments.trex.model import TRex
 
 H_OVER_M_N = speed_from_wavelength(1.0)  # m·Å/s: λ in Å is h/m_n times 1/v in s/m
 
@@ -32,13 +31,13 @@ H_OVER_M_N = speed_from_wavelength(1.0)  # m·Å/s: λ in Å is h/m_n times 1/v 
 Polygon = NDArray[np.float64]
 
 
-def numeric_train(instrument: TRex) -> list[ChopperTrainParameters]:
+def numeric_train(instrument: Section) -> list[ChopperTrainParameters]:
     """Return the chopper train of a masked T-Rex with its speeds and delays as numbers.
 
     Parameters
     ----------
     instrument:
-        T-Rex, whose masked source is to be read: with ``source_masked`` or without.
+        A section of T-Rex, whose masked source is to be read: with ``source_masked`` or without.
 
     Returns
     -------

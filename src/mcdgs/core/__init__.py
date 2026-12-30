@@ -10,6 +10,7 @@ from :mod:`.components`.
 from .base import Instrument
 from .geometry import place_absolute, rotation
 from .params import CtrlParams, Param, ParamDict
+from .section import Section
 from .utils import (
     SE2V,
     bins_from_limits,
@@ -25,6 +26,7 @@ __all__ = [
     "Instrument",
     "Param",
     "ParamDict",
+    "Section",
     "bins_from_limits",
     "evaluate",
     "format_value",

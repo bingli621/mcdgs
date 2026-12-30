@@ -14,6 +14,7 @@ compares them.
 
 from pathlib import Path
 
+from mcdgs.core import Section
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import (
     LAMBDA_RESOLUTION,
@@ -34,7 +35,7 @@ def define_instrument(
     source_masked: bool = False,
     lambda_resolution: float = LAMBDA_RESOLUTION,
     time_resolution: float = TIME_RESOLUTION,
-) -> TRex:
+) -> Section:
     """Return an instrument of this diagnostic: T-Rex up to its sample monitor, with one source.
 
     The masked one has a name of its own, so that each is compiled in a build folder of its own.

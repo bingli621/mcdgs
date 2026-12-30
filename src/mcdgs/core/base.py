@@ -17,14 +17,14 @@ The io/ and mcstas/ layers rely only on what this base class provides:
   ``insert_components_after`` and ``remove_components``. ``validate`` checks before each change
   the name of every component, and that it is placed relative to one before it in the beam;
 - where they are in the lab frame: ``get_positions`` and ``get_angles``;
-- ``section``, which returns a copy with a stretch of the beam only;
-- ``name``, equality and the summary (``repr``).
+- ``name``, ``kind``, equality and the summary (``repr``).
+
+A stretch of the beam of an instrument is an instrument too: see :mod:`.section`.
 """
 
 from collections.abc import Mapping
-from copy import deepcopy
 from dataclasses import fields, replace
-from typing import Any, Self
+from typing import Any
 
 from . import components as component_types
 from .components import Arm, Component
@@ -73,8 +73,8 @@ class Instrument:
     - return its McStas instrument parameters from :meth:`create_instr_params`, if it has any.
 
     Both get the control parameters, and only return what follows from them: they set nothing and
-    read no components, since :meth:`update_ctrl_params` calls them again, also for a
-    :meth:`section`, which leaves some components out.
+    read no components, since :meth:`update_ctrl_params` calls them again, when some components may
+    have been changed or removed.
 
     An ``__init__`` of its own is only for what does not depend on the control parameters, such as
     a choice of sample. An attribute that :meth:`create_components` reads is set before
@@ -107,9 +107,6 @@ class Instrument:
         if ctrl_params is None:
             raise TypeError(f"{self.name}: give its ctrl_params, it has no default_ctrl_params")
         self._ctrl_params = ctrl_params
-        # those of the whole instrument: a section may have only some of them as its ctrl_params
-        self._whole_ctrl_params = ctrl_params
-        self._is_section = False
         components = self.create_components(ctrl_params, sample)
         if sample is not None and "sample" not in components:
             raise ValueError(f"{self.name}: create_components does not call place_sample")
@@ -118,7 +115,7 @@ class Instrument:
     def create_components(
         self, ctrl_params: Any, sample: Component | None = None
     ) -> dict[str, Component]:
-        """Create the components of the whole instrument, in beam order.
+        """Create the components of the instrument, in beam order.
 
         There are none here: a subclass implements this. ``__init__`` sets them as attributes, and
         :meth:`update_ctrl_params` calls it with the old and the new control parameters, to see
@@ -127,7 +124,7 @@ class Instrument:
         Parameters
         ----------
         ctrl_params:
-            Control parameters of the whole instrument, also if this is a :meth:`section`.
+            Control parameters of the instrument.
         sample:
             The sample, if any, for :meth:`place_sample`.
 
@@ -160,103 +157,16 @@ class Instrument:
         placed = replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
         return {"sample": placed}
 
-    def section(
-        self,
-        *,
-        after: str | None = None,
-        before: str | None = None,
-        name: str | None = None,
-        ctrl_params: Any = None,
-    ) -> Self:
-        """Return a copy of the instrument with the components of a stretch of the beam only.
-
-        The instrument itself stays whole, and shares no component with the copy.
-
-        Parameters
-        ----------
-        after:
-            Name of the component the section starts after, itself left out. ``None`` starts at
-            the first component.
-        before:
-            Name of the component the section ends before, itself left out. ``None`` ends with
-            the last component.
-        name:
-            McStas instrument name of the section, which gives it a build folder of its own.
-            ``None`` keeps that of the instrument.
-        ctrl_params:
-            Control parameters of the section, of a class of its own with only some of those of the
-            instrument, by the same names. Only these are shown and can be updated; the others
-            keep the values they have in the instrument. ``None`` keeps those of the instrument.
-
-        Returns
-        -------
-        :
-            An instrument of the same class with the components between the two, each where it is
-            in the whole instrument. With ``after``, it starts with an :class:`.Arm`, now placed in
-            the lab frame, at its current place, and all the others follow when it is moved. Without
-            the source, the section has no neutrons of its own. Its :attr:`instr_params` are those
-            its components use.
-
-        Raises
-        ------
-        TypeError
-            If ``ctrl_params`` has a field that is not a control parameter of the instrument.
-        ValueError
-            If ``after`` or ``before`` is not the name of a component. With ``after``, also if the
-            section does not start with an :class:`.Arm`, or if another of its components is
-            placed relative to one that is not in the section, or in the lab frame.
-
-        Examples
-        --------
-        >>> from dataclasses import dataclass
-        >>> from typing import Annotated
-        >>> from mcdgs.core import CtrlParams
-        >>> from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-        >>> @dataclass(frozen=True)
-        ... class ExtractionCtrlParams(CtrlParams):
-        ...     lambda0: Annotated[float | None, "Å", "central wavelength"] = 2.0
-        >>> trex = TRex(TRexCtrlParams(rrm=0))
-        >>> ctrl_params = ExtractionCtrlParams(lambda0=None)
-        >>> extraction = trex.section(before="bw1", name="extraction", ctrl_params=ctrl_params)
-        >>> list(extraction.components)[-1], list(trex.components)[-1]
-        ('arm_bwc1', 'banana_detector')
-        >>> extraction.update_ctrl_params(lambda0=4.0)
-        >>> extraction.running_conditions(), list(extraction.instr_params)
-        ('extraction · lambda0 = 4 Å', ['source_masked', 'bender_in', 'b_rot'])
-        """
-        kept = self.get_components(after=after, before=before)
-        part = deepcopy(self)
-        if after is not None:
-            first = next(iter(kept), None)
-            if first is None or not isinstance(kept[first], Arm):
-                raise ValueError(f"the section starts with {first}, but must start with an Arm")
-            outside = {
-                name: references
-                for name, c in kept.items()
-                if name != first and (references := {c.at_relative, c.rotated_relative} - {*kept})
-            }
-            if outside:
-                raise ValueError(
-                    "components of the section are placed relative to others that are not in it "
-                    f"(None: the lab frame): {outside}"
-                )
-            at, rotated = self.get_position_of(first), self.get_angle_of(first)
-            setattr(part, first, Arm(at=[*at], rotated=[*rotated]))
-        part.remove_components(*(name for name in self.components if name not in kept))
-        if name is not None:
-            part.name = name
-        part._is_section = True
-        if ctrl_params is not None:
-            part._ctrl_params = ctrl_params
-            part.update_ctrl_params(**vars(ctrl_params))
-        return part
+    @property
+    def kind(self) -> str:
+        """What the instrument is, for its printout and its file: the name of its class."""
+        return type(self).__name__
 
     @property
     def ctrl_params(self) -> Any:
         """Control parameters, a frozen dataclass.
 
-        They are frozen; use :meth:`update_ctrl_params` to change them. A :meth:`section` may have
-        a class of its own, with only some of those of the instrument.
+        They are frozen; use :meth:`update_ctrl_params` to change them.
         """
         return self._ctrl_params
 
@@ -265,8 +175,8 @@ class Instrument:
 
         :meth:`create_components` creates them with the old and with the new parameters, and only
         the values that differ between the two are changed. The others stay, also those changed by
-        hand. A component that was removed, such as by :meth:`section`, does not come back, and one
-        that was replaced by another kind of component stays.
+        hand. A component that was removed does not come back, and one that was replaced by another
+        kind of component stays.
 
         Parameters
         ----------
@@ -281,10 +191,9 @@ class Instrument:
             If the control parameters refuse a value; the instrument is then as it was.
         """
         ctrl_params = replace(self._ctrl_params, **values)
-        whole = replace(self._whole_ctrl_params, **values)
-        before = self.create_components(self._whole_ctrl_params)
-        after = self.create_components(whole)
-        self._ctrl_params, self._whole_ctrl_params = ctrl_params, whole
+        before = self.create_components(self._ctrl_params)
+        after = self.create_components(ctrl_params)
+        self._ctrl_params = ctrl_params
         for name, new in after.items():
             old, component = before[name], self.components.get(name)
             if old == new or type(component) is not type(new):
@@ -298,18 +207,11 @@ class Instrument:
 
     @property
     def instr_params(self) -> ParamDict:
-        """McStas instrument parameters by name, computed from the control parameters.
-
-        A :meth:`section` has those its components use.
-        """
-        params = self.create_instr_params(self._whole_ctrl_params)
-        if not self._is_section:
-            return params
-        used = {name for c in self.components.values() for name in c.names_used()}
-        return ParamDict({name: param for name, param in params.items() if name in used})
+        """McStas instrument parameters by name, computed from the control parameters."""
+        return self.create_instr_params(self._ctrl_params)
 
     def create_instr_params(self, ctrl_params: Any) -> ParamDict:
-        """Create the McStas instrument parameters of the whole instrument.
+        """Create the McStas instrument parameters of the instrument.
 
         There are none here: a subclass that has them implements this. :attr:`instr_params` calls it
         each time it is read, so they follow the control parameters.
@@ -317,7 +219,7 @@ class Instrument:
         Parameters
         ----------
         ctrl_params:
-            Control parameters of the whole instrument, also if this is a :meth:`section`.
+            Control parameters of the instrument.
         """
         return ParamDict()
 
@@ -616,7 +518,7 @@ class Instrument:
         ]
         return "\n\n".join(
             [
-                f"{type(self).__name__} {self.name!r}",
+                f"{self.kind} {self.name!r}",
                 f"Control parameters:\n{self.ctrl_params}",
                 f"Instrument parameters (McStas):\n{self.instr_params}",
                 f"Components, in the order of the beam (m, deg):\n{format_table(headers, rows)}",
@@ -626,7 +528,5 @@ class Instrument:
     def __eq__(self, other: object) -> bool:  # also makes it unhashable: its components change
         if type(other) is not type(self):
             return False
-        mine, others = (
-            (i.name, i._ctrl_params, i._whole_ctrl_params, i.components) for i in (self, other)
-        )
+        mine, others = ((i.name, i._ctrl_params, i.components) for i in (self, other))
         return mine == others

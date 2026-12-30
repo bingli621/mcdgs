@@ -20,6 +20,7 @@ from pathlib import Path
 import scipp as sc
 from scippneutron.conversion import tof as tof_kernels
 
+from mcdgs.core import Section
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
@@ -44,7 +45,7 @@ METHODS = {  # each method, its color and its label
 
 
 # --8<-- [start:instrument]
-def define_instrument() -> TRex:
+def define_instrument() -> Section:
     """Return the instrument of this diagnostic: T-Rex with a La2Ni7 crystal, without detectors.
 
     The beamstop and the banana detector, which only see what the sample scatters or lets
@@ -60,7 +61,7 @@ def define_instrument() -> TRex:
         source_masked=True,
     )
     trex = TRex(ctrl_params, sample=la2ni7(name="sample"))
-    return trex.section(before="beamstop", name="trex_to_beamstop_monitor")
+    return Section(trex, before="beamstop", name="trex_to_beamstop_monitor")
 
 
 # --8<-- [end:instrument]
