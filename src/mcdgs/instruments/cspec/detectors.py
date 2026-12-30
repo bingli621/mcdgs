@@ -7,15 +7,17 @@ pixel is one tube, 25.7 mm; along the tubes, the pixels are a power of 2 of a si
 of 13.7 mm, where drcspec has 350 of 1 cm.
 
 CSPEC_nl-specs_1.E.xlsx has no detector: the panels take their size, places and tubes from drcspec.
+What is marked "Instrument paper" is also in P. P. Deen et al., Rev. Sci. Instrum. 92, 105104 (2021),
+https://doi.org/10.1063/5.0059907.
 """
 
 import math
 
 from mcdgs.core.components import Monitor_nD
 
-PANEL_DISTANCE = 3.5  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: det_rad, sample to panel center
+PANEL_DISTANCE = 3.5  # m, Instrument paper: from the sample to the center of a panel
 PANEL_WIDTH = 0.823239966741101  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: 32 tubes side by side
-PANEL_HEIGHT = 3.5  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: det_height, the tube length
+PANEL_HEIGHT = 3.5  # m, Instrument paper: the length of the tubes
 PANEL_X_BINS = 32  # FIXME, not in CSPEC_nl-specs_1.E.xlsx: the tubes of a module, N
 PANEL_Y_BINS = 256  # FIXME, not in CSPEC_nl-specs_1.E.xlsx: the pixels of a tube, a power of 2,
 # 13.7 mm, near the 25.7 mm between tubes

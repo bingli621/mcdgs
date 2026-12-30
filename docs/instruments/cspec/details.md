@@ -9,8 +9,10 @@ detector panels surround the sample (see [Detectors](#detectors)). There is no b
 and the guide exchanger holds either an unfocused guide or a focusing nose, both of assumed
 size (see [Straight guides](#straight-guides)).
 
-The dimensions are from CSPEC_nl-specs_1.E.xlsx unless noted. Numbers that are not in it are
-marked FIXME in the code, and listed under
+The dimensions are from CSPEC_nl-specs_1.E.xlsx unless noted. Some of the numbers that are not in it
+are in the instrument paper,
+[P. P. Deen et al., Rev. Sci. Instrum. 92, 105104 (2021)](https://doi.org/10.1063/5.0059907), and
+marked "Instrument paper" in the code. The others are marked FIXME. Both are listed under
 [Not in CSPEC_nl-specs_1.E.xlsx](#not-in-the-sheet).
 
 [CSPEC](index.md) shows the whole model as McStas draws it, and [Source](source.md) shows the
@@ -102,10 +104,15 @@ those angles.
 `arm_iscs` is that frame in the McStas frame of the source. It is at the origin of ISCS,
 (0.032710, 0, 0.024373) m from the focal point of the sector, and turned by −0.5° about y: the
 insert is at 137.5°, the beamline at 138°. In `arm_iscs`, McStas x is ISCS y, McStas y is ISCS z
-and McStas z is ISCS x, and an element is `ROTATED (−χ, −φ, 0)`. Every guide, and every arm of a
-chopper gap, is placed relative to `arm_iscs` from the start and the angles of its row. The
-placements agree with the McStas columns of CSPEC_nl-specs_1.E.xlsx to 22 µm, which round the ISCS
-origin to 0.1 mm.
+and McStas z is ISCS x, and an element is `ROTATED (−χ, −φ, 0)`. The start and the angles of its row
+give the place of every guide in `arm_iscs`. The places agree with the McStas columns of
+CSPEC_nl-specs_1.E.xlsx to 22 µm, which round the ISCS origin to 0.1 mm.
+
+In the instrument, the guides are a chain from there, at those same places. Each
+[section](#guides) starts with its own arm, at the entrance of its first guide, and every other guide
+is placed relative to the guide in front of it. The arm of a section is relative to the last guide
+of the section before, and nothing else in the section refers to what is before it, so CSPEC can be
+cut at the arm of any section.
 
 The gaps of 1 to 40 mm between the elements are left empty.
 
@@ -116,7 +123,20 @@ lab z of the entrance, in m; widths and heights in mm. The tables summarize CSPE
 the model uses their full values, in `guides/bender.py` and `guides/straight.py`, with each cell
 named in the comments.
 
-### S-bender
+The sections are those CSPEC_nl-specs_1.E.xlsx numbers and colors, with the BBG in section 2 and
+sections 6 and 7 as one:
+
+| Section | Arm | Guides | In the sheet |
+| ------- | --- | ------ | ------------ |
+| Funnel | `arm_funnel` | W03-01-011 to 01-02 | 1, gray |
+| S-bender | `arm_s_bender` | W03-01-03 to 06-13 | 2, orange |
+| Opening ellipse | `arm_opening_ellipse` | W03-06-14 to 06-20 | 3, green |
+| Straight | `arm_straight` | W03-06-21 to 06-331 | 4, blue |
+| Vertical ellipse | `arm_vertical_ellipse` | W03-06-332 to 07-01 | 5, red |
+| Focusing ellipse | `arm_focusing_ellipse` | W03-08-01 to 09-02 | 6 and 7, teal and purple |
+| Guide exchanger | `arm_guide_exchanger` | W03-10-01 or the focusing nose | Not specified |
+
+### Funnel and S-bender
 
 From the entrance of the guide system to 54.4 m the trajectory turns down and back up in a
 vertical S-bender of 1600 m radius, which takes the beam 422 mm down, and sideways in a
@@ -163,22 +183,21 @@ Both ends are in the instrument file, each with its `WHEN` condition, `focused==
 
 ## Choppers
 
-The arms `arm_bwc1`, `arm_bwc2`, `arm_bwc3`, `arm_psc` and `arm_mc` mark the start of the gaps
-of the bandwidth choppers 1 to 3, the pulse-shaping choppers and the monochromatic choppers.
-Each chopper comes right after the arm of its gap, its distance from the start of the gap along
-it. Its flight path is the trajectory from the moderator to the start of the gap, from
-CSPEC_nl-specs_1.E.xlsx, plus that distance.
+Each chopper has its own arm, where its disk turns: its distance into the gap, along the trajectory.
+The arm is placed relative to the guide in front of the gap. The flight path of a chopper is the
+trajectory from the moderator to the start of the gap, from CSPEC_nl-specs_1.E.xlsx, plus that
+distance.
 
-| Chopper | Gap | Into the gap, mm | Flight path, m | Slits | Axle | Beam window |
+| Chopper | Arm | Into the gap, mm | Flight path, m | Slits | Axle | Beam window |
 | ------- | --- | ---------------- | -------------- | ----- | ---- | ----------- |
-| `bw1` | `arm_bwc1` | 15 | 14.93342 | 1 of 40.7° | Above | 70 mm, W03-05-01 |
-| `bw2` | `arm_bwc2` | 15 | 20.45545 | 1 of 41.7° | Above | 70 mm, W03-05-05 |
-| `bw3` | `arm_bwc3` | 15 | 104.61213 | 1 of 193° | Above | 114.66 mm, W03-06-39 |
-| `ps1` | `arm_psc` | 12.71 | 105.66872 | 3 of 24.23°, 120° apart | Above | 114.66 mm, W03-07-01 |
-| `ps2` | `arm_psc` | 22.71 | 105.67872 | 3 of 24.23°, 120° apart | Below | 114.66 mm, W03-07-01 |
-| `rrm` | `arm_mc` | 24.11 | 158.47993 | 1 of 4.45° | Below | 22.43 mm, W03-09-01 |
-| `mc1` | `arm_mc` | 48.22 | 158.50404 | 1 of 4.45° | Above | 22.43 mm, W03-09-01 |
-| `mc2` | `arm_mc` | 58.22 | 158.51404 | 1 of 4.45° | Below | 22.43 mm, W03-09-01 |
+| `bw1` | `arm_bw1` | 15 | 14.93342 | 1 of 40.7° | Above | 70 mm, W03-05-01 |
+| `bw2` | `arm_bw2` | 15 | 20.45545 | 1 of 41.9° | Above | 70 mm, W03-05-05 |
+| `bw3` | `arm_bw3` | 15 | 104.61213 | 1 of 193° | Above | 114.66 mm, W03-06-39 |
+| `ps1` | `arm_ps1` | 12.71 | 105.66872 | 3 of 24.23°, 120° apart | Above | 114.66 mm, W03-07-01 |
+| `ps2` | `arm_ps2` | 22.71 | 105.67872 | 3 of 24.23°, 120° apart | Below | 114.66 mm, W03-07-01 |
+| `rrm` | `arm_rrm` | 24.11 | 158.47993 | 1 of 4.45° | Below | 22.43 mm, W03-09-01 |
+| `mc1` | `arm_mc1` | 48.22 | 158.50404 | 1 of 4.45° | Above | 22.43 mm, W03-09-01 |
+| `mc2` | `arm_mc2` | 58.22 | 158.51404 | 1 of 4.45° | Below | 22.43 mm, W03-09-01 |
 
 CSPEC_nl-specs_1.E.xlsx gives where the first disk of each chopper turns: `bw1`, `bw2`, `bw3`, `ps1`
 and `mc1`. The rest is not in it:
@@ -188,8 +207,10 @@ and `mc1`. The rest is not in it:
 - The RRM chopper turns halfway from the start of the gap of the monochromatic choppers to
   `mc1` (FIXME). At the start itself it would be 27 nm before the exit of W03-09-01: McStas would
   take it to be behind the neutrons leaving the guide, and absorb them all.
-- The slits and the axles, above or below the beam, are those of the CSPEC model of drcspec
-  (FIXME). The disks are 0.35 m in radius, with slits 0.1 m high (FIXME).
+- The slits of the bandwidth choppers, the number of slits of the others, and the radius of the
+  disks, 0.35 m, are from the instrument paper.
+- The width of the slits of `ps1`, `ps2`, `rrm`, `mc1` and `mc2`, and the axles, above or below the
+  beam, are those of the CSPEC model of drcspec (FIXME). The slits are 0.1 m high (FIXME).
 
 Each chopper has a beam window as wide as the exit of the guide in front of it, on the source
 side.
@@ -202,7 +223,7 @@ Each chopper takes its frequency, delay and park angle from the McStas instrumen
 | Choppers | Frequency |
 | -------- | --------- |
 | `bw1`, `bw2`, `bw3` | 14 Hz, the source frequency |
-| `ps1`, `ps2` | `nu_mc` / 2, counter-rotating (FIXME) |
+| `ps1`, `ps2` | `nu_mc` / 2, counter-rotating (instrument paper) |
 | `rrm` | `nu_mc` / `n` |
 | `mc1`, `mc2` | `nu_mc`, counter-rotating |
 
@@ -251,8 +272,8 @@ trajectory, from the moderator.
 | `source_monitor` | Entrance of W03-01-011, where the guide system begins | 1.904 | 45 × 43, that of W03-01-011 |
 | `beam_monitor` | Middle of the gap after the BBG, row 22, 25 mm long, on `arm_gap_bbg` | 5.915 | 70 × 55, the entrance of W03-03-01 (FIXME) |
 | `bwfa_monitor` | Middle of the gap after the BWFA, row 50, 40 mm long, which the sheet keeps "for monitor etc.", on `arm_gap_bwfa` | 27.894 | 70 × 55, the entrance of W03-06-011 (FIXME) |
-| `psc_monitor` | Gap of the pulse-shaping choppers, halfway from `ps2` to its end (FIXME), on `arm_psc` | 105.721 | 114.66 × 73.89, the entrance of W03-08-01 (FIXME) |
-| `mc_monitor` | Gap of the monochromatic choppers, halfway from `mc2` to its end (FIXME), on `arm_mc` | 158.521 | 22.58 × 49, the entrance of W03-09-02 (FIXME) |
+| `psc_monitor` | Gap of the pulse-shaping choppers, halfway from `ps2` to its end (FIXME), on `arm_ps2` | 105.721 | 114.66 × 73.89, the entrance of W03-08-01 (FIXME) |
+| `mc_monitor` | Gap of the monochromatic choppers, halfway from `mc2` to its end (FIXME), on `arm_mc2` | 158.521 | 22.58 × 49, the entrance of W03-09-02 (FIXME) |
 | `sample_monitor` | `sample_pos`, before the sample | 160.004 | 100 × 100 (FIXME), larger than the beam |
 
 `source_monitor` spans the widest band the source simulates, 0.1 to 20 Å, whatever `lambda0`.
@@ -275,7 +296,8 @@ After the sample, on `sample_pos`, come twelve detector panels, in
 `Detector_tubes` modules of drcspec, each a pack of 32 vertical tubes, made `Monitor_nD`
 rectangles of the same size and place. Across, a pixel is one tube, 25.7 mm; along the tubes, the
 pixels are a power of 2 of a size near that, 256 of 13.7 mm, where drcspec has 350 of 10 mm
-(FIXME). CSPEC_nl-specs_1.E.xlsx has no detector (FIXME).
+(FIXME). CSPEC_nl-specs_1.E.xlsx has no detector: the 3.5 m from the sample and the height of 3.5 m
+are also in the instrument paper, the rest is not (FIXME).
 
 | Component | Where | Size | What it does |
 | --------- | ----- | ---- | ------------ |
@@ -298,17 +320,28 @@ panels are one detector, `detector`, 3.5 m beyond the sample, where their neutro
 
 ## Not in CSPEC_nl-specs_1.E.xlsx { #not-in-the-sheet }
 
+From the instrument paper:
+
+| What | Value in the model |
+| ---- | ------------------ |
+| Slits of `bw1`, `bw2` and `bw3` | One of 40.7°, 41.9° and 193° |
+| Number of slits of the other choppers | Three for `ps1` and `ps2`, one for `rrm`, `mc1` and `mc2` |
+| Radius of the disks | 0.35 m |
+| Frequency of the pulse-shaping choppers | Half of `nu_mc` |
+| Distance of the detector panels from the sample, and their height | 3.5 m, 3.5 m |
+
+In neither (FIXME):
+
 | What | Value in the model |
 | ---- | ------------------ |
 | Fraction of events from the cold moderator | 0.9 |
 | Middle of W03-01-01 | Where a linear taper puts it |
 | Second disk of the pulse-shaping and monochromatic pairs | 10 mm behind the first |
 | Place of the RRM chopper | Halfway from the start of its gap to `mc1` |
-| Slits and axles of the disks | Those of drcspec |
-| Radius of the disks, height of the slits | 0.35 m, 0.1 m |
-| Frequency of the pulse-shaping choppers | Half of `nu_mc` |
+| Width of the slits of `ps1`, `ps2`, `rrm`, `mc1` and `mc2`, axles of the disks | Those of drcspec |
+| Height of the slits | 0.1 m |
 | Monitors | At the places of those of drcspec; sizes and bins as in [Monitors](#monitors) |
-| Detector panels | Size and places of drcspec; 256 pixels along the tubes, as in [Detectors](#detectors) |
+| Detector panels | Width and angles of drcspec; 256 pixels along the tubes, as in [Detectors](#detectors) |
 | Start of the guide exchanger | 31 mm after the exit of W03-09-02, not 10 mm |
 | Unfocused guide, W03-10-01 | Straight, 750 mm long, 22.6 × 49 mm, m 3.5 |
 | Focusing nose | Two nested mirror optics, 751 mm long, as on [Focusing nose comparison](nose-comparison.md#the-focusing-nose) |

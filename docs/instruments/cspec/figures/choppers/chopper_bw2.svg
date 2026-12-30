@@ -4,11 +4,11 @@
     height="300"
     viewBox="0 0 300 300"
     xmlns="http://www.w3.org/2000/svg">
-<path d="M189.641 45.918 L178.315 75.656 A79.554 79.554 0 0 0 121.685 75.656 L110.359 45.918 A111.375 111.375 0 1 0 189.641 45.918" fill="#e0e0e0" stroke="#a0a0a0" stroke-width="2"/>
-<path d="M150 150 L178.315 75.656" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
-<text x="189.64088140034255" y="45.91834385059019" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin0</text>
-<path d="M150 150 L121.685 75.656" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
-<text x="110.35911859965744" y="45.91834385059019" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end0</text>
+<path d="M189.822 45.988 L178.445 75.705 A79.554 79.554 0 0 0 121.555 75.705 L110.178 45.988 A111.375 111.375 0 1 0 189.822 45.988" fill="#e0e0e0" stroke="#a0a0a0" stroke-width="2"/>
+<path d="M150 150 L178.445 75.705" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="189.82247769069008" y="45.98768873073493" text-anchor="start" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">begin0</text>
+<path d="M150 150 L121.555 75.705" stroke="#707070" stroke-width="2" stroke-dasharray="5,5"/>
+<text x="110.17752230930992" y="45.98768873073493" text-anchor="end" font-family="sans-serif" dominant-baseline="ideographic" fill="#707070">end0</text>
 <path d="M150 150 L150.0 38.625" stroke="#0065ac" stroke-width="2" stroke-dasharray="5,5"/>
 <text x="150.0" y="27.625" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" fill="#0065ac">TDC</text>
 <g id="rotation-arrow" transform="matrix(0.75,0,0,0.75,0,20)">

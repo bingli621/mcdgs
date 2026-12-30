@@ -20,7 +20,6 @@ the guide after it, and the bins are those of the monitors of T-Rex.
 from mcdgs.core.components import Monitor_nD
 from mcdgs.core.components.monitors import time_lambda_options
 
-from .choppers import MC_DISK_SPACING, MC_GAP_BEFORE, PSC_DISK_SPACING, PSC_GAP_BEFORE
 from .guides.bender import (
     ARM_GAP_BBG_PATH,
     ARM_GAP_BWFA_PATH,
@@ -29,10 +28,10 @@ from .guides.bender import (
     GUIDE_01_011_IN_HEIGHT,
     GUIDE_01_011_IN_WIDTH,
     GUIDE_START_Z,
-    guides_bender,
+    funnel,
 )
 from .guides.frame import MM_PER_M
-from .guides.straight import ARM_MC_PATH, ARM_PSC_PATH, SAMPLE_PATH
+from .guides.straight import MC2_GAP_BEFORE, MC2_PATH, PS2_GAP_BEFORE, PS2_PATH, SAMPLE_PATH
 from .sources import L_MAX, L_MIN
 
 # Å, what the source of CSPEC simulates at most: the axis of a monitor without lambda_limits. That
@@ -58,15 +57,15 @@ BWFA_MONITOR_HEIGHT = 55  # mm, FIXME cell Z51, the entrance of W03-06-011
 
 PSC_GAP_LENGTH = 107.31  # mm, cell T134
 # halfway from ps2 to the end of the gap. FIXME, not in CSPEC_nl-specs_1.E.xlsx
-PSC_MONITOR_Z = (PSC_GAP_BEFORE + PSC_DISK_SPACING + PSC_GAP_LENGTH) / 2  # mm
-PSC_MONITOR_PATH = ARM_PSC_PATH + PSC_MONITOR_Z / MM_PER_M  # m
+PSC_MONITOR_Z = (PSC_GAP_LENGTH - PS2_GAP_BEFORE) / 2  # mm, from ps2
+PSC_MONITOR_PATH = PS2_PATH + PSC_MONITOR_Z / MM_PER_M  # m
 PSC_MONITOR_WIDTH = 114.66  # mm, FIXME cell X135, the entrance of W03-08-01
 PSC_MONITOR_HEIGHT = 73.89  # mm, FIXME cell Z135, the entrance of W03-08-01
 
 MC_GAP_LENGTH = 72.97  # mm, cell T188
 # halfway from mc2 to the end of the gap. FIXME, not in CSPEC_nl-specs_1.E.xlsx
-MC_MONITOR_Z = (MC_GAP_BEFORE + MC_DISK_SPACING + MC_GAP_LENGTH) / 2  # mm
-MC_MONITOR_PATH = ARM_MC_PATH + MC_MONITOR_Z / MM_PER_M  # m
+MC_MONITOR_Z = (MC_GAP_LENGTH - MC2_GAP_BEFORE) / 2  # mm, from mc2
+MC_MONITOR_PATH = MC2_PATH + MC_MONITOR_Z / MM_PER_M  # m
 MC_MONITOR_WIDTH = 22.58  # mm, FIXME cell X189, the entrance of W03-09-02
 MC_MONITOR_HEIGHT = 49  # mm, FIXME cell Z189, the entrance of W03-09-02
 
@@ -101,8 +100,7 @@ def source_monitor(
     :
         A new monitor, relative to ``arm_iscs``.
     """
-    to_gap_bbg, *_ = guides_bender()
-    entrance = to_gap_bbg["guide_01_011"]
+    entrance = funnel()["guide_01_011"]
     monitor = Monitor_nD(
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
@@ -142,9 +140,9 @@ def _gap_monitor(
     path:
         Flight path from the moderator, in m.
     z:
-        Distance from the start of the gap, along it, in mm.
+        Distance from ``relative``, along the gap, in mm.
     relative:
-        The arm at the start of the gap.
+        The arm in the gap.
     time_limits, lambda_limits, lambda_resolution, time_resolution:
         As in :func:`.time_lambda_options`, at ``path``.
 
@@ -248,7 +246,7 @@ def psc_monitor(
     Returns
     -------
     :
-        A new monitor, relative to ``arm_psc``.
+        A new monitor, relative to ``arm_ps2``.
     """
     return _gap_monitor(
         "psc_monitor",
@@ -256,7 +254,7 @@ def psc_monitor(
         height=PSC_MONITOR_HEIGHT,
         path=PSC_MONITOR_PATH,
         z=PSC_MONITOR_Z,
-        relative="arm_psc",
+        relative="arm_ps2",
         time_limits=time_limits,
         lambda_limits=lambda_limits,
         lambda_resolution=lambda_resolution,
@@ -282,7 +280,7 @@ def mc_monitor(
     Returns
     -------
     :
-        A new monitor, relative to ``arm_mc``.
+        A new monitor, relative to ``arm_mc2``.
     """
     return _gap_monitor(
         "mc_monitor",
@@ -290,7 +288,7 @@ def mc_monitor(
         height=MC_MONITOR_HEIGHT,
         path=MC_MONITOR_PATH,
         z=MC_MONITOR_Z,
-        relative="arm_mc",
+        relative="arm_mc2",
         time_limits=time_limits,
         lambda_limits=lambda_limits,
         lambda_resolution=lambda_resolution,

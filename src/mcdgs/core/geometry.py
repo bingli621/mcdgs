@@ -107,10 +107,11 @@ def rotate_absolute(
     {'a': [0.0, 20.0, 0.0], 'b': [0.0, 30.0, 0.0]}
     """
     placed = place_absolute(components, instr_param_dict)
-    return {name: _angles_of(matrix) for name, (_, matrix) in placed.items()}
+    # rounded, so that rotation noise reads 0.0; + 0.0: never -0.0
+    return {name: (angles_of(m).round(10) + 0.0).tolist() for name, (_, m) in placed.items()}
 
 
-def _angles_of(matrix: np.ndarray) -> list[float]:
+def angles_of(matrix: np.ndarray) -> np.ndarray:
     """Return the angles [rx, ry, rz], in deg, whose :func:`rotation` is a matrix.
 
     ``ry`` is from -90 to 90. At ±90, where ``rx`` and ``rz`` turn about the same axis, ``rz`` is 0.
@@ -123,4 +124,4 @@ def _angles_of(matrix: np.ndarray) -> list[float]:
     else:
         rx = np.arctan2(matrix[0, 1] * np.sign(matrix[2, 0]), matrix[1, 1])
         rz = 0.0
-    return (np.degrees([rx, ry, rz]).round(10) + 0.0).tolist()  # + 0.0: never -0.0
+    return np.degrees([rx, ry, rz])

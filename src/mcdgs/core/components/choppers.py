@@ -102,11 +102,11 @@ class Disk:
     slit_height:
         Radial height of the slits, in m.
     gap_arm:
-        The arm at the entrance of the disk's gap, which places it.
+        The arm that places the disk: at the entrance of its gap, or at the disk itself.
     gap_z:
         Distance of that arm from the moderator along the beam axis, in m.
     z:
-        Distance of the disk from the entrance of its gap, in m.
+        Distance of the disk from that arm, in m.
     """
 
     slits: tuple[tuple[float, float], ...]

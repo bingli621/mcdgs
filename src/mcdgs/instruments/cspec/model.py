@@ -17,12 +17,12 @@ from mcdgs.core.components import (
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
-from .choppers import chopper, chopper_timings, masked_chopper_train
+from .choppers import DISKS, chopper, chopper_timings, masked_chopper_train
 from .detectors import detector_panels
-from .guides.bender import guides_bender
-from .guides.exchanger import arm_guide_exchanger, guide_10_01, nose_horizontal, nose_vertical
-from .guides.frame import arm_iscs
-from .guides.straight import guides_straight, sample_pos
+from .guides.bender import funnel, s_bender
+from .guides.exchanger import guide_exchanger
+from .guides.frame import arm_iscs, chain
+from .guides.straight import focusing_ellipse, opening_ellipse, straight, vertical_ellipse
 from .monitors import (
     beam_monitor,
     bwfa_monitor,
@@ -159,48 +159,38 @@ class CSPEC(Instrument):
         monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
         that masks it, unless ``nu_mc`` is 0, which parks the choppers.
         """
-        to_gap_bbg, to_bwc1, to_bwc2, to_gap_bwfa, to_end_of_bender = guides_bender()
-        to_bwc3, to_psc, to_mc, to_guide_exchanger = guides_straight()
         # the source simulates the band of lambda0, and the time and wavelength monitors span it
         band = wavelength_band(self.ctrl_params.lambda0)
 
-        # in beam order: a chopper is given the stretch of guides in front of it
         self.origin = Progress_bar(at=[0, 0, 0])
         # the choppers that mask it are given at the end, once they are set
         self.source = source(*band, choppers=[], mask="source_masked")
-        # the frame of the sheet, which every guide and gap hangs off
+        # the frame of the sheet, in which it gives every guide and gap
         self.arm_iscs = arm_iscs()
         self.source_monitor = source_monitor()  # the entrance of W03-01-011, the widest band
-        # the S-bender
-        self.append_components(to_gap_bbg)
-        self.beam_monitor = beam_monitor(lambda_limits=band)
-        self.append_components(to_bwc1)
-        self.bw1 = chopper("bw1", to_bwc1)
-        self.append_components(to_bwc2)
-        self.bw2 = chopper("bw2", to_bwc2)
-        self.append_components(to_gap_bwfa)
-        self.bwfa_monitor = bwfa_monitor(lambda_limits=band)
-        self.append_components(to_end_of_bender)
-        # the straight guides
-        self.append_components(to_bwc3)
-        self.bw3 = chopper("bw3", to_bwc3)
-        self.append_components(to_psc)
-        self.ps1 = chopper("ps1", to_psc)
-        self.ps2 = chopper("ps2", to_psc)
-        self.psc_monitor = psc_monitor(lambda_limits=band)
-        self.append_components(to_mc)
-        self.rrm = chopper("rrm", to_mc)
-        self.mc1 = chopper("mc1", to_mc)
-        self.mc2 = chopper("mc2", to_mc)
-        self.mc_monitor = mc_monitor(lambda_limits=band)
-        self.append_components(to_guide_exchanger)
-        # the guide exchanger: the unfocused guide or the focusing nose
-        self.arm_guide_exchanger = arm_guide_exchanger()
-        self.guide_10_01 = guide_10_01(when="focused==0")
-        self.nose_vertical = nose_vertical(when="focused==1")
-        self.nose_horizontal = nose_horizontal(when="focused==1")
-        # sample position, and the beam reaching it
-        self.sample_pos = sample_pos()
+        # the guide, in sections, up to the sample position: each section starts with its own arm
+        for section in chain(
+            funnel=funnel(),
+            s_bender=s_bender(),
+            opening_ellipse=opening_ellipse(),
+            straight=straight(),
+            vertical_ellipse=vertical_ellipse(),
+            focusing_ellipse=focusing_ellipse(),
+            guide_exchanger=guide_exchanger(),
+        ):
+            self.append_components(section)
+        # in the gaps: each chopper on its own arm, given the guides in front of it
+        for name in DISKS:
+            upstream = self.get_components(before=f"arm_{name}")
+            self.insert_components_after(f"arm_{name}", {name: chopper(name, upstream)})
+        for name, monitor in {
+            "arm_gap_bbg": {"beam_monitor": beam_monitor(lambda_limits=band)},
+            "arm_gap_bwfa": {"bwfa_monitor": bwfa_monitor(lambda_limits=band)},
+            "ps2": {"psc_monitor": psc_monitor(lambda_limits=band)},
+            "mc2": {"mc_monitor": mc_monitor(lambda_limits=band)},
+        }.items():
+            self.insert_components_after(name, monitor)
+        # the beam reaching the sample position
         self.sample_monitor = sample_monitor(lambda_limits=band)
         self.place_sample(sample)
         # detectors: the direct beam passes between the two panels closest to it

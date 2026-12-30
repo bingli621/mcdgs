@@ -156,9 +156,7 @@ high, scattering once (`order=1`) into the window of the detector panels, as on
 ```
 <!-- fmt:on -->
 
-In `CSPEC`, `sample_pos` hangs off `arm_iscs`, at the start of the guide. A run that starts at
-`arm_guide_exchanger` cannot see it, so here `sample_pos` hangs off `arm_guide_exchanger`,
-1.144 m after it, at the same place and turned the same way.
+`sample_pos` hangs off `arm_guide_exchanger`, 1.144 m after it, so a run can start at that arm.
 
 ## The runs
 

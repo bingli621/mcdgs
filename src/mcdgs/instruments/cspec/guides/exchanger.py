@@ -14,10 +14,16 @@ along the trajectory. The beam flies free from their exit to the sample position
 
 import math
 
-from mcdgs.core.components import Arm, FlatEllipse_finite_mirror, Guide_gravity
+from mcdgs.core.components import Arm, Component, FlatEllipse_finite_mirror, Guide_gravity
 
 from .frame import arm
-from .straight import GUIDE_09_02_OUT_X, GUIDE_09_02_OUT_Y, GUIDE_09_02_OUT_Z, GUIDE_09_02_PHI
+from .straight import (
+    GUIDE_09_02_OUT_X,
+    GUIDE_09_02_OUT_Y,
+    GUIDE_09_02_OUT_Z,
+    GUIDE_09_02_PHI,
+    sample_pos,
+)
 
 # the start of the guide exchanger: the gap from the exit of W03-09-02, along the trajectory
 GUIDE_10_01_GAP = 31  # mm, FIXME, not in CSPEC_nl-specs_1.E.xlsx
@@ -30,6 +36,24 @@ NOSE_VERTICAL_LENGTH = 0.45  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx
 NOSE_GAP = 0.01  # m, between its two optics, FIXME, not in CSPEC_nl-specs_1.E.xlsx
 NOSE_HORIZONTAL_Z = NOSE_VERTICAL_LENGTH + NOSE_GAP
 NOSE_HORIZONTAL_LENGTH = NOSE_LENGTH - NOSE_HORIZONTAL_Z  # 0.291 m
+
+
+def guide_exchanger() -> dict[str, Component]:
+    """Create the guide exchanger with both of its ends, and the sample position after it.
+
+    Returns
+    -------
+    :
+        Components by name, in beam order. The instrument parameter ``focused`` chooses the end:
+        0 the unfocused guide, 1 the focusing nose.
+    """
+    return {
+        "arm_guide_exchanger": arm_guide_exchanger(),
+        "guide_10_01": guide_10_01(when="focused==0"),
+        "nose_vertical": nose_vertical(when="focused==1"),
+        "nose_horizontal": nose_horizontal(when="focused==1"),
+        "sample_pos": sample_pos(),
+    }
 
 
 def arm_guide_exchanger() -> Arm:

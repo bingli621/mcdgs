@@ -18,9 +18,9 @@ tests check that this copy matches the current code.
 McStasScript's `show_diagram()` draws the components of the same file in beam order. Each blue
 arrow points from a component to the one it is placed `AT ... RELATIVE` to, and each red arrow to
 the one it is `ROTATED ... RELATIVE` to; `ABSOLUTE` is the lab frame. The color of a box is the
-kind of McStas component. Every guide and every arm of a chopper gap is placed relative to
-`arm_iscs`, the ISCS frame of CSPEC_nl-specs_1.E.xlsx, and each chopper relative to the arm of
-its gap.
+kind of McStas component. Every guide is placed relative to the guide in front of
+it, the first of a [section](details.md#guides) to the arm of the section, and each chopper relative
+to its own arm.
 [`mcdgs.diagnostics.cspec.overview`](../../reference/diagnostics.md) draws it with the
 instrument file.
 

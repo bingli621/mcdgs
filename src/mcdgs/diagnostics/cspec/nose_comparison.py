@@ -31,7 +31,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 from mcdgs.core import bins_from_limits
-from mcdgs.core.components import Arm, Component, Monitor_nD, PowderN, Slit
+from mcdgs.core.components import Component, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
@@ -255,49 +255,11 @@ def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_n
     return monitors
 
 
-def sample_pos_after_exchanger(exchanger: Arm, sample: Arm) -> Arm:
-    """Place ``sample_pos`` relative to ``arm_guide_exchanger``, where it is.
-
-    In :class:`.CSPEC` both arms hang off ``arm_iscs``, turned the same way, along the trajectory
-    of the last guide. A run cut at ``arm_guide_exchanger`` cannot see ``arm_iscs``, before it:
-    McStasScript splits the instrument there. The arm returned is ``sample`` in the frame of
-    ``exchanger``, at the same place and turned the same way.
-
-    Parameters
-    ----------
-    exchanger, sample:
-        ``arm_guide_exchanger`` and ``sample_pos``, relative to the same component.
-
-    Returns
-    -------
-    :
-        A new ``sample_pos``, relative to ``arm_guide_exchanger``, not rotated from it.
-
-    Raises
-    ------
-    ValueError
-        If the two arms are not relative to the same component, or not turned the same way.
-    """
-    if (exchanger.at_relative, exchanger.rotated_relative) != (
-        sample.at_relative,
-        sample.rotated_relative,
-    ) or list(exchanger.rotated) != list(sample.rotated):
-        raise ValueError("sample_pos is not turned as arm_guide_exchanger, in the same frame")
-    x_angle, y_angle, z_angle = exchanger.rotated
-    if x_angle or z_angle:
-        raise ValueError("arm_guide_exchanger turns about more than y")
-    offset = np.subtract(sample.at, exchanger.at)  # in the frame both hang off
-    a = np.radians(y_angle)
-    rotation = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
-    return Arm(at=(rotation.T @ offset).tolist(), relative="arm_guide_exchanger")
-
-
 # --8<-- [start:instrument]
 class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
     """CSPEC with an Al2O3 powder, and the monitors of the beam before it.
 
-    ``sample_pos`` hangs off ``arm_guide_exchanger`` (:func:`sample_pos_after_exchanger`), so the
-    beam can be cut there. The monitors at ``sample_pos`` are :func:`sample_divergence_monitor`,
+    The monitors at ``sample_pos`` are :func:`sample_divergence_monitor`,
     :func:`sample_lambda_monitor`, :func:`.sample_xy_monitor` and :func:`subpulse_monitors`.
 
     Parameters
@@ -348,10 +310,8 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
             )
 
     def create_components(self, sample: Component | None = None) -> None:
-        """Create the components of CSPEC, with ``sample_pos`` moved and the monitors of the beam."""
+        """Create the components of CSPEC, with the monitors of the beam."""
         super().create_components(sample)
-        # in the same place, but hanging off the guide exchanger, where the beam is cut
-        self.sample_pos = sample_pos_after_exchanger(self.arm_guide_exchanger, self.sample_pos)
         band = wavelength_band(self.ctrl_params.lambda0)
         monitors = {
             "sample_divergence_monitor": sample_divergence_monitor(),

@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: mcdgs 0.1.0
-* Date: 19:43:00 on December 26, 2026
+* Date: 14:22:55 on December 30, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: ESS
 * 
@@ -96,7 +96,7 @@ DECLARE
 #ifdef CHOPPER_LIB_VERSION
 chopper_parameters source_choppers[8];
 double source_choppers_edges_0[2] = {-20.35, 20.35};
-double source_choppers_edges_1[2] = {-20.85, 20.85};
+double source_choppers_edges_1[2] = {-20.95, 20.95};
 double source_choppers_edges_2[2] = {-96.5, 96.5};
 double source_choppers_edges_3[6] = {-12.115, 12.115, 107.885, 132.115, 227.885, 252.115};
 double source_choppers_edges_4[6] = {-12.115, 12.115, 107.885, 132.115, 227.885, 252.115};
@@ -106,7 +106,7 @@ double source_choppers_edges_7[2] = {-2.225, 2.225};
 double * source_choppers_pointer;
 #endif
 double bw1_slit_edges[2] = {-20.35,20.35};
-double bw2_slit_edges[2] = {-20.85,20.85};
+double bw2_slit_edges[2] = {-20.95,20.95};
 double bw3_slit_edges[2] = {-96.5,96.5};
 double ps1_slit_edges[6] = {-12.115,12.115,107.885,132.115,227.885,252.115};
 double ps2_slit_edges[6] = {-12.115,12.115,107.885,132.115,227.885,252.115};
@@ -173,6 +173,10 @@ COMPONENT source_monitor = Monitor_nD(
 AT (-5.029695736993744e-06, 0.0, 1.8799388780356139) RELATIVE arm_iscs
 ROTATED (0, 0, 0) RELATIVE arm_iscs
 
+COMPONENT arm_funnel = Arm()
+AT (-5.029696e-06, 0.0, 1.879938878036) RELATIVE arm_iscs
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_iscs
+
 COMPONENT guide_01_011 = Guide_gravity(
  w1 = 0.045, h1 = 0.043,
  w2 = 0.05335, h2 = 0.047,
@@ -186,8 +190,8 @@ COMPONENT guide_01_011 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (-5.029695736993744e-06, 0.0, 1.8799388780356139) RELATIVE arm_iscs
-ROTATED (0, 0, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.0) RELATIVE arm_funnel
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_funnel
 
 COMPONENT guide_01_012 = Guide_gravity(
  w1 = 0.05335, h1 = 0.047,
@@ -202,8 +206,8 @@ COMPONENT guide_01_012 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (-5.029695736993744e-06, 0.0, 2.379438878035614) RELATIVE arm_iscs
-ROTATED (0.008943513083370195, 0.0035774052333480775, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.4995) RELATIVE guide_01_011
+ROTATED (0.008943513083, 0.003577405233, 0.0) RELATIVE guide_01_011
 
 COMPONENT guide_01_02 = Guide_gravity(
  w1 = 0.061700000000000005, h1 = 0.051,
@@ -218,8 +222,12 @@ COMPONENT guide_01_02 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (2.628283549241694e-05, -7.828132780329196e-05, 2.8799388709201144) RELATIVE arm_iscs
-ROTATED (0.03580986219567646, 0.014323944878270581, 0) RELATIVE arm_iscs
+AT (6.2563e-08, -1.56406e-07, 0.500499999986) RELATIVE guide_01_012
+ROTATED (0.026866348745, 0.010746540038, 1.677468e-06) RELATIVE guide_01_012
+
+COMPONENT arm_s_bender = Arm()
+AT (1.25e-07, -3.1252e-07, 0.999999999943) RELATIVE guide_01_02
+ROTATED (0.044422129221, 0.017768857927, 1.1105533e-05) RELATIVE guide_01_02
 
 COMPONENT guide_01_03 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -234,8 +242,8 @@ COMPONENT guide_01_03 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.0002764078328820654, -0.0007035937870165498, 3.879938644074424) RELATIVE arm_iscs
-ROTATED (0.0802319962494131, 0.032092798499765235, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.0) RELATIVE arm_s_bender
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_s_bender
 
 COMPONENT guide_02_01 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -250,12 +258,12 @@ COMPONENT guide_02_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.0011068835393963988, -0.002779782482553066, 5.361936956831729) RELATIVE arm_iscs
-ROTATED (0.11604185844508956, 0.04641674337803581, 0) RELATIVE arm_iscs
+AT (3.705e-07, -9.26576e-07, 1.481999999752) RELATIVE guide_01_03
+ROTATED (0.035809851564, 0.014323951146, 2.0057997e-05) RELATIVE guide_01_03
 
 COMPONENT arm_gap_bbg = Arm()
-AT (0.0015249079936713117, -0.0038248430180987053, 5.877935729218592) RELATIVE arm_iscs
-ROTATED (0.12572842616902005, 0.050291370467607996, 0) RELATIVE arm_iscs
+AT (0.0, -3.43e-10, 0.516000000001) RELATIVE guide_02_01
+ROTATED (0.009686564015, 0.003874627753, 7.84733e-06) RELATIVE guide_02_01
 
 COMPONENT beam_monitor = Monitor_nD(
  xwidth = 0.07, yheight = 0.055,
@@ -284,8 +292,8 @@ COMPONENT guide_03_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.0015468517408535696, -0.003879702349071492, 5.902935659397056) RELATIVE arm_iscs
-ROTATED (0.16093334493477746, 0.06437333797391095, 0) RELATIVE arm_iscs
+AT (1.690625e-06, -4.226925e-06, 0.540999999586) RELATIVE guide_02_01
+ROTATED (0.044891460361, 0.017956608843, 3.636771e-05) RELATIVE guide_02_01
 
 COMPONENT guide_03_02 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -300,8 +308,8 @@ COMPONENT guide_03_02 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.0037292228746895503, -0.009335624155657364, 7.845140355026644) RELATIVE arm_iscs
-ROTATED (0.23048374577359604, 0.09219349830943838, 0) RELATIVE arm_iscs
+AT (2.42777e-07, -6.10386e-07, 1.942213584947) RELATIVE guide_03_01
+ROTATED (0.069550319, 0.027820207763, 7.8141706e-05) RELATIVE guide_03_01
 
 COMPONENT guide_04_01 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -316,8 +324,8 @@ COMPONENT guide_04_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.006875028434485122, -0.01720012019700441, 9.79833557131201) RELATIVE arm_iscs
-ROTATED (0.30042805509656706, 0.12017122203862676, 0) RELATIVE arm_iscs
+AT (2.929824e-06, -7.334742e-06, 1.953213582599) RELATIVE guide_03_02
+ROTATED (0.069944163819, 0.027977792425, 0.000112545933) RELATIVE guide_03_02
 
 COMPONENT guide_04_02 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -332,8 +340,8 @@ COMPONENT guide_04_02 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.010948834932916247, -0.027384597235968932, 11.740518181289499) RELATIVE arm_iscs
-ROTATED (0.36997845593538564, 0.14799138237415418, 0) RELATIVE arm_iscs
+AT (2.42777e-07, -6.29344e-07, 1.942213585055) RELATIVE guide_04_01
+ROTATED (0.069550177033, 0.027820248872, 0.000145873737) RELATIVE guide_04_01
 
 COMPONENT guide_05_01 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -348,12 +356,12 @@ COMPONENT guide_05_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.015996786550155493, -0.04000440251111285, 13.693684471934866) RELATIVE arm_iscs
-ROTATED (0.4266513870874511, 0.17066055483498035, 0) RELATIVE arm_iscs
+AT (2.929825e-06, -7.366673e-06, 1.95321358283) RELATIVE guide_04_02
+ROTATED (0.056672684187, 0.022669244856, 0.000146382429) RELATIVE guide_04_02
 
-COMPONENT arm_bwc1 = Arm()
-AT (0.019571087567137116, -0.04894008568551895, 14.89365) RELATIVE arm_iscs
-ROTATED (0.44867445233779213, 0.17946978093511678, 0) RELATIVE arm_iscs
+COMPONENT arm_bw1 = Arm()
+AT (2.293978e-06, -5.774548e-06, 1.215004119793) RELATIVE guide_05_01
+ROTATED (0.022022957471, 0.008809238707, 6.5597553e-05) RELATIVE guide_05_01
 
 COMPONENT bw1 = NXdisk_chopper(
  slit_edges = bw1_slit_edges, n_edges = 2,
@@ -363,8 +371,8 @@ COMPONENT bw1 = NXdisk_chopper(
  beam_angle = 180, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.015) RELATIVE arm_bwc1
-ROTATED (0, 0, 0) RELATIVE arm_bwc1
+AT (0, 0, 0) RELATIVE arm_bw1
+ROTATED (0, 0, 0) RELATIVE arm_bw1
 
 COMPONENT guide_05_02 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -379,8 +387,8 @@ COMPONENT guide_05_02 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.01966505757102631, -0.04917500867839066, 14.923648933003813) RELATIVE arm_iscs
-ROTATED (0.46353554514899786, 0.1854142180595991, 0) RELATIVE arm_iscs
+AT (4.600232e-06, -1.1541297e-05, 1.230004118517) RELATIVE guide_05_01
+ROTATED (0.036883966154, 0.014753698586, 0.000109862566) RELATIVE guide_05_01
 
 COMPONENT guide_05_03 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -395,8 +403,8 @@ COMPONENT guide_05_03 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.02226059658538164, -0.05566379674594441, 15.725618483006215) RELATIVE arm_iscs
-ROTATED (0.5127296214665215, 0.20509184858660853, 0) RELATIVE arm_iscs
+AT (2.00499e-07, -5.35228e-07, 0.802000000202) RELATIVE guide_05_02
+ROTATED (0.049193764057, 0.019677698869, 0.000159196101) RELATIVE guide_05_02
 
 COMPONENT guide_05_04 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -411,8 +419,8 @@ COMPONENT guide_05_04 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.029221272634885165, -0.07306529175795641, 17.670043693710763) RELATIVE arm_iscs
-ROTATED (0.5823624547584404, 0.23294498190337612, 0) RELATIVE arm_iscs
+AT (2.43062e-07, -7.19144e-07, 1.944515534282) RELATIVE guide_05_03
+ROTATED (0.06963226602, 0.027853284776, 0.000249252114) RELATIVE guide_05_03
 
 COMPONENT guide_05_05 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -427,12 +435,12 @@ COMPONENT guide_05_05 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.037131535891290465, -0.0928406638388362, 19.615442639499257) RELATIVE arm_iscs
-ROTATED (0.631556531075964, 0.25262261243038553, 0) RELATIVE arm_iscs
+AT (4.86374e-07, -1.379388e-06, 1.945515534731) RELATIVE guide_05_04
+ROTATED (0.04919360105, 0.019677716388, 0.000200005673) RELATIVE guide_05_04
 
-COMPONENT arm_bwc2 = Arm()
-AT (0.04065880154436686, -0.1016586779741183, 20.41539) RELATIVE arm_iscs
-ROTATED (0.6464176238871697, 0.2585670495548678, 0) RELATIVE arm_iscs
+COMPONENT arm_bw2 = Arm()
+AT (1.539777e-06, -3.935113e-06, 0.815003735999) RELATIVE guide_05_05
+ROTATED (0.014860941563, 0.005944445622, 6.5523777e-05) RELATIVE guide_05_05
 
 COMPONENT bw2 = NXdisk_chopper(
  slit_edges = bw2_slit_edges, n_edges = 2,
@@ -442,8 +450,8 @@ COMPONENT bw2 = NXdisk_chopper(
  beam_angle = 180, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.015) RELATIVE arm_bwc2
-ROTATED (0, 0, 0) RELATIVE arm_bwc2
+AT (0, 0, 0) RELATIVE arm_bw2
+ROTATED (0, 0, 0) RELATIVE arm_bw2
 
 COMPONENT guide_05_06 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -458,8 +466,8 @@ COMPONENT guide_05_06 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.04079418647538609, -0.10199713427027166, 20.4453877852614) RELATIVE arm_iscs
-ROTATED (0.6612787166983755, 0.2645114866793501, 0) RELATIVE arm_iscs
+AT (3.096029e-06, -7.829144e-06, 0.830003735451) RELATIVE guide_05_05
+ROTATED (0.029721869529, 0.011888908239, 0.000131047553) RELATIVE guide_05_05
 
 COMPONENT guide_05_07 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -474,8 +482,8 @@ COMPONENT guide_05_07 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.04449688409553033, -0.11125370567449024, 21.247325817546916) RELATIVE arm_iscs
-ROTATED (0.7016927798444726, 0.280677111937789, 0) RELATIVE arm_iscs
+AT (2.00495e-07, -5.99891e-07, 0.802000001066) RELATIVE guide_05_06
+ROTATED (0.040413579834, 0.016165691059, 0.000186574746) RELATIVE guide_05_06
 
 COMPONENT guide_05_08 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -490,8 +498,8 @@ COMPONENT guide_05_08 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.05162052551165356, -0.12906243524182656, 22.70134640648984) RELATIVE arm_iscs
-ROTATED (0.7537655867935388, 0.30150623471741556, 0) RELATIVE arm_iscs
+AT (1.81756e-07, -6.68094e-07, 1.454147093724) RELATIVE guide_05_07
+ROTATED (0.052072089403, 0.020829238696, 0.00025509009) RELATIVE guide_05_07
 
 COMPONENT guide_05_09 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -506,8 +514,8 @@ COMPONENT guide_05_09 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.05938, -0.14815, 24.157349999999997) RELATIVE arm_iscs
-ROTATED (0.8164175743631511, 0.32656702974526053, 0) RELATIVE arm_iscs
+AT (9.6850555e-05, 6.8268237e-05, 1.456149372436) RELATIVE guide_05_08
+ROTATED (0.062650975901, 0.025060975281, 0.000329690527) RELATIVE guide_05_08
 
 COMPONENT guide_05_10 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -522,12 +530,12 @@ COMPONENT guide_05_10 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.07101321839605293, -0.17723221925777868, 26.198109642698572) RELATIVE arm_iscs
-ROTATED (0.8825225799763698, 0.35300903199054806, 0) RELATIVE arm_iscs
+AT (2.55088e-07, -1.11016e-06, 2.041000006495) RELATIVE guide_05_09
+ROTATED (0.066103757983, 0.026442219593, 0.000376774627) RELATIVE guide_05_09
 
 COMPONENT arm_gap_bwfa = Arm()
-AT (0.08117908441059442, -0.20264604015198587, 27.847882602045512) RELATIVE arm_iscs
-ROTATED (0.9127819135317164, 0.36511276541268667, 0) RELATIVE arm_iscs
+AT (-4.6e-11, -4.82296e-07, 1.650000007429) RELATIVE guide_05_10
+ROTATED (0.030258719851, 0.012103782651, 0.000186431711) RELATIVE guide_05_10
 
 COMPONENT bwfa_monitor = Monitor_nD(
  xwidth = 0.07, yheight = 0.055,
@@ -556,8 +564,8 @@ COMPONENT guide_06_011 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.08143397948136817, -0.20328325518691873, 27.887876714137047) RELATIVE arm_iscs
-ROTATED (0.922277263931609, 0.36891090557264367, 0) RELATIVE arm_iscs
+AT (8.449987e-06, -2.1619802e-05, 1.690000001158) RELATIVE guide_05_10
+ROTATED (0.039753861434, 0.015901958554, 0.000244933802) RELATIVE guide_05_10
 
 COMPONENT guide_06_012 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -572,8 +580,8 @@ COMPONENT guide_06_012 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.08459098856952507, -0.21117549160945825, 28.378123440685478) RELATIVE arm_iscs
-ROTATED (0.8955688436516727, 0.3866175962094014, 0) RELATIVE arm_iscs
+AT (-1.7e-11, -1.63572e-07, 0.490320412581) RELATIVE guide_06_011
+ROTATED (-0.026707813512, 0.017706730717, -0.000171966585) RELATIVE guide_06_011
 
 COMPONENT guide_06_02 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -588,8 +596,8 @@ COMPONENT guide_06_02 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.09797192314627147, -0.24216913926555841, 30.360836074238644) RELATIVE arm_iscs
-ROTATED (0.8242355981578852, 0.41515089440691644, 0) RELATIVE arm_iscs
+AT (2.47802e-07, -8.5868e-08, 1.983000010806) RELATIVE guide_06_012
+ROTATED (-0.071331381817, 0.028533597821, -0.00048133519) RELATIVE guide_06_012
 
 COMPONENT guide_06_03 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -604,8 +612,8 @@ COMPONENT guide_06_03 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.11247828820342264, -0.2709669160572316, 32.36257639085077) RELATIVE arm_iscs
-ROTATED (0.7525442540421409, 0.4438274320532142, 0) RELATIVE arm_iscs
+AT (5.00424e-07, 4.95291e-07, 2.002000010421) RELATIVE guide_06_02
+ROTATED (-0.071689202207, 0.028676862619, -0.000519452941) RELATIVE guide_06_02
 
 COMPONENT guide_06_04 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -620,8 +628,8 @@ COMPONENT guide_06_04 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.12797862955733744, -0.29724741952176614, 34.363343772405116) RELATIVE arm_iscs
-ROTATED (0.6808887197885923, 0.4724896457546337, 0) RELATIVE arm_iscs
+AT (2.50046e-07, -1.63133e-07, 2.001000010129) RELATIVE guide_06_03
+ROTATED (-0.071653106773, 0.028662560773, -0.000555056056) RELATIVE guide_06_03
 
 COMPONENT guide_06_05 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -636,8 +644,8 @@ COMPONENT guide_06_05 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.1444884359197429, -0.3210368758784358, 36.36513435204425) RELATIVE arm_iscs
-ROTATED (0.609197375672848, 0.5011661834009314, 0) RELATIVE arm_iscs
+AT (5.00424e-07, 4.42321e-07, 2.002000009159) RELATIVE guide_06_04
+ROTATED (-0.071688610558, 0.028676907499, -0.000591195888) RELATIVE guide_06_04
 
 COMPONENT guide_06_06 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -652,8 +660,8 @@ COMPONENT guide_06_06 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.16199120984653026, -0.34231148223293406, 38.36594470731319) RELATIVE arm_iscs
-ROTATED (0.5375418414192995, 0.5298283971023509, 0) RELATIVE arm_iscs
+AT (2.50051e-07, -1.88544e-07, 2.001000008426) RELATIVE guide_06_05
+ROTATED (-0.071652479549, 0.028662605607, -0.000626762881) RELATIVE guide_06_05
 
 COMPONENT guide_06_07 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -668,8 +676,8 @@ COMPONENT guide_06_07 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.18050444097961105, -0.3610924692474658, 40.36777101425058) RELATIVE arm_iscs
-ROTATED (0.4658504973035552, 0.5585049347486487, 0) RELATIVE arm_iscs
+AT (5.00434e-07, 4.48197e-07, 2.00200000708) RELATIVE guide_06_06
+ROTATED (-0.071687947113, 0.028676952377, -0.000662938244) RELATIVE guide_06_06
 
 COMPONENT guide_06_08 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -684,8 +692,8 @@ COMPONENT guide_06_08 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.20000962995023452, -0.3773610453261834, 42.36860981467319) RELATIVE arm_iscs
-ROTATED (0.3941949630500067, 0.5871671484500681, 0) RELATIVE arm_iscs
+AT (2.50066e-07, -1.47615e-07, 2.001000006057) RELATIVE guide_06_07
+ROTATED (-0.071651780564, 0.02866265044, -0.000698469078) RELATIVE guide_06_07
 
 COMPONENT guide_06_09 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -700,8 +708,8 @@ COMPONENT guide_06_09 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.22052626731298072, -0.391133445441332, 44.3704573130334) RELATIVE arm_iscs
-ROTATED (0.3225036189342624, 0.615843686096366, 0) RELATIVE arm_iscs
+AT (5.00453e-07, 5.27973e-07, 2.002000004522) RELATIVE guide_06_08
+ROTATED (-0.071687211873, 0.028676997254, -0.000734679935) RELATIVE guide_06_08
 
 COMPONENT guide_06_10 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -716,8 +724,8 @@ COMPONENT guide_06_10 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.24203385179298423, -0.4023958894131466, 46.37131002997996) RELATIVE arm_iscs
-ROTATED (0.25084808468071385, 0.6445058997977854, 0) RELATIVE arm_iscs
+AT (2.50088e-07, -2.5299e-08, 2.001000003435) RELATIVE guide_06_09
+ROTATED (-0.07165100982, 0.028662695271, -0.000770174576) RELATIVE guide_06_09
 
 COMPONENT guide_06_11 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -732,8 +740,8 @@ COMPONENT guide_06_11 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.26455387483797377, -0.41115961642229143, 48.37316418389658) RELATIVE arm_iscs
-ROTATED (0.17915674056496955, 0.6731824374440832, 0) RELATIVE arm_iscs
+AT (5.00477e-07, 6.96701e-07, 2.002000001973) RELATIVE guide_06_10
+ROTATED (-0.071686404838, 0.028677042129, -0.000806420891) RELATIVE guide_06_10
 
 COMPONENT guide_06_12 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -748,8 +756,8 @@ COMPONENT guide_06_12 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.288063833287501, -0.41741585779133983, 50.37401628882427) RELATIVE arm_iscs
-ROTATED (0.10750120631142096, 0.7018446511455027, 0) RELATIVE arm_iscs
+AT (2.50111e-07, 1.93446e-07, 2.001000001123) RELATIVE guide_06_11
+ROTATED (-0.071650167318, 0.0286627401, -0.000841879302) RELATIVE guide_06_11
 
 COMPONENT guide_06_13 = Guide_gravity(
  w1 = 0.07, h1 = 0.055,
@@ -764,8 +772,12 @@ COMPONENT guide_06_13 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.31258721946092005, -0.42117085683902505, 52.37586256259569) RELATIVE arm_iscs
-ROTATED (0.035809862195676695, 0.7305211887918005, 0) RELATIVE arm_iscs
+AT (5.00498e-07, 9.69429e-07, 2.002000000075) RELATIVE guide_06_12
+ROTATED (-0.071685526009, 0.028677087001, -0.000878161039) RELATIVE guide_06_12
+
+COMPONENT arm_opening_ellipse = Arm()
+AT (2.50002e-07, 5.23659e-07, 2.000999999837) RELATIVE guide_06_13
+ROTATED (-0.035806837424, 0.014324087542, -0.000456563357) RELATIVE guide_06_13
 
 COMPONENT guide_06_14 = Guide_gravity(
  w1 = 0.06999990607313028, h1 = 0.05500290521998714,
@@ -780,8 +792,8 @@ COMPONENT guide_06_14 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.33809952820974715, -0.4224208564451449, 54.37669952720585) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.0) RELATIVE arm_opening_ellipse
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_opening_ellipse
 
 COMPONENT guide_06_15 = Guide_gravity(
  w1 = 0.08411809754957476, h1 = 0.06838160722903006,
@@ -796,8 +808,8 @@ COMPONENT guide_06_15 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.36412479515027485, -0.4224208564451449, 56.3785303605883) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_14
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_14
 
 COMPONENT guide_06_16 = Guide_gravity(
  w1 = 0.0966364210217418, h1 = 0.08073368374955131,
@@ -812,8 +824,8 @@ COMPONENT guide_06_16 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.3953369159915372, -0.4224208564451449, 58.779327478945575) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.401) RELATIVE guide_06_15
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_15
 
 COMPONENT guide_06_17 = Guide_gravity(
  w1 = 0.10594265809386454, h1 = 0.0906099462352587,
@@ -828,8 +840,8 @@ COMPONENT guide_06_17 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.42656203646663593, -0.4224208564451449, 61.18112451280404) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.402) RELATIVE guide_06_16
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_16
 
 COMPONENT guide_06_18 = Guide_gravity(
  w1 = 0.11077090108093587, h1 = 0.09620044960214941,
@@ -844,8 +856,8 @@ COMPONENT guide_06_18 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.44737445023875627, -0.4224208564451449, 62.781989230209284) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 1.601) RELATIVE guide_06_17
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_17
 
 COMPONENT guide_06_19 = Guide_gravity(
  w1 = 0.11466, h1 = 0.10115652583072013,
@@ -860,8 +872,8 @@ COMPONENT guide_06_19 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.468199863644713, -0.4224208564451449, 64.38385386311572) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 1.602) RELATIVE guide_06_18
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_18
 
 COMPONENT guide_06_20 = Guide_gravity(
  w1 = 0.11466, h1 = 0.10658505486882994,
@@ -876,8 +888,12 @@ COMPONENT guide_06_20 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.4942121309514043, -0.4224208564451449, 66.38468478099698) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_19
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_19
+
+COMPONENT arm_straight = Arm()
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_20
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_20
 
 COMPONENT guide_06_21 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -892,8 +908,8 @@ COMPONENT guide_06_21 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.5202373978919321, -0.4224208564451449, 68.38651561437943) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.0) RELATIVE arm_straight
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_straight
 
 COMPONENT guide_06_22 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -908,8 +924,8 @@ COMPONENT guide_06_22 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.5462496651986235, -0.4224208564451449, 70.3873465322607) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_21
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_21
 
 COMPONENT guide_06_23 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -924,8 +940,8 @@ COMPONENT guide_06_23 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.5722749321391513, -0.4224208564451449, 72.38917736564315) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_22
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_22
 
 COMPONENT guide_06_24 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -940,8 +956,8 @@ COMPONENT guide_06_24 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.5982871994458426, -0.4224208564451449, 74.39000828352441) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_23
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_23
 
 COMPONENT guide_06_25 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -956,8 +972,8 @@ COMPONENT guide_06_25 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.6243124663863704, -0.4224208564451449, 76.39183911690687) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_24
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_24
 
 COMPONENT guide_06_26 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -972,8 +988,8 @@ COMPONENT guide_06_26 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.6503247336930618, -0.4224208564451449, 78.39267003478813) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_25
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_25
 
 COMPONENT guide_06_27 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -988,8 +1004,8 @@ COMPONENT guide_06_27 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.6763500006335895, -0.4224208564451449, 80.39450086817058) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_26
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_26
 
 COMPONENT guide_06_28 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -1004,8 +1020,8 @@ COMPONENT guide_06_28 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.7023622679402809, -0.4224208564451449, 82.39533178605184) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_27
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_27
 
 COMPONENT guide_06_29 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -1020,8 +1036,8 @@ COMPONENT guide_06_29 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.7283875348808087, -0.4224208564451449, 84.3971626194343) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_28
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_28
 
 COMPONENT guide_06_30 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -1036,8 +1052,8 @@ COMPONENT guide_06_30 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.7543998021875, -0.4224208564451449, 86.39799353731556) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_29
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_29
 
 COMPONENT guide_06_31 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -1052,8 +1068,8 @@ COMPONENT guide_06_31 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.7804250691280278, -0.4224208564451449, 88.39982437069801) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_30
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_30
 
 COMPONENT guide_06_32 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -1068,8 +1084,8 @@ COMPONENT guide_06_32 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.8064373364347192, -0.4224208564451449, 90.40065528857927) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_31
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_31
 
 COMPONENT guide_06_331 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127988185917508,
@@ -1084,8 +1100,12 @@ COMPONENT guide_06_331 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.8324626033752469, -0.4224208564451449, 92.40248612196173) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_32
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_32
+
+COMPONENT arm_vertical_ellipse = Arm()
+AT (0.0, 0.0, 1.16236) RELATIVE guide_06_331
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_331
 
 COMPONENT guide_06_332 = Guide_gravity(
  w1 = 0.11466, h1 = 0.11127569760764854,
@@ -1100,8 +1120,8 @@ COMPONENT guide_06_332 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.8475728577613567, -0.4224208564451449, 93.56474790392497) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.0) RELATIVE arm_vertical_ellipse
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_vertical_ellipse
 
 COMPONENT guide_06_34 = Guide_gravity(
  w1 = 0.11466, h1 = 0.1093890760127605,
@@ -1116,8 +1136,8 @@ COMPONENT guide_06_34 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.8584748706819382, -0.4224208564451449, 94.40331703984297) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.83864) RELATIVE guide_06_332
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_332
 
 COMPONENT guide_06_35 = Guide_gravity(
  w1 = 0.11466, h1 = 0.10439340179321814,
@@ -1132,8 +1152,8 @@ COMPONENT guide_06_35 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.884500137622466, -0.4224208564451449, 96.40514787322543) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_34
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_34
 
 COMPONENT guide_06_36 = Guide_gravity(
  w1 = 0.11466, h1 = 0.09862078679804394,
@@ -1148,8 +1168,8 @@ COMPONENT guide_06_36 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.9105124049291573, -0.4224208564451449, 98.40597879110669) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_06_35
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_35
 
 COMPONENT guide_06_37 = Guide_gravity(
  w1 = 0.11466, h1 = 0.09191860728905549,
@@ -1164,8 +1184,8 @@ COMPONENT guide_06_37 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.9365376718696852, -0.4224208564451449, 100.40780962448915) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_06_36
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_36
 
 COMPONENT guide_06_38 = Guide_gravity(
  w1 = 0.11466, h1 = 0.08542898755223936,
@@ -1180,8 +1200,8 @@ COMPONENT guide_06_38 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.9583515124343946, -0.4224208564451449, 102.08570283252857) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 1.678035) RELATIVE guide_06_37
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_37
 
 COMPONENT guide_06_39 = Guide_gravity(
  w1 = 0.11466, h1 = 0.07792941070199981,
@@ -1196,12 +1216,12 @@ COMPONENT guide_06_39 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.9801783526329406, -0.4224208564451449, 103.76459595606917) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 1.679035) RELATIVE guide_06_38
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_38
 
-COMPONENT arm_bwc3 = Arm()
-AT (0.9905780597020826, -0.4224208564451449, 104.56453) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+COMPONENT arm_bw3 = Arm()
+AT (-2.1358e-08, 0.0, 0.81500164284) RELATIVE guide_06_39
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_39
 
 COMPONENT bw3 = NXdisk_chopper(
  slit_edges = bw3_slit_edges, n_edges = 2,
@@ -1211,8 +1231,8 @@ COMPONENT bw3 = NXdisk_chopper(
  beam_angle = 180, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.015) RELATIVE arm_bwc3
-ROTATED (0, 0, 0) RELATIVE arm_bwc3
+AT (0, 0, 0) RELATIVE arm_bw3
+ROTATED (0, 0, 0) RELATIVE arm_bw3
 
 COMPONENT guide_06_40 = Guide_gravity(
  w1 = 0.11466, h1 = 0.07389,
@@ -1227,8 +1247,8 @@ COMPONENT guide_06_40 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.9909680487171754, -0.4224208564451449, 104.5945274650357) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (-2.1358e-08, 0.0, 0.83000164284) RELATIVE guide_06_39
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_39
 
 COMPONENT guide_07_01 = Guide_gravity(
  w1 = 0.11466, h1 = 0.07389,
@@ -1243,12 +1263,12 @@ COMPONENT guide_07_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (0.9975978619737534, -0.4224208564451449, 105.10448437064262) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.51) RELATIVE guide_06_40
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_06_40
 
-COMPONENT arm_psc = Arm()
-AT (1.0043431119787989, -0.4224208564451449, 105.62331999999999) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+COMPONENT arm_ps1 = Arm()
+AT (6.837e-09, 0.0, 0.531589474144) RELATIVE guide_07_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_07_01
 
 COMPONENT ps1 = NXdisk_chopper(
  slit_edges = ps1_slit_edges, n_edges = 6,
@@ -1258,8 +1278,12 @@ COMPONENT ps1 = NXdisk_chopper(
  beam_angle = 180, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.01271) RELATIVE arm_psc
-ROTATED (0, 0, 0) RELATIVE arm_psc
+AT (0, 0, 0) RELATIVE arm_ps1
+ROTATED (0, 0, 0) RELATIVE arm_ps1
+
+COMPONENT arm_ps2 = Arm()
+AT (6.837e-09, 0.0, 0.541589474144) RELATIVE guide_07_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_07_01
 
 COMPONENT ps2 = NXdisk_chopper(
  slit_edges = ps2_slit_edges, n_edges = 6,
@@ -1269,8 +1293,8 @@ COMPONENT ps2 = NXdisk_chopper(
  beam_angle = 0, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.02271) RELATIVE arm_psc
-ROTATED (0, 0, 0) RELATIVE arm_psc
+AT (0, 0, 0) RELATIVE arm_ps2
+ROTATED (0, 0, 0) RELATIVE arm_ps2
 
 COMPONENT psc_monitor = Monitor_nD(
  xwidth = 0.11466, yheight = 0.07389,
@@ -1283,8 +1307,12 @@ COMPONENT psc_monitor = Monitor_nD(
  options = "time limits=[0.055417836857964795 0.1084678368579648] bins=1061 lambda limits=[2.0737109801003992 3.9337109801003995] bins=93", filename = "psc_monitor",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (0, 0, 0.06501) RELATIVE arm_psc
-ROTATED (0, 0, 0) RELATIVE arm_psc
+AT (0, 0, 0.0423) RELATIVE arm_ps2
+ROTATED (0, 0, 0) RELATIVE arm_ps2
+
+COMPONENT arm_focusing_ellipse = Arm()
+AT (6.837e-09, 0.0, 0.626189474144) RELATIVE guide_07_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_07_01
 
 COMPONENT guide_08_01 = Guide_gravity(
  w1 = 0.11466, h1 = 0.07389,
@@ -1299,8 +1327,8 @@ COMPONENT guide_08_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.005738102685786, -0.4224208564451449, 105.73062093243269) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.0) RELATIVE arm_focusing_ellipse
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_focusing_ellipse
 
 COMPONENT guide_08_02 = Guide_gravity(
  w1 = 0.11466, h1 = 0.07389,
@@ -1315,8 +1343,8 @@ COMPONENT guide_08_02 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.0379927941607299, -0.4224208564451449, 108.2116112739854) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.4812) RELATIVE guide_08_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_01
 
 COMPONENT guide_08_03 = Guide_gravity(
  w1 = 0.11445999999999999, h1 = 0.07389,
@@ -1331,8 +1359,8 @@ COMPONENT guide_08_03 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.07026048526951, -0.4224208564451449, 110.69360153103929) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.4822) RELATIVE guide_08_02
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_02
 
 COMPONENT guide_08_04 = Guide_gravity(
  w1 = 0.11436323180808596, h1 = 0.07389,
@@ -1347,8 +1375,8 @@ COMPONENT guide_08_04 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.096272752576201, -0.4224208564451449, 112.69443244892057) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_03
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_03
 
 COMPONENT guide_08_05 = Guide_gravity(
  w1 = 0.11407224066064788, h1 = 0.07389,
@@ -1363,8 +1391,8 @@ COMPONENT guide_08_05 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.1222980195167287, -0.4224208564451449, 114.69626328230301) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_04
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_04
 
 COMPONENT guide_08_06 = Guide_gravity(
  w1 = 0.11358582616482678, h1 = 0.07389,
@@ -1379,8 +1407,8 @@ COMPONENT guide_08_06 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.14831028682342, -0.4224208564451449, 116.69709420018428) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_05
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_05
 
 COMPONENT guide_08_07 = Guide_gravity(
  w1 = 0.11290097234905937, h1 = 0.07389,
@@ -1395,8 +1423,8 @@ COMPONENT guide_08_07 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.1743355537639477, -0.4224208564451449, 118.69892503356674) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_06
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_06
 
 COMPONENT guide_08_08 = Guide_gravity(
  w1 = 0.11201473117489516, h1 = 0.07389,
@@ -1411,8 +1439,8 @@ COMPONENT guide_08_08 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.2003478210706389, -0.4224208564451449, 120.699755951448) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_07
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_07
 
 COMPONENT guide_08_09 = Guide_gravity(
  w1 = 0.11092137757919757, h1 = 0.07389,
@@ -1427,8 +1455,8 @@ COMPONENT guide_08_09 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.2263730880111665, -0.4224208564451449, 122.70158678483045) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_08
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_08
 
 COMPONENT guide_08_10 = Guide_gravity(
  w1 = 0.10961582492278817, h1 = 0.07388999999888553,
@@ -1443,8 +1471,8 @@ COMPONENT guide_08_10 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.2523853553178579, -0.4224208564451449, 124.70241770271171) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_09
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_09
 
 COMPONENT guide_08_11 = Guide_gravity(
  w1 = 0.10808905323598819, h1 = 0.07381695652218018,
@@ -1459,8 +1487,8 @@ COMPONENT guide_08_11 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.2784106222583855, -0.4224208564451449, 126.70424853609417) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_10
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_10
 
 COMPONENT guide_08_12 = Guide_gravity(
  w1 = 0.1063330951562316, h1 = 0.07359750135975,
@@ -1475,8 +1503,8 @@ COMPONENT guide_08_12 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.3044228895650767, -0.4224208564451449, 128.70507945397543) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_11
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_11
 
 COMPONENT guide_08_13 = Guide_gravity(
  w1 = 0.10433457640456113, h1 = 0.0732300974582292,
@@ -1491,8 +1519,8 @@ COMPONENT guide_08_13 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.3304481565056043, -0.4224208564451449, 130.70691028735789) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_12
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_12
 
 COMPONENT guide_08_14 = Guide_gravity(
  w1 = 0.10208131149327282, h1 = 0.07271287274870236,
@@ -1507,8 +1535,8 @@ COMPONENT guide_08_14 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.3564604238122957, -0.4224208564451449, 132.70774120523913) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_13
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_13
 
 COMPONENT guide_08_15 = Guide_gravity(
  w1 = 0.09955367002912378, h1 = 0.0720420767863721,
@@ -1523,8 +1551,8 @@ COMPONENT guide_08_15 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.3824856907528233, -0.4224208564451449, 134.7095720386216) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_14
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_14
 
 COMPONENT guide_08_16 = Guide_gravity(
  w1 = 0.09673277710037342, h1 = 0.07121405107664532,
@@ -1539,8 +1567,8 @@ COMPONENT guide_08_16 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.4084979580595145, -0.4224208564451449, 136.71040295650283) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_15
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_15
 
 COMPONENT guide_08_17 = Guide_gravity(
  w1 = 0.09358916378351531, h1 = 0.07022238982014789,
@@ -1555,8 +1583,8 @@ COMPONENT guide_08_17 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.4345232250000421, -0.4224208564451449, 138.71223378988526) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_16
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_16
 
 COMPONENT guide_08_18 = Guide_gravity(
  w1 = 0.09009237011865104, h1 = 0.06906105869831851,
@@ -1571,8 +1599,8 @@ COMPONENT guide_08_18 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.4605354923067335, -0.4224208564451449, 140.7130647077665) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_17
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_17
 
 COMPONENT guide_08_19 = Guide_gravity(
  w1 = 0.08619570127221654, h1 = 0.06772013575606273,
@@ -1587,8 +1615,8 @@ COMPONENT guide_08_19 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.4865607592472612, -0.4224208564451449, 142.71489554114896) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_18
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_18
 
 COMPONENT guide_08_20 = Guide_gravity(
  w1 = 0.08184625294002784, h1 = 0.0661900909254975,
@@ -1603,8 +1631,8 @@ COMPONENT guide_08_20 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.5125730265539523, -0.4224208564451449, 144.7157264590302) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_19
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_19
 
 COMPONENT guide_08_21 = Guide_gravity(
  w1 = 0.07696255736786731, h1 = 0.06445586933704181,
@@ -1619,8 +1647,8 @@ COMPONENT guide_08_21 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.53859829349448, -0.4224208564451449, 146.71755729241264) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_20
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_20
 
 COMPONENT guide_08_22 = Guide_gravity(
  w1 = 0.07144054917014267, h1 = 0.06250228792073247,
@@ -1635,8 +1663,8 @@ COMPONENT guide_08_22 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.5646105608011713, -0.4224208564451449, 148.71838821029388) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_21
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_21
 
 COMPONENT guide_08_23 = Guide_gravity(
  w1 = 0.06511175419290192, h1 = 0.06030597771013691,
@@ -1651,8 +1679,8 @@ COMPONENT guide_08_23 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.590635827741699, -0.4224208564451449, 150.72021904367634) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_22
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_22
 
 COMPONENT guide_08_24 = Guide_gravity(
  w1 = 0.05771883565892217, h1 = 0.05784162345866631,
@@ -1667,8 +1695,8 @@ COMPONENT guide_08_24 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.6166480950483901, -0.4224208564451449, 152.72104996155758) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.001) RELATIVE guide_08_23
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_23
 
 COMPONENT guide_08_25 = Guide_gravity(
  w1 = 0.04877104479333032, h1 = 0.05507061243135703,
@@ -1683,8 +1711,8 @@ COMPONENT guide_08_25 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.6426733619889178, -0.4224208564451449, 154.72288079494) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 2.002) RELATIVE guide_08_24
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_24
 
 COMPONENT guide_08_26 = Guide_gravity(
  w1 = 0.03978064694984217, h1 = 0.0525954398595165,
@@ -1699,8 +1727,8 @@ COMPONENT guide_08_26 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.6635429741499184, -0.4224208564451449, 156.3281451405505) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 1.6054) RELATIVE guide_08_25
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_25
 
 COMPONENT guide_09_01 = Guide_gravity(
  w1 = 0.027444048006947698, h1 = 0.04984273602025601,
@@ -1715,12 +1743,12 @@ COMPONENT guide_09_01 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.6845295830154465, -0.4224208564451449, 157.9424087256717) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 1.6144) RELATIVE guide_08_26
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_08_26
 
-COMPONENT arm_mc = Arm()
-AT (1.690721308611737, -0.4224208564451449, 158.41866845151583) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+COMPONENT arm_rrm = Arm()
+AT (3.56e-10, 0.0, 0.50040997263) RELATIVE guide_09_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_09_01
 
 COMPONENT rrm = NXdisk_chopper(
  slit_edges = rrm_slit_edges, n_edges = 2,
@@ -1730,8 +1758,12 @@ COMPONENT rrm = NXdisk_chopper(
  beam_angle = 0, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.02411) RELATIVE arm_mc
-ROTATED (0, 0, 0) RELATIVE arm_mc
+AT (0, 0, 0) RELATIVE arm_rrm
+ROTATED (0, 0, 0) RELATIVE arm_rrm
+
+COMPONENT arm_mc1 = Arm()
+AT (3.56e-10, 0.0, 0.52451997263) RELATIVE guide_09_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_09_01
 
 COMPONENT mc1 = NXdisk_chopper(
  slit_edges = mc1_slit_edges, n_edges = 2,
@@ -1741,8 +1773,12 @@ COMPONENT mc1 = NXdisk_chopper(
  beam_angle = 180, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.04822) RELATIVE arm_mc
-ROTATED (0, 0, 0) RELATIVE arm_mc
+AT (0, 0, 0) RELATIVE arm_mc1
+ROTATED (0, 0, 0) RELATIVE arm_mc1
+
+COMPONENT arm_mc2 = Arm()
+AT (3.56e-10, 0.0, 0.53451997263) RELATIVE guide_09_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_09_01
 
 COMPONENT mc2 = NXdisk_chopper(
  slit_edges = mc2_slit_edges, n_edges = 2,
@@ -1752,8 +1788,8 @@ COMPONENT mc2 = NXdisk_chopper(
  beam_angle = 0, zero_angle = 0,
  jitter = 0, abs_out = 0,
  verbose = 1)
-AT (0, 0, 0.05822) RELATIVE arm_mc
-ROTATED (0, 0, 0) RELATIVE arm_mc
+AT (0, 0, 0) RELATIVE arm_mc2
+ROTATED (0, 0, 0) RELATIVE arm_mc2
 
 COMPONENT mc_monitor = Monitor_nD(
  xwidth = 0.02258, yheight = 0.049,
@@ -1766,8 +1802,8 @@ COMPONENT mc_monitor = Monitor_nD(
  options = "time limits=[0.08309524273864433 0.1608452427386443] bins=1555 lambda limits=[2.0737109801003992 3.9337109801003995] bins=93", filename = "mc_monitor",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (0, 0, 0.065595) RELATIVE arm_mc
-ROTATED (0, 0, 0) RELATIVE arm_mc
+AT (0, 0, 0.007375) RELATIVE arm_mc2
+ROTATED (0, 0, 0) RELATIVE arm_mc2
 
 COMPONENT guide_09_02 = Guide_gravity(
  w1 = 0.02258, h1 = 0.049,
@@ -1782,12 +1818,12 @@ COMPONENT guide_09_02 = Guide_gravity(
  abottom = -1, wavy = 0,
  wavy_z = 0, wavy_tb = 0,
  wavy_lr = 0)
-AT (1.691669891892781, -0.4224208564451449, 158.49163228563768) RELATIVE arm_iscs
-ROTATED (0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (3.56e-10, 0.0, 0.54926997263) RELATIVE guide_09_01
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_09_01
 
 COMPONENT arm_guide_exchanger = Arm()
-AT (1.6959727706926386, -0.4224208564451449, 158.82260431653157) RELATIVE arm_iscs
-ROTATED (-0.0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (0.0, 0.0, 0.331) RELATIVE guide_09_02
+ROTATED (0.0, 0.0, 0.0) RELATIVE guide_09_02
 
 COMPONENT guide_10_01 = Guide_gravity(
  w1 = 0.0226, h1 = 0.049,
@@ -1835,8 +1871,8 @@ AT (0, 0, 0.46) RELATIVE arm_guide_exchanger
 ROTATED (0, 0, 0) RELATIVE arm_guide_exchanger
 
 COMPONENT sample_pos = Arm()
-AT (1.7106400000000002, -0.42242, 159.96676000000002) RELATIVE arm_iscs
-ROTATED (-0.0, 0.7448451336700711, 0) RELATIVE arm_iscs
+AT (-0.000207614993, 8.56445e-07, 1.144249672285) RELATIVE arm_guide_exchanger
+ROTATED (0.0, 0.0, 0.0) RELATIVE arm_guide_exchanger
 
 COMPONENT sample_monitor = Monitor_nD(
  xwidth = 0.1, yheight = 0.1,

@@ -18,6 +18,7 @@ it.
 | `source` | The CSPEC source on beam port W3, one pulse at 2 MW, with the widest band, 0.1 to 20 Å. Its mask is off, so it emits as `ESS_butterfly`. |
 | `arm_iscs` | The ISCS frame of CSPEC_nl-specs_1.E.xlsx, as in `CSPEC` (see [The ISCS frame](details.md#the-iscs-frame)). |
 | `source_monitor` | The time and wavelength monitor at the entrance of W03-01-011, as on [Source](source.md). |
+| `arm_funnel`, `arm_s_bender` | The start of the first two [sections of the guide](details.md#guides). |
 | `guide_01_011` to `guide_02_01` | The guides from W03-01-011 to the BBG, W03-02-01, rows 14 to 21, as in `CSPEC`. |
 | `arm_gap_bbg` | The start of the gap after the BBG, row 22. |
 | `beam_monitor` | `beam_monitor()` of [`mcdgs.instruments.cspec.monitors`](../../reference/cspec.md), a `Monitor_nD` in the middle of that gap, at 5.915 m, 70 mm wide and 55 mm high (see [Monitors](details.md#monitors)). |

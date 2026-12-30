@@ -2,18 +2,20 @@
 
 Dimensions are from the Specification sheet of CSPEC_nl-specs_1.E.xlsx, in ``reference/``, whose
 rows and cells are named in the comments, in mm and deg as the sheet gives them. The values are the
-sheet's, not rounded. Each guide and gap is placed by its own start in ISCS: see :mod:`.frame`. The
+sheet's, not rounded. Each guide and gap is given by its own start in ISCS: see :mod:`.frame`. The
 gaps of 1 to 10 mm between the elements are left empty.
 
 The trajectory is straight from row 77 on, 422 mm below the beamline and turned 0.745 deg from
 the insert, so every element has the same angles. The sheet approximates the ellipses of the
-guide with straight tapered elements: diverging from row 78, converging in height from row 117,
-and converging in width from row 139 and in height from row 153.
+guide with straight tapered elements. The sections are those it numbers and colors:
+:func:`opening_ellipse` is section 3, :func:`straight` section 4, :func:`vertical_ellipse`
+section 5 and :func:`focusing_ellipse` sections 6 and 7.
 
 The guide exchanger of row 191, after W03-09-02, is in :mod:`.exchanger`.
 
-The gaps of bandwidth chopper 3, the pulse-shaping choppers and the monochromatic choppers are
-arms, for the choppers to be placed relative to.
+Bandwidth chopper 3 and each disk of the pulse-shaping, RRM and monochromatic choppers have an arm
+where the disk turns. CSPEC_nl-specs_1.E.xlsx gives the place of ``bw3``, ``ps1`` and ``mc1``, "gap
+before" in the Definitions sheet; that of the others is not in the sheet.
 """
 
 import math
@@ -22,10 +24,27 @@ from mcdgs.core.components import Arm, Component
 
 from .frame import MM_PER_M, arm, guide
 
-# the flight path from the moderator to the start of each chopper gap, along the trajectory
-ARM_BWC3_PATH = 104.59713344998615  # m, cell U129
-ARM_PSC_PATH = 105.65601344998615  # m, cell U133
-ARM_MC_PATH = 158.45582344998624  # m, cell U187
+# from the start of the gap of each chopper to its disk
+BW3_GAP_BEFORE = 15  # mm, cell E24 of Definitions
+PS1_GAP_BEFORE = 12.71  # mm, cell E28 of Definitions
+PS2_GAP_BEFORE = PS1_GAP_BEFORE + 10  # mm, FIXME, not in CSPEC_nl-specs_1.E.xlsx
+MC1_GAP_BEFORE = 48.22  # mm, cell E32 of Definitions
+MC2_GAP_BEFORE = MC1_GAP_BEFORE + 10  # mm, FIXME, not in CSPEC_nl-specs_1.E.xlsx
+# the RRM chopper turns in the gap of the monochromatic choppers, halfway from its start to mc1.
+# Not at the start itself: the sheet has it 27 nm before the exit of W03-09-01, so a disk there
+# would be behind the neutrons leaving the guide
+RRM_GAP_BEFORE = MC1_GAP_BEFORE / 2  # mm, FIXME, not in CSPEC_nl-specs_1.E.xlsx
+# the flight path from the moderator to the start of the gaps, along the trajectory
+BW3_GAP_PATH = 104.59713344998615  # m, cell U129
+PS_GAP_PATH = 105.65601344998615  # m, cell U133
+MC_GAP_PATH = 158.45582344998624  # m, cell U187
+# and to each disk
+BW3_PATH = BW3_GAP_PATH + BW3_GAP_BEFORE / MM_PER_M  # m
+PS1_PATH = PS_GAP_PATH + PS1_GAP_BEFORE / MM_PER_M  # m
+PS2_PATH = PS_GAP_PATH + PS2_GAP_BEFORE / MM_PER_M  # m
+RRM_PATH = MC_GAP_PATH + RRM_GAP_BEFORE / MM_PER_M  # m
+MC1_PATH = MC_GAP_PATH + MC1_GAP_BEFORE / MM_PER_M  # m
+MC2_PATH = MC_GAP_PATH + MC2_GAP_BEFORE / MM_PER_M  # m
 
 # the exit of W03-09-02, the last guide
 GUIDE_09_02_OUT_PATH = 158.82879344998625  # m, cell U189
@@ -50,16 +69,15 @@ SAMPLE_PATH = (
 )  # 160.004 m
 
 
-def guides_straight() -> list[dict[str, Component]]:
-    """Create the straight guides.
+def opening_ellipse() -> dict[str, Component]:
+    """Create the opening ellipse, section 3 of the sheet: it opens to 114.66 x 111.28 mm.
 
     Returns
     -------
     :
-        Components by name, in beam order, in four pieces: up to ``arm_bwc3``, up to
-        ``arm_psc``, up to ``arm_mc``, and the rest, up to the guide exchanger.
+        Its guides by name, in beam order, relative to ``arm_iscs``.
     """
-    to_bwc3: dict[str, Component] = {
+    return {
         "guide_06_14": guide(  # row 78, diverging in width and height, to row 90
             x=54376.69952720585,  # cell H78
             y=338.0995282097471,  # cell I78
@@ -172,6 +190,18 @@ def guides_straight() -> list[dict[str, Component]]:
             mleft=2,  # cell AD90
             mright=2,  # cell AE90
         ),
+    }
+
+
+def straight() -> dict[str, Component]:
+    """Create the straight guide, section 4 of the sheet: constant, 114.66 x 111.28 mm.
+
+    Returns
+    -------
+    :
+        Its guides by name, in beam order, relative to ``arm_iscs``.
+    """
+    return {
         "guide_06_21": guide(  # row 92, constant, to row 116
             x=68386.51561437943,  # cell H92
             y=520.2373978919321,  # cell I92
@@ -380,6 +410,18 @@ def guides_straight() -> list[dict[str, Component]]:
             mleft=2,  # cell AD116
             mright=2,  # cell AE116
         ),
+    }
+
+
+def vertical_ellipse() -> dict[str, Component]:
+    """Create the vertical ellipse, section 5 of the sheet: it converges in height to 73.89 mm.
+
+    Returns
+    -------
+    :
+        Its guides, and the arms in its gaps, by name, in beam order, relative to ``arm_iscs``.
+    """
+    return {
         "guide_06_332": guide(  # row 117, converging in height, to row 129
             x=93564.74790392497,  # cell H117
             y=847.5728577613567,  # cell I117
@@ -492,15 +534,14 @@ def guides_straight() -> list[dict[str, Component]]:
             mleft=2.5,  # cell AD129
             mright=2.5,  # cell AE129
         ),
-        "arm_bwc3": arm(  # row 130, the gap of bandwidth chopper 3
+        "arm_bw3": arm(  # row 130, in the gap of bandwidth chopper 3
             x=104564.53,  # cell H130
             y=990.5780597020826,  # cell I130
             z=-422.42085644514486,  # cell J130
             chi=0,  # cell F130
             phi=-0.7448451336700711,  # cell G130
+            distance=BW3_GAP_BEFORE,
         ),
-    }
-    to_psc: dict[str, Component] = {
         "guide_06_40": guide(  # row 131, constant, to row 137
             x=104594.5274650357,  # cell H131
             y=990.9680487171754,  # cell I131
@@ -533,15 +574,34 @@ def guides_straight() -> list[dict[str, Component]]:
             mleft=2.5,  # cell AD133
             mright=2.5,  # cell AE133
         ),
-        "arm_psc": arm(  # row 134, the gap of the pulse-shaping choppers
+        "arm_ps1": arm(  # row 134, in the gap of the pulse-shaping choppers
             x=105623.31999999999,  # cell H134
             y=1004.3431119787989,  # cell I134
             z=-422.42085644514486,  # cell J134
             chi=0,  # cell F134
             phi=-0.7448451336700711,  # cell G134
+            distance=PS1_GAP_BEFORE,
+        ),
+        "arm_ps2": arm(  # row 134, in the gap of the pulse-shaping choppers
+            x=105623.31999999999,  # cell H134
+            y=1004.3431119787989,  # cell I134
+            z=-422.42085644514486,  # cell J134
+            chi=0,  # cell F134
+            phi=-0.7448451336700711,  # cell G134
+            distance=PS2_GAP_BEFORE,
         ),
     }
-    to_mc: dict[str, Component] = {
+
+
+def focusing_ellipse() -> dict[str, Component]:
+    """Create the focusing ellipse, sections 6 and 7 of the sheet: down to 22.58 x 49 mm.
+
+    Returns
+    -------
+    :
+        Its guides, and the arms in its gaps, by name, in beam order, relative to ``arm_iscs``.
+    """
+    return {
         "guide_08_01": guide(  # row 135
             x=105730.62093243269,  # cell H135
             y=1005.738102685786,  # cell I135
@@ -974,15 +1034,30 @@ def guides_straight() -> list[dict[str, Component]]:
             mleft=3.5,  # cell AD187
             mright=3.5,  # cell AE187
         ),
-        "arm_mc": arm(  # row 188, the gap of the monochromatic choppers
+        "arm_rrm": arm(  # row 188, in the gap of the monochromatic choppers
             x=158418.66845151584,  # cell H188
             y=1690.721308611737,  # cell I188
             z=-422.42085644514486,  # cell J188
             chi=0,  # cell F188
             phi=-0.7448451336700711,  # cell G188
+            distance=RRM_GAP_BEFORE,
         ),
-    }
-    to_guide_exchanger: dict[str, Component] = {
+        "arm_mc1": arm(  # row 188, in the gap of the monochromatic choppers
+            x=158418.66845151584,  # cell H188
+            y=1690.721308611737,  # cell I188
+            z=-422.42085644514486,  # cell J188
+            chi=0,  # cell F188
+            phi=-0.7448451336700711,  # cell G188
+            distance=MC1_GAP_BEFORE,
+        ),
+        "arm_mc2": arm(  # row 188, in the gap of the monochromatic choppers
+            x=158418.66845151584,  # cell H188
+            y=1690.721308611737,  # cell I188
+            z=-422.42085644514486,  # cell J188
+            chi=0,  # cell F188
+            phi=-0.7448451336700711,  # cell G188
+            distance=MC2_GAP_BEFORE,
+        ),
         "guide_09_02": guide(  # row 189
             x=158491.63228563766,  # cell H189
             y=1691.6698918927812,  # cell I189
@@ -1000,7 +1075,6 @@ def guides_straight() -> list[dict[str, Component]]:
             mright=3.5,  # cell AE189
         ),
     }
-    return [to_bwc3, to_psc, to_mc, to_guide_exchanger]
 
 
 def sample_pos() -> Arm:

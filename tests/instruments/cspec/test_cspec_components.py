@@ -3,32 +3,13 @@ import pytest
 
 from mcdgs.core import place_absolute
 from mcdgs.core.components import Component, Guide_gravity
-from mcdgs.instruments.cspec.choppers import DISKS, chopper
-from mcdgs.instruments.cspec.guides.bender import guides_bender
-from mcdgs.instruments.cspec.guides.exchanger import (
-    arm_guide_exchanger,
-    guide_10_01,
-    nose_horizontal,
-    nose_vertical,
-)
-from mcdgs.instruments.cspec.guides.frame import arm_iscs
-from mcdgs.instruments.cspec.guides.straight import SAMPLE_PATH, guides_straight, sample_pos
+from mcdgs.instruments.cspec.guides.straight import SAMPLE_PATH
+from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.sources import source
 
 
 def _components() -> dict[str, Component]:
-    """The guides, gaps, choppers and sample position, in beam order, without the source."""
-    components: dict[str, Component] = {"arm_iscs": arm_iscs()}
-    for piece in guides_bender() + guides_straight():
-        components |= piece
-    components["arm_guide_exchanger"] = arm_guide_exchanger()
-    components["guide_10_01"] = guide_10_01()
-    components["nose_vertical"] = nose_vertical()
-    components["nose_horizontal"] = nose_horizontal()
-    components["sample_pos"] = sample_pos()
-    for name in DISKS:
-        components[name] = chopper(name, {})
-    return components
+    return dict(CSPEC(CSPECCtrlParams()).components)
 
 
 @pytest.fixture(scope="module")

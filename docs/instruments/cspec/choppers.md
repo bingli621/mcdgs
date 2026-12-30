@@ -16,7 +16,7 @@ delays, below.
 | Choppers | Frequency | At the defaults |
 | -------- | --------- | --------------- |
 | Bandwidth, `bw1`, `bw2` and `bw3` | 14 Hz, the source frequency | 14 Hz |
-| Pulse-shaping, `ps1` and `ps2` | `nu_mc` / 2 (FIXME) | 112 Hz |
+| Pulse-shaping, `ps1` and `ps2` | `nu_mc` / 2 | 112 Hz |
 | RRM, `rrm` | `nu_mc` / `n` | 224 Hz |
 | Monochromatic, `mc1` and `mc2` | `nu_mc` | 224 Hz |
 
@@ -99,7 +99,7 @@ In Jupyter, `get_choppers(cspec)["ps1"]` shows the same drawing with a table of 
 | Chopper | Frequency | Beam crosses the disk | Slits |
 | ------- | --------- | --------------------- | ----- |
 | `bw1` | 14 Hz | at the bottom | one of 40.7° |
-| `bw2` | 14 Hz | at the bottom | one of 41.7° |
+| `bw2` | 14 Hz | at the bottom | one of 41.9° |
 | `bw3` | 14 Hz | at the bottom | one of 193° |
 | `ps1` | 112 Hz | at the bottom | three of 24.23°, 120° apart |
 | `ps2` | 112 Hz | at the top | three of 24.23°, 120° apart |
@@ -126,9 +126,10 @@ same way; those of `ps1` and `ps2`, and of `mc1` and `mc2`, have the beam on opp
 which is their counter-rotation. The drawing does not turn the disk by its phase: it is the disk
 as built, not at any moment of the pulse.
 
-The slits, the axles and the sizes of the disks are not in CSPEC_nl-specs_1.E.xlsx: the slits and
-the axles are those of drcspec, and the disks are 0.35 m in radius with slits 0.1 m high
-(FIXME).
+The slits, the axles and the sizes of the disks are not in CSPEC_nl-specs_1.E.xlsx. The slits of the
+bandwidth choppers, the number of slits of the others and the radius of the disks, 0.35 m, are from
+the [instrument paper](https://doi.org/10.1063/5.0059907). The width of the other slits and the axles
+are those of drcspec, and the slits are 0.1 m high (FIXME).
 
 The beam crosses each disk through a window as wide as the exit of the guide in front of it, on
 the source side: 70 mm for `bw1` and `bw2`, 114.66 mm for `bw3` and the pulse-shaping choppers,

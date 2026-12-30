@@ -1,21 +1,24 @@
-"""The guides of CSPEC from the NBOA to the end of the S-bender, rows 14 to 76.
+"""The funnel and the S-bender of CSPEC, rows 14 to 76.
 
 Dimensions are from the Specification sheet of CSPEC_nl-specs_1.E.xlsx, in ``reference/``, whose
 rows and cells are named in the comments, in mm and deg as the sheet gives them. The values are the
-sheet's, not rounded. Each guide and gap is placed by its own start in ISCS: see :mod:`.frame`. The
+sheet's, not rounded. Each guide and gap is given by its own start in ISCS: see :mod:`.frame`. The
 gaps of 1 to 12 mm between the elements are left empty.
+
+The sections are those the sheet numbers and colors: :func:`funnel` is section 1, and
+:func:`s_bender` section 2, with the BBG.
 
 Over these rows the trajectory turns down and back up in a vertical S-bender, 1600 m in radius,
 which takes the beam 422 mm down, and sideways in a horizontal curve, 4000 m in radius, by
 0.745 deg. Both end at row 77, after which the guide is straight: see :mod:`.straight`.
 
-The gaps of the bandwidth choppers 1 and 2 are arms, for the choppers to be placed relative to,
-and so are the gap after the BBG, row 22, and the gap after the BWFA, row 50, for the monitors.
+The bandwidth choppers 1 and 2 each have an arm where the disk turns. The gap after the BBG, row 22,
+and the gap after the BWFA, row 50, have one at their start, for the monitors.
 """
 
 from mcdgs.core.components import Component
 
-from .frame import arm, guide
+from .frame import MM_PER_M, arm, guide
 
 # the start of the guide system in the McStas frame of the source, the entrance of W03-01-011:
 # the source focuses on it
@@ -31,9 +34,12 @@ GUIDE_01_012_OUT_HEIGHT = 51  # mm, cell AA15
 GUIDE_01_01_MIDDLE_WIDTH = (GUIDE_01_011_IN_WIDTH + GUIDE_01_012_OUT_WIDTH) / 2
 GUIDE_01_01_MIDDLE_HEIGHT = (GUIDE_01_011_IN_HEIGHT + GUIDE_01_012_OUT_HEIGHT) / 2
 
-# the flight path from the moderator to the start of each chopper gap, along the trajectory
-ARM_BWC1_PATH = 14.918415010646674  # m, cell U31
-ARM_BWC2_PATH = 20.440446374181604  # m, cell U39
+# from the start of the gap of each chopper to its disk
+BW1_GAP_BEFORE = 15  # mm, cell E12 of Definitions
+BW2_GAP_BEFORE = 15  # mm, cell E16 of Definitions
+# the flight path from the moderator to each disk, along the trajectory
+BW1_PATH = 14.918415010646674 + BW1_GAP_BEFORE / MM_PER_M  # m, cell U31, then the gap
+BW2_PATH = 20.440446374181604 + BW2_GAP_BEFORE / MM_PER_M  # m, cell U39, then the gap
 # and to the start of each gap that holds a monitor, with the length of the gap
 ARM_GAP_BBG_PATH = 5.902560084976208  # m, cell U21
 GAP_BBG_LENGTH = 25  # mm, cell T22
@@ -41,16 +47,15 @@ ARM_GAP_BWFA_PATH = 27.87374092726933  # m, cell U49
 GAP_BWFA_LENGTH = 40  # mm, cell T50
 
 
-def guides_bender() -> list[dict[str, Component]]:
-    """Create the guides from the NBOA to the end of the S-bender.
+def funnel() -> dict[str, Component]:
+    """Create the funnel, section 1 of the sheet: it opens from 45 x 43 to 70 x 55 mm.
 
     Returns
     -------
     :
-        Components by name, in beam order, in five pieces: up to ``arm_gap_bbg``, up to
-        ``arm_bwc1``, up to ``arm_bwc2``, up to ``arm_gap_bwfa``, and the rest.
+        Its guides by name, in beam order, relative to ``arm_iscs``.
     """
-    to_gap_bbg: dict[str, Component] = {
+    return {
         "guide_01_011": guide(  # row 14, straight: the trajectory turns from row 15 on
             x=1879.938878035614,  # cell H14
             y=-0.0050296957369937445,  # cell I14
@@ -99,6 +104,18 @@ def guides_bender() -> list[dict[str, Component]]:
             mleft=3,  # cell AD17
             mright=3.5,  # cell AE17
         ),
+    }
+
+
+def s_bender() -> dict[str, Component]:
+    """Create the S-bender, section 2 of the sheet: a curve of constant 70 x 55 mm.
+
+    Returns
+    -------
+    :
+        Its guides, and the arms in its gaps, by name, in beam order, relative to ``arm_iscs``.
+    """
+    return {
         "guide_01_03": guide(  # row 19
             x=3879.9386440744242,  # cell H19
             y=0.2764078328820654,  # cell I19
@@ -138,8 +155,6 @@ def guides_bender() -> list[dict[str, Component]]:
             chi=-0.12572842616902005,  # cell F22
             phi=-0.050291370467607996,  # cell G22
         ),
-    }
-    to_bwc1: dict[str, Component] = {
         "guide_03_01": guide(  # row 23
             x=5902.935659397056,  # cell H23
             y=1.5468517408535696,  # cell I23
@@ -220,15 +235,14 @@ def guides_bender() -> list[dict[str, Component]]:
             mleft=3,  # cell AD31
             mright=3.5,  # cell AE31
         ),
-        "arm_bwc1": arm(  # row 32, the gap of bandwidth chopper 1
+        "arm_bw1": arm(  # row 32, in the gap of bandwidth chopper 1
             x=14893.65,  # cell H32
             y=19.571087567137116,  # cell I32
             z=-48.94008568551895,  # cell J32
             chi=-0.44867445233779213,  # cell F32
             phi=-0.17946978093511678,  # cell G32
+            distance=BW1_GAP_BEFORE,
         ),
-    }
-    to_bwc2: dict[str, Component] = {
         "guide_05_02": guide(  # row 33
             x=14923.648933003813,  # cell H33
             y=19.66505757102631,  # cell I33
@@ -293,15 +307,14 @@ def guides_bender() -> list[dict[str, Component]]:
             mleft=3,  # cell AD39
             mright=3.5,  # cell AE39
         ),
-        "arm_bwc2": arm(  # row 40, the gap of bandwidth chopper 2
+        "arm_bw2": arm(  # row 40, in the gap of bandwidth chopper 2
             x=20415.39,  # cell H40
             y=40.65880154436686,  # cell I40
             z=-101.6586779741183,  # cell J40
             chi=-0.6464176238871697,  # cell F40
             phi=-0.2585670495548678,  # cell G40
+            distance=BW2_GAP_BEFORE,
         ),
-    }
-    to_gap_bwfa: dict[str, Component] = {
         "guide_05_06": guide(  # row 41
             x=20445.3877852614,  # cell H41
             y=40.79418647538609,  # cell I41
@@ -389,8 +402,6 @@ def guides_bender() -> list[dict[str, Component]]:
             chi=-0.9127819135317165,  # cell F50
             phi=-0.36511276541268667,  # cell G50
         ),
-    }
-    to_end_of_bender: dict[str, Component] = {
         "guide_06_011": guide(  # row 51
             x=27887.876714137048,  # cell H51
             y=81.43397948136817,  # cell I51
@@ -616,4 +627,3 @@ def guides_bender() -> list[dict[str, Component]]:
             mright=3,  # cell AE76
         ),
     }
-    return [to_gap_bbg, to_bwc1, to_bwc2, to_gap_bwfa, to_end_of_bender]
