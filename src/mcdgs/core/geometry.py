@@ -110,53 +110,6 @@ def rotate_absolute(
     return {name: _angles_of(matrix) for name, (_, matrix) in placed.items()}
 
 
-def place_relative(
-    placed: tuple[np.ndarray, np.ndarray], reference: tuple[np.ndarray, np.ndarray]
-) -> tuple[list[float], list[float]]:
-    """Compute the ``at`` and ``rotated`` that put a component at a place in the lab frame.
-
-    Parameters
-    ----------
-    placed:
-        ``(position, rotation)`` of the component in the lab frame, as :func:`place_absolute`
-        gives it.
-    reference:
-        The same of the component it is to be ``relative`` to.
-
-    Returns
-    -------
-    :
-        ``(at, rotated)``, in m and deg.
-    """
-    position, matrix = placed
-    origin, axes = reference
-    at = (axes @ (position - origin)).round(12) + 0.0  # + 0.0: never -0.0
-    return at.tolist(), _angles_of(matrix @ axes.T)
-
-
-def moves_with_params(name: str, components: Mapping[str, "Component"]) -> bool:
-    """Tell whether the place of a component in the lab frame depends on an instrument parameter.
-
-    Parameters
-    ----------
-    name:
-        Name of the component.
-    components:
-        Components by name, with all that it is placed relative to.
-    """
-    chain = {name}  # the component and all that it is placed relative to
-    to_follow = [name]
-    while to_follow:
-        component = components[to_follow.pop()]
-        if any(isinstance(value, str) for value in (*component.at, *component.rotated)):
-            return True
-        references = {component.at_relative, component.rotated_relative}
-        new = {r for r in references if r is not None} - chain
-        chain |= new
-        to_follow.extend(new)
-    return False
-
-
 def _angles_of(matrix: np.ndarray) -> list[float]:
     """Return the angles [rx, ry, rz], in deg, whose :func:`rotation` is a matrix.
 

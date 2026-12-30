@@ -26,12 +26,10 @@ from copy import copy, deepcopy
 from dataclasses import fields, replace
 from typing import Any, Self
 
-import numpy as np
-
 from . import components as component_types
 from .components import Arm, Component
 from .components.base import Placement
-from .geometry import moves_with_params, place_absolute, place_relative, rotate_absolute
+from .geometry import place_absolute, rotate_absolute
 from .params import ParamDict
 from .utils import format_table, format_value
 
@@ -164,22 +162,19 @@ class Instrument:
         -------
         :
             An instrument of the same class with the components between the two, each where it is
-            in the whole instrument. With ``after``, it starts with the :class:`.Arm`
-            ``section_arm``, at the position and angles of its first component, which carries the
-            whole section: move it, and all the others follow. What was left out, but components
-            of the section are placed relative to, is replaced by an arm relative to
-            ``section_arm``, and the lab frame by the arm ``section_origin``. Without the source,
-            the section has no neutrons of its own. Its :attr:`instr_params` are those its components
-            use. Its :attr:`shown_ctrl_params` are those given to the instrument, such as
-            ``lambda0`` and ``rrm`` for ``TRexCtrlParams(lambda0=None, rrm=0)``; the others keep
-            their values and are not shown.
+            in the whole instrument. With ``after``, it starts with an :class:`.Arm`, now placed in
+            the lab frame, at its current place, and all the others follow when it is moved. Without
+            the source, the section has no neutrons of its own. Its :attr:`instr_params` are those
+            its components use. Its :attr:`shown_ctrl_params` are those given to the instrument,
+            such as ``lambda0`` and ``rrm`` for ``TRexCtrlParams(lambda0=None, rrm=0)``; the others
+            keep their values and are not shown.
 
         Raises
         ------
         ValueError
-            If ``after`` or ``before`` is not the name of a component, if a component to replace
-            by an arm moves with an instrument parameter, which the arm would not follow, or if
-            the section already uses the name of an arm it needs, such as ``section_arm``.
+            If ``after`` or ``before`` is not the name of a component. With ``after``, also if the
+            section does not start with an :class:`.Arm`, or if another of its components is
+            placed relative to one that is not in the section, or in the lab frame.
 
         Examples
         --------
@@ -192,35 +187,25 @@ class Instrument:
         >>> list(front_end.shown_ctrl_params), list(front_end.instr_params)
         (['lambda0', 'rrm', 'bender_in'], ['source_masked', 'bender_in', 'b_rot'])
         """
+        kept = self.get_components(after=after, before=before)
         part = deepcopy(self)
-        stretch = part.get_components(after=after, before=before)
-        arms: dict[str, Component] = {}
-        if after is not None and stretch:
-            references = {r for c in stretch.values() for r in (c.at_relative, c.rotated_relative)}
-            cut_off = [n for n in self.components if n in references and n not in stretch]
-            if moving := [n for n in cut_off if moves_with_params(n, self.components)]:
+        if after is not None:
+            first = next(iter(kept), None)
+            if first is None or not isinstance(kept[first], Arm):
+                raise ValueError(f"the section starts with {first}, but must start with an Arm")
+            outside = {
+                name: references
+                for name, c in kept.items()
+                if name != first and (references := {c.at_relative, c.rotated_relative} - {*kept})
+            }
+            if outside:
                 raise ValueError(
-                    f"{moving} move with an instrument parameter, and components of the section "
-                    "are placed relative to them: include them in the section"
+                    "components of the section are placed relative to others that are not in it "
+                    f"(None: the lab frame): {outside}"
                 )
-            new = ["section_arm", "section_origin"] if None in references else ["section_arm"]
-            if taken := [n for n in new if n in stretch or n in cut_off]:
-                raise ValueError(f"the section needs the names {taken}, which its components use")
-            placed = place_absolute(self.components, self.instr_params.numbers())
-            first, lab = placed[next(iter(stretch))], (np.zeros(3), np.eye(3))
-            at, rotated = place_relative(first, lab)
-            arms["section_arm"] = Arm(at=[*at], rotated=[*rotated])
-            frames = {name: placed[name] for name in cut_off}
-            if None in references:
-                frames["section_origin"] = lab
-                for component in stretch.values():
-                    if None in (component.at_relative, component.rotated_relative):
-                        component.relative = "section_origin"
-            for name_of_arm, frame in frames.items():
-                at, rotated = place_relative(frame, first)
-                arms[name_of_arm] = Arm(at=[*at], rotated=[*rotated], relative="section_arm")
-        part.remove_components(*part.components)
-        part.append_components({**arms, **stretch})
+            at, rotated = self.get_position_of(first), self.get_angle_of(first)
+            setattr(part, first, Arm(at=[*at], rotated=[*rotated]))
+        part.remove_components(*(name for name in self.components if name not in kept))
         if name is not None:
             part.name = name
         part._section_params = part._ctrl_params.given
