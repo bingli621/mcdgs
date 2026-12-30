@@ -110,6 +110,30 @@ def rotate_absolute(
     return {name: _angles_of(matrix) for name, (_, matrix) in placed.items()}
 
 
+def place_relative(
+    placed: tuple[np.ndarray, np.ndarray], reference: tuple[np.ndarray, np.ndarray]
+) -> tuple[list[float], list[float]]:
+    """Compute the ``at`` and ``rotated`` that put a component at a place in the lab frame.
+
+    Parameters
+    ----------
+    placed:
+        ``(position, rotation)`` of the component in the lab frame, as :func:`place_absolute`
+        gives it.
+    reference:
+        The same of the component it is to be ``relative`` to.
+
+    Returns
+    -------
+    :
+        ``(at, rotated)``, in m and deg.
+    """
+    position, matrix = placed
+    origin, axes = reference
+    at = (axes @ (position - origin)).round(12) + 0.0  # + 0.0: never -0.0
+    return at.tolist(), _angles_of(matrix @ axes.T)
+
+
 def moves_with_params(name: str, components: Mapping[str, "Component"]) -> bool:
     """Tell whether the place of a component in the lab frame depends on an instrument parameter.
 

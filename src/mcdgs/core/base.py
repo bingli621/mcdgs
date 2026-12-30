@@ -26,10 +26,12 @@ from copy import copy, deepcopy
 from dataclasses import fields, replace
 from typing import Any, Self
 
+import numpy as np
+
 from . import components as component_types
 from .components import Arm, Component
 from .components.base import Placement
-from .geometry import moves_with_params, place_absolute, rotate_absolute
+from .geometry import moves_with_params, place_absolute, place_relative, rotate_absolute
 from .params import ParamDict
 from .utils import format_table, format_value
 
@@ -162,9 +164,12 @@ class Instrument:
         -------
         :
             An instrument of the same class with the components between the two, each where it is
-            in the whole instrument. A component left out that one of them is placed relative to is
-            replaced by an :class:`.Arm`, at its place in the lab frame. Without the source, the
-            section has no neutrons of its own. Its :attr:`instr_params` are those its components
+            in the whole instrument. With ``after``, it starts with the :class:`.Arm`
+            ``section_arm``, at the position and angles of its first component, which carries the
+            whole section: move it, and all the others follow. What was left out, but components
+            of the section are placed relative to, is replaced by an arm relative to
+            ``section_arm``, and the lab frame by the arm ``section_origin``. Without the source,
+            the section has no neutrons of its own. Its :attr:`instr_params` are those its components
             use. Its :attr:`shown_ctrl_params` are those given to the instrument, such as
             ``lambda0`` and ``rrm`` for ``TRexCtrlParams(lambda0=None, rrm=0)``; the others keep
             their values and are not shown.
@@ -172,8 +177,9 @@ class Instrument:
         Raises
         ------
         ValueError
-            If ``after`` or ``before`` is not the name of a component, or if a component to
-            replace by an arm moves with an instrument parameter: the arm would not follow it.
+            If ``after`` or ``before`` is not the name of a component, if a component to replace
+            by an arm moves with an instrument parameter, which the arm would not follow, or if
+            the section already uses the name of an arm it needs, such as ``section_arm``.
 
         Examples
         --------
@@ -187,41 +193,38 @@ class Instrument:
         (['lambda0', 'rrm', 'bender_in'], ['source_masked', 'bender_in', 'b_rot'])
         """
         part = deepcopy(self)
-        part._keep_only(after=after, before=before)
+        stretch = part.get_components(after=after, before=before)
+        arms: dict[str, Component] = {}
+        if after is not None and stretch:
+            references = {r for c in stretch.values() for r in (c.at_relative, c.rotated_relative)}
+            cut_off = [n for n in self.components if n in references and n not in stretch]
+            if moving := [n for n in cut_off if moves_with_params(n, self.components)]:
+                raise ValueError(
+                    f"{moving} move with an instrument parameter, and components of the section "
+                    "are placed relative to them: include them in the section"
+                )
+            new = ["section_arm", "section_origin"] if None in references else ["section_arm"]
+            if taken := [n for n in new if n in stretch or n in cut_off]:
+                raise ValueError(f"the section needs the names {taken}, which its components use")
+            placed = place_absolute(self.components, self.instr_params.numbers())
+            first, lab = placed[next(iter(stretch))], (np.zeros(3), np.eye(3))
+            at, rotated = place_relative(first, lab)
+            arms["section_arm"] = Arm(at=[*at], rotated=[*rotated])
+            frames = {name: placed[name] for name in cut_off}
+            if None in references:
+                frames["section_origin"] = lab
+                for component in stretch.values():
+                    if None in (component.at_relative, component.rotated_relative):
+                        component.relative = "section_origin"
+            for name_of_arm, frame in frames.items():
+                at, rotated = place_relative(frame, first)
+                arms[name_of_arm] = Arm(at=[*at], rotated=[*rotated], relative="section_arm")
+        part.remove_components(*part.components)
+        part.append_components({**arms, **stretch})
         if name is not None:
             part.name = name
         part._section_params = part._ctrl_params.given
         return part
-
-    def _keep_only(self, *, after: str | None, before: str | None) -> None:
-        """Remove the components outside a stretch of the beam, that of :meth:`get_components`.
-
-        One that a component of the stretch is placed relative to is replaced by an
-        :class:`.Arm`, at its place in the lab frame, so that the stretch stays where it is.
-
-        Raises
-        ------
-        ValueError
-            As :meth:`section`; the instrument is then as it was.
-        """
-        components = self.components
-        kept = self.get_components(after=after, before=before)
-        references = {r for c in kept.values() for r in (c.at_relative, c.rotated_relative)}
-        left_out = [name for name in components if name not in kept]
-        to_arms = [name for name in left_out if name in references]
-        if moving := [name for name in to_arms if moves_with_params(name, components)]:
-            raise ValueError(
-                f"{moving} move with an instrument parameter, and components of the section are "
-                "placed relative to them: include them in the section"
-            )
-        numbers = self.instr_params.numbers()
-        placed = place_absolute(components, numbers)
-        angles = rotate_absolute(components, numbers)
-        for name in to_arms:
-            position, _ = placed[name]
-            at = (position.round(12) + 0.0).tolist()  # + 0.0: never -0.0
-            setattr(self, name, Arm(at=at, rotated=[*angles[name]]))
-        self.remove_components(*(name for name in left_out if name not in to_arms))
 
     @property
     def ctrl_params(self) -> Any:
