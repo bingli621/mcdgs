@@ -22,7 +22,7 @@ The io/ and mcstas/ layers rely only on what this base class provides:
 """
 
 from collections.abc import Mapping
-from copy import copy, deepcopy
+from copy import deepcopy
 from dataclasses import fields, replace
 from typing import Any, Self
 
@@ -63,10 +63,12 @@ class Instrument:
     - set the class attributes :attr:`name`, :attr:`summary`, what it is, such as ``"the cold
       chopper spectrometer at ESS"``, and :attr:`facility`, where it is, unless their defaults
       are right;
-    - create its components in :meth:`create_components`, in beam order. Whatever depends on the
-      control parameters goes there, so that :meth:`update_ctrl_params` follows it. To take a
-      sample, it also sets ``sample_pos``, the arm the sample is relative to, and calls
-      :meth:`place_sample` before the detectors;
+    - create its components in :meth:`create_components`, in beam order. To take a sample, it also
+      sets ``sample_pos``, the arm the sample is relative to, and calls :meth:`place_sample`
+      before the detectors;
+    - create those that depend on the control parameters in :meth:`components_from_ctrl_params`,
+      if there are any, so that :meth:`update_ctrl_params` follows them.
+      :meth:`create_components` takes them from there;
     - implement :meth:`create_instr_params`, if it has McStas instrument parameters. It reads no
       components, since a :meth:`section` leaves some out.
 
@@ -102,17 +104,36 @@ class Instrument:
             raise ValueError(f"{self.name}: create_components does not call place_sample")
 
     def create_components(self, sample: Component | None = None) -> None:
-        """Set the components as attributes, in beam order, from :attr:`ctrl_params`.
+        """Set the components as attributes, in beam order.
 
-        There are none here: a subclass implements this. ``__init__`` calls it, and
-        :meth:`update_ctrl_params` calls it on copies of the instrument, to see what the new values
-        change. It only sets components, and gives the same ones each time.
+        There are none here: a subclass implements this, and ``__init__`` calls it. It does not read
+        :attr:`ctrl_params` itself: the components that depend on them are those of
+        :meth:`components_from_ctrl_params`, which it puts in their place in the beam.
 
         Parameters
         ----------
         sample:
             The sample, if any, for :meth:`place_sample`.
         """
+
+    def components_from_ctrl_params(self, ctrl_params: Any) -> dict[str, Component]:
+        """Create only the components that depend on the control parameters, by name.
+
+        There are none here: a subclass that has them implements this. :meth:`create_components`
+        calls it with :attr:`ctrl_params`, and :meth:`update_ctrl_params` with the old and the new
+        ones, to see what changes. It reads no components, since a :meth:`section` leaves some out.
+
+        Parameters
+        ----------
+        ctrl_params:
+            Control parameters, of the class of :attr:`ctrl_params`.
+
+        Returns
+        -------
+        :
+            New components, with the same names for any control parameters.
+        """
+        return {}
 
     def place_sample(self, sample: Component | None) -> None:
         """Set a copy of a sample, if there is one, as ``sample``, at ``sample_pos``.
@@ -233,10 +254,10 @@ class Instrument:
     def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters, and the values of the components that depend on them.
 
-        The components are created with the old and with the new parameters, and only the values
-        that differ between the two are changed. The others stay, also those changed by hand. A
-        component that was removed, such as by :meth:`section`, does not come back, and one that
-        was replaced by another kind of component stays.
+        :meth:`components_from_ctrl_params` creates these components with the old and with the new
+        parameters, and only the values that differ between the two are changed. The others stay,
+        also those changed by hand. A component that was removed, such as by :meth:`section`, does
+        not come back, and one that was replaced by another kind of component stays.
 
         Parameters
         ----------
@@ -254,30 +275,19 @@ class Instrument:
         if section is not None and (unknown := [name for name in values if name not in section]):
             raise TypeError(f"{unknown}: not control parameters of the section {self.name}")
         ctrl_params = self._ctrl_params.updated(**values)
-        before, after = self._created_with(self._ctrl_params), self._created_with(ctrl_params)
+        before = self.components_from_ctrl_params(self._ctrl_params)
+        after = self.components_from_ctrl_params(ctrl_params)
         self._ctrl_params = ctrl_params
-        for name, component in self.components.items():
-            old, new = before.get(name), after.get(name)
-            if old is None or new is None or old == new:
-                continue  # it does not depend on the control parameters
-            if type(component) is type(new):  # else it was replaced by another kind
-                changed = {
-                    f.name: getattr(new, f.name)
-                    for f in fields(new)
-                    if getattr(old, f.name) != getattr(new, f.name)
-                }
-                setattr(self, name, replace(component, **changed))
-
-    def _created_with(self, ctrl_params: Any) -> Mapping[str, Component]:
-        """Return the components :meth:`create_components` sets for some control parameters.
-
-        It sets them on a copy: the instrument stays as it is.
-        """
-        other = copy(self)
-        other.remove_components(*other.components)
-        other._ctrl_params = ctrl_params
-        other.create_components()
-        return other.components
+        for name, new in after.items():
+            old, component = before[name], self.components.get(name)
+            if old == new or type(component) is not type(new):
+                continue  # nothing to change, or it was removed or replaced by another kind
+            changed = {
+                f.name: getattr(new, f.name)
+                for f in fields(new)
+                if getattr(old, f.name) != getattr(new, f.name)
+            }
+            setattr(self, name, replace(component, **changed))
 
     @property
     def instr_params(self) -> ParamDict:

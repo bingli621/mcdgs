@@ -234,7 +234,7 @@ def chopper_timings(
     return timings
 
 
-def chopper(name: str, res: str) -> NXdisk_chopper:
+def chopper(name: str, res: str = "HF") -> NXdisk_chopper:
     """Create a disk, as ISIS_LET.instr's ``DiskChopper`` of that name.
 
     Parameters
@@ -242,7 +242,7 @@ def chopper(name: str, res: str) -> NXdisk_chopper:
     name:
         Disk name, such as ``"res1"``: a key of :func:`disks`.
     res:
-        Resolution, a key of :data:`RESOLUTIONS`.
+        Resolution, a key of :data:`RESOLUTIONS`: only ``res1`` and ``res2`` depend on it.
 
     Returns
     -------

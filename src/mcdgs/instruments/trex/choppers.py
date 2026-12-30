@@ -1,6 +1,6 @@
 """The choppers of T-Rex and their timing.
 
-:func:`chopper` creates one disk by name. The disks take their frequency ``nu``, their delay and
+:func:`disk_choppers` creates the disks. They take their frequency ``nu``, their delay and
 their ``park_angle`` from the instrument parameters ``nu_<name>``, ``delay_<name>`` and
 ``park_<name>``, which :func:`chopper_timings` computes from the central wavelength, the
 repetition rate multiplication and the mode. A repetition rate multiplication of 0 parks every
@@ -16,9 +16,9 @@ the disks stay as they are and turn later, by the angle from the slit to the bea
 same. The narrow slits are centered on ``beam_angle``, so ``"RR"`` turns them by 0.
 
 Each disk has a beam window as wide as the exit of the guide in front of it, on the source side,
-which the instrument gives :func:`chopper`: the beam that reaches the disk. NXdisk_chopper hangs the
-window from the height of the rim at its edges, so the slit height holds across the whole beam, and
-no neutron passes the corners of the window outside the disk unchopped.
+the beam that reaches the disk. NXdisk_chopper hangs the window from the height of the rim at its
+edges, so the slit height holds across the whole beam, and no neutron passes the corners of the
+window outside the disk unchopped.
 
 The flight path to a disk is its distance from the moderator along the beam axis: the position
 of its gap in the Table of Optics plus the disk's place in the gap. The path through the bender
@@ -33,22 +33,24 @@ from dataclasses import dataclass
 from typing import Literal, get_args
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components import Component, NXdisk_chopper
+from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
-from mcdgs.instruments.disk_chopper import chopper_from_disk
+from mcdgs.instruments.disk_chopper import choppers_from_disks
 
 from .guides.curve import (
     ARM_BWC1_Z,
     ARM_BWC2_Z,
     BWC1_GAP_LENGTH,
     BWC2_GAP_LENGTH,
+    guides_curve,
 )
 from .guides.straight import (
     ARM_MC_Z,
     ARM_PSC_Z,
     MC_GAP_LENGTH,
     PSC_GAP_LENGTH,
+    guides_straight,
 )
 
 # the slits of the pulse-shaping, then the monochromatic choppers: F wide (flux), R narrow
@@ -260,23 +262,21 @@ def chopper_timings(
     }
 
 
-def chopper(name: str, upstream: Mapping[str, Component]) -> NXdisk_chopper:
-    """Create a chopper.
-
-    Parameters
-    ----------
-    name:
-        Chopper name, such as ``"ps1"``: a key of :data:`DISKS`.
-    upstream:
-        The components in front of the disk, on the source side, in beam order: the beam window is
-        as wide as the exit of the last guide of them. Without a guide, it is unrestricted.
+def disk_choppers() -> dict[str, NXdisk_chopper]:
+    """Create the choppers, by name, in beam order.
 
     Returns
     -------
     :
-        A new chopper, relative to the arm of its gap, as :func:`.chopper_from_disk` creates it.
+        New choppers, each relative to the arm of its gap, as :func:`.choppers_from_disks` creates them,
+        with the guides in front of them.
     """
-    return chopper_from_disk(name, DISKS[name], upstream)
+    guides = {
+        name: component
+        for stretch in (*guides_curve(), *guides_straight())
+        for name, component in stretch.items()
+    }
+    return choppers_from_disks(DISKS, guides)
 
 
 def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:

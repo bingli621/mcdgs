@@ -1,6 +1,6 @@
 """The choppers of CSPEC and their timing.
 
-:func:`chopper` creates one disk by name. The disks take their frequency ``nu``, their delay and
+:func:`disk_choppers` creates the disks. They take their frequency ``nu``, their delay and
 their ``park_angle`` from the instrument parameters ``nu_<name>``, ``delay_<name>`` and
 ``park_<name>``, which :func:`chopper_timings` computes from the central wavelength and the
 frequencies of the monochromatic and the RRM choppers. A frequency of 0 of the monochromatic
@@ -16,7 +16,7 @@ has it at ``beam_angle`` 180, one whose axle is below at 0. :meth:`.Disk.phase` 
 angle the disk turns past its zero mark to put the center of its first slit on the beam.
 
 Each disk has a beam window as wide as the exit of the guide in front of it, on the source
-side, which the instrument gives :func:`chopper`.
+side.
 
 :data:`DISKS` describes the design of each disk as a :class:`.Disk`, with its flight path.
 """
@@ -24,13 +24,22 @@ side, which the instrument gives :func:`chopper`.
 from collections.abc import Mapping
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components import Component, NXdisk_chopper
+from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
-from mcdgs.instruments.disk_chopper import chopper_from_disk
+from mcdgs.instruments.disk_chopper import choppers_from_disks
 
-from .guides.bender import BW1_PATH, BW2_PATH
-from .guides.straight import BW3_PATH, MC1_PATH, MC2_PATH, PS1_PATH, PS2_PATH, RRM_PATH
+from .guides.bender import BW1_PATH, BW2_PATH, s_bender
+from .guides.straight import (
+    BW3_PATH,
+    MC1_PATH,
+    MC2_PATH,
+    PS1_PATH,
+    PS2_PATH,
+    RRM_PATH,
+    focusing_ellipse,
+    vertical_ellipse,
+)
 
 DISK_RADIUS = 0.35  # m, Instrument paper
 SLIT_HEIGHT = 0.1  # FIXME, not in CSPEC_nl-specs_1.E.xlsx, in m
@@ -211,23 +220,17 @@ def chopper_timings(
     return timings
 
 
-def chopper(name: str, upstream: Mapping[str, Component]) -> NXdisk_chopper:
-    """Create a chopper.
-
-    Parameters
-    ----------
-    name:
-        Chopper name, such as ``"ps1"``: a key of :data:`DISKS`.
-    upstream:
-        The components in front of the disk, on the source side, in beam order: the beam window is
-        as wide as the exit of the last guide of them. Without a guide, it is unrestricted.
+def disk_choppers() -> dict[str, NXdisk_chopper]:
+    """Create the choppers, by name, in beam order.
 
     Returns
     -------
     :
-        A new chopper, relative to its own arm, as :func:`.chopper_from_disk` creates it.
+        New choppers, each relative to its own arm, as :func:`.choppers_from_disks` creates them,
+        with the guides in front of them.
     """
-    return chopper_from_disk(name, DISKS[name], upstream)
+    guides = s_bender() | vertical_ellipse() | focusing_ellipse()  # the sections with choppers
+    return choppers_from_disks(DISKS, guides)
 
 
 def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:

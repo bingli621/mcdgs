@@ -1,7 +1,7 @@
 """The T-Rex instrument and its control parameters."""
 
-from dataclasses import dataclass, replace
-from typing import Annotated
+from dataclasses import dataclass
+from typing import Annotated, Any
 
 from mcdgs.core import CtrlParams, Instrument, ParamDict
 from mcdgs.core.components import (
@@ -19,7 +19,7 @@ from mcdgs.core.components import (
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
-from .choppers import Mode, chopper, chopper_timings, masked_chopper_train
+from .choppers import Mode, chopper_timings, disk_choppers, masked_chopper_train
 from .detectors import banana_detector
 from .guides.bispectral import BENDER_ROTATION, arm_guide_4, bender, guide_4a, guide_4b
 from .guides.curve import guides_curve
@@ -150,21 +150,14 @@ class TRex(Instrument):
     banana_detector: Monitor_nD
 
     def create_components(self, sample: Component | None = None) -> None:
-        """Create the components of T-Rex, in beam order.
-
-        ``lambda0`` gives the source and the time and wavelength monitors their band,
-        :func:`.sources.wavelength_band`. The source has the chopper train that masks it, unless
-        ``rrm`` is 0, which parks the choppers.
-        """
+        """Create the components of T-Rex, in beam order."""
         to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
         to_psc, to_mc, to_slit = guides_straight()
-        # the source simulates the band of lambda0, and the time and wavelength monitors span it
-        band = wavelength_band(self.ctrl_params.lambda0)
+        choppers = disk_choppers()
+        from_ctrl_params: dict[str, Any] = self.components_from_ctrl_params(self.ctrl_params)
 
-        # in beam order: a chopper is given the stretch of guides in front of it
         self.origin = Progress_bar(at=[0, 0, 0])
-        # the choppers that mask it are given at the end, once they are set
-        self.source = source(*band, choppers=[], mask="source_masked")
+        self.source = from_ctrl_params["source"]
         self.source_monitor = source_monitor()  # the entrance of guide 1, the widest band
         self.append_components(guides_extraction())
         # bispectral switch: guide 4a (thermal) or bender and guide 4b (cold)
@@ -172,37 +165,50 @@ class TRex(Instrument):
         self.guide_4a = guide_4a(when="bender_in==0")
         self.bender = bender(when="bender_in==1")
         self.guide_4b = guide_4b(when="bender_in==1")
-        self.beam_monitor = beam_monitor(lambda_limits=band)
+        self.beam_monitor = from_ctrl_params["beam_monitor"]
         # curved guides
         self.append_components(to_bwc1)
-        self.bw1 = chopper("bw1", to_bwc1)
+        self.bw1 = choppers["bw1"]
         self.append_components(to_bwc2)
-        self.bw2 = chopper("bw2", to_bwc2)
+        self.bw2 = choppers["bw2"]
         self.append_components(to_end_of_curve)
         # straight guides
         self.append_components(to_psc)
-        self.ps1 = chopper("ps1", to_psc)
-        self.ps2 = chopper("ps2", to_psc)
+        self.ps1 = choppers["ps1"]
+        self.ps2 = choppers["ps2"]
         self.append_components(to_mc)
-        self.mc1 = chopper("mc1", to_mc)
-        self.mc2 = chopper("mc2", to_mc)
+        self.mc1 = choppers["mc1"]
+        self.mc2 = choppers["mc2"]
         self.append_components(to_slit)
         self.slit_mc = slit_mc()
-        self.pre_sample_monitor = pre_sample_monitor(lambda_limits=band)
+        self.pre_sample_monitor = from_ctrl_params["pre_sample_monitor"]
         # before the sample in order, 3 m after it in space: it counts the beam as if there were
         # no sample, and gives the sample each neutron back unchanged
-        self.beamstop_monitor = beamstop_monitor(lambda_limits=band)
+        self.beamstop_monitor = from_ctrl_params["beamstop_monitor"]
         # sample position
         self.sample_pos = sample_pos()
-        self.sample_monitor = sample_monitor(lambda_limits=band)
+        self.sample_monitor = from_ctrl_params["sample_monitor"]
         self.place_sample(sample)
         # detectors: the beamstop stops the direct beam through the sample
         self.beamstop = beamstop()
         self.banana_detector = banana_detector()
 
-        if self.ctrl_params.rrm != 0:  # parked choppers do not mask the source
-            choppers = self.get_components(type="NXdisk_chopper")
-            self.source = replace(self.source, choppers=masked_chopper_train(choppers))
+    def components_from_ctrl_params(self, ctrl_params: TRexCtrlParams) -> dict[str, Component]:
+        """Create only the components that depend on the control parameters, by name.
+
+        ``lambda0`` gives the source and the time and wavelength monitors, all but the source
+        monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
+        that masks it, unless ``rrm`` is 0, which parks the choppers.
+        """
+        band = wavelength_band(ctrl_params.lambda0)
+        train = masked_chopper_train(disk_choppers()) if ctrl_params.rrm != 0 else []
+        return {
+            "source": source(*band, choppers=train, mask="source_masked"),
+            "beam_monitor": beam_monitor(lambda_limits=band),
+            "pre_sample_monitor": pre_sample_monitor(lambda_limits=band),
+            "beamstop_monitor": beamstop_monitor(lambda_limits=band),
+            "sample_monitor": sample_monitor(lambda_limits=band),
+        }
 
     def create_instr_params(self) -> ParamDict:
         """Create the McStas instrument parameters.

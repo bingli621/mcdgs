@@ -10,10 +10,10 @@ and bins, and the neutron left unchanged.
   They record when the instrument parameter ``monitors_on`` is 1;
 - at the entrance and the exit of the movable guide, ``PSD_monitor`` and ``Divergence_monitor``:
   the position, and the divergence within ±3°. They record when ``movable_monitors`` is 1;
-- at the sample position, before the sample, two monitors that always record
-  (:func:`sample_monitors`): ``sample_psd``, the position, as the ``PSD_monitor`` of
-  ISIS_LET.instr there, and ``sample_monitor``, a map of the time of arrival against the
-  wavelength over the whole band. Both are ``SAMPLE_WIDTH`` by ``SAMPLE_HEIGHT``, wider than the
+- at the sample position, before the sample, two monitors that always record:
+  :func:`sample_psd`, the position, as the ``PSD_monitor`` of ISIS_LET.instr there, and
+  :func:`sample_monitor`, a map of the time of arrival against the wavelength over the whole
+  band. Both are ``SAMPLE_WIDTH`` by ``SAMPLE_HEIGHT``, wider than the
   beam there, where ISIS_LET.instr has 40 mm by 60 mm, which cuts its edges.
   ISIS_LET.instr also has a ``Divergence_monitor``, a ``TOF_monitor`` and an ``E_monitor``
   there, which are left out.
@@ -202,27 +202,35 @@ def _sample_monitor(name: str, options: str) -> Monitor_nD:
     )
 
 
-def sample_monitors(ei: float, de: float | None) -> dict[str, Monitor_nD]:
-    """Create the monitors at the sample position, which record the beam reaching the sample.
+def sample_psd() -> Monitor_nD:
+    """Create the position monitor at the sample position, in ``PSD_BINS`` by ``PSD_BINS``.
 
-    Both are ``SAMPLE_WIDTH`` by ``SAMPLE_HEIGHT``, wider than the beam.
+    Returns
+    -------
+    :
+        A new monitor, relative to ``sample_pos``, wider than the beam.
+    """
+    return _sample_monitor("sample_psd", _psd_options(PSD_BINS, SAMPLE_WIDTH, SAMPLE_HEIGHT))
+
+
+def sample_monitor(ei: float, de: float | None) -> Monitor_nD:
+    """Create the time and wavelength monitor at the sample position.
+
+    Its wavelength axis is the band of the source in ``SAMPLE_LAMBDA_BINS`` bins; its time axis
+    runs from the fastest neutron of the band, leaving the moderator at once, to the slowest,
+    leaving ``EMISSION_TIME`` late, in bins of ``SAMPLE_TIME_RESOLUTION``.
 
     Parameters
     ----------
     ei:
         Incident energy, in meV.
     de:
-        Factor from ``ei`` to each end of the band of the source, or ``None`` for the widest band:
-        it sets the axes of ``sample_monitor``.
+        Factor from ``ei`` to each end of the band of the source, or ``None`` for the widest band.
 
     Returns
     -------
     :
-        ``sample_psd``, the position in ``PSD_BINS`` by ``PSD_BINS``, and ``sample_monitor``, the
-        time of arrival against the wavelength, in that order, relative to ``sample_pos``. Its
-        wavelength axis is the band of the source in ``SAMPLE_LAMBDA_BINS`` bins; its time axis
-        runs from the fastest neutron of the band, leaving the moderator at once, to the slowest,
-        leaving ``EMISSION_TIME`` late, in bins of ``SAMPLE_TIME_RESOLUTION``.
+        A new monitor, relative to ``sample_pos``, wider than the beam.
     """
     band = wavelength_band(ei, de)
     time_limits = monitor_time_limits(L_SAMPLE, band, EMISSION_TIME)
@@ -233,12 +241,7 @@ def sample_monitors(ei: float, de: float | None) -> dict[str, Monitor_nD]:
         (band[1] - band[0]) / SAMPLE_LAMBDA_BINS,
         SAMPLE_TIME_RESOLUTION,
     )
-    return {
-        "sample_psd": _sample_monitor(
-            "sample_psd", _psd_options(PSD_BINS, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-        ),
-        "sample_monitor": _sample_monitor("sample_monitor", options),
-    }
+    return _sample_monitor("sample_monitor", options)
 
 
 # --8<-- [start:shutter_monitor]

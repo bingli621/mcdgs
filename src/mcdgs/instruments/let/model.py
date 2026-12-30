@@ -1,7 +1,7 @@
 """The LET instrument of ISIS and its control parameters, as ISIS_LET.instr has them."""
 
-from dataclasses import dataclass, replace
-from typing import Annotated
+from dataclasses import dataclass
+from typing import Annotated, Any
 
 from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
@@ -14,7 +14,7 @@ from mcdgs.core.components import (
     Progress_bar,
 )
 
-from .choppers import RESOLUTIONS, chopper, chopper_timings, masked_chopper_train
+from .choppers import RESOLUTIONS, chopper, chopper_timings, disks, masked_chopper_train
 from .detectors import banana_detector, detector_arm, sample_pos
 from .guides import (
     SNOUT_LENGTHS,
@@ -28,7 +28,7 @@ from .guides import (
     snout,
     tank_section,
 )
-from .monitors import movable_monitors, sample_monitors, time_monitor
+from .monitors import TIME_MONITORS, movable_monitors, sample_monitor, sample_psd, time_monitor
 from .sources import energy_band, source
 
 
@@ -160,37 +160,28 @@ class LET(Instrument):
     banana_detector: Monitor_nD
 
     def create_components(self, sample: Component | None = None) -> None:
-        """Create the components of LET, in beam order.
-
-        ``ei`` and ``de`` give the source its band and ``sample_monitor`` its axes; with
-        ``pha_offset``, they give ``monitor1`` to ``monitor6`` their limits. ``res`` gives the
-        resolution choppers their slit, and the source the chopper train with them. ``snout``
-        gives the snout its length.
-        """
-        p = self.ctrl_params
-        e_min, e_max = energy_band(p.ei, p.de)
-        time_limits = (e_min, e_max, p.pha_offset)  # of monitor1 to monitor6
+        """Create the components of LET, in beam order."""
+        from_ctrl_params: dict[str, Any] = self.components_from_ctrl_params(self.ctrl_params)
         movable = movable_monitors()
 
         self.origin = Progress_bar(at=[0, 0, 0])
-        # the choppers that mask it are given at the end, once they are set
-        self.source = source(e_min, e_max, choppers=[], mask="source_masked")
+        self.source = from_ctrl_params["source"]
         # the pulse-shaping choppers
         self.append_components(guides_to_ps())
-        self.monitor1 = time_monitor("monitor1", *time_limits)
-        self.ps1 = chopper("ps1", p.res)
-        self.ps2 = chopper("ps2", p.res)
-        self.monitor2 = time_monitor("monitor2", *time_limits)
+        self.monitor1 = from_ctrl_params["monitor1"]
+        self.ps1 = chopper("ps1")
+        self.ps2 = chopper("ps2")
+        self.monitor2 = from_ctrl_params["monitor2"]
         # the frame-overlap, pulse-removal and contaminant-removal choppers
         self.between_ps_and_fo = guide_ps_to_fo()
-        self.fo = chopper("fo", p.res)
-        self.monitor3 = time_monitor("monitor3", *time_limits)
+        self.fo = chopper("fo")
+        self.monitor3 = from_ctrl_params["monitor3"]
         self.between_fo_and_pr = guide_fo_to_pr()
-        self.pr = chopper("pr", p.res)
-        self.monitor4 = time_monitor("monitor4", *time_limits)
+        self.pr = chopper("pr")
+        self.monitor4 = from_ctrl_params["monitor4"]
         self.between_pr_and_cr = guide_pr_to_cr()
-        self.cr = chopper("cr", p.res)
-        self.monitor5 = time_monitor("monitor5", *time_limits)
+        self.cr = chopper("cr")
+        self.monitor5 = from_ctrl_params["monitor5"]
         self.between_cr_and_movable = guide_cr_to_movable()
         # the movable guide, between its monitors
         self.append_components(movable["front"])
@@ -198,22 +189,41 @@ class LET(Instrument):
         self.append_components(movable["back"])
         # the resolution choppers
         self.funnel = funnel()
-        self.res1 = chopper("res1", p.res)
-        self.res2 = chopper("res2", p.res)
-        self.monitor6 = time_monitor("monitor6", *time_limits)
+        self.res1 = from_ctrl_params["res1"]
+        self.res2 = from_ctrl_params["res2"]
+        self.monitor6 = from_ctrl_params["monitor6"]
         # the end of the guide
         self.tank_section = tank_section()
-        self.snout = snout(p.snout)
+        self.snout = from_ctrl_params["snout"]
         # sample position, and the beam reaching it
         self.sample_pos = sample_pos()
-        self.append_components(sample_monitors(p.ei, p.de))
+        self.sample_psd = sample_psd()
+        self.sample_monitor = from_ctrl_params["sample_monitor"]
         self.place_sample(sample)
         # the detector
         self.detector_arm = detector_arm()
         self.banana_detector = banana_detector()
 
-        choppers = self.get_components(type="NXdisk_chopper")
-        self.source = replace(self.source, choppers=masked_chopper_train(choppers))
+    def components_from_ctrl_params(self, ctrl_params: LETCtrlParams) -> dict[str, Component]:
+        """Create only the components that depend on the control parameters, by name.
+
+        ``ei`` and ``de`` give the source its band and ``sample_monitor`` its axes; with
+        ``pha_offset``, they give ``monitor1`` to ``monitor6`` their limits. ``res`` gives the
+        resolution choppers their slit, and the source the chopper train with them. ``snout``
+        gives the snout its length.
+        """
+        p = ctrl_params
+        e_min, e_max = energy_band(p.ei, p.de)
+        choppers = {name: chopper(name, p.res) for name in disks(p.res)}
+        train = masked_chopper_train(choppers)
+        return {
+            "source": source(e_min, e_max, choppers=train, mask="source_masked"),
+            **{name: time_monitor(name, e_min, e_max, p.pha_offset) for name in TIME_MONITORS},
+            "res1": choppers["res1"],
+            "res2": choppers["res2"],
+            "snout": snout(p.snout),
+            "sample_monitor": sample_monitor(p.ei, p.de),
+        }
 
     def create_instr_params(self) -> ParamDict:
         """Create the McStas instrument parameters.

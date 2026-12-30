@@ -1,7 +1,7 @@
 """The CSPEC instrument and its control parameters."""
 
-from dataclasses import dataclass, replace
-from typing import Annotated
+from dataclasses import dataclass
+from typing import Annotated, Any
 
 from mcdgs.core import CtrlParams, Instrument, ParamDict
 from mcdgs.core.components import (
@@ -17,7 +17,7 @@ from mcdgs.core.components import (
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
-from .choppers import DISKS, chopper, chopper_timings, masked_chopper_train
+from .choppers import chopper_timings, disk_choppers, masked_chopper_train
 from .detectors import detector_panels
 from .guides.bender import funnel, s_bender
 from .guides.exchanger import guide_exchanger
@@ -153,18 +153,11 @@ class CSPEC(Instrument):
     sample_monitor: Monitor_nD
 
     def create_components(self, sample: Component | None = None) -> None:
-        """Create the components of CSPEC, in beam order.
-
-        ``lambda0`` gives the source and the time and wavelength monitors, all but the source
-        monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
-        that masks it, unless ``nu_mc`` is 0, which parks the choppers.
-        """
-        # the source simulates the band of lambda0, and the time and wavelength monitors span it
-        band = wavelength_band(self.ctrl_params.lambda0)
+        """Create the components of CSPEC, in beam order."""
+        from_ctrl_params: dict[str, Any] = self.components_from_ctrl_params(self.ctrl_params)
 
         self.origin = Progress_bar(at=[0, 0, 0])
-        # the choppers that mask it are given at the end, once they are set
-        self.source = source(*band, choppers=[], mask="source_masked")
+        self.source = from_ctrl_params["source"]
         # the frame of the sheet, in which it gives every guide and gap
         self.arm_iscs = arm_iscs()
         self.source_monitor = source_monitor()  # the entrance of W03-01-011, the widest band
@@ -179,26 +172,39 @@ class CSPEC(Instrument):
             guide_exchanger=guide_exchanger(),
         ):
             self.append_components(section)
-        # in the gaps: each chopper on its own arm, given the guides in front of it
-        for name in DISKS:
-            upstream = self.get_components(before=f"arm_{name}")
-            self.insert_components_after(f"arm_{name}", {name: chopper(name, upstream)})
+        # in the gaps: each chopper on its own arm, and the monitors
+        for name, chopper in disk_choppers().items():
+            self.insert_components_after(f"arm_{name}", {name: chopper})
         for name, monitor in {
-            "arm_gap_bbg": {"beam_monitor": beam_monitor(lambda_limits=band)},
-            "arm_gap_bwfa": {"bwfa_monitor": bwfa_monitor(lambda_limits=band)},
-            "ps2": {"psc_monitor": psc_monitor(lambda_limits=band)},
-            "mc2": {"mc_monitor": mc_monitor(lambda_limits=band)},
+            "arm_gap_bbg": "beam_monitor",
+            "arm_gap_bwfa": "bwfa_monitor",
+            "ps2": "psc_monitor",
+            "mc2": "mc_monitor",
         }.items():
-            self.insert_components_after(name, monitor)
+            self.insert_components_after(name, {monitor: from_ctrl_params[monitor]})
         # the beam reaching the sample position
-        self.sample_monitor = sample_monitor(lambda_limits=band)
+        self.sample_monitor = from_ctrl_params["sample_monitor"]
         self.place_sample(sample)
         # detectors: the direct beam passes between the two panels closest to it
         self.append_components(detector_panels())
 
-        if self.ctrl_params.nu_mc != 0:  # parked choppers do not mask the source
-            choppers = self.get_components(type="NXdisk_chopper")
-            self.source = replace(self.source, choppers=masked_chopper_train(choppers))
+    def components_from_ctrl_params(self, ctrl_params: CSPECCtrlParams) -> dict[str, Component]:
+        """Create only the components that depend on the control parameters, by name.
+
+        ``lambda0`` gives the source and the time and wavelength monitors, all but the source
+        monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
+        that masks it, unless ``nu_mc`` is 0, which parks the choppers.
+        """
+        band = wavelength_band(ctrl_params.lambda0)
+        train = masked_chopper_train(disk_choppers()) if ctrl_params.nu_mc != 0 else []
+        return {
+            "source": source(*band, choppers=train, mask="source_masked"),
+            "beam_monitor": beam_monitor(lambda_limits=band),
+            "bwfa_monitor": bwfa_monitor(lambda_limits=band),
+            "psc_monitor": psc_monitor(lambda_limits=band),
+            "mc_monitor": mc_monitor(lambda_limits=band),
+            "sample_monitor": sample_monitor(lambda_limits=band),
+        }
 
     def create_instr_params(self) -> ParamDict:
         """Create the McStas instrument parameters.

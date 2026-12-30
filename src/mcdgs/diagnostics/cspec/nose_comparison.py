@@ -312,14 +312,23 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
     def create_components(self, sample: Component | None = None) -> None:
         """Create the components of CSPEC, with the monitors of the beam."""
         super().create_components(sample)
-        band = wavelength_band(self.ctrl_params.lambda0)
+        from_ctrl_params = self.components_from_ctrl_params(self.ctrl_params)
         monitors = {
             "sample_divergence_monitor": sample_divergence_monitor(),
-            "sample_lambda_monitor": sample_lambda_monitor(band),
+            "sample_lambda_monitor": from_ctrl_params["sample_lambda_monitor"],
             "sample_xy_monitor": sample_xy_monitor(XY_WIDTH, XY_HEIGHT, XY_RESOLUTION),
-            **subpulse_monitors(band),
+            **{name: from_ctrl_params[name] for name, *_ in SUBPULSE_MONITORS.values()},
         }
         self.insert_components_after("sample_monitor", monitors)  # before the powder
+
+    def components_from_ctrl_params(self, ctrl_params: CSPECCtrlParams) -> dict[str, Component]:
+        """Create those of CSPEC, and the monitors of the beam that span its band."""
+        band = wavelength_band(ctrl_params.lambda0)
+        return {
+            **super().components_from_ctrl_params(ctrl_params),
+            "sample_lambda_monitor": sample_lambda_monitor(band),
+            **subpulse_monitors(band),
+        }
 
 
 def define_instrument(

@@ -71,6 +71,14 @@ that reaches the sample in one source period, and the monitors cover the same ba
 ```
 <!-- fmt:on -->
 
+`components_from_ctrl_params` creates these, and only these, for the control parameters it is given:
+
+<!-- fmt:off -->
+```python
+--8<-- "src/mcdgs/instruments/simple_dgs/model.py:components_from_ctrl_params"
+```
+<!-- fmt:on -->
+
 The instrument creates its components in `create_components`, which `Instrument` calls when the
 instrument is created. It sets them one by one as attributes of the instrument, `self`:
 
@@ -86,8 +94,9 @@ instrument is created. It sets them one by one as attributes of the instrument, 
   `simple_dgs.ps` is. The instrument works without it.
 - **The order is the beam order.** The neutrons meet the components in the order `create_components`
   sets them. The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
-- **What depends on a control parameter is set here too.** The source and the monitors take
-  `lambda0` from `self.ctrl_params`.
+- **What depends on a control parameter comes from `components_from_ctrl_params`.**
+  `create_components` calls it with the control parameters of the instrument, and only puts the
+  source and the monitors in their place in the beam.
 - **A value can be the name of an instrument parameter.** `ps` has `nu="nu_ps"` and
   `delay="delay_ps"`, which step 3 defines.
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.
@@ -132,13 +141,13 @@ simple_dgs.update_ctrl_params(lambda0=4.0)
 ```
 
 - The instrument parameters are computed again, so the choppers move to the new wavelength.
-- The components are created with the old and with the new control parameters, and the values that
-  differ are changed: here the band of the source and of the monitors.
+- `components_from_ctrl_params` is called with the old and with the new control parameters, and the
+  values that differ are changed: here the band of the source and of the monitors.
 - Every other value stays, also one you changed yourself, such as `simple_dgs.sample_monitor.xwidth`.
 
-This works because `create_components` is the only place that says how the components depend on the
-control parameters. A value set elsewhere, such as after the instrument is created, does not follow
-them.
+This works because `components_from_ctrl_params` is the only place that says how the components depend
+on the control parameters. It must give components with the same names for any of them. A value set
+elsewhere, such as in `create_components` or after the instrument is created, does not follow them.
 
 ## Check it
 

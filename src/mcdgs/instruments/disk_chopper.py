@@ -1,9 +1,9 @@
 """The choppers of the ESS instruments: what T-Rex and CSPEC share.
 
 Each instrument has the design of its disks, a :class:`.Disk` each, and computes their timing, a
-:class:`.ChopperTiming` each. Here they become McStas: :func:`chopper_from_disk` creates the
-``NXdisk_chopper`` of a disk, and :func:`chopper_instr_params` the instrument parameters that turn
-or park it.
+:class:`.ChopperTiming` each. Here they become McStas: :func:`choppers_from_disks` creates the
+``NXdisk_chopper`` of each disk, and :func:`chopper_instr_params` the instrument parameters that
+turn or park it.
 """
 
 from collections.abc import Mapping
@@ -13,46 +13,50 @@ from mcdgs.core.components import Component, Guide_gravity, NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
 
 
-def chopper_from_disk(name: str, disk: Disk, upstream: Mapping[str, Component]) -> NXdisk_chopper:
-    """Create the chopper of a disk, in its gap.
+def choppers_from_disks(
+    disks: Mapping[str, Disk], guides: Mapping[str, Component]
+) -> dict[str, NXdisk_chopper]:
+    """Create the choppers of an instrument, each in its gap.
 
     Parameters
     ----------
-    name:
-        Chopper name, such as ``"ps1"``.
-    disk:
-        The design of the disk.
-    upstream:
-        The components in front of the disk, on the source side, in beam order: the beam window is
-        as wide as the exit of the last guide of them. Without a guide, it is unrestricted.
+    disks:
+        The design of each disk, by name, such as ``"ps1"``.
+    guides:
+        The guides and the arms of the gaps, in beam order. The beam window of a disk is as wide as
+        the exit of the last guide in front of its arm.
 
     Returns
     -------
     :
-        A new chopper, relative to the arm of its gap. Its frequency, delay and park angle are the
-        instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, and its beam
-        window, ``xwidth``, is 0 if unrestricted.
+        New choppers, by name, each relative to the arm of its gap. The frequency, delay and park
+        angle are the instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``.
     """
-    exit_widths = [float(c.w2) for c in upstream.values() if isinstance(c, Guide_gravity)]
-    return NXdisk_chopper(
-        slit_edges=list(disk.slit_edges),
-        radius=disk.radius,
-        yheight=disk.slit_height,
-        xwidth=exit_widths[-1] if exit_widths else 0.0,
-        nu=f"nu_{name}",
-        delay=f"delay_{name}",
-        park_angle=f"park_{name}",
-        beam_angle=disk.beam_angle,
-        zero_angle=disk.zero_angle,
-        abs_out=0,
-        verbose=1,
-        at=[0, 0, disk.z],
-        relative=disk.gap_arm,
-    )
+    names = list(guides)
+    choppers = {}
+    for name, disk in disks.items():
+        upstream = [guides[n] for n in names[: names.index(disk.gap_arm)]]
+        exit_widths = [float(c.w2) for c in upstream if isinstance(c, Guide_gravity)]
+        choppers[name] = NXdisk_chopper(
+            slit_edges=list(disk.slit_edges),
+            radius=disk.radius,
+            yheight=disk.slit_height,
+            xwidth=exit_widths[-1],
+            nu=f"nu_{name}",
+            delay=f"delay_{name}",
+            park_angle=f"park_{name}",
+            beam_angle=disk.beam_angle,
+            zero_angle=disk.zero_angle,
+            abs_out=0,
+            verbose=1,
+            at=[0, 0, disk.z],
+            relative=disk.gap_arm,
+        )
+    return choppers
 
 
 def chopper_instr_params(timings: Mapping[str, ChopperTiming]) -> ParamDict:
-    """Return the instrument parameters of the choppers of :func:`chopper_from_disk`.
+    """Return the instrument parameters of the choppers of :func:`choppers_from_disks`.
 
     Parameters
     ----------

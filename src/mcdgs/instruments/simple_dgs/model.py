@@ -9,7 +9,7 @@ the how-to page Build an instrument writes it step by step, so its dimensions ar
 
 # --8<-- [start:imports]
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Any
 
 from mcdgs.core import CtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
 from mcdgs.core.components import (
@@ -162,25 +162,38 @@ class SimpleDGS(Instrument):
     banana_detector: Monitor_nD
 
     def create_components(self, sample: Component | None = None) -> None:
-        """Create the components, in beam order; ``lambda0`` gives source and monitors their band."""
-        lambda0 = self.ctrl_params.lambda0
+        """Create the components, in beam order."""
+        from_ctrl_params: dict[str, Any] = self.components_from_ctrl_params(self.ctrl_params)
         self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = source(lambda0)
+        self.source = from_ctrl_params["source"]
         self.guide_1 = guide(GUIDE_IN_Z, BW_Z - CHOPPER_GAP / 2)
         self.bw = chopper("bw", BW_Z, BW_SLIT)
         self.guide_2 = guide(BW_Z + CHOPPER_GAP / 2, PS_Z - CHOPPER_GAP / 2)
         self.ps = chopper("ps", PS_Z, SLIT)
         self.guide_3 = guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2)
         self.mc = chopper("mc", MC_Z, SLIT)
-        self.pre_sample_monitor = monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0)
+        self.pre_sample_monitor = from_ctrl_params["pre_sample_monitor"]
         # after the sample in space, but before it here: it counts the direct beam
-        self.beamstop_monitor = monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0)
+        self.beamstop_monitor = from_ctrl_params["beamstop_monitor"]
         self.sample_pos = Arm(at=[0, 0, SAMPLE_Z])
-        self.sample_monitor = monitor("sample_monitor", SAMPLE_Z, lambda0)
+        self.sample_monitor = from_ctrl_params["sample_monitor"]
         self.place_sample(sample)
         self.banana_detector = banana_detector()
 
     # --8<-- [end:components]
+
+    # --8<-- [start:components_from_ctrl_params]
+    def components_from_ctrl_params(self, ctrl_params: SimpleDGSCtrlParams) -> dict[str, Component]:
+        """Create only the components that depend on ``lambda0``: the source and the monitors."""
+        lambda0 = ctrl_params.lambda0
+        return {
+            "source": source(lambda0),
+            "pre_sample_monitor": monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0),
+            "beamstop_monitor": monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0),
+            "sample_monitor": monitor("sample_monitor", SAMPLE_Z, lambda0),
+        }
+
+    # --8<-- [end:components_from_ctrl_params]
 
     # --8<-- [start:instr_params]
     def create_instr_params(self) -> ParamDict:
