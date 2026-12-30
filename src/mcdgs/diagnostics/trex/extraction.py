@@ -15,11 +15,14 @@ Run it::
     pixi run python -m mcdgs.diagnostics.trex.extraction
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
+from mcdgs.core import CtrlParams
 from mcdgs.diagnostics import cli, compare
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
-from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import (
     McStasScriptDiagnostics,
     built_to_draw,
@@ -43,6 +46,16 @@ TOP_VIEW_LIMITS = (0.0, 5.916, -0.15, 0.15)
 
 
 # --8<-- [start:instrument]
+@dataclass(frozen=True)
+class ExtractionCtrlParams(CtrlParams):
+    """Control parameters of T-Rex up to its beam monitor."""
+
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = None
+    rrm: Annotated[int, "", "repetition rate multiplication factor"] = 0
+    bender_in: Annotated[bool, "", "bender in = 1, out = 0"] = False
+    b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
+
+
 def define_instrument(bender_in: bool = False) -> TRex:
     """Return the instrument of this diagnostic: T-Rex up to its beam monitor.
 
@@ -54,8 +67,10 @@ def define_instrument(bender_in: bool = False) -> TRex:
     bender_in:
         The path through guide 4: True for the bender and guide 4b, False for guide 4a.
     """
-    ctrl_params = TRexCtrlParams(lambda0=None, rrm=0, bender_in=bender_in, b_rot=BENDER_ROTATION)
-    return TRex(ctrl_params).section(before="arm_start_of_curve", name="trex_extraction")
+    ctrl_params = ExtractionCtrlParams(bender_in=bender_in)
+    return TRex().section(
+        before="arm_start_of_curve", name="trex_extraction", ctrl_params=ctrl_params
+    )
 
 
 # --8<-- [end:instrument]

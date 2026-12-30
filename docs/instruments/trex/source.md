@@ -27,10 +27,10 @@ that band, 0.1 Å leaving at the start of the pulse, to the slowest, 10 Å leavi
 holds every neutron of the source. Each axis has the fewest bins of its width that cover it. The
 monitor has `restore_neutron=1`, so it does not change the beam.
 
-The control parameters of the section are those given to it, `lambda0` and `rrm`. With `lambda0`
-`None`, the source has the widest band; set, it has the band of `TRex` around `lambda0`, and the
-monitor keeps its window, so the two figures share their axes. The white beam needs `rrm` 0, which
-parks the choppers, although the section ends before the first of them:
+The section has control parameters of its own, `SourceCtrlParams`, with `lambda0` and `rrm`. With
+`lambda0` `None`, the source has the widest band; set, it has the band of `TRex` around `lambda0`,
+and the monitor keeps its window, so the two figures share their axes. The white beam needs `rrm` 0,
+which parks the choppers, although the section ends before the first of them:
 
 <!-- fmt:off -->
 ```python

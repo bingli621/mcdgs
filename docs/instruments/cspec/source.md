@@ -32,9 +32,9 @@ Each axis has the fewest bins of its width that cover it. The monitor has `resto
 it does not change the beam. Its window is the widest band, whatever the band of the source, so all
 the figures share their axes.
 
-The control parameters of the section are those given to it, `lambda0` and `nu_mc`. With `lambda0`
-`None`, the source has the widest band; set, it has the band of `CSPEC` around `lambda0`. The
-white beam needs `nu_mc` 0, which parks the choppers, although the section ends before the first
+The section has control parameters of its own, `SourceCtrlParams`, with `lambda0` and `nu_mc`. With
+`lambda0` `None`, the source has the widest band; set, it has the band of `CSPEC` around `lambda0`.
+The white beam needs `nu_mc` 0, which parks the choppers, although the section ends before the first
 of them:
 
 <!-- fmt:off -->

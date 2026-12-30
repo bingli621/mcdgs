@@ -16,16 +16,27 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
     pixi run python -m mcdgs.diagnostics.trex.source
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
+from mcdgs.core import CtrlParams
 from mcdgs.diagnostics import cli, compare
-from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
 
 # --8<-- [start:instrument]
+@dataclass(frozen=True)
+class SourceCtrlParams(CtrlParams):
+    """Control parameters of T-Rex up to its source monitor."""
+
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = None
+    rrm: Annotated[int, "", "repetition rate multiplication factor"] = 0
+
+
 def define_instrument(lambda0: float | None = None) -> TRex:
     """Return the instrument of this diagnostic: T-Rex up to its source monitor.
 
@@ -37,8 +48,8 @@ def define_instrument(lambda0: float | None = None) -> TRex:
         Central wavelength of the band of the source, in Å. If ``None``, the white beam, 0.1
         to 10 Å.
     """
-    ctrl_params = TRexCtrlParams(lambda0=lambda0, rrm=0)
-    return TRex(ctrl_params).section(before="arm_nboa", name="trex_source")
+    ctrl_params = SourceCtrlParams(lambda0=lambda0)
+    return TRex().section(before="arm_nboa", name="trex_source", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

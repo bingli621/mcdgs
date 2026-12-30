@@ -146,6 +146,7 @@ class SimpleDGS(Instrument):
 
     name = "SimpleDGS"  # the name of the instrument
     summary = "a simple direct geometry spectrometer, to show how an instrument is built"
+    default_ctrl_params = SimpleDGSCtrlParams()
 
     # the class of each component, for mypy and the editor
     origin: Progress_bar
@@ -196,15 +197,15 @@ class SimpleDGS(Instrument):
     # --8<-- [end:components_from_ctrl_params]
 
     # --8<-- [start:instr_params]
-    def create_instr_params(self) -> ParamDict:
+    def create_instr_params(self, ctrl_params: SimpleDGSCtrlParams) -> ParamDict:
         """Create the frequency and the delay of each chopper, from the control parameters."""
-        nu_mc = self.ctrl_params.rrm * ESS_SOURCE_FREQUENCY
+        nu_mc = ctrl_params.rrm * ESS_SOURCE_FREQUENCY
         nu_ps = MC_Z / PS_Z * nu_mc  # 3/2: ps opens once for each wavelength of mc
-        speed = speed_from_wavelength(self.ctrl_params.lambda0)
+        speed = speed_from_wavelength(ctrl_params.lambda0)
         params = ParamDict()
         choppers = (("bw", BW_Z, ESS_SOURCE_FREQUENCY), ("ps", PS_Z, nu_ps), ("mc", MC_Z, nu_mc))
         for name, z, nu in choppers:
-            delay = self.ctrl_params.t0_offset + z / speed
+            delay = ctrl_params.t0_offset + z / speed
             params[f"nu_{name}"] = Param(nu, "Hz", f"frequency of chopper {name}")
             params[f"delay_{name}"] = Param(delay, "s", f"delay of chopper {name}")
         return params

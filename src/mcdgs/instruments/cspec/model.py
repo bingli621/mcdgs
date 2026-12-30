@@ -128,6 +128,7 @@ class CSPEC(Instrument):
 
     name = "CSPEC"  # the McStas instrument name
     summary = "the cold chopper spectrometer at ESS"
+    default_ctrl_params = CSPECCtrlParams()
 
     # the classes of the main components, for mypy and the editor
     origin: Progress_bar
@@ -206,7 +207,7 @@ class CSPEC(Instrument):
             "sample_monitor": sample_monitor(lambda_limits=band),
         }
 
-    def create_instr_params(self) -> ParamDict:
+    def create_instr_params(self, ctrl_params: CSPECCtrlParams) -> ParamDict:
         """Create the McStas instrument parameters.
 
         Whether the source is masked, the choice of guide exchanger, the rotation of the
@@ -220,7 +221,7 @@ class CSPEC(Instrument):
             If ``lambda0`` is ``None`` while ``nu_mc`` is not 0: turning choppers have no
             wavelength to be phased to.
         """
-        p = self.ctrl_params
+        p = ctrl_params
         timings = chopper_timings(
             p.lambda0, p.nu_mc, p.n, ESS_SOURCE_FREQUENCY, p.t0_offset, p.bw3_delay
         )

@@ -10,16 +10,27 @@ It runs at 1e6 and at 1e5 neutrons in both models, and with the band of ``lambda
     pixi run python -m mcdgs.diagnostics.cspec.source
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
+from mcdgs.core import CtrlParams
 from mcdgs.diagnostics import cli, compare
-from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
+from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
 
 # --8<-- [start:instrument]
+@dataclass(frozen=True)
+class SourceCtrlParams(CtrlParams):
+    """Control parameters of CSPEC up to its source monitor."""
+
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = None
+    nu_mc: Annotated[float, "Hz", "frequency of the monochromatic choppers"] = 0.0
+
+
 def define_instrument(lambda0: float | None = None) -> CSPEC:
     """Return the instrument of this diagnostic: CSPEC up to its source monitor.
 
@@ -31,8 +42,8 @@ def define_instrument(lambda0: float | None = None) -> CSPEC:
         Central wavelength of the band of the source, in Å. If ``None``, the white beam, 0.1
         to 20 Å.
     """
-    ctrl_params = CSPECCtrlParams(lambda0=lambda0, nu_mc=0.0)
-    return CSPEC(ctrl_params).section(before="guide_01_011", name="cspec_source")
+    ctrl_params = SourceCtrlParams(lambda0=lambda0)
+    return CSPEC().section(before="guide_01_011", name="cspec_source", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

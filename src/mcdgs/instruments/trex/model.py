@@ -126,6 +126,7 @@ class TRex(Instrument):
 
     name = "TRex"  # the McStas instrument name
     summary = "the bispectral chopper spectrometer at ESS"
+    default_ctrl_params = TRexCtrlParams()
 
     # the classes of the main components, for mypy and the editor
     origin: Progress_bar
@@ -210,7 +211,7 @@ class TRex(Instrument):
             "sample_monitor": sample_monitor(lambda_limits=band),
         }
 
-    def create_instr_params(self) -> ParamDict:
+    def create_instr_params(self, ctrl_params: TRexCtrlParams) -> ParamDict:
         """Create the McStas instrument parameters.
 
         Whether the source is masked, the choice of guide 4, the rotation of the bender and of
@@ -223,7 +224,7 @@ class TRex(Instrument):
             If ``lambda0`` is ``None`` while ``rrm`` is not 0: turning choppers have no
             wavelength to be phased to.
         """
-        p = self.ctrl_params
+        p = ctrl_params
         timings = chopper_timings(p.lambda0, p.rrm, ESS_SOURCE_FREQUENCY, p.mode, p.t0_offset)
         return ParamDict(
             **p.to_instr_params("source_masked", "bender_in", "b_rot", "omega"),

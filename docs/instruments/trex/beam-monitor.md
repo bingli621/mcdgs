@@ -34,8 +34,9 @@ the slowest, 10 Å leaving at its end. The source and the beam monitor follow th
 here it is `None`, the white beam, so the page covers every wavelength the source sends. Both
 monitors have `restore_neutron=1`, so they do not change the beam.
 
-The control parameters of the section are those given to it. The white beam needs `rrm` 0, which
-parks the choppers, although the section ends before the first of them:
+The section has control parameters of its own, `BeamMonitorCtrlParams`, the few of T-Rex that matter
+here; the others keep their defaults. The white beam needs `rrm` 0, which parks the choppers,
+although the section ends before the first of them:
 
 <!-- fmt:off -->
 ```python

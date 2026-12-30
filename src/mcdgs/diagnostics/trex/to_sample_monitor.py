@@ -25,7 +25,7 @@ def cut_to_sample_monitor(
     Parameters
     ----------
     ctrl_params:
-        Control parameters: those given are those of the section.
+        Control parameters.
     name:
         Its McStas instrument name, which gives it a build folder of its own.
     lambda_resolution:

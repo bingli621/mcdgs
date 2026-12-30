@@ -28,10 +28,10 @@ The monitor records one 2D map of time against wavelength. Its wavelength axis i
 slowest, leaving 3.2 ms late, in bins of 20 µs: the moderator emits 99.9 % of its neutrons within
 3.2 ms. The monitor has `restore_neutron=1`, so it does not change the beam.
 
-The control parameters of the section are those given to it, `ei` and `de`, which set the band of the
-source. Their defaults are those of `LET`: `de` `None`, the widest band. The McStas instrument
-parameters include the frequency and delay of all seven choppers, although none of them is in the
-section: the source uses them when its mask is on.
+The section has control parameters of its own, `SourceCtrlParams`, with `ei` and `de`, which set the
+band of the source. Their defaults are those of `LET`: `de` `None`, the widest band. The McStas
+instrument parameters include the frequency and delay of all seven choppers, although none of them
+is in the section: the source uses them when its mask is on.
 
 <!-- fmt:off -->
 ```python

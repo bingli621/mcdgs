@@ -13,24 +13,38 @@ Run it::
     pixi run python -m mcdgs.diagnostics.trex.beam_monitor
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
+from mcdgs.core import CtrlParams
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
-from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
 
 
 # --8<-- [start:instrument]
+@dataclass(frozen=True)
+class BeamMonitorCtrlParams(CtrlParams):
+    """Control parameters of T-Rex up to its beam monitor."""
+
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = None
+    rrm: Annotated[int, "", "repetition rate multiplication factor"] = 0
+    bender_in: Annotated[bool, "", "bender in = 1, out = 0"] = False
+
+
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: T-Rex up to its beam monitor, bender out.
 
     The white beam, 0.1 to 10 Å, needs ``rrm`` 0, also without a chopper in the section.
     """
-    ctrl_params = TRexCtrlParams(lambda0=None, rrm=0, bender_in=False)
-    return TRex(ctrl_params).section(before="arm_start_of_curve", name="trex_beam_monitor")
+    ctrl_params = BeamMonitorCtrlParams()  # the white beam, bender out
+    return TRex().section(
+        before="arm_start_of_curve", name="trex_beam_monitor", ctrl_params=ctrl_params
+    )
 
 
 # --8<-- [end:instrument]

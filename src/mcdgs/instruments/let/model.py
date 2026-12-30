@@ -129,6 +129,7 @@ class LET(Instrument):
     name = "LET"  # the McStas instrument name
     summary = "the cold multi-chopper spectrometer at ISIS"
     facility = "ISIS"
+    default_ctrl_params = LETCtrlParams()
 
     # the classes of the main components, for mypy and the editor
     origin: Progress_bar
@@ -225,14 +226,14 @@ class LET(Instrument):
             "sample_monitor": sample_monitor(p.ei, p.de),
         }
 
-    def create_instr_params(self) -> ParamDict:
+    def create_instr_params(self, ctrl_params: LETCtrlParams) -> ParamDict:
         """Create the McStas instrument parameters.
 
         Whether the source is masked, the rotation of the goniometer, the frequency and delay of
         each disk, from :func:`.chopper_timings`, and whether the monitors record,
         ``monitors_on`` and ``movable_monitors``.
         """
-        p = self.ctrl_params
+        p = ctrl_params
         params = p.to_instr_params("source_masked", "omega")
         timings = chopper_timings(p.ei, p.res, p.pr_speed, p.res_speed, p.fo_phase, p.pha_offset)
         for name, timing in timings.items():

@@ -9,10 +9,11 @@ the bender and the cold guide 4b with it in. The instrument is a section of `TRe
 its beam monitor, in the white beam, 0.1 to 10 Å. The mask of its source is off, so it emits as
 `ESS_butterfly`.
 
-The control parameters of the section are those given to it. The white beam needs `rrm` 0, which
-parks the choppers, although the section ends before the first of them. `bender_in` and `b_rot` are
-McStas instrument parameters, so one compiled instrument runs both paths: each component of guide 4
-has a McStas `WHEN` on `bender_in`, and a run uses either guide 4a or the bender and guide 4b.
+The section has control parameters of its own, `ExtractionCtrlParams`, the few of T-Rex that matter
+here; the others keep their defaults. The white beam needs `rrm` 0, which parks the choppers,
+although the section ends before the first of them. `bender_in` and `b_rot` are McStas instrument
+parameters, so one compiled instrument runs both paths: each component of guide 4 has a McStas
+`WHEN` on `bender_in`, and a run uses either guide 4a or the bender and guide 4b.
 
 <!-- fmt:off -->
 ```python

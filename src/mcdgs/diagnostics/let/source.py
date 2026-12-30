@@ -12,11 +12,14 @@ around the default ``ei``, 3.7 meV::
     pixi run python -m mcdgs.diagnostics.let.source
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
+from mcdgs.core import CtrlParams
 from mcdgs.core.components import Monitor_nD
 from mcdgs.diagnostics import cli, compare
-from mcdgs.instruments.let.model import LET, LETCtrlParams
+from mcdgs.instruments.let.model import LET
 from mcdgs.instruments.let.monitors import shutter_monitor
 from mcdgs.instruments.let.sources import FILE_DE, wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
@@ -25,6 +28,18 @@ from mcdgs.tof import build_tof, read_tof_maps
 
 
 # --8<-- [start:instrument]
+@dataclass(frozen=True)
+class SourceCtrlParams(CtrlParams):
+    """Control parameters of the source of LET."""
+
+    ei: Annotated[float, "meV", "incident energy the choppers are phased to"] = 3.7
+    de: Annotated[
+        float | None,
+        "",
+        "the source simulates ei / de to ei * de, None the widest band, 0.1 to 10 Å",
+    ] = None
+
+
 def define_instrument(ei: float = 3.7, de: float | None = None) -> LET:
     """Return the instrument of this diagnostic: the source of LET and a monitor after it.
 
@@ -39,8 +54,8 @@ def define_instrument(ei: float = 3.7, de: float | None = None) -> LET:
         The source simulates ``ei / de`` to ``ei * de``. If ``None``, the widest band, 0.1 to
         10 Å.
     """
-    ctrl_params = LETCtrlParams(ei=ei, de=de)
-    let = LET(ctrl_params).section(before="shutter", name="let_source")
+    ctrl_params = SourceCtrlParams(ei=ei, de=de)
+    let = LET().section(before="shutter", name="let_source", ctrl_params=ctrl_params)
     let.source_monitor = shutter_monitor(ei, de)
     return let
 

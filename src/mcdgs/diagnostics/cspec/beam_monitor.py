@@ -13,14 +13,17 @@ Run it::
     pixi run python -m mcdgs.diagnostics.cspec.beam_monitor
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
 import numpy as np
 import scipp as sc
 
+from mcdgs.core import CtrlParams
 from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.beam_monitor import print_rates
-from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
+from mcdgs.instruments.cspec.model import CSPEC
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.tof import build_tof, read_tof_maps
@@ -32,13 +35,21 @@ MATCH_HALF_WIDTH = 0.05
 
 
 # --8<-- [start:instrument]
+@dataclass(frozen=True)
+class BeamMonitorCtrlParams(CtrlParams):
+    """Control parameters of CSPEC up to its beam monitor."""
+
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = None
+    nu_mc: Annotated[float, "Hz", "frequency of the monochromatic choppers"] = 0.0
+
+
 def define_instrument() -> CSPEC:
     """Return the instrument of this diagnostic: CSPEC up to its beam monitor.
 
     The white beam, 0.1 to 20 Å, needs ``nu_mc`` 0, also without a chopper in the section.
     """
-    ctrl_params = CSPECCtrlParams(lambda0=None, nu_mc=0.0)
-    return CSPEC(ctrl_params).section(before="guide_03_01", name="cspec_beam_monitor")
+    ctrl_params = BeamMonitorCtrlParams()  # the white beam
+    return CSPEC().section(before="guide_03_01", name="cspec_beam_monitor", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

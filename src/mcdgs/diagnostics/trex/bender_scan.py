@@ -12,7 +12,9 @@ the same band with the bender out. :func:`main` does both; run the module for it
     pixi run python -m mcdgs.diagnostics.trex.bender_scan
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,9 +22,11 @@ import scipp as sc
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
+from mcdgs.core import CtrlParams
 from mcdgs.diagnostics import cli
+from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
-from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
+from mcdgs.instruments.trex.model import TRex
 from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.mcstas import Run, Simulation, Workspace, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -32,6 +36,19 @@ BAND_LIMITS = (0.25, 9.75)  # Å: the edges of the first and the last band, 0.5 
 
 
 # --8<-- [start:instrument]
+@dataclass(frozen=True)
+class BenderScanCtrlParams(CtrlParams):
+    """Control parameters of T-Rex up to its sample monitor, in the white beam."""
+
+    lambda0: Annotated[float | None, "Å", "central wavelength"] = None
+    rrm: Annotated[int, "", "repetition rate multiplication factor"] = 0
+    mode: Annotated[
+        Mode, "", "slits of PS then MC: F = wide, high flux, R = narrow, high resolution"
+    ] = "FF"
+    bender_in: Annotated[bool, "", "bender in = 1, out = 0"] = True
+    b_rot: Annotated[float, "deg", "rotation of the cold neutron bender"] = BENDER_ROTATION
+
+
 def define_instrument() -> TRex:
     """Return the instrument of this diagnostic: T-Rex up to its sample monitor, without a sample.
 
@@ -44,10 +61,8 @@ def define_instrument() -> TRex:
     an instrument parameter. The runs of the scan set it themselves: the scan with the bender in,
     the run without it with it out.
     """
-    ctrl_params = TRexCtrlParams(
-        lambda0=None, rrm=0, mode="FF", bender_in=True, b_rot=BENDER_ROTATION
-    )
-    trex = TRex(ctrl_params).section(before="beamstop", name="trex_bender_scan")
+    ctrl_params = BenderScanCtrlParams()
+    trex = TRex().section(before="beamstop", name="trex_bender_scan", ctrl_params=ctrl_params)
     trex.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
     return trex
 

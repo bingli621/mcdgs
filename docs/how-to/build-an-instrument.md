@@ -92,6 +92,7 @@ instrument is created. It sets them one by one as attributes of the instrument, 
   `simple_dgs.ps` once the instrument is created.
 - **The list at the top sets nothing.** `ps: NXdisk_chopper` tells mypy and your editor what
   `simple_dgs.ps` is. The instrument works without it.
+- **`default_ctrl_params` are the control parameters of `SimpleDGS()`**, created without any.
 - **The order is the beam order.** The neutrons meet the components in the order `create_components`
   sets them. The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
 - **What depends on a control parameter comes from `components_from_ctrl_params`.**
@@ -116,7 +117,8 @@ instrument is created. It sets them one by one as attributes of the instrument, 
 
 ## 3. The instrument parameters
 
-`create_instr_params` gives the values of these names, computed from the control parameters:
+`create_instr_params` gives the values of these names, computed from the control parameters it is
+given:
 
 <!-- fmt:off -->
 ```python
