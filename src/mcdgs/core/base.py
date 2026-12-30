@@ -106,8 +106,9 @@ class Instrument:
         if ctrl_params is None:
             raise TypeError(f"{self.name}: give its ctrl_params, it has no default_ctrl_params")
         self._ctrl_params = ctrl_params
-        # of a section: all those of the instrument it was cut from. None for a whole instrument
-        self._whole_ctrl_params: Any = None
+        # those of the whole instrument: a section may have only some of them as its ctrl_params
+        self._whole_ctrl_params = ctrl_params
+        self._is_section = False
         components = self.create_components(ctrl_params, sample)
         if sample is not None:
             if not isinstance(components.get("sample_pos"), Arm):
@@ -248,9 +249,10 @@ class Instrument:
         part.remove_components(*(name for name in self.components if name not in kept))
         if name is not None:
             part.name = name
-        part._whole_ctrl_params = self._all_ctrl_params(self._ctrl_params)
+        part._is_section = True
         if ctrl_params is not None:
-            part._set_ctrl_params(ctrl_params)
+            part._ctrl_params = ctrl_params
+            part.update_ctrl_params(**vars(ctrl_params))
         return part
 
     @property
@@ -282,13 +284,11 @@ class Instrument:
         ValueError
             If the control parameters refuse a value; the instrument is then as it was.
         """
-        self._set_ctrl_params(replace(self._ctrl_params, **values))
-
-    def _set_ctrl_params(self, ctrl_params: Any) -> None:
-        """Take new control parameters, and change the values of the components that follow them."""
-        before = self.create_components(self._all_ctrl_params(self._ctrl_params))
-        after = self.create_components(self._all_ctrl_params(ctrl_params))
-        self._ctrl_params = ctrl_params
+        ctrl_params = replace(self._ctrl_params, **values)
+        whole = replace(self._whole_ctrl_params, **values)
+        before = self.create_components(self._whole_ctrl_params)
+        after = self.create_components(whole)
+        self._ctrl_params, self._whole_ctrl_params = ctrl_params, whole
         for name, new in after.items():
             old, component = before[name], self.components.get(name)
             if old == new or type(component) is not type(new):
@@ -300,24 +300,14 @@ class Instrument:
             }
             setattr(self, name, replace(component, **changed))
 
-    def _all_ctrl_params(self, ctrl_params: Any) -> Any:
-        """Return all the control parameters of the instrument, for those of a section.
-
-        The others are those of the instrument it was cut from. A whole instrument has them all.
-        """
-        if self._whole_ctrl_params is None:
-            return ctrl_params
-        values = {f.name: getattr(ctrl_params, f.name) for f in fields(ctrl_params)}
-        return replace(self._whole_ctrl_params, **values)
-
     @property
     def instr_params(self) -> ParamDict:
         """McStas instrument parameters by name, computed from the control parameters.
 
         A :meth:`section` has those its components use.
         """
-        params = self.create_instr_params(self._all_ctrl_params(self._ctrl_params))
-        if self._whole_ctrl_params is None:
+        params = self.create_instr_params(self._whole_ctrl_params)
+        if not self._is_section:
             return params
         used = {name for c in self.components.values() for name in c.names_used()}
         return ParamDict({name: param for name, param in params.items() if name in used})
@@ -639,7 +629,6 @@ class Instrument:
         if type(other) is not type(self):
             return False
         mine, others = (
-            (i.name, i._ctrl_params, i._all_ctrl_params(i._ctrl_params), i.components)
-            for i in (self, other)
+            (i.name, i._ctrl_params, i._whole_ctrl_params, i.components) for i in (self, other)
         )
         return mine == others
