@@ -68,9 +68,7 @@ def define_instrument(bender_in: bool = False) -> Section:
         The path through guide 4: True for the bender and guide 4b, False for guide 4a.
     """
     ctrl_params = ExtractionCtrlParams(bender_in=bender_in)
-    return Section(
-        TRex(), before="arm_start_of_curve", name="trex_extraction", ctrl_params=ctrl_params
-    )
+    return Section(TRex(), before="arm_start_of_curve", name="extraction", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -125,7 +123,7 @@ def main(
     for bender_in in (False, True):
         instrument = define_instrument(bender_in)
         path = "bender in, guide 4b" if bender_in else "bender out, guide 4a"
-        run_name = f"{instrument.name}_bender_{'in' if bender_in else 'out'}"
+        run_name = f"trex_extraction_bender_{'in' if bender_in else 'out'}"
 
         # --8<-- [start:diagnostics]
         # McStasScript's diagnostics: the beam after the source, guide 3 and guide 4b, its

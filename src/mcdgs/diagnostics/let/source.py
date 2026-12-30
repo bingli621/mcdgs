@@ -55,7 +55,7 @@ def define_instrument(ei: float = 3.7, de: float | None = None) -> Section:
         10 Å.
     """
     ctrl_params = SourceCtrlParams(ei=ei, de=de)
-    let = Section(LET(), before="shutter", name="let_source", ctrl_params=ctrl_params)
+    let = Section(LET(), before="shutter", name="source", ctrl_params=ctrl_params)
     let.source_monitor = shutter_monitor(ei, de)
     return let
 

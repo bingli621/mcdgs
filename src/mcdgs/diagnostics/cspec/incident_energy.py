@@ -53,7 +53,7 @@ def define_instrument() -> Section:
         bw3_delay=0.0,
         source_masked=True,
     )
-    cspec = Section(CSPEC(ctrl_params), before="guide_09_02", name="cspec_to_mc_monitor")
+    cspec = Section(CSPEC(ctrl_params), before="guide_09_02", name="to_mc_monitor")
     cspec.mc_monitor = mc_monitor(  # in its place, with finer time bins
         lambda_limits=wavelength_band(ctrl_params.lambda0),
         time_resolution=MC_MONITOR_TIME_RESOLUTION,

@@ -43,7 +43,7 @@ def define_instrument() -> Section:
     """
     ctrl_params = BeamMonitorCtrlParams()  # the white beam, bender out
     return Section(
-        TRex(), before="arm_start_of_curve", name="trex_beam_monitor", ctrl_params=ctrl_params
+        TRex(), before="arm_start_of_curve", name="beam_monitor", ctrl_params=ctrl_params
     )
 
 
@@ -75,7 +75,7 @@ def main(
         tuned so that tof has the total of McStas at the beam monitor.
     """
     instrument = define_instrument()
-    name = instrument.name
+    name = "trex_beam_monitor"
 
     # --8<-- [start:run_mcstas]
     # run McStas

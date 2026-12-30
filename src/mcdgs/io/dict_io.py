@@ -41,7 +41,7 @@ def to_dict(instrument: Instrument) -> dict[str, Any]:
     Returns
     -------
     :
-        What it is (``instrument``, its class, :attr:`.Instrument.kind`), ``name``, ``params``, ``instr_params`` and one section
+        The class name (``instrument``), ``name``, ``params``, ``instr_params`` and one section
         per component, in beam order.
 
     Raises
@@ -52,7 +52,7 @@ def to_dict(instrument: Instrument) -> dict[str, Any]:
     if clash := sorted(set(instrument.components) & set(FILE_KEYS)):
         raise ValueError(f"{clash[0]}: reserved name in a file; give the component another name")
     return {
-        "instrument": instrument.kind,
+        "instrument": type(instrument).__name__,
         "name": instrument.name,
         "params": _params_to_dict(instrument.ctrl_params.to_dict()),
         "instr_params": _params_to_dict(instrument.instr_params),

@@ -55,7 +55,7 @@ def define_instrument(
         bender_in=False,
         source_masked=source_masked,
     )
-    name = "trex_to_sample_monitor_masked" if source_masked else "trex_to_sample_monitor"
+    name = "to_sample_monitor_masked" if source_masked else "to_sample_monitor"
     return cut_to_sample_monitor(ctrl_params, name, lambda_resolution, time_resolution)
 
 

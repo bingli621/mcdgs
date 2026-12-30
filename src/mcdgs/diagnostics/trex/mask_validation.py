@@ -87,7 +87,7 @@ def define_instrument(path_spread_fraction: float = WIDE_SPREAD) -> Section:
         source_masked=True,
     )
     wide = path_spread_fraction == WIDE_SPREAD
-    name = "trex_mask_validation" if wide else "trex_mask_validation_default"
+    name = "mask_validation" if wide else "mask_validation_default"
     trex = cut_to_sample_monitor(ctrl_params, name)
 
     trex.user_vars = tuple((c_type, name) for c_type, name, _ in USER_VARS)

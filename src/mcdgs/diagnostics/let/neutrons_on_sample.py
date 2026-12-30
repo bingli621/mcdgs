@@ -65,7 +65,7 @@ def define_instrument(de: float | None = None) -> Section:
         snout="out",
         source_masked=False,
     )
-    let = Section(LET(ctrl_params), before="detector_arm", name="let_to_sample")
+    let = Section(LET(ctrl_params), before="detector_arm", name="to_sample")
     source_monitor = shutter_monitor(ctrl_params.ei, ctrl_params.de)
     let.insert_components_after("source", {"source_monitor": source_monitor})
     return let

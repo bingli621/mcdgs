@@ -49,7 +49,7 @@ def define_instrument(lambda0: float | None = None) -> Section:
         to 10 Å.
     """
     ctrl_params = SourceCtrlParams(lambda0=lambda0)
-    return Section(TRex(), before="arm_nboa", name="trex_source", ctrl_params=ctrl_params)
+    return Section(TRex(), before="arm_nboa", name="source", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]

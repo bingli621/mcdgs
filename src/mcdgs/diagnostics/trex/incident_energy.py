@@ -61,7 +61,7 @@ def define_instrument() -> Section:
         source_masked=True,
     )
     trex = TRex(ctrl_params, sample=la2ni7(name="sample"))
-    return Section(trex, before="beamstop", name="trex_to_beamstop_monitor")
+    return Section(trex, before="beamstop", name="to_beamstop_monitor")
 
 
 # --8<-- [end:instrument]

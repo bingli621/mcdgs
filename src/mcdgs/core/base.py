@@ -17,7 +17,7 @@ The io/ and mcstas/ layers rely only on what this base class provides:
   ``insert_components_after`` and ``remove_components``. ``validate`` checks before each change
   the name of every component, and that it is placed relative to one before it in the beam;
 - where they are in the lab frame: ``get_positions`` and ``get_angles``;
-- ``name``, ``kind``, equality and the summary (``repr``).
+- ``name``, equality and the summary (``repr``).
 
 A stretch of the beam of an instrument is an instrument too: see :mod:`.section`.
 """
@@ -156,11 +156,6 @@ class Instrument:
             return {}
         placed = replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
         return {"sample": placed}
-
-    @property
-    def kind(self) -> str:
-        """What the instrument is, for its printout and its file: the name of its class."""
-        return type(self).__name__
 
     @property
     def ctrl_params(self) -> Any:
@@ -518,7 +513,7 @@ class Instrument:
         ]
         return "\n\n".join(
             [
-                f"{self.kind} {self.name!r}",
+                f"{type(self).__name__} {self.name!r}",
                 f"Control parameters:\n{self.ctrl_params}",
                 f"Instrument parameters (McStas):\n{self.instr_params}",
                 f"Components, in the order of the beam (m, deg):\n{format_table(headers, rows)}",

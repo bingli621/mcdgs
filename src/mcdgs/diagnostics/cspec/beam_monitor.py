@@ -49,9 +49,7 @@ def define_instrument() -> Section:
     The white beam, 0.1 to 20 Å, needs ``nu_mc`` 0, also without a chopper in the section.
     """
     ctrl_params = BeamMonitorCtrlParams()  # the white beam
-    return Section(
-        CSPEC(), before="guide_03_01", name="cspec_beam_monitor", ctrl_params=ctrl_params
-    )
+    return Section(CSPEC(), before="guide_03_01", name="beam_monitor", ctrl_params=ctrl_params)
 
 
 # --8<-- [end:instrument]
@@ -116,7 +114,7 @@ def main(
         The wavelength, in Å, at which ``transmission`` is tuned: see :func:`intensity_near`.
     """
     instrument = define_instrument()
-    name = instrument.name
+    name = "cspec_beam_monitor"
 
     # --8<-- [start:run_mcstas]
     # run McStas

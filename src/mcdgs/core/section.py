@@ -34,8 +34,9 @@ class Section(Instrument):
         Name of the component the section ends before, itself left out. ``None`` ends with the last
         component.
     name:
-        McStas instrument name of the section, which gives it a build folder of its own. ``None``
-        keeps that of the instrument.
+        What the section is, such as ``"extraction"``: its name is then ``"extraction_of_TRex"``,
+        with that of the instrument, and it has a build folder of its own. ``None`` names it
+        ``"section_of_TRex"``.
     ctrl_params:
         Control parameters of the section, of a class of its own with only some of those of the
         instrument, by the same names. Only these are shown and can be updated; the others keep the
@@ -62,11 +63,11 @@ class Section(Instrument):
     >>> trex = TRex(TRexCtrlParams(rrm=0))
     >>> ctrl_params = ExtractionCtrlParams(lambda0=None)
     >>> extraction = Section(trex, before="bw1", name="extraction", ctrl_params=ctrl_params)
-    >>> extraction.kind, list(extraction.components)[-1], list(trex.components)[-1]
-    ('Section of TRex', 'arm_bwc1', 'banana_detector')
+    >>> extraction.name, list(extraction.components)[-1], list(trex.components)[-1]
+    ('extraction_of_TRex', 'arm_bwc1', 'banana_detector')
     >>> extraction.update_ctrl_params(lambda0=4.0)
     >>> extraction.running_conditions(), list(extraction.instr_params)
-    ('extraction · lambda0 = 4 Å', ['source_masked', 'bender_in', 'b_rot'])
+    ('extraction_of_TRex · lambda0 = 4 Å', ['source_masked', 'bender_in', 'b_rot'])
     """
 
     cut_from: Instrument  # a copy of the instrument, as it was when the section was cut
@@ -107,15 +108,10 @@ class Section(Instrument):
             kept[first] = Arm(at=[*at], rotated=[*rotated])
         self.cut_from = whole
         self._ctrl_params = whole.ctrl_params if ctrl_params is None else ctrl_params
-        self.name = whole.name if name is None else name
+        self.name = f"{name or 'section'}_of_{whole.name}"
         self.summary, self.facility = whole.summary, whole.facility
         self.user_vars = whole.user_vars
         self.append_components(deepcopy(kept))
-
-    @property
-    def kind(self) -> str:
-        """What the section is cut from, such as ``"Section of TRex"``."""
-        return f"Section of {self.cut_from.kind}"
 
     def create_components(
         self, ctrl_params: Any, sample: Component | None = None

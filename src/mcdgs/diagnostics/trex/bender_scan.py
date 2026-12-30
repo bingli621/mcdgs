@@ -62,7 +62,7 @@ def define_instrument() -> Section:
     the run without it with it out.
     """
     ctrl_params = BenderScanCtrlParams()
-    trex = Section(TRex(), before="beamstop", name="trex_bender_scan", ctrl_params=ctrl_params)
+    trex = Section(TRex(), before="beamstop", name="bender_scan", ctrl_params=ctrl_params)
     trex.sample_monitor = sample_monitor(lambda_limits=BAND_LIMITS)  # on the edges of the bands
     return trex
 

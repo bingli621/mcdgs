@@ -91,7 +91,7 @@ def define_instrument(source_masked: bool = False) -> Section:
         bender_in=False,
         source_masked=source_masked,
     )
-    name = "trex_mask_a_source_masked" if source_masked else "trex_mask_a_source"
+    name = "mask_a_source_masked" if source_masked else "mask_a_source"
     trex = cut_to_sample_monitor(ctrl_params, name)
 
     band = wavelength_band(LAMBDA0)

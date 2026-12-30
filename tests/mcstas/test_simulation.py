@@ -141,7 +141,7 @@ def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
     assert (sim.workfolder, sim.workspace.root) == ("TRex", tmp_path / "TRex")
     run, inst = sim._prepare("source")
     assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_source"
-    assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "trex_source"
+    assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "source_of_TRex"
 
 
 def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):
