@@ -172,7 +172,7 @@ lower sub-pulses, which follow each other every 4.5 ms.
   the very end of the window of the one before. The reduction gives it an energy loss of about
   0.8 Ei, where a millisecond of arrival time spans the fewest meV, so these neutrons pile up in
   the top bins. That is the saturated stripe along the top of the maps of 7 to 12. Without the
-  top 0.5 meV, the two sides of the band agree to 3% in every sub-pulse but the last.
+  top 0.5 meV, the two sides of the band agree to 6% in every sub-pulse but the last.
 - **Sub-pulse 13, the last at 5.7 meV, is mostly frame overlap.** Its arrival window overlaps
   that of sub-pulse 12, and a neutron in both goes to 13, so it also takes the neutrons of 12
   that lose the most energy. Its map is noisy and bright all over, the band barely seen.

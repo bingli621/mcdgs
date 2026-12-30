@@ -24,9 +24,8 @@ class Toy(Instrument):
             "detector": Arm(at=[0, 0, 2], relative="sample"),
         }
 
-    @property
-    def instr_params(self) -> ParamDict:
-        return ParamDict(omega=Param(self.ctrl_params.omega, "deg", "sample rotation"))
+    def create_instr_params(self, ctrl_params):
+        return ParamDict(omega=Param(ctrl_params.omega, "deg", "sample rotation"))
 
 
 def test_the_params_are_those_given():
@@ -140,9 +139,9 @@ def test_equality_compares_name_params_and_components():
 
 def test_the_numbers_of_the_instr_params_leave_out_strings():
     class Named(Toy):
-        @property
-        def instr_params(self) -> ParamDict:
-            return ParamDict(**super().instr_params, label=Param("a", "", "a string"))
+        def create_instr_params(self, ctrl_params):
+            params = super().create_instr_params(ctrl_params)
+            return ParamDict(**params, label=Param("a", "", "a string"))
 
     ctrl_params = ToyCtrlParams(omega=5)
     assert Named(ctrl_params=ctrl_params).instr_params.numbers() == {"omega": 5}

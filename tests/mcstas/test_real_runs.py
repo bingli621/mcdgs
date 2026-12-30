@@ -76,9 +76,8 @@ class _Small(Instrument):
             ),
         }
 
-    @property
-    def instr_params(self):
-        return ParamDict(width=Param(self.ctrl_params.width, "m", "width of the detector"))
+    def create_instr_params(self, ctrl_params):
+        return ParamDict(width=Param(ctrl_params.width, "m", "width of the detector"))
 
 
 @pytest.fixture

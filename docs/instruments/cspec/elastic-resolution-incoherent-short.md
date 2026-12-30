@@ -62,9 +62,9 @@ As on T-Rex, `simulate` runs McStas in two parts, with `run_to_arm` and `run_fro
 1. **From the source to `sample_pos`**: the beam every CSPEC diagnostic at 3 Å shares,
    `cspec_beam_3A` of `beam_run` in `sample_runs`, with the 5e9 rays from the masked source that the
    [powder magnon](powder-magnon.md) needs, in 17 minutes on 18 cores. Its folder holds `mc_monitor`
-   and the beam at `sample_pos`, 36,880,348 neutrons, and a diagnostic that finds it there, from the
+   and the beam at `sample_pos`, 36,938,314 neutrons, and a diagnostic that finds it there, from the
    same instrument up to the sample, does not run it again.
-2. **From that beam through the vanadium to the panels**, in 18 seconds. 5,007,913 neutrons reach
+2. **From that beam through the vanadium to the panels**, in 17 seconds. 5,015,447 neutrons reach
    them, on all 98,304 pixels.
 
 The sub-pulses bring 7.9 × 10⁷ n/s to `mc_monitor`. `reduce_runs` and `analyze` read the runs again
@@ -114,11 +114,11 @@ from 0 to 7 Å⁻¹. A bin the sub-pulse reaches has the color of its value; a b
 is white.
 
 - **Only the elastic line.** Each map holds one band at E = 0, as wide as the resolution of its
-  sub-pulse, from the smallest |Q| to the largest the panels reach: 5.2 Å⁻¹ at 15.0 meV, 3.4 Å⁻¹ at
+  sub-pulse, from the smallest |Q| to the largest the panels reach: 5.2 Å⁻¹ at 15.0 meV, 3.2 Å⁻¹ at
   5.7 meV. The rest of the coverage is reached but empty: vanadium scatters nothing inelastically
   here, and the sample scatters only once.
 - **The line rises a little toward high |Q|.** Summed over E, the line of sub-pulse 6, at `lambda0`,
-  is about 0.0013 per steradian at the smallest |Q| and 0.0019 near the largest. On T-Rex the same
+  is about 0.0014 per steradian at the smallest |Q| and 0.0019 near the largest. On T-Rex the same
   rise is absorption: the cylinder absorbs less of what it scatters backward than of what it
   scatters forward. With some 50 neutrons per pixel, the line is still noisy from bin to bin.
 
@@ -133,10 +133,10 @@ FWHM as a fraction of Ei. The sub-pulses are stacked from the highest Ei at the 
 at the bottom.
 
 - **One line per sub-pulse, and nothing else.** No sub-pulse has neutrons beyond about
-  ±0.1 Ei. Of the 5,007,913 neutrons on the panels, 9,707 fall outside every window.
+  ±0.1 Ei. Of the 5,015,447 neutrons on the panels, 9,770 fall outside every window.
 - **The width grows with Ei**, from 0.16 meV at 6.1 meV to 0.60 meV at 15.0 meV. As a fraction of
   Ei it goes from 2.7 % to 4.0 %.
-- **The last sub-pulse is narrower**, 0.11 meV at 5.7 meV, 2.0 % of Ei, below the trend of the
+- **The last sub-pulse is narrower**, 0.12 meV at 5.7 meV, 2.0 % of Ei, below the trend of the
   others. It is the weakest at `mc_monitor`, 1.9 × 10⁵ n/s against 2.7 × 10⁶ n/s for the first:
   at the end of the band, the bandwidth choppers most likely cut it short, as at the
   [band edges](neutrons-on-sample.md#the-sub-pulses-at-the-band-edges), which also narrows its spread of Ei.
@@ -152,13 +152,13 @@ $$
 I(E_f) = h \exp\left(-\frac{(E_f - E_c)^2}{2\sigma^2}\right), \qquad \text{FWHM} = 2\sqrt{2 \ln 2}\,\sigma \approx 2.355\,\sigma.
 $$
 
-$\chi^2$ per degree of freedom is 0.3 to 6.7: with five times the rays of a beam of its own, the
+$\chi^2$ per degree of freedom is 0.6 to 7.4: with five times the rays of a beam of its own, the
 errors are small enough to show that the lines are not quite Gaussian. The intensity is that of the
 whole spectrum, summed over E. `analyze` prints the table:
 
 --8<-- "docs/instruments/cspec/figures/elastic-resolution-incoherent-short/cspec_elastic_resolution_incoherent_short_lines.txt"
 
-Every center lies above its Ei, from 0.06 meV, 0.39 %, at 15.0 meV down to 0.004 meV, 0.07 %, at
+Every center lies above its Ei, from 0.06 meV, 0.39 %, at 15.0 meV down to 0.004 meV, 0.08 %, at
 5.7 meV; in the middle of the band, at about 0.17 %. On T-Rex the centers are also above Ei, by
 0.01 to 0.07 meV. At the short wavelengths, part of it is the Ei of the single monitor:
 [Incident energy](incident-energy.md#the-incident-energy-of-each-sub-pulse) finds it 0.17 % below
@@ -183,7 +183,7 @@ from the intensity of the monitor alone.
   each sub-pulse brings 6.7 to 7.3 × 10⁶ n/s to `mc_monitor`. It falls to 2.7 × 10⁶ n/s at
   15.0 meV and to 4.0 × 10⁶ n/s at 6.1 meV, at the edges of the band.
 - **The last sub-pulse stands apart in all three panels.** At 5.7 meV it brings
-  1.9 × 10⁵ n/s, a fortieth of the middle of the band, and its line is 0.11 meV wide, 2.0 % of
+  1.9 × 10⁵ n/s, a fortieth of the middle of the band, and its line is 0.12 meV wide, 2.0 % of
   Ei, below the trend of the others. As on [the spectra](#the-spectra), the bandwidth choppers
   most likely cut it short; this has not been checked.
 

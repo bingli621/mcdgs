@@ -93,12 +93,12 @@ CSPEC at 3 Å:
 
 --8<-- "docs/instruments/cspec/figures/powder-magnon/cspec_powder_magnon_measures.txt"
 
-- **The magnon is the same on both sides of E, on both instruments**, to 3% or better, in every
-  sub-pulse but the last of each.
+- **The magnon is the same on both sides of E, on both instruments**, to 3% or better on
+  T-Rex and 6% on CSPEC, in every sub-pulse but the last of each.
 - **Frame overlap between the bands sets in at the same Ei**, about 8.5 meV, and grows alike as Ei
   falls: 2 to 3% of the band at 7 meV, 5 to 7% at 6.4 meV.
 - **The top stripe is stronger on CSPEC, and starts at a higher Ei**: at 8.5 meV, against 7.6 meV on
-  T-Rex. At its brightest it is 21 times the rows below it, against 13 times. On both it is only in
+  T-Rex. At its brightest it is 22 times the rows below it, against 13 times. On both it is only in
   the top 0.5 meV of the window, so it can be cut away.
 - **The last sub-pulse of each is the poorest.** Between its bands, sub-pulse 14 of T-Rex, at
   6.0 meV, has 18% of the intensity of the band, and sub-pulse 13 of CSPEC, at 5.7 meV, 54%. They

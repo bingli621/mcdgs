@@ -11,19 +11,6 @@ from mcdgs.instruments.cspec.model import CSPECCtrlParams
 from mcdgs.instruments.cspec.sources import L_MAX, L_MIN, wavelength_band
 from mcdgs.tof import distances_from_source
 
-
-def _close(a, b):
-    """`a` and `b` are the same nested dict, numbers equal to 1e-12 relative."""
-    if isinstance(a, dict):
-        return isinstance(b, dict) and list(a) == list(b) and all(_close(a[k], b[k]) for k in a)
-    if isinstance(a, list):
-        return isinstance(b, list) and len(a) == len(b) and all(map(_close, a, b))
-    numbers = (int, float)
-    if isinstance(a, numbers) and isinstance(b, numbers) and bool not in (type(a), type(b)):
-        return math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-15)
-    return a == b and type(a) is type(b)
-
-
 MONITORS = [
     "source_monitor",
     "beam_monitor",

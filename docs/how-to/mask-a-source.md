@@ -224,7 +224,7 @@ The gain is largest where the choppers pass least. At their defaults, at 1e8 ray
 | Instrument | Acceptance | Error, plain over masked | Figure of merit, masked over plain |
 | ---------- | ---------- | ------------------------ | ---------------------------------- |
 | [T-Rex](../instruments/trex/masked-source.md) | 0.0069 | 12 | about 150 |
-| [CSPEC](../instruments/cspec/masked-source.md) | 0.019 | 7 | about 44 |
+| [CSPEC](../instruments/cspec/masked-source.md) | 0.019 | 7 | about 43 |
 | [LET](../instruments/let/masked-source.md) | 0.0079 | 7 | about 22 |
 
 ## Check a run

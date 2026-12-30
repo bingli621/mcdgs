@@ -50,12 +50,12 @@ models have the same total there:
 $$
 \begin{aligned}
 T &= \frac{\text{McStas total at the sample monitor}}{\text{tof neutrons at the sample monitor} \times \text{scale}} \\
-  &= \frac{6.518 \times 10^{7}\ \text{n/s}}{58{,}478 \times 2.049 \times 10^{4}\ \text{n/s}} = 0.0544
+  &= \frac{6.530 \times 10^{7}\ \text{n/s}}{58{,}565 \times 2.049 \times 10^{4}\ \text{n/s}} = 0.0544
 \end{aligned}
 $$
 
-In McStas, 6.518e7 n/s reach the sample, 3.18e-4 of the beam that enters W03-01-011. In tof,
-whose choppers are the only thing in the way, 58,478 of 1e7 neutrons do, 5.85e-3. The guides
+In McStas, 6.530e7 n/s reach the sample, 3.19e-4 of the beam that enters W03-01-011. In tof,
+whose choppers are the only thing in the way, 58,565 of 1e7 neutrons do, 5.86e-3. The guides
 from W03-01-011 to the sample thus pass 5.4 % of what the choppers let through, on average over
 the band: the transmission depends on the wavelength, see
 [McStas and tof](#mcstas-and-tof).
@@ -109,7 +109,7 @@ The map of `sample_xy_monitor`, in n/s per bin, with both axes to the same scale
 profiles: the map summed over y, against x, and summed over x, against y, with the errors of
 McStas. tof has no x and y, so this figure is of McStas alone.
 
-The beam is centered on the axis, with a full width at half maximum of 19.4 mm in x and 47.0 mm
+The beam is centered on the axis, with a full width at half maximum of 19.5 mm in x and 47.0 mm
 in y, and nothing beyond about 23 mm from the axis in x and 33 mm in y. CSPEC has no slit before
 the sample: the last guide, W03-10-01, the guide exchanger, ends 0.394 m before it, 22.6 mm wide
 and 49 mm high, and the beam spreads from there, a little in x and less in y. The profile in x
@@ -130,7 +130,7 @@ into two kinds:
 
 ### The main sub-pulses
 
-They hold 99.7 % of the beam at the sample, 6.499e7 of the 6.518e7 n/s, or 4.6e6 neutrons per
+They hold 99.7 % of the beam at the sample, 6.511e7 of the 6.530e7 n/s, or 4.6e6 neutrons per
 pulse at 14 Hz.
 
 - **4.50 to 4.51 ms and 0.112 Å apart.** The monochromatic choppers open every 1/224 Hz =
@@ -148,7 +148,7 @@ The two models agree in the time and the wavelength of every sub-pulse, but not 
 intensity is spread over the band. tof peaks near the short end, at 7.0e6 n/s at 2.55 Å, and
 falls to 2.7e6 n/s at 3.67 Å. McStas peaks in the middle of the band,
 at 6.3e6 n/s at 3 Å, and falls to 2.4e6 n/s at 2.33 Å. The ratio of McStas to tof rises from
-0.45 at 2.33 Å to 1.44 at 3.45 Å, and drops a little after it, 1.28 at 3.67 Å. McStas has an
+0.45 at 2.33 Å to 1.44 at 3.45 Å, and drops a little after it, 1.27 at 3.67 Å. McStas has an
 error of 4 to 6 % per sub-pulse, so this is a firm result.
 
 The single transmission of 0.0544 is thus an average: the guides pass more of the long

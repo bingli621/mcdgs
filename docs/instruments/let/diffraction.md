@@ -118,7 +118,7 @@ of the highest bin.
   (Qx, Qy, Qz) ≈ (−1.31, 0.62, 3.57) Å⁻¹ and 2θ ≈ 136°, out of the slice of
   [The plane](#the-plane), takes 38 % of what that sub-pulse scatters into the banana. It is a
   reflection with l = 14, Qz = 14 c*, and the same (Qx, Qy), of length a* = 1.44 Å⁻¹, as the
-  one that takes 80 % of sub-pulse 11 on [CSPEC](../cspec/diffraction.md#the-sub-pulses), with
+  one that takes 79 % of sub-pulse 11 on [CSPEC](../cspec/diffraction.md#the-sub-pulses), with
   l = 11 there.
 - **No Bragg peak in sub-pulses 2 to 5.** Their Ewald spheres, ki below 1.34 Å⁻¹, cross no
   reflection of this orientation: they show only the incoherent scattering, brightest at the

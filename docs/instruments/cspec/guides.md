@@ -53,11 +53,12 @@ loses. At 1e7 neutrons and seed 1:
 
 The intensity falls from 9.5e11 n/s at the entrance of W03-01-011 to 7.9e10 n/s at the sample
 position. Most of it is lost in the first 4 m; the parked choppers take little. At some
-components the line drops and comes back at the next one: to 0 before `guide_06_332`, `arm_psc`
-and `arm_mc`, and to about half at the other arms and before `guide_01_012` and `guide_06_012`.
-Those are how the diagram's monitor reads there, not losses: the component after has the beam
-back. `guide_01_012`, `guide_06_012` and `guide_06_332` are the second halves of elements the
-model splits in two, which start where the first halves end.
+components the line drops and comes back further on: to 0 before `nose_vertical`,
+`nose_horizontal` and the first four detector panels, and to about half before `arm_gap_bbg`,
+`arm_gap_bwfa`, `guide_01_012` and `guide_06_012`. Those are how the diagram's monitor reads there,
+not losses: a component after them has the beam back. The nose is not in the beam here, since
+`focused` is False. `guide_01_012` and `guide_06_012` are the second halves of elements the model
+splits in two, which start where the first halves end.
 
 ## Transmission of the guides
 

@@ -61,9 +61,8 @@ class _Tiny(Instrument):
             "slit": Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin"),
         }
 
-    @property
-    def instr_params(self):
-        return ParamDict(gap=Param(self.ctrl_params.gap, "m", "slit opening"))
+    def create_instr_params(self, ctrl_params):
+        return ParamDict(gap=Param(ctrl_params.gap, "m", "slit opening"))
 
 
 def test_another_instrument_goes_through_the_same_io(tmp_path):

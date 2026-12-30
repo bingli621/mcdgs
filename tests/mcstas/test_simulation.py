@@ -135,13 +135,16 @@ def test_every_variant_of_an_instrument_works_in_the_folder_of_its_model(
 
 
 def test_a_simulation_works_in_the_folder_it_is_given(tmp_path):
-    from mcdgs.diagnostics.trex.source import define_instrument
+    from mcdgs.diagnostics.trex.brilliance_transfer import define_moderator_view
 
-    sim = Simulation(define_instrument(), Workspace(tmp_path), workfolder=TRex.name)
+    # a model of its own, not a section of T-Rex: its folder would be trex_moderator_view
+    view = define_moderator_view()
+    assert model_name(view) != TRex.name
+    sim = Simulation(view, Workspace(tmp_path), workfolder=TRex.name)
     assert (sim.workfolder, sim.workspace.root) == ("TRex", tmp_path / "TRex")
     run, inst = sim._prepare("source")
     assert run.folder == tmp_path / "TRex" / "runs" / "_unfinished_source"
-    assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / "source_of_TRex"
+    assert Path(inst.input_path) == tmp_path / "TRex" / "builds" / view.name
 
 
 def test_the_record_of_a_run_has_every_instrument_parameter_it_used(tmp_path):

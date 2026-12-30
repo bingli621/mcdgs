@@ -42,8 +42,7 @@ class _Beamline(Instrument):
             "sample_pos": Arm(at=[0, 0, 4], relative="axis"),
         }
 
-    @property
-    def instr_params(self):
+    def create_instr_params(self, ctrl_params):
         return ParamDict(lmin=Param(1.0, "Å", "shortest wavelength"))
 
 

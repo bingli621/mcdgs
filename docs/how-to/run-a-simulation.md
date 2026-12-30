@@ -96,9 +96,9 @@ parallel (`--scan_split`), each without MPI, and `mcrun` merges them into one fi
 Everything is written into one folder, the workspace. Each instrument works in a folder of its
 own there, named after its model: `TRex/`, `CSPEC/` or `LET/`. Every variant of an instrument, such
 as the T-Rex of a diagnostics module, works in the folder of its model, so its runs can share a
-beam with the other variants. A model of one part of an instrument, such as its source alone, names
-the folder of the instrument: `Simulation(source, workfolder=TRex.name)`. In the folder of the
-instrument, `TRex/` here:
+beam with the other variants. So does a `Section` of an instrument, such as its source alone. A
+model of another class, such as a moderator with a monitor, has a folder of its own unless you name
+one: `Simulation(moderator, workfolder=TRex.name)`. In the folder of the instrument, `TRex/` here:
 
 | Folder | Contents |
 | ------ | -------- |

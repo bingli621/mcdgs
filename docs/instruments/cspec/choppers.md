@@ -181,7 +181,7 @@ pulses can be changed, all in Å and s:
 
 ```python
 # the widest band
-fig, vertices = acceptance_diagram(cspec, wavelength_min=0.1, wavelength_max=10)
+fig, vertices = acceptance_diagram(cspec, wavelength_min=0.1, wavelength_max=20)
 # two pulses, 5 ms long
 fig, vertices = acceptance_diagram(cspec, time_min=0, time_max=0.005, n_pulses=2)
 ```

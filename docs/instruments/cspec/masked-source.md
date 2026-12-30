@@ -65,13 +65,13 @@ sub-pulse:
 
 --8<-- "docs/instruments/cspec/figures/masked-source/cspec_masked_source.txt"
 
-- **The same intensity.** Both sources give the sample 6.6e7 n/s. The masked source gives 0.07 %
-  less, 0.06 times the error of the plain source.
+- **The same intensity.** Both sources give the sample 6.5e7 n/s. The masked source gives 0.16 %
+  less, 0.14 times the error of the plain source.
 - **A seventh of the error.** From the same 1e8 rays, the plain source has an error of 1.13 % and
-  the masked source 0.15 %. The plain source would need about 5.7e9 rays to do as well.
-- **About as dear per ray.** The masked run takes 28 s, the plain one 23 s, which varies from
+  the masked source 0.15 %. The plain source would need about 5.5e9 rays to do as well.
+- **About as dear per ray.** The masked run takes 28 s, the plain one 22 s, which varies from
   run to run. The figure of merit, one over the relative error squared times the time, is about
-  44 times higher with the masked source. The gain is smaller than for T-Rex, about 150 times,
+  43 times higher with the masked source. The gain is smaller than for T-Rex, about 150 times,
   as the choppers of CSPEC pass more of the sampled plane, 1.9 % against 0.7 %.
 
 ## The figures
@@ -93,10 +93,10 @@ about it by up to a quarter of its height.
 
 The same, on a log intensity axis six decades deep. With either source, nothing arrives between
 the sub-pulses. The first and the last sub-pulses, at 2.22 and 3.78 Å, are much weaker than the
-others, their highest bins 13 to 68 times lower. They are not on the [acceptance diagram](choppers.md#acceptance-diagram), which
-shows 13 sub-pulses: it follows the beam axis only, while the masked source widens each opening
-by the beam window of its disk, and has 15 bands. Most likely, these two pass only through the
-side of a window.
+others, their highest bins 13 to 67 times lower. They are not on the
+[acceptance diagram](choppers.md#acceptance-diagram), which shows 13 sub-pulses: it follows the
+beam axis only, while the masked source widens each opening by the beam window of its disk, and
+has 15 bands. Most likely, these two pass only through the side of a window.
 
 ### Every sub-pulse
 
@@ -104,9 +104,9 @@ side of a window.
 
 The time profile around each sub-pulse, 0.1 ms on each side. `find_peaks` finds them in the
 profile of the masked source: runs of bins above 1 % of the highest bin, a gap of more than
-1 ms starting the next. Each sub-pulse is about 0.05 ms across, four to six bins. In every one,
-the masked source follows the plain source within its error bars, with error bars too small to
-see.
+1 ms starting the next. Each sub-pulse is about 0.06 ms across, six or seven bins, but for the
+two weakest, at the ends of the band, two and four bins. In every one, the masked source follows
+the plain source within the error bars of the plain source, with its own too small to see.
 
 ## Making the figures
 

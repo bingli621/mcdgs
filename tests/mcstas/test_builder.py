@@ -45,8 +45,7 @@ class _Beamline(Instrument):
             "monitor": Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 0.5], relative="axis"),
         }
 
-    @property
-    def instr_params(self):
+    def create_instr_params(self, ctrl_params):
         return ParamDict(omega=Param(30.0, "deg", "sample rotation"))
 
 
@@ -79,9 +78,8 @@ def test_the_instrument_parameters_follow_the_params(tmp_path):
 
 
 def test_a_string_instrument_parameter_is_declared_as_a_string(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        _Beamline, "instr_params", ParamDict(mode=Param("HF", "", "resolution setting"))
-    )
+    params = ParamDict(mode=Param("HF", "", "resolution setting"))
+    monkeypatch.setattr(_Beamline, "create_instr_params", lambda self, ctrl_params: params)
     inst = build_mcstas(_Beamline(_NoCtrlParams()), input_path=tmp_path)
     assert (inst.parameters["mode"].type, inst.parameters["mode"].value) == ("string", '"HF"')
 

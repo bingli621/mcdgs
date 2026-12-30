@@ -42,8 +42,8 @@ parts, with `run_to_arm` and `run_from_arm` of
    shares, 5e9 rays from the masked source, as on
    [Elastic resolution](elastic-resolution-incoherent-short.md#two-runs-split-at-the-sample). Its
    folder holds `mc_monitor` and the beam at `sample_pos`.
-2. **From that beam through the crystal to the panels.** 1,593,012 neutrons reach them, on all
-   98,304 pixels. It can run again, with another crystal or orientation, from the same beam.
+2. **From that beam through the crystal to the panels.** 1,595,540 neutrons reach them, on all
+   but two of the 98,304 pixels. It can run again, with another crystal or orientation, from the same beam.
 
 The second part runs in the frame of `sample_pos`: the sample is the origin, z is along the
 beam, y is up and x to the left of the beam. `reduce_runs` and `analyze` read the two runs again
@@ -80,8 +80,8 @@ draws them in (Qx, Qz), as on [T-Rex](../trex/diffraction.md#the-plane): a log s
 below the highest bin beyond |Q| = 0.2 Å⁻¹. The scale is two decades deep, two fewer than on
 T-Rex. No direct beam reaches the panels: CSPEC has no beamstop, and the beam passes through the
 gap of ±4° between the two panels closest to it. The highest bin is a Bragg peak, (−1 −1 6) of
-sub-pulse 0, about 4 per (0.02 Å⁻¹)². The arcs meet near the origin at about 0.2, and the
-incoherent arcs elsewhere are about 0.007, under the bottom of the scale: a deeper scale would
+sub-pulse 0, about 3 per (0.02 Å⁻¹)². The arcs meet near the origin at about 0.12, and the
+incoherent arcs elsewhere are about 0.005, under the bottom of the scale: a deeper scale would
 lift them into cyan and green. With two they are dark blue, as on T-Rex, and the Bragg peaks and
 the meeting of the arcs stand out above them. A bin below the bottom of the
 scale takes its color.
@@ -94,7 +94,7 @@ scale takes its color.
   the arcs stop short of the origin.
 - **Brightest near the origin, but not more intense.** All the arcs meet at the origin, so a bin
   of Q at small |Q| sums the pixels of many sub-pulses. Per steradian, the incoherent
-  scattering is about the same at every angle, about 1.3 × 10⁴ n/s per steradian from 5° to
+  scattering is about the same at every angle, about 1.1 × 10⁴ n/s per steradian from 5° to
   125°, away from the Bragg peaks.
 - **The Bragg peaks.** The strongest in the plane lie in one column at Qx ≈ −2.5 Å⁻¹, at
   Qz ≈ 1.5, 2.0, 2.55, 3.05 and 3.55 Å⁻¹: the reflections (−1 −1 l), as on T-Rex, with l = 6 to 14
@@ -140,18 +140,18 @@ neutrons that the crystal scatters into the panels within its window. Some of th
 
 | Sub-pulse | λi | Ei | Flux | Scattered |
 | --------- | -- | -- | ---- | --------- |
-| 0 | 2.332 Å | 15.05 meV | 2.7e6 n/s | 0.072 % |
-| 6 | 3.000 Å | 9.09 meV | 7.1e6 n/s | 0.052 % |
-| 9 | 3.334 Å | 7.36 meV | 6.4e6 n/s | 0.120 % |
-| 11 | 3.557 Å | 6.46 meV | 5.4e6 n/s | 0.126 % |
-| 12 | 3.669 Å | 6.08 meV | 4.0e6 n/s | 0.036 % |
+| 0 | 2.331 Å | 15.05 meV | 2.7e6 n/s | 0.071 % |
+| 6 | 3.000 Å | 9.09 meV | 7.1e6 n/s | 0.051 % |
+| 9 | 3.334 Å | 7.36 meV | 6.4e6 n/s | 0.119 % |
+| 11 | 3.557 Å | 6.46 meV | 5.4e6 n/s | 0.127 % |
+| 12 | 3.669 Å | 6.08 meV | 4.0e6 n/s | 0.035 % |
 | 13 | 3.780 Å | 5.73 meV | 1.9e5 n/s | 0.038 % |
 
-The crystal scatters 0.035 to 0.072 % of each sub-pulse into the panels, except sub-pulses 9 and
-11, 0.120 and 0.126 %. Each sends much of what it scatters into one Bragg reflection above the
+The crystal scatters 0.035 to 0.071 % of each sub-pulse into the panels, except sub-pulses 9 and
+11, 0.119 and 0.127 %. Each sends much of what it scatters into one Bragg reflection above the
 plane, which the slice of the plane leaves out: 45 % for sub-pulse 9, at
-(Qx, Qy, Qz) ≈ (−1.33, 0.62, 3.06) Å⁻¹ and 2θ ≈ 129°, and 80 % for sub-pulse 11, at
-(−1.28, 0.62, 2.81) Å⁻¹ and 2θ ≈ 126°.
+(Qx, Qy, Qz) ≈ (−1.33, 0.62, 3.06) Å⁻¹ and 2θ ≈ 129°, and 79 % for sub-pulse 11, at
+(−1.29, 0.62, 2.81) Å⁻¹ and 2θ ≈ 126°.
 On T-Rex the crystal scatters 0.03 to 0.5 % of each sub-pulse. One likely reason is the beam:
 at the sample of CSPEC it is about 20 mm wide and 47 mm high (FWHM), against 21 mm by 26 mm on
 T-Rex, so the 5 mm cube catches a smaller part of it. This has not been checked.

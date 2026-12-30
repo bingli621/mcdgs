@@ -44,7 +44,7 @@ only brings tof to the intensity of McStas. Ei does not depend on it.
 The intensity of `mc_monitor` against time, summed over wavelength: McStas as a solid line, tof as
 a dashed one. The sub-pulses arrive 4.465 ms apart, one per opening of the monochromatic
 choppers. Each has a standard deviation in time of about 11 µs, so it spans several bins of
-5 µs, and its mean time is found to well within a bin. Both models total 7.904e7 n/s.
+5 µs, and its mean time is found to well within a bin. Both models total 7.914e7 n/s.
 
 ## How Ei is calculated
 
@@ -86,7 +86,7 @@ of the intensity of the strongest in both, and is left out. Some values, in McSt
 | 13 | 153.167 ms | 151.467 ms | 3.7801 Å | 5.725 meV (+0.16 %) | 5.716 meV |
 
 Sub-pulse 6 is the one the choppers are phased to: its wavelength is `lambda0`, 3 Å. Over all
-sub-pulses, the difference from the reference is −0.17 to +0.16 % in McStas and −0.14 to +0.03 %
+sub-pulses, the difference from the reference is −0.17 to +0.16 % in McStas and −0.12 to +0.03 %
 in tof. In the middle of the band it is within 0.02 % in McStas. It grows toward both ends of the
 band, negative for the fastest sub-pulses and positive for the slowest: the method takes every
 sub-pulse to leave the moderator at 1.7 ms, and most likely those at the ends of the band leave a

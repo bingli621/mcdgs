@@ -57,7 +57,7 @@ follow from the control parameters, as [Chopper timing](details.md#chopper-timin
 
 The band of the source at the defaults is the widest, 0.1 to 10 Å. Six sub-pulses reach the
 detector, one for each incident energy the choppers pass in the band: 1.3, 3.0, 4.7, 6.4, 8.1 and
-9.7 Å, from 47 to 0.86 meV, arriving at the detector from about 10 to 70 ms. Each is a narrow fan
+9.7 Å, from 46 to 0.86 meV, arriving at the detector from about 10 to 70 ms. Each is a narrow fan
 that leaves the moderator at the start of the pulse. The pulse-shaping choppers stop most of the
 pulse; the pulse-removal chopper stops the neutrons that left late, which would reach the
 resolution choppers at their openings in between (see [Choppers](choppers.md#frequencies)); and
@@ -86,8 +86,8 @@ energy `ei`. The other sub-pulses of the choppers are 1.684 Å away, outside the
 
 The labels of components close together overlap: `ps1`, `ps2` and `fo`, `res1`, `res2` and
 `monitor6`, and the monitors at the movable guide and at the sample.
-The title is `let.running_conditions()`, the control parameters with their values, under `de` for the second diagram. tof draws the time in
-µs.
+The title is `let.running_conditions()`, the control parameters with their values; that of the
+second diagram has its `de` on a line above. tof draws the time in µs.
 
 ## Other settings
 

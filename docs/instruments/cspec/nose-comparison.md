@@ -17,14 +17,14 @@ and on vanadium.
 In short, the nose spreads the beam out to about ±2° both ways, and squeezes it into a spot about
 6 mm wide and 14 mm high. On the central 1 × 1 cm it gives 2.6 times the flux of the unfocused
 guide. With the slit and the 10 mm powder, the Bragg lines are about 2 times stronger, with the
-same position and width. On vanadium, the elastic line is 1.7 to 2.1 times stronger, and 4 to 11 %
+same position and width. On vanadium, the elastic line is 1.8 to 2.1 times stronger, and 4 to 11 %
 wider: the nose trades a little energy resolution for intensity.
 
-At [longer wavelengths](#longer-wavelengths), 5, 8 and 10 Å, the nose gains less, but no longer
+At [longer wavelengths](#longer-wavelengths), 5, 8 and 10 Å, the nose gains less, but hardly
 widens the elastic line. Through the slit, the central 1 × 1 cm gains about 1.5 times. The
 elastic line of vanadium is 1.7 times stronger at 5 Å, 1.55 times at 8 Å and 1.5 times at 10 Å.
-It is 1 to 8 % wider at 5 Å, and as wide as with the unfocused guide at 8 and 10 Å, within the
-errors.
+It is about 4 % wider at 5 Å, 2 % at 8 Å, and as wide as with the unfocused guide at 10 Å, within
+the errors.
 
 ## The focusing nose
 
@@ -161,10 +161,10 @@ high, scattering once (`order=1`) into the window of the detector panels, as on
 ## The runs
 
 Everything before the guide exchanger is the same for both ends, so `simulate` cuts the beam at
-`arm_guide_exchanger` once: 1e9 rays from the masked source, in 3.6 minutes on 18 cores, of
-which 8,412,531 neutrons reach the arm. From that beam, each end runs to the detector panels
+`arm_guide_exchanger` once: 1e9 rays from the masked source, in 4 minutes on 18 cores, of
+which 8,425,765 neutrons reach the arm. From that beam, each end runs to the detector panels
 three times: without the slit, with the slit and the powder, and with the slit and the
-vanadium, `focused` = 0 or 1, in 11 to 14 seconds each. The sub-pulses are those of `mc_monitor`,
+vanadium, `focused` = 0 or 1, in 11 to 15 seconds each. The sub-pulses are those of `mc_monitor`,
 before the guide exchanger, the same for all six runs.
 
 | Run | `focused` | Slit | Gives |
@@ -204,9 +204,9 @@ each sub-pulse, halfway to the one before and the one after, and divides one by 
 
 | | Unfocused guide | Focusing nose | Gain |
 | - | --------------- | ------------- | ---- |
-| Flux on 1 × 1 cm | 5.98e6 n/s | 1.54e7 n/s | 2.58 |
+| Flux on 1 × 1 cm | 5.99e6 n/s | 1.55e7 n/s | 2.58 |
 
-The gain is 2.54 to 2.72 from sub-pulse 0 to 12, and 2.95 ± 0.09 in sub-pulse 13, the tail of
+The gain is 2.54 to 2.72 from sub-pulse 0 to 12, and 2.94 ± 0.09 in sub-pulse 13, the tail of
 the pulse.
 
 ## The beam at the sample position
@@ -219,8 +219,8 @@ along x and along y of both, with their full width at half maximum.
 
 | | Total | FWHM in x | FWHM in y |
 | - | ----- | --------- | --------- |
-| Unfocused guide | 6.52e7 n/s | 19.2 mm | 48.1 mm |
-| Focusing nose | 7.49e7 n/s | 6.4 mm | 14.1 mm |
+| Unfocused guide | 6.53e7 n/s | 19.2 mm | 48.1 mm |
+| Focusing nose | 7.51e7 n/s | 6.4 mm | 14.1 mm |
 
 The nose takes 15 % more neutrons to the sample position, but puts them in a spot: that is why
 the 1 × 1 cm gains 2.6 times. Around the spot is a faint cross along x and along y, which
@@ -238,7 +238,7 @@ The slit cuts the cross away. The beam still spreads on its way from the slit to
 | With the slit | Total | FWHM in x | FWHM in y |
 | ------------- | ----- | --------- | --------- |
 | Unfocused guide | 5.71e6 n/s | 13.7 mm | 9.9 mm |
-| Focusing nose | 8.85e6 n/s | 6.3 mm | 10.5 mm |
+| Focusing nose | 8.86e6 n/s | 6.3 mm | 10.6 mm |
 
 Through the slit, the nose takes 1.55 times the neutrons of the unfocused guide to the sample
 position, and 1.83 times on the central 1 × 1 cm: 5.75e6 n/s against 3.14e6 n/s.
@@ -294,12 +294,12 @@ on the central 1 × 1 cm of the runs with the slit:
 
 | Sub-pulse | λi | Gain on 1 × 1 cm | Gain in the powder |
 | --------- | -- | ---------------- | ------------------ |
-| 0 | 2.331 Å | 2.01 ± 0.03 | 2.22 ± 0.03 |
+| 0 | 2.331 Å | 1.99 ± 0.03 | 2.23 ± 0.03 |
 | 3 | 2.666 Å | 1.89 ± 0.02 | 2.09 ± 0.02 |
-| 6 | 3.000 Å | 1.84 ± 0.02 | 2.01 ± 0.02 |
-| 9 | 3.334 Å | 1.74 ± 0.02 | 1.92 ± 0.02 |
-| 12 | 3.669 Å | 1.74 ± 0.02 | 1.94 ± 0.02 |
-| 13 | 3.780 Å | 1.80 ± 0.08 | 1.69 ± 0.08 |
+| 6 | 3.000 Å | 1.84 ± 0.02 | 2.03 ± 0.02 |
+| 9 | 3.334 Å | 1.74 ± 0.02 | 1.96 ± 0.02 |
+| 12 | 3.669 Å | 1.73 ± 0.02 | 1.92 ± 0.02 |
+| 13 | 3.780 Å | 1.79 ± 0.08 | 1.86 ± 0.09 |
 
 - **The powder gains about 2 times**, a little more at short wavelengths: 2.2 in sub-pulse 0,
   1.9 in sub-pulse 11.
@@ -330,20 +330,20 @@ gain of the nose: the ratio of the intensity of the two lines, each summed over 
 
 | Sub-pulse | Ei | FWHM, unfocused | FWHM, nose | Wider by | Gain |
 | --------- | -- | --------------- | ---------- | -------- | ---- |
-| 0 | 15.05 meV | 0.557 ± 0.010 meV | 0.616 ± 0.008 meV | 11 % | 2.13 |
-| 3 | 11.51 meV | 0.387 ± 0.005 meV | 0.412 ± 0.004 meV | 6 % | 2.01 |
-| 6 | 9.09 meV | 0.279 ± 0.004 meV | 0.299 ± 0.003 meV | 7 % | 1.96 |
-| 9 | 7.36 meV | 0.206 ± 0.003 meV | 0.215 ± 0.002 meV | 4 % | 1.86 |
-| 12 | 6.08 meV | 0.151 ± 0.003 meV | 0.159 ± 0.002 meV | 5 % | 1.85 |
-| 13 | 5.73 meV | 0.104 ± 0.004 meV | 0.110 ± 0.003 meV | 6 % | 1.73 |
+| 0 | 15.05 meV | 0.558 ± 0.010 meV | 0.620 ± 0.008 meV | 11 % | 2.12 |
+| 3 | 11.51 meV | 0.388 ± 0.005 meV | 0.419 ± 0.004 meV | 8 % | 2.02 |
+| 6 | 9.09 meV | 0.283 ± 0.004 meV | 0.299 ± 0.003 meV | 5 % | 1.96 |
+| 9 | 7.36 meV | 0.207 ± 0.003 meV | 0.215 ± 0.002 meV | 4 % | 1.85 |
+| 12 | 6.08 meV | 0.152 ± 0.003 meV | 0.158 ± 0.002 meV | 4 % | 1.87 |
+| 13 | 5.73 meV | 0.107 ± 0.004 meV | 0.109 ± 0.003 meV | 1 % | 1.77 |
 
 - **The line is centered at E = 0** with both ends, within 0.04 meV, so the nose does not shift
   the incident energy.
-- **It is 4 to 11 % wider with the nose**, the most at the highest Ei. Likely, the wider
-  divergence of the nose spreads the flight paths to the sample and the angles at which the
-  neutrons cross it, which spreads their times of flight.
-- **It is 1.7 to 2.1 times stronger**, more at high Ei, about as the powder gains. Most of the gain
-  in intensity is kept: per unit of FWHM, the nose still gains 1.6 to 2.0 times.
+- **It is 4 to 11 % wider with the nose**, the most at the highest Ei, except in sub-pulse 13,
+  1 ± 5 %. Likely, the wider divergence of the nose spreads the flight paths to the sample and
+  the angles at which the neutrons cross it, which spreads their times of flight.
+- **It is 1.8 to 2.1 times stronger**, more at high Ei, about as the powder gains. Most of the gain
+  in intensity is kept: per unit of FWHM, the nose still gains 1.7 to 1.9 times.
 
 The fits of each sub-pulse, as `lines_table` lists them:
 
@@ -359,7 +359,7 @@ The fits of each sub-pulse, as `lines_table` lists them:
 
 Everything above is at `lambda0` = 3 Å, the default. `simulate(lambda0=...)` runs the same cut
 and the same six runs at 5, 8 and 10 Å, `LONG_LAMBDA0S`: the choppers are phased to each, at
-their default frequencies, and the source simulates its band. Each takes about 4.8 minutes, the
+their default frequencies, and the source simulates its band. Each takes about 5 minutes, the
 cut at `arm_guide_exchanger` from 1e9 rays included. Their folders and figures carry the
 wavelength in their names, such as `cspec_nose_comparison_8A`. `analyze_wavelengths` draws, at
 each, the beam at the sample position without and with the slit, and the elastic lines of the
@@ -388,10 +388,10 @@ of the ranges below, as is sub-pulse 14 at 10 Å from the widths.
 
 | `lambda0` | Gain on 1 × 1 cm, slit | Gain in the elastic line | FWHM, nose / unfocused |
 | --------- | ---------------------- | ------------------------ | ---------------------- |
-| 3 Å | 1.70 to 2.01 | 1.73 to 2.13 | 1.04 to 1.11 |
-| 5 Å | 1.52 to 1.62 | 1.62 to 1.73 | 1.01 to 1.08 |
-| 8 Å | 1.48 to 1.56 | 1.52 to 1.57 | 0.99 to 1.04 |
-| 10 Å | 1.46 to 1.62 | 1.44 to 1.53, then down to 1.06 | 0.96 to 1.03 |
+| 3 Å | 1.70 to 1.94 | 1.77 to 2.09 | 1.01 to 1.09 |
+| 5 Å | 1.52 to 1.63 | 1.60 to 1.74 | 1.02 to 1.08 |
+| 8 Å | 1.48 to 1.56 | 1.50 to 1.60 | 0.99 to 1.04 |
+| 10 Å | 1.46 to 1.65 | 1.44 to 1.55, then down to 1.13 | 0.93 to 1.06 |
 
 - **The flux gain falls from 3 to 5 Å, then holds**: about 1.5 on the central 1 × 1 cm, at 5, 8
   and 10 Å alike.
@@ -399,11 +399,11 @@ of the ranges below, as is sub-pulse 14 at 10 Å from the widths.
   powder does, and the same at 8 and 10 Å. The vanadium is 10 mm across and 10 mm high, so it
   takes the center of the beam, not the whole beam, which gains little or nothing at long
   wavelengths (below).
-- **The line is no wider with the nose** at 8 and 10 Å, within the errors of the fits, about
-  2 %, and 1 to 8 % wider at 5 Å, against 4 to 11 % at 3 Å. The widening is largest where Ei is
-  highest.
+- **The nose widens the line less at longer wavelengths**: averaged over the sub-pulses, by
+  6.4 ± 0.5 % at 3 Å, 4.3 ± 0.5 % at 5 Å, 1.7 ± 0.6 % at 8 Å and 1.0 ± 0.7 % at 10 Å. The error
+  of a single sub-pulse is about 2 %, so at 8 and 10 Å the widening does not show in one alone.
 - At 10 Å, the gain in the elastic line falls in the last four sub-pulses, from 1.35 at
-  10.45 Å to 1.06 ± 0.08 at 10.78 Å, while the gain on 1 × 1 cm does not: the line of the
+  10.45 Å to 1.13 ± 0.09 at 10.78 Å, while the gain on 1 × 1 cm does not: the line of the
   unfocused guide grows stronger there, that of the nose less. Why is not yet understood (FIXME).
 
 ### The beam at the sample position
@@ -420,12 +420,12 @@ as its walls reflect neutrons of longer wavelength at larger angles:
 
 | Without the slit | Total | On 1 × 1 cm | FWHM in x | FWHM in y |
 | ---------------- | ----- | ----------- | --------- | --------- |
-| 5 Å, unfocused guide | 3.32e7 n/s | 2.75e6 n/s | 26.1 mm | 48.1 mm |
-| 5 Å, focusing nose | 3.46e7 n/s | 6.95e6 n/s | 7.7 mm | 16.1 mm |
-| 8 Å, unfocused guide | 8.22e6 n/s | 5.95e5 n/s | 28.9 mm | 48.1 mm |
-| 8 Å, focusing nose | 7.51e6 n/s | 1.34e6 n/s | 7.8 mm | 16.3 mm |
-| 10 Å, unfocused guide | 3.69e6 n/s | 2.51e5 n/s | 29.6 mm | 48.2 mm |
-| 10 Å, focusing nose | 3.19e6 n/s | 5.57e5 n/s | 7.8 mm | 16.4 mm |
+| 5 Å, unfocused guide | 3.33e7 n/s | 2.76e6 n/s | 26.1 mm | 48.1 mm |
+| 5 Å, focusing nose | 3.46e7 n/s | 6.97e6 n/s | 7.7 mm | 16.1 mm |
+| 8 Å, unfocused guide | 8.24e6 n/s | 5.96e5 n/s | 28.9 mm | 48.1 mm |
+| 8 Å, focusing nose | 7.53e6 n/s | 1.34e6 n/s | 7.8 mm | 16.3 mm |
+| 10 Å, unfocused guide | 3.70e6 n/s | 2.52e5 n/s | 29.6 mm | 48.2 mm |
+| 10 Å, focusing nose | 3.19e6 n/s | 5.58e5 n/s | 7.9 mm | 16.4 mm |
 
 On the central 1 × 1 cm the nose gains 2.5 times at 5 Å and 2.2 times at 8 and 10 Å. It takes
 4 % more neutrons to the sample position than the unfocused guide at 5 Å, and 9 and 14 % fewer
@@ -439,12 +439,12 @@ at 8 and 10 Å.
 
 | With the slit | Total | On 1 × 1 cm | FWHM in x | FWHM in y |
 | ------------- | ----- | ----------- | --------- | --------- |
-| 5 Å, unfocused guide | 3.24e6 n/s | 1.24e6 n/s | 15.4 mm | 10.3 mm |
-| 5 Å, focusing nose | 3.83e6 n/s | 1.94e6 n/s | 6.4 mm | 12.8 mm |
-| 8 Å, unfocused guide | 8.10e5 n/s | 2.39e5 n/s | 25.0 mm | 10.6 mm |
-| 8 Å, focusing nose | 8.10e5 n/s | 3.58e5 n/s | 6.5 mm | 13.4 mm |
-| 10 Å, unfocused guide | 3.62e5 n/s | 9.87e4 n/s | 26.4 mm | 10.6 mm |
-| 10 Å, focusing nose | 3.41e5 n/s | 1.47e5 n/s | 6.5 mm | 13.4 mm |
+| 5 Å, unfocused guide | 3.25e6 n/s | 1.24e6 n/s | 15.4 mm | 10.3 mm |
+| 5 Å, focusing nose | 3.84e6 n/s | 1.94e6 n/s | 6.4 mm | 12.7 mm |
+| 8 Å, unfocused guide | 8.11e5 n/s | 2.39e5 n/s | 25.0 mm | 10.6 mm |
+| 8 Å, focusing nose | 8.11e5 n/s | 3.58e5 n/s | 6.5 mm | 13.3 mm |
+| 10 Å, unfocused guide | 3.62e5 n/s | 9.89e4 n/s | 26.4 mm | 10.6 mm |
+| 10 Å, focusing nose | 3.42e5 n/s | 1.47e5 n/s | 6.5 mm | 13.5 mm |
 
 Through the slit, the nose still narrows the beam in x to about 6.5 mm, but makes it a little
 higher in y than the unfocused guide. At 8 and 10 Å it takes as many neutrons, or fewer, to the
@@ -470,9 +470,9 @@ centered at E = 0 with both ends. At the middle sub-pulse of each:
 
 | `lambda0` | Ei | FWHM, unfocused | FWHM, nose | Wider by | Gain |
 | --------- | -- | --------------- | ---------- | -------- | ---- |
-| 5 Å | 3.27 meV | 0.0620 ± 0.0008 meV | 0.0647 ± 0.0006 meV | 4 % | 1.67 |
-| 8 Å | 1.28 meV | 0.0153 ± 0.0002 meV | 0.0158 ± 0.0002 meV | 3 % | 1.56 |
-| 10 Å | 0.818 meV | 0.0084 ± 0.0002 meV | 0.0084 ± 0.0001 meV | 0 % | 1.50 |
+| 5 Å | 3.27 meV | 0.0617 ± 0.0008 meV | 0.0648 ± 0.0006 meV | 5 % | 1.67 |
+| 8 Å | 1.28 meV | 0.0154 ± 0.0002 meV | 0.0160 ± 0.0002 meV | 4 % | 1.55 |
+| 10 Å | 0.818 meV | 0.0085 ± 0.0001 meV | 0.0084 ± 0.0001 meV | −1 % | 1.49 |
 
 The FWHM is about 2 % of Ei at 5 Å, 1.2 % at 8 Å and 1.0 % at 10 Å, with either end.
 
