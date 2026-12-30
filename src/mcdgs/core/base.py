@@ -56,8 +56,9 @@ class Instrument:
     TypeError
         If there are no ``ctrl_params``, and the class has no :attr:`default_ctrl_params`.
     ValueError
-        If there is a ``sample``, but the instrument has no :class:`.Arm` named ``sample_pos``, or
-        its :meth:`create_components` does not call :meth:`place_sample`.
+        If the components are not valid (:meth:`validate`), such as a ``sample`` without a
+        ``sample_pos`` before it, or if there is a ``sample``, but :meth:`create_components` does
+        not call :meth:`place_sample`.
 
     Notes
     -----
@@ -110,13 +111,8 @@ class Instrument:
         self._whole_ctrl_params = ctrl_params
         self._is_section = False
         components = self.create_components(ctrl_params, sample)
-        if sample is not None:
-            if not isinstance(components.get("sample_pos"), Arm):
-                raise ValueError(
-                    f"{self.name} has no Arm named 'sample_pos' to place the sample at"
-                )
-            if "sample" not in components:
-                raise ValueError(f"{self.name}: create_components does not call place_sample")
+        if sample is not None and "sample" not in components:
+            raise ValueError(f"{self.name}: create_components does not call place_sample")
         self.append_components(components)
 
     def create_components(
@@ -479,7 +475,8 @@ class Instrument:
         for moved in downstream:  # they go back after the new ones
             delattr(self, moved)
         for new, component in {**components, **downstream}.items():
-            setattr(self, new, component)
+            component.name = new
+            super().__setattr__(new, component)  # they are valid: not checked one by one again
 
     def remove_components(self, *names: str) -> None:
         """Remove components, such as ``remove_components("beamstop", "banana_detector")``.
