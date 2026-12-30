@@ -29,7 +29,7 @@ from typing import Any, Self
 from . import components as component_types
 from .components import Arm, Component
 from .components.base import Placement
-from .geometry import place_absolute, rotate_absolute
+from .geometry import angles_of, place_absolute
 from .params import CtrlParams, ParamDict
 from .utils import format_table, format_value
 
@@ -526,8 +526,8 @@ class Instrument:
         Returns
         -------
         :
-            ``[rx, ry, rz]`` in deg by component name, as McStas ROTATED, at the current angles
-            of the instrument (:func:`.rotate_absolute`).
+            ``[rx, ry, rz]`` in deg by component name, as McStas ROTATED ABSOLUTE, at the current
+            angles. Values are rounded to 1e-10 deg, as those of :meth:`get_positions`.
 
         Raises
         ------
@@ -535,7 +535,8 @@ class Instrument:
             If the components are not valid (:meth:`validate`).
         """
         self.validate()
-        return rotate_absolute(self.components, self.instr_params.numbers())
+        placed = place_absolute(self.components, self.instr_params.numbers())
+        return {name: (angles_of(m).round(10) + 0.0).tolist() for name, (_, m) in placed.items()}
 
     def get_position_of(self, name: str) -> list[float]:
         """Compute the position of one component in the lab frame.

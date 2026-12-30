@@ -81,40 +81,15 @@ def place_absolute(
     return at_rotated_absolute_dict
 
 
-def rotate_absolute(
-    components: Mapping[str, "Component"], instr_param_dict: Mapping[str, float]
-) -> dict[str, list[float]]:
-    """Compute the angles of every component in the lab frame, as McStas ROTATED ABSOLUTE.
-
-    Parameters
-    ----------
-    components:
-        Components by name, in beam order, as :func:`place_absolute` takes them.
-    instr_param_dict:
-        Instrument parameter values by McStas name.
-
-    Returns
-    -------
-    :
-        ``[rx, ry, rz]`` in deg by component name: the ``rotated`` that gives the component its
-        orientation when it is relative to nothing. ``ry`` is from -90 to 90.
-
-    Examples
-    --------
-    >>> from mcdgs.core.components import Arm
-    >>> arms = {"a": Arm(rotated=[0, 20, 0]), "b": Arm(rotated=[0, "omega", 0], relative="a")}
-    >>> rotate_absolute(arms, {"omega": 10})
-    {'a': [0.0, 20.0, 0.0], 'b': [0.0, 30.0, 0.0]}
-    """
-    placed = place_absolute(components, instr_param_dict)
-    # rounded, so that rotation noise reads 0.0; + 0.0: never -0.0
-    return {name: (angles_of(m).round(10) + 0.0).tolist() for name, (_, m) in placed.items()}
-
-
 def angles_of(matrix: np.ndarray) -> np.ndarray:
     """Return the angles [rx, ry, rz], in deg, whose :func:`rotation` is a matrix.
 
     ``ry`` is from -90 to 90. At ±90, where ``rx`` and ``rz`` turn about the same axis, ``rz`` is 0.
+
+    Examples
+    --------
+    >>> angles_of(rotation(10, 20, 30)).round(6).tolist()
+    [10.0, 20.0, 30.0]
     """
     cos_y = np.hypot(matrix[0, 0], matrix[1, 0])
     ry = np.arctan2(matrix[2, 0], cos_y)
