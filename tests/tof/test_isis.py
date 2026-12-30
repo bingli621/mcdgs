@@ -167,11 +167,13 @@ class _Isis(Instrument):
         self._face = face
         super().__init__(ctrl_params)
 
-    def create_components(self, sample=None):
-        self.origin = Progress_bar()
-        self.source = Commodus_I3(Face=self._face, E0=2.0, E1=4.0, dist=1.0, xw=0.04, yh=0.09)
-        self.sample_pos = Arm(at=[0, 0, 1])
-        self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 1])
+    def create_components(self, ctrl_params, sample=None):
+        return {
+            "origin": Progress_bar(),
+            "source": Commodus_I3(Face=self._face, E0=2.0, E1=4.0, dist=1.0, xw=0.04, yh=0.09),
+            "sample_pos": Arm(at=[0, 0, 1]),
+            "monitor": Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 1]),
+        }
 
 
 @pytest.fixture

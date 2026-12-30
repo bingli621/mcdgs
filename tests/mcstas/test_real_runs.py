@@ -52,27 +52,29 @@ class _CtrlParams(CtrlParams):
 class _Small(Instrument):
     name = "small"
 
-    def create_components(self, sample=None):
-        self.origin = Progress_bar()
-        self.source = ESS_butterfly(Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05)
-        self.sample_pos = Arm(at=[0, 0, 2], rotated=[0, 0.5, 0])  # the detector stays in the beam
-        # a histogram, after sample_pos: mcrun counts a value of a scan only if one prints its
-        # "Detector:" line, which the event list of the detector does not
-        self.monitor = Monitor_nD(
-            xwidth=0.2,
-            yheight=0.2,
-            options="t limits=[0 0.1] bins=10",
-            restore_neutron=1,
-            at=[0, 0, DETECTOR_AT / 2],
-            relative="sample_pos",
-        )
-        self.detector = Monitor_nD(
-            xwidth="width",
-            yheight=0.1,
-            options="x bins=4, y bins=3, list all, pixel id, t",
-            at=[0, 0, DETECTOR_AT],
-            relative="sample_pos",
-        )
+    def create_components(self, ctrl_params, sample=None):
+        return {
+            "origin": Progress_bar(),
+            "source": ESS_butterfly(Lmin=2, Lmax=4, dist=2, focus_xw=0.05, focus_yh=0.05),
+            "sample_pos": Arm(at=[0, 0, 2], rotated=[0, 0.5, 0]),  # the detector stays in the beam
+            # a histogram, after sample_pos: mcrun counts a value of a scan only if one prints its
+            # "Detector:" line, which the event list of the detector does not
+            "monitor": Monitor_nD(
+                xwidth=0.2,
+                yheight=0.2,
+                options="t limits=[0 0.1] bins=10",
+                restore_neutron=1,
+                at=[0, 0, DETECTOR_AT / 2],
+                relative="sample_pos",
+            ),
+            "detector": Monitor_nD(
+                xwidth="width",
+                yheight=0.1,
+                options="x bins=4, y bins=3, list all, pixel id, t",
+                at=[0, 0, DETECTOR_AT],
+                relative="sample_pos",
+            ),
+        }
 
     @property
     def instr_params(self):
@@ -366,27 +368,26 @@ class _Let(Instrument):
 
     name = "let_moderator"
 
-    def create_components(self, sample=None):
-        self.origin = Progress_bar()
-        self.source = Commodus_I3(
-            Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas",
-            E0=3.7 / 1.1,
-            E1=3.7 * 1.1,
-            dist=1.68,
-            modXsize=0.001,
-            modZsize=0.001,
-            xw=0.001,
-            yh=0.001,
-        )
-        self.sample_pos = Arm(at=[0, 0, 1])
-        for name, options in [
-            ("wavelength_monitor", "lambda limits=[4.48 4.94] bins=23"),
-            ("time_monitor", "time limits=[0.0011 0.0041] bins=30"),
-        ]:
-            monitor = Monitor_nD(
-                xwidth=1, yheight=1, options=options, restore_neutron=1, at=[0, 0, 1]
-            )
-            setattr(self, name, monitor)
+    def create_components(self, ctrl_params, sample=None):
+        def monitor(options):
+            return Monitor_nD(xwidth=1, yheight=1, options=options, restore_neutron=1, at=[0, 0, 1])
+
+        return {
+            "origin": Progress_bar(),
+            "source": Commodus_I3(
+                Face="Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas",
+                E0=3.7 / 1.1,
+                E1=3.7 * 1.1,
+                dist=1.68,
+                modXsize=0.001,
+                modZsize=0.001,
+                xw=0.001,
+                yh=0.001,
+            ),
+            "sample_pos": Arm(at=[0, 0, 1]),
+            "wavelength_monitor": monitor("lambda limits=[4.48 4.94] bins=23"),
+            "time_monitor": monitor("time limits=[0.0011 0.0041] bins=30"),
+        }
 
 
 def test_the_tof_pulse_of_an_isis_moderator_is_the_one_mcstas_draws(tmp_path):

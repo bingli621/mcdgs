@@ -234,7 +234,7 @@ def chopper_timings(
     return timings
 
 
-def chopper(name: str, res: str = "HF") -> NXdisk_chopper:
+def chopper(name: str, res: str) -> NXdisk_chopper:
     """Create a disk, as ISIS_LET.instr's ``DiskChopper`` of that name.
 
     Parameters

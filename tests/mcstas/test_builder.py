@@ -38,10 +38,12 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def create_components(self, sample=None):
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.axis = Arm(at=[0, 0, 1], rotated=[0, "2.0*omega", 0], relative="origin")
-        self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 0.5], relative="axis")
+    def create_components(self, ctrl_params, sample=None):
+        return {
+            "origin": Progress_bar(at=[0, 0, 0]),
+            "axis": Arm(at=[0, 0, 1], rotated=[0, "2.0*omega", 0], relative="origin"),
+            "monitor": Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 0.5], relative="axis"),
+        }
 
     @property
     def instr_params(self):

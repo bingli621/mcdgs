@@ -125,14 +125,16 @@ class TRexWithVanadium(TRex):
         )
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 
-    def components_from_ctrl_params(self, ctrl_params: TRexCtrlParams) -> dict[str, Component]:
-        """Create those of T-Rex, with wider time bins in the monitors near the sample."""
+    def create_components(
+        self, ctrl_params: TRexCtrlParams, sample: Component | None = None
+    ) -> dict[str, Component]:
+        """Create the components of T-Rex, with wider time bins in the monitors near the sample."""
         band = wavelength_band(ctrl_params.lambda0)
         monitors = {
             monitor.__name__: monitor(lambda_limits=band, time_resolution=MONITOR_TIME_RESOLUTION)
             for monitor in (pre_sample_monitor, beamstop_monitor, sample_monitor)
         }
-        return super().components_from_ctrl_params(ctrl_params) | monitors
+        return super().create_components(ctrl_params, sample) | monitors
 
 
 def define_instrument() -> TRexWithVanadium:

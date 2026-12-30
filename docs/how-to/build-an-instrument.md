@@ -71,16 +71,9 @@ that reaches the sample in one source period, and the monitors cover the same ba
 ```
 <!-- fmt:on -->
 
-`components_from_ctrl_params` creates these, and only these, for the control parameters it is given:
-
-<!-- fmt:off -->
-```python
---8<-- "src/mcdgs/instruments/simple_dgs/model.py:components_from_ctrl_params"
-```
-<!-- fmt:on -->
-
-The instrument creates its components in `create_components`, which `Instrument` calls when the
-instrument is created. It sets them one by one as attributes of the instrument, `self`:
+The instrument creates its components in `create_components`, which gets the control parameters and
+returns the components by name. `Instrument` calls it when the instrument is created, and sets them as
+its attributes:
 
 <!-- fmt:off -->
 ```python
@@ -88,16 +81,15 @@ instrument is created. It sets them one by one as attributes of the instrument, 
 ```
 <!-- fmt:on -->
 
-- **The attribute is the name.** `self.ps` is the component `ps` in the `.instr` file, and
-  `simple_dgs.ps` once the instrument is created.
+- **The key is the name.** `"ps"` is the component `ps` in the `.instr` file, and `simple_dgs.ps` once
+  the instrument is created.
 - **The list at the top sets nothing.** `ps: NXdisk_chopper` tells mypy and your editor what
   `simple_dgs.ps` is. The instrument works without it.
 - **`default_ctrl_params` are the control parameters of `SimpleDGS()`**, created without any.
 - **The order is the beam order.** The neutrons meet the components in the order `create_components`
-  sets them. The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
-- **What depends on a control parameter comes from `components_from_ctrl_params`.**
-  `create_components` calls it with the control parameters of the instrument, and only puts the
-  source and the monitors in their place in the beam.
+  returns them. The straight guide is in three parts, since `bw` and `ps` each stand in a gap in it.
+- **It only returns the components.** It sets nothing, and takes `lambda0` from the control
+  parameters it is given, not from `self`: `Instrument` calls it again when one of them changes.
 - **A value can be the name of an instrument parameter.** `ps` has `nu="nu_ps"` and
   `delay="delay_ps"`, which step 3 defines.
 - **A component can be placed relative to one before it**, with `at` in m and `rotated` in deg.
@@ -105,8 +97,8 @@ instrument is created. It sets them one by one as attributes of the instrument, 
   `ValueError` at once.
 - **An `Arm` is a frame to place others in.** The detector is relative to `sample_pos`, and so is a
   sample. The arm must have this name.
-- **The sample has a place in the beam too.** `place_sample` sets the one the instrument is created
-  with ([Add a sample](#add-a-sample)) at `sample_pos`. If `sample` is `None` it does nothing. An
+- **The sample has a place in the beam too.** `place_sample` returns the one the instrument is
+  created with ([Add a sample](#add-a-sample)), at `sample_pos`, and nothing if `sample` is `None`. An
   instrument without this line, or without `sample_pos`, refuses a sample.
 - **The beam order need not be the order in space.** `beamstop_monitor` stands after the sample, but
   comes before it in the beam order. Each neutron is taken to the monitor, counted, and given back
@@ -143,13 +135,13 @@ simple_dgs.update_ctrl_params(lambda0=4.0)
 ```
 
 - The instrument parameters are computed again, so the choppers move to the new wavelength.
-- `components_from_ctrl_params` is called with the old and with the new control parameters, and the
-  values that differ are changed: here the band of the source and of the monitors.
+- `create_components` is called with the old and with the new control parameters, and the values that
+  differ are changed: here the band of the source and of the monitors.
 - Every other value stays, also one you changed yourself, such as `simple_dgs.sample_monitor.xwidth`.
 
-This works because `components_from_ctrl_params` is the only place that says how the components depend
-on the control parameters. It must give components with the same names for any of them. A value set
-elsewhere, such as in `create_components` or after the instrument is created, does not follow them.
+This works because `create_components` is the only place that says how the components depend on the
+control parameters. It must return the same names for any of them. A value set elsewhere, such as
+after the instrument is created, does not follow them.
 
 ## Check it
 

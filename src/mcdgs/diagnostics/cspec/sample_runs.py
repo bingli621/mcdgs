@@ -144,10 +144,12 @@ class CSPECWithTimingMonitor(CSPEC):
     have the same components up to ``SAMPLE``.
     """
 
-    def components_from_ctrl_params(self, ctrl_params: CSPECCtrlParams) -> dict[str, Component]:
-        """Create those of CSPEC, with finer time bins in ``mc_monitor``."""
+    def create_components(
+        self, ctrl_params: CSPECCtrlParams, sample: Component | None = None
+    ) -> dict[str, Component]:
+        """Create the components of CSPEC, with finer time bins in ``mc_monitor``."""
         monitor = timing_monitor(ctrl_params)
-        return super().components_from_ctrl_params(ctrl_params) | {"mc_monitor": monitor}
+        return super().create_components(ctrl_params, sample) | {"mc_monitor": monitor}
 
 
 def beam_instrument(ctrl_params: CSPECCtrlParams) -> CSPEC:

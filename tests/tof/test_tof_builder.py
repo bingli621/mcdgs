@@ -31,14 +31,16 @@ class _Beamline(Instrument):
 
     name = "beamline"
 
-    def create_components(self, sample=None):
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0])
-        self.guide = Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source")
-        self.axis = Arm(at=[0, 0, 12], rotated=[0, 10, 0], relative="source")
-        self.monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 3], relative="axis")
-        self.sample_monitor = Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 4], relative="axis")
-        self.sample_pos = Arm(at=[0, 0, 4], relative="axis")
+    def create_components(self, ctrl_params, sample=None):
+        return {
+            "origin": Progress_bar(at=[0, 0, 0]),
+            "source": ESS_butterfly(Lmin="lmin", Lmax=6.0, n_pulses=2, at=[0, 0, 0]),
+            "guide": Guide_gravity(w1=0.05, h1=0.05, l=10, at=[0, 0, 2], relative="source"),
+            "axis": Arm(at=[0, 0, 12], rotated=[0, 10, 0], relative="source"),
+            "monitor": Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 3], relative="axis"),
+            "sample_monitor": Monitor_nD(xwidth=0.1, yheight=0.1, at=[0, 0, 4], relative="axis"),
+            "sample_pos": Arm(at=[0, 0, 4], relative="axis"),
+        }
 
     @property
     def instr_params(self):

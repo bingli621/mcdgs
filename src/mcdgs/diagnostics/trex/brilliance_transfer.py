@@ -214,13 +214,18 @@ class ModeratorView(Instrument):
     source: ESS_butterfly
     plane: Arm
 
-    def create_components(self, sample: Component | None = None) -> None:
+    def create_components(
+        self, ctrl_params: ModeratorViewCtrlParams, sample: Component | None = None
+    ) -> dict[str, Component]:
         """Create the source and the plane."""
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = replace(
+        aimed = replace(
             source(), dist=REFERENCE_DISTANCE, focus_xw=REFERENCE_WIDTH, focus_yh=REFERENCE_HEIGHT
         )
-        self.plane = Arm(at=[0, 0, REFERENCE_DISTANCE], relative="source")
+        return {
+            "origin": Progress_bar(at=[0, 0, 0]),
+            "source": aimed,
+            "plane": Arm(at=[0, 0, REFERENCE_DISTANCE], relative="source"),
+        }
 
 
 def define_moderator_view() -> ModeratorView:

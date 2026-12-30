@@ -66,14 +66,14 @@ class Instrument:
     - set the class attributes :attr:`name`, :attr:`summary`, what it is, such as ``"the cold
       chopper spectrometer at ESS"``, and :attr:`facility`, where it is, unless their defaults
       are right, and :attr:`default_ctrl_params`, to be created without control parameters;
-    - create its components in :meth:`create_components`, in beam order. To take a sample, it also
-      sets ``sample_pos``, the arm the sample is relative to, and calls :meth:`place_sample`
-      before the detectors;
-    - create those that depend on the control parameters in :meth:`components_from_ctrl_params`,
-      if there are any, so that :meth:`update_ctrl_params` follows them.
-      :meth:`create_components` takes them from there;
-    - implement :meth:`create_instr_params`, if it has McStas instrument parameters. It reads no
-      components, since a :meth:`section` leaves some out.
+    - return its components from :meth:`create_components`, in beam order. To take a sample, they
+      include ``sample_pos``, the arm the sample is relative to, and, before the detectors, what
+      :meth:`place_sample` returns;
+    - return its McStas instrument parameters from :meth:`create_instr_params`, if it has any.
+
+    Both get the control parameters, and only return what follows from them: they set nothing and
+    read no components, since :meth:`update_ctrl_params` calls them again, also for a
+    :meth:`section`, which leaves some components out.
 
     An ``__init__`` of its own is only for what does not depend on the control parameters, such as
     a choice of sample. An attribute that :meth:`create_components` reads is set before
@@ -108,66 +108,60 @@ class Instrument:
         self._ctrl_params = ctrl_params
         # of a section: all those of the instrument it was cut from. None for a whole instrument
         self._whole_ctrl_params: Any = None
-        self.create_components(sample)
-        if sample is not None and "sample" not in self.components:
-            raise ValueError(f"{self.name}: create_components does not call place_sample")
+        components = self.create_components(ctrl_params, sample)
+        if sample is not None:
+            if not isinstance(components.get("sample_pos"), Arm):
+                raise ValueError(
+                    f"{self.name} has no Arm named 'sample_pos' to place the sample at"
+                )
+            if "sample" not in components:
+                raise ValueError(f"{self.name}: create_components does not call place_sample")
+        self.append_components(components)
 
-    def create_components(self, sample: Component | None = None) -> None:
-        """Set the components as attributes, in beam order.
+    def create_components(
+        self, ctrl_params: Any, sample: Component | None = None
+    ) -> dict[str, Component]:
+        """Create the components of the whole instrument, in beam order.
 
-        There are none here: a subclass implements this, and ``__init__`` calls it. It does not read
-        :attr:`ctrl_params` itself: the components that depend on them are those of
-        :meth:`components_from_ctrl_params`, which it puts in their place in the beam.
-
-        Parameters
-        ----------
-        sample:
-            The sample, if any, for :meth:`place_sample`.
-        """
-
-    def components_from_ctrl_params(self, ctrl_params: Any) -> dict[str, Component]:
-        """Create only the components that depend on the control parameters, by name.
-
-        There are none here: a subclass that has them implements this. :meth:`create_components`
-        calls it with :attr:`ctrl_params`, and :meth:`update_ctrl_params` with the old and the new
-        ones, to see what changes. It reads no components, since a :meth:`section` leaves some out.
+        There are none here: a subclass implements this. ``__init__`` sets them as attributes, and
+        :meth:`update_ctrl_params` calls it with the old and the new control parameters, to see
+        what changes.
 
         Parameters
         ----------
         ctrl_params:
             Control parameters of the whole instrument, also if this is a :meth:`section`.
+        sample:
+            The sample, if any, for :meth:`place_sample`.
 
         Returns
         -------
         :
-            New components, with the same names for any control parameters.
+            New components by name, with the same names for any control parameters.
         """
         return {}
 
-    def place_sample(self, sample: Component | None) -> None:
-        """Set a copy of a sample, if there is one, as ``sample``, at ``sample_pos``.
+    def place_sample(self, sample: Component | None) -> dict[str, Component]:
+        """Return a copy of a sample, if there is one, as ``sample``, at ``sample_pos``.
 
-        Its ``at`` and ``rotated`` are then relative to ``sample_pos``. :meth:`create_components`
-        calls it where the sample is in the beam: after ``sample_pos`` and before the detectors.
+        :meth:`create_components` puts it where the sample is in the beam: after ``sample_pos`` and
+        before the detectors.
 
         Parameters
         ----------
         sample:
-            The sample. ``None`` does nothing.
+            The sample, if any.
 
-        Raises
-        ------
-        ValueError
-            If there is a sample, but no :class:`.Arm` named ``sample_pos`` to place it at.
+        Returns
+        -------
+        :
+            The copy, by its name ``sample``, with its ``at`` and ``rotated`` relative to
+            ``sample_pos``. Empty without a sample.
         """
         if sample is None:
-            return
-        arms = [name for name, c in self.components.items() if isinstance(c, Arm)]
-        if "sample_pos" not in arms:
-            raise ValueError(f"{self.name} has no Arm named 'sample_pos' to place the sample at")
-        self.sample = replace(
-            sample, relative="sample_pos", _at_reference=None, _rotated_reference=None
-        )
+            return {}
+        placed = replace(sample, relative="sample_pos", _at_reference=None, _rotated_reference=None)
+        return {"sample": placed}
 
     def section(
         self,
@@ -271,10 +265,10 @@ class Instrument:
     def update_ctrl_params(self, **values: Any) -> None:
         """Change control parameters, and the values of the components that depend on them.
 
-        :meth:`components_from_ctrl_params` creates these components with the old and with the new
-        parameters, and only the values that differ between the two are changed. The others stay,
-        also those changed by hand. A component that was removed, such as by :meth:`section`, does
-        not come back, and one that was replaced by another kind of component stays.
+        :meth:`create_components` creates them with the old and with the new parameters, and only
+        the values that differ between the two are changed. The others stay, also those changed by
+        hand. A component that was removed, such as by :meth:`section`, does not come back, and one
+        that was replaced by another kind of component stays.
 
         Parameters
         ----------
@@ -292,8 +286,8 @@ class Instrument:
 
     def _set_ctrl_params(self, ctrl_params: Any) -> None:
         """Take new control parameters, and change the values of the components that follow them."""
-        before = self.components_from_ctrl_params(self._all_ctrl_params(self._ctrl_params))
-        after = self.components_from_ctrl_params(self._all_ctrl_params(ctrl_params))
+        before = self.create_components(self._all_ctrl_params(self._ctrl_params))
+        after = self.create_components(self._all_ctrl_params(ctrl_params))
         self._ctrl_params = ctrl_params
         for name, new in after.items():
             old, component = before[name], self.components.get(name)

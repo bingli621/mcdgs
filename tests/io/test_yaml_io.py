@@ -55,9 +55,11 @@ class _Tiny(Instrument):
 
     name = "tiny"
 
-    def create_components(self, sample=None):
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.slit = Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin")
+    def create_components(self, ctrl_params, sample=None):
+        return {
+            "origin": Progress_bar(at=[0, 0, 0]),
+            "slit": Slit(xwidth="gap", yheight=0.02, at=[0, 0, 1.0], relative="origin"),
+        }
 
     @property
     def instr_params(self):

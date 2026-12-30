@@ -1,7 +1,7 @@
 """The T-Rex instrument and its control parameters."""
 
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated
 
 from mcdgs.core import CtrlParams, Instrument, ParamDict
 from mcdgs.core.components import (
@@ -150,65 +150,57 @@ class TRex(Instrument):
     beamstop: Beamstop
     banana_detector: Monitor_nD
 
-    def create_components(self, sample: Component | None = None) -> None:
-        """Create the components of T-Rex, in beam order."""
-        to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
-        to_psc, to_mc, to_slit = guides_straight()
-        choppers = disk_choppers()
-        from_ctrl_params: dict[str, Any] = self.components_from_ctrl_params(self.ctrl_params)
-
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = from_ctrl_params["source"]
-        self.source_monitor = source_monitor()  # the entrance of guide 1, the widest band
-        self.append_components(guides_extraction())
-        # bispectral switch: guide 4a (thermal) or bender and guide 4b (cold)
-        self.arm_guide_4 = arm_guide_4()
-        self.guide_4a = guide_4a(when="bender_in==0")
-        self.bender = bender(when="bender_in==1")
-        self.guide_4b = guide_4b(when="bender_in==1")
-        self.beam_monitor = from_ctrl_params["beam_monitor"]
-        # curved guides
-        self.append_components(to_bwc1)
-        self.bw1 = choppers["bw1"]
-        self.append_components(to_bwc2)
-        self.bw2 = choppers["bw2"]
-        self.append_components(to_end_of_curve)
-        # straight guides
-        self.append_components(to_psc)
-        self.ps1 = choppers["ps1"]
-        self.ps2 = choppers["ps2"]
-        self.append_components(to_mc)
-        self.mc1 = choppers["mc1"]
-        self.mc2 = choppers["mc2"]
-        self.append_components(to_slit)
-        self.slit_mc = slit_mc()
-        self.pre_sample_monitor = from_ctrl_params["pre_sample_monitor"]
-        # before the sample in order, 3 m after it in space: it counts the beam as if there were
-        # no sample, and gives the sample each neutron back unchanged
-        self.beamstop_monitor = from_ctrl_params["beamstop_monitor"]
-        # sample position
-        self.sample_pos = sample_pos()
-        self.sample_monitor = from_ctrl_params["sample_monitor"]
-        self.place_sample(sample)
-        # detectors: the beamstop stops the direct beam through the sample
-        self.beamstop = beamstop()
-        self.banana_detector = banana_detector()
-
-    def components_from_ctrl_params(self, ctrl_params: TRexCtrlParams) -> dict[str, Component]:
-        """Create only the components that depend on the control parameters, by name.
+    def create_components(
+        self, ctrl_params: TRexCtrlParams, sample: Component | None = None
+    ) -> dict[str, Component]:
+        """Create the components of T-Rex, in beam order.
 
         ``lambda0`` gives the source and the time and wavelength monitors, all but the source
         monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
         that masks it, unless ``rrm`` is 0, which parks the choppers.
         """
         band = wavelength_band(ctrl_params.lambda0)
-        train = masked_chopper_train(disk_choppers()) if ctrl_params.rrm != 0 else []
+        choppers = disk_choppers()
+        train = masked_chopper_train(choppers) if ctrl_params.rrm != 0 else []
+        to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
+        to_psc, to_mc, to_slit = guides_straight()
         return {
+            "origin": Progress_bar(at=[0, 0, 0]),
             "source": source(*band, choppers=train, mask="source_masked"),
+            "source_monitor": source_monitor(),  # the entrance of guide 1, the widest band
+            **guides_extraction(),
+            # bispectral switch: guide 4a (thermal) or bender and guide 4b (cold)
+            "arm_guide_4": arm_guide_4(),
+            "guide_4a": guide_4a(when="bender_in==0"),
+            "bender": bender(when="bender_in==1"),
+            "guide_4b": guide_4b(when="bender_in==1"),
             "beam_monitor": beam_monitor(lambda_limits=band),
+            # curved guides
+            **to_bwc1,
+            "bw1": choppers["bw1"],
+            **to_bwc2,
+            "bw2": choppers["bw2"],
+            **to_end_of_curve,
+            # straight guides
+            **to_psc,
+            "ps1": choppers["ps1"],
+            "ps2": choppers["ps2"],
+            **to_mc,
+            "mc1": choppers["mc1"],
+            "mc2": choppers["mc2"],
+            **to_slit,
+            "slit_mc": slit_mc(),
             "pre_sample_monitor": pre_sample_monitor(lambda_limits=band),
+            # before the sample in order, 3 m after it in space: it counts the beam as if there
+            # were no sample, and gives the sample each neutron back unchanged
             "beamstop_monitor": beamstop_monitor(lambda_limits=band),
+            # sample position
+            "sample_pos": sample_pos(),
             "sample_monitor": sample_monitor(lambda_limits=band),
+            **self.place_sample(sample),
+            # detectors: the beamstop stops the direct beam through the sample
+            "beamstop": beamstop(),
+            "banana_detector": banana_detector(),
         }
 
     def create_instr_params(self, ctrl_params: TRexCtrlParams) -> ParamDict:

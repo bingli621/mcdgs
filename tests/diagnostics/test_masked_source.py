@@ -20,9 +20,11 @@ def test_run_source_needs_a_time_and_wavelength_monitor():
 
         name = "no_monitor"
 
-        def create_components(self, sample=None):
-            self.source = Arm()
-            self.sample_monitor = Arm()
+        def create_components(self, ctrl_params, sample=None):
+            return {
+                "source": Arm(),
+                "sample_monitor": Arm(),
+            }
 
     with pytest.raises(TypeError, match="sample_monitor is a Arm, not a Monitor_nD"):
         run_source(NoMonitor(NoCtrlParams()), "never_run", ncount=1, seed=1)

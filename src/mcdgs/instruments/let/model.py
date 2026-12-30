@@ -1,7 +1,7 @@
 """The LET instrument of ISIS and its control parameters, as ISIS_LET.instr has them."""
 
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated
 
 from mcdgs.core import CtrlParams, Instrument, Param, ParamDict
 from mcdgs.core.components import (
@@ -160,53 +160,10 @@ class LET(Instrument):
     detector_arm: Arm
     banana_detector: Monitor_nD
 
-    def create_components(self, sample: Component | None = None) -> None:
-        """Create the components of LET, in beam order."""
-        from_ctrl_params: dict[str, Any] = self.components_from_ctrl_params(self.ctrl_params)
-        movable = movable_monitors()
-
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = from_ctrl_params["source"]
-        # the pulse-shaping choppers
-        self.append_components(guides_to_ps())
-        self.monitor1 = from_ctrl_params["monitor1"]
-        self.ps1 = chopper("ps1")
-        self.ps2 = chopper("ps2")
-        self.monitor2 = from_ctrl_params["monitor2"]
-        # the frame-overlap, pulse-removal and contaminant-removal choppers
-        self.between_ps_and_fo = guide_ps_to_fo()
-        self.fo = chopper("fo")
-        self.monitor3 = from_ctrl_params["monitor3"]
-        self.between_fo_and_pr = guide_fo_to_pr()
-        self.pr = chopper("pr")
-        self.monitor4 = from_ctrl_params["monitor4"]
-        self.between_pr_and_cr = guide_pr_to_cr()
-        self.cr = chopper("cr")
-        self.monitor5 = from_ctrl_params["monitor5"]
-        self.between_cr_and_movable = guide_cr_to_movable()
-        # the movable guide, between its monitors
-        self.append_components(movable["front"])
-        self.movable_guide = movable_guide()
-        self.append_components(movable["back"])
-        # the resolution choppers
-        self.funnel = funnel()
-        self.res1 = from_ctrl_params["res1"]
-        self.res2 = from_ctrl_params["res2"]
-        self.monitor6 = from_ctrl_params["monitor6"]
-        # the end of the guide
-        self.tank_section = tank_section()
-        self.snout = from_ctrl_params["snout"]
-        # sample position, and the beam reaching it
-        self.sample_pos = sample_pos()
-        self.sample_psd = sample_psd()
-        self.sample_monitor = from_ctrl_params["sample_monitor"]
-        self.place_sample(sample)
-        # the detector
-        self.detector_arm = detector_arm()
-        self.banana_detector = banana_detector()
-
-    def components_from_ctrl_params(self, ctrl_params: LETCtrlParams) -> dict[str, Component]:
-        """Create only the components that depend on the control parameters, by name.
+    def create_components(
+        self, ctrl_params: LETCtrlParams, sample: Component | None = None
+    ) -> dict[str, Component]:
+        """Create the components of LET, in beam order.
 
         ``ei`` and ``de`` give the source its band and ``sample_monitor`` its axes; with
         ``pha_offset``, they give ``monitor1`` to ``monitor6`` their limits. ``res`` gives the
@@ -217,13 +174,48 @@ class LET(Instrument):
         e_min, e_max = energy_band(p.ei, p.de)
         choppers = {name: chopper(name, p.res) for name in disks(p.res)}
         train = masked_chopper_train(choppers)
+        monitors = {name: time_monitor(name, e_min, e_max, p.pha_offset) for name in TIME_MONITORS}
+        movable = movable_monitors()
         return {
+            "origin": Progress_bar(at=[0, 0, 0]),
             "source": source(e_min, e_max, choppers=train, mask="source_masked"),
-            **{name: time_monitor(name, e_min, e_max, p.pha_offset) for name in TIME_MONITORS},
+            # the pulse-shaping choppers
+            **guides_to_ps(),
+            "monitor1": monitors["monitor1"],
+            "ps1": choppers["ps1"],
+            "ps2": choppers["ps2"],
+            "monitor2": monitors["monitor2"],
+            # the frame-overlap, pulse-removal and contaminant-removal choppers
+            "between_ps_and_fo": guide_ps_to_fo(),
+            "fo": choppers["fo"],
+            "monitor3": monitors["monitor3"],
+            "between_fo_and_pr": guide_fo_to_pr(),
+            "pr": choppers["pr"],
+            "monitor4": monitors["monitor4"],
+            "between_pr_and_cr": guide_pr_to_cr(),
+            "cr": choppers["cr"],
+            "monitor5": monitors["monitor5"],
+            "between_cr_and_movable": guide_cr_to_movable(),
+            # the movable guide, between its monitors
+            **movable["front"],
+            "movable_guide": movable_guide(),
+            **movable["back"],
+            # the resolution choppers
+            "funnel": funnel(),
             "res1": choppers["res1"],
             "res2": choppers["res2"],
+            "monitor6": monitors["monitor6"],
+            # the end of the guide
+            "tank_section": tank_section(),
             "snout": snout(p.snout),
+            # sample position, and the beam reaching it
+            "sample_pos": sample_pos(),
+            "sample_psd": sample_psd(),
             "sample_monitor": sample_monitor(p.ei, p.de),
+            **self.place_sample(sample),
+            # the detector
+            "detector_arm": detector_arm(),
+            "banana_detector": banana_detector(),
         }
 
     def create_instr_params(self, ctrl_params: LETCtrlParams) -> ParamDict:

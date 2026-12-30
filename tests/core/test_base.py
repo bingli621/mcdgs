@@ -16,11 +16,13 @@ class ToyCtrlParams(CtrlParams):
 class Toy(Instrument):
     name = "toy"
 
-    def create_components(self, sample=None):
-        self.progress = Progress_bar()
-        self.sample_pos = Arm()
-        self.sample = Arm(at=[0, 0, 1], rotated=[0, "omega", 0], relative="sample_pos")
-        self.detector = Arm(at=[0, 0, 2], relative="sample")
+    def create_components(self, ctrl_params, sample=None):
+        return {
+            "progress": Progress_bar(),
+            "sample_pos": Arm(),
+            "sample": Arm(at=[0, 0, 1], rotated=[0, "omega", 0], relative="sample_pos"),
+            "detector": Arm(at=[0, 0, 2], relative="sample"),
+        }
 
     @property
     def instr_params(self) -> ParamDict:

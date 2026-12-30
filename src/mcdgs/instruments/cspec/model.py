@@ -1,7 +1,7 @@
 """The CSPEC instrument and its control parameters."""
 
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated
 
 from mcdgs.core import CtrlParams, Instrument, ParamDict
 from mcdgs.core.components import (
@@ -153,16 +153,28 @@ class CSPEC(Instrument):
     nose_horizontal: FlatEllipse_finite_mirror
     sample_monitor: Monitor_nD
 
-    def create_components(self, sample: Component | None = None) -> None:
-        """Create the components of CSPEC, in beam order."""
-        from_ctrl_params: dict[str, Any] = self.components_from_ctrl_params(self.ctrl_params)
+    def create_components(
+        self, ctrl_params: CSPECCtrlParams, sample: Component | None = None
+    ) -> dict[str, Component]:
+        """Create the components of CSPEC, in beam order.
 
-        self.origin = Progress_bar(at=[0, 0, 0])
-        self.source = from_ctrl_params["source"]
-        # the frame of the sheet, in which it gives every guide and gap
-        self.arm_iscs = arm_iscs()
-        self.source_monitor = source_monitor()  # the entrance of W03-01-011, the widest band
+        ``lambda0`` gives the source and the time and wavelength monitors, all but the source
+        monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
+        that masks it, unless ``nu_mc`` is 0, which parks the choppers.
+        """
+        band = wavelength_band(ctrl_params.lambda0)
+        choppers = disk_choppers()
+        train = masked_chopper_train(choppers) if ctrl_params.nu_mc != 0 else []
+        # what stands in each gap of the guide, after its arm: a chopper, a monitor or both
+        in_gaps: dict[str, dict[str, Component]] = {
+            "arm_gap_bbg": {"beam_monitor": beam_monitor(lambda_limits=band)},
+            "arm_gap_bwfa": {"bwfa_monitor": bwfa_monitor(lambda_limits=band)},
+            **{f"arm_{name}": {name: chopper} for name, chopper in choppers.items()},
+        }
+        in_gaps["arm_ps2"]["psc_monitor"] = psc_monitor(lambda_limits=band)
+        in_gaps["arm_mc2"]["mc_monitor"] = mc_monitor(lambda_limits=band)
         # the guide, in sections, up to the sample position: each section starts with its own arm
+        guide: dict[str, Component] = {}
         for section in chain(
             funnel=funnel(),
             s_bender=s_bender(),
@@ -172,39 +184,20 @@ class CSPEC(Instrument):
             focusing_ellipse=focusing_ellipse(),
             guide_exchanger=guide_exchanger(),
         ):
-            self.append_components(section)
-        # in the gaps: each chopper on its own arm, and the monitors
-        for name, chopper in disk_choppers().items():
-            self.insert_components_after(f"arm_{name}", {name: chopper})
-        for name, monitor in {
-            "arm_gap_bbg": "beam_monitor",
-            "arm_gap_bwfa": "bwfa_monitor",
-            "ps2": "psc_monitor",
-            "mc2": "mc_monitor",
-        }.items():
-            self.insert_components_after(name, {monitor: from_ctrl_params[monitor]})
-        # the beam reaching the sample position
-        self.sample_monitor = from_ctrl_params["sample_monitor"]
-        self.place_sample(sample)
-        # detectors: the direct beam passes between the two panels closest to it
-        self.append_components(detector_panels())
-
-    def components_from_ctrl_params(self, ctrl_params: CSPECCtrlParams) -> dict[str, Component]:
-        """Create only the components that depend on the control parameters, by name.
-
-        ``lambda0`` gives the source and the time and wavelength monitors, all but the source
-        monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
-        that masks it, unless ``nu_mc`` is 0, which parks the choppers.
-        """
-        band = wavelength_band(ctrl_params.lambda0)
-        train = masked_chopper_train(disk_choppers()) if ctrl_params.nu_mc != 0 else []
+            for name, component in section.items():
+                guide |= {name: component, **in_gaps.get(name, {})}
         return {
+            "origin": Progress_bar(at=[0, 0, 0]),
             "source": source(*band, choppers=train, mask="source_masked"),
-            "beam_monitor": beam_monitor(lambda_limits=band),
-            "bwfa_monitor": bwfa_monitor(lambda_limits=band),
-            "psc_monitor": psc_monitor(lambda_limits=band),
-            "mc_monitor": mc_monitor(lambda_limits=band),
+            # the frame of the sheet, in which it gives every guide and gap
+            "arm_iscs": arm_iscs(),
+            "source_monitor": source_monitor(),  # the entrance of W03-01-011, the widest band
+            **guide,
+            # the beam reaching the sample position
             "sample_monitor": sample_monitor(lambda_limits=band),
+            **self.place_sample(sample),
+            # detectors: the direct beam passes between the two panels closest to it
+            **detector_panels(),
         }
 
     def create_instr_params(self, ctrl_params: CSPECCtrlParams) -> ParamDict:
