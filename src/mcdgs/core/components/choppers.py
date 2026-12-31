@@ -149,8 +149,10 @@ class Disk:
         """Distance of the disk from the moderator along the beam axis, in m: its flight path."""
         return self.gap_z + self.z
 
-    def timing(self, nu: float, on_beam: float = 0.0, slit: int = 0) -> ChopperTiming:
-        """Time the disk to have a slit centered on the beam at a given time, or park it there.
+    def timing(
+        self, nu: float, neutron_arrival_time: float = 0.0, slit_in_use: int = 0
+    ) -> ChopperTiming:
+        """Time the disk to have a slit centered on the beam as neutrons arrive, or park it there.
 
         ``NXdisk_chopper`` has the disk angle ``beam_angle`` minus the turn of the disk on the beam,
         so the slit is there once the disk has turned by the angle from the center of the slit to
@@ -160,9 +162,10 @@ class Disk:
         ----------
         nu:
             Signed rotation frequency, in Hz. 0 parks the disk with the slit on the beam.
-        on_beam:
-            Time at which the slit is centered on the beam, in s. Not used with ``nu`` 0.
-        slit:
+        neutron_arrival_time:
+            Time at which the neutrons arrive at the disk, in s: the slit is then centered on the
+            beam. Not used with ``nu`` 0.
+        slit_in_use:
             Index of the slit in ``slits``; the first by default.
 
         Returns
@@ -176,13 +179,13 @@ class Disk:
         ...     slits=((0, 20), (125, 35)), radius=0.35, beam_angle=180, zero_angle=0,
         ...     slit_height=0.1, gap_arm="arm_psc", gap_z=107.9, z=0.05,
         ... )
-        >>> disk.timing(nu=10.0, on_beam=0.1)
+        >>> disk.timing(nu=10.0, neutron_arrival_time=0.1)
         ChopperTiming(nu=10.0, delay=0.05, park_angle=0.0)
-        >>> disk.timing(nu=0, slit=1)
+        >>> disk.timing(nu=0, slit_in_use=1)
         ChopperTiming(nu=0.0, delay=0.0, park_angle=55.0)
         """
-        center, _ = self.slits[slit]
+        center, _ = self.slits[slit_in_use]
         turn = float((self.beam_angle - center) % 360)  # deg
         if nu == 0:
             return ChopperTiming(nu=0.0, delay=0.0, park_angle=turn)
-        return ChopperTiming(nu=nu, delay=on_beam - turn / (360 * nu))
+        return ChopperTiming(nu=nu, delay=neutron_arrival_time - turn / (360 * nu))

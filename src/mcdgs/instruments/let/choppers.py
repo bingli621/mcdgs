@@ -227,10 +227,10 @@ def chopper_timings(
     timings = {}
     for name, disk in designs.items():
         if name == "fo":  # its own phase, in µs
-            on_beam = (fo_phase + FO_OFFSET) / US_PER_S
+            neutron_arrival_time = (fo_phase + FO_OFFSET) / US_PER_S
         else:  # when the neutrons of ei reach the disk
-            on_beam = disk.distance / v_foc + pha_offset
-        timings[name] = disk.timing(speeds[name], on_beam=on_beam)
+            neutron_arrival_time = disk.distance / v_foc + pha_offset
+        timings[name] = disk.timing(speeds[name], neutron_arrival_time=neutron_arrival_time)
     return timings
 
 

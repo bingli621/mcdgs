@@ -210,7 +210,7 @@ def chopper_timings(
         raise ValueError(f"rrm {rrm} is negative")
     slits = slits_from_mode(mode)
     if rrm == 0:
-        return {name: disk.timing(nu=0, slit=slits[name]) for name, disk in DISKS.items()}
+        return {name: disk.timing(nu=0, slit_in_use=slits[name]) for name, disk in DISKS.items()}
     if lambda0 is None:
         raise ValueError("lambda0 is None: the choppers have no wavelength to be phased to")
     nu_mc = rrm * source_frequency
@@ -225,6 +225,10 @@ def chopper_timings(
     }
     speed = speed_from_wavelength(lambda0)
     return {
-        name: disk.timing(nu[name], on_beam=t0_offset + disk.distance / speed, slit=slits[name])
+        name: disk.timing(
+            nu[name],
+            neutron_arrival_time=t0_offset + disk.distance / speed,
+            slit_in_use=slits[name],
+        )
         for name, disk in DISKS.items()
     }

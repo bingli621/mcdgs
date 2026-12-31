@@ -205,7 +205,7 @@ def chopper_timings(
     }
     speed = speed_from_wavelength(lambda0)
     timings = {
-        name: disk.timing(nu[name], on_beam=t0_offset + disk.distance / speed)
+        name: disk.timing(nu[name], neutron_arrival_time=t0_offset + disk.distance / speed)
         for name, disk in DISKS.items()
     }
     timings["bw3"] = timings["bw3"]._replace(delay=timings["bw3"].delay + bw3_delay)
