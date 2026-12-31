@@ -1,10 +1,11 @@
 """The choppers of CSPEC and their timing.
 
-:func:`disk_choppers` creates the disks. They take their frequency ``nu``, their delay and
-their ``park_angle`` from the instrument parameters ``nu_<name>``, ``delay_<name>`` and
-``park_<name>``, which :func:`chopper_timings` computes from the central wavelength and the
-frequencies of the monochromatic and the RRM choppers. A frequency of 0 of the monochromatic
-choppers parks every disk on its first slit.
+:func:`.choppers_from_disks` creates the disks from their design, :data:`DISKS`, and the guides in
+front of them. They take their frequency ``nu``, their delay and their ``park_angle`` from the
+instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, which
+:func:`chopper_timings` computes from the central wavelength and the frequencies of the
+monochromatic and the RRM choppers. A frequency of 0 of the monochromatic choppers parks every disk
+on its first slit.
 
 Each disk turns at its own arm, ``arm_<name>``, which :mod:`.guides.bender` and
 :mod:`.guides.straight` place in the gaps of the guide, with its flight path from the moderator.
@@ -22,11 +23,9 @@ side.
 """
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
-from mcdgs.instruments.disk_chopper import choppers_from_disks
 
-from .guides.bender import BW1_PATH, BW2_PATH, s_bender
+from .guides.bender import BW1_PATH, BW2_PATH
 from .guides.straight import (
     BW3_PATH,
     MC1_PATH,
@@ -34,8 +33,6 @@ from .guides.straight import (
     PS1_PATH,
     PS2_PATH,
     RRM_PATH,
-    focusing_ellipse,
-    vertical_ellipse,
 )
 
 DISK_RADIUS = 0.35  # m, Instrument paper
@@ -215,16 +212,3 @@ def chopper_timings(
     }
     timings["bw3"] = timings["bw3"]._replace(delay=timings["bw3"].delay + bw3_delay)
     return timings
-
-
-def disk_choppers() -> dict[str, NXdisk_chopper]:
-    """Create the choppers, by name, in beam order.
-
-    Returns
-    -------
-    :
-        New choppers, each relative to its own arm, as :func:`.choppers_from_disks` creates them,
-        with the guides in front of them.
-    """
-    guides = s_bender() | vertical_ellipse() | focusing_ellipse()  # the sections with choppers
-    return choppers_from_disks(DISKS, guides)

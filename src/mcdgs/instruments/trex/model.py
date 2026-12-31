@@ -18,9 +18,9 @@ from mcdgs.core.components import (
 )
 from mcdgs.core.components.sources.chopper_train import chopper_train
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
-from mcdgs.instruments.disk_chopper import chopper_instr_params
+from mcdgs.instruments.disk_chopper import chopper_instr_params, choppers_from_disks
 
-from .choppers import DISKS, Mode, chopper_timings, disk_choppers
+from .choppers import DISKS, Mode, chopper_timings
 from .detectors import banana_detector
 from .guides.bispectral import BENDER_ROTATION, arm_guide_4, bender, guide_4a, guide_4b
 from .guides.curve import guides_curve
@@ -161,7 +161,11 @@ class TRex(Instrument):
         that masks it, of the disks that turn: their frequencies ``nu_<name>`` are not 0.
         """
         band = wavelength_band(ctrl_params.lambda0)
-        choppers = disk_choppers()
+        to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
+        to_psc, to_mc, to_slit = guides_straight()
+        # each disk has a beam window as wide as the exit of the guide in front of it
+        guides = to_bwc1 | to_bwc2 | to_end_of_curve | to_psc | to_mc
+        choppers = choppers_from_disks(DISKS, guides)
         nu = self.create_instr_params(ctrl_params).numbers()
         train = chopper_train(
             [
@@ -170,8 +174,6 @@ class TRex(Instrument):
                 if nu[f"nu_{name}"] != 0  # a parked disk does not mask the source
             ]
         )
-        to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
-        to_psc, to_mc, to_slit = guides_straight()
         return {
             "origin": Progress_bar(at=[0, 0, 0]),
             "source": source(*band, choppers=train, mask="source_masked"),

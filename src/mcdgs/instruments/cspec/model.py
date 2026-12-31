@@ -16,9 +16,9 @@ from mcdgs.core.components import (
 )
 from mcdgs.core.components.sources.chopper_train import chopper_train
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
-from mcdgs.instruments.disk_chopper import chopper_instr_params
+from mcdgs.instruments.disk_chopper import chopper_instr_params, choppers_from_disks
 
-from .choppers import DISKS, chopper_timings, disk_choppers
+from .choppers import DISKS, chopper_timings
 from .detectors import detector_panels
 from .guides.bender import funnel, s_bender
 from .guides.exchanger import guide_exchanger
@@ -164,7 +164,19 @@ class CSPEC(Instrument):
         that masks it, of the disks that turn: their frequencies ``nu_<name>`` are not 0.
         """
         band = wavelength_band(ctrl_params.lambda0)
-        choppers = disk_choppers()
+        # the guide, in sections, up to the sample position: each section starts with its own arm
+        sections = chain(
+            funnel=funnel(),
+            s_bender=s_bender(),
+            opening_ellipse=opening_ellipse(),
+            straight=straight(),
+            vertical_ellipse=vertical_ellipse(),
+            focusing_ellipse=focusing_ellipse(),
+            guide_exchanger=guide_exchanger(),
+        )
+        guide = {name: component for section in sections for name, component in section.items()}
+        # each disk has a beam window as wide as the exit of the guide in front of it
+        choppers = choppers_from_disks(DISKS, guide)
         nu = self.create_instr_params(ctrl_params).numbers()
         train = chopper_train(
             [
@@ -181,26 +193,16 @@ class CSPEC(Instrument):
         }
         in_gaps["arm_ps2"]["psc_monitor"] = psc_monitor(band)
         in_gaps["arm_mc2"]["mc_monitor"] = mc_monitor(band)
-        # the guide, in sections, up to the sample position: each section starts with its own arm
-        guide: dict[str, Component] = {}
-        for section in chain(
-            funnel=funnel(),
-            s_bender=s_bender(),
-            opening_ellipse=opening_ellipse(),
-            straight=straight(),
-            vertical_ellipse=vertical_ellipse(),
-            focusing_ellipse=focusing_ellipse(),
-            guide_exchanger=guide_exchanger(),
-        ):
-            for name, component in section.items():
-                guide |= {name: component, **in_gaps.get(name, {})}
+        beam: dict[str, Component] = {}
+        for name, component in guide.items():
+            beam |= {name: component, **in_gaps.get(name, {})}
         return {
             "origin": Progress_bar(at=[0, 0, 0]),
             "source": source(*band, choppers=train, mask="source_masked"),
             # the frame of the sheet, in which it gives every guide and gap
             "arm_iscs": arm_iscs(),
             "source_monitor": source_monitor(),  # the entrance of W03-01-011, the widest band
-            **guide,
+            **beam,
             # the beam reaching the sample position
             "sample_monitor": sample_monitor(band),
             **self.place_sample(sample),

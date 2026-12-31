@@ -1,10 +1,10 @@
 """The choppers of T-Rex and their timing.
 
-:func:`disk_choppers` creates the disks. They take their frequency ``nu``, their delay and
-their ``park_angle`` from the instrument parameters ``nu_<name>``, ``delay_<name>`` and
-``park_<name>``, which :func:`chopper_timings` computes from the central wavelength, the
-repetition rate multiplication and the mode. A repetition rate multiplication of 0 parks every
-disk on the slit of the mode.
+:func:`.choppers_from_disks` creates the disks from their design, :data:`DISKS`, and the guides in
+front of them. They take their frequency ``nu``, their delay and their ``park_angle`` from the
+instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``, which
+:func:`chopper_timings` computes from the central wavelength, the repetition rate multiplication and
+the mode. A repetition rate multiplication of 0 parks every disk on the slit of the mode.
 
 The mode chooses the slit of the pulse-shaping and monochromatic chopper disks that is on the
 beam, in two letters: the first for the pulse-shaping choppers, the second for the
@@ -32,23 +32,19 @@ from dataclasses import dataclass
 from typing import Literal, get_args
 
 from mcdgs.core import speed_from_wavelength
-from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
-from mcdgs.instruments.disk_chopper import choppers_from_disks
 
 from .guides.curve import (
     ARM_BWC1_Z,
     ARM_BWC2_Z,
     BWC1_GAP_LENGTH,
     BWC2_GAP_LENGTH,
-    guides_curve,
 )
 from .guides.straight import (
     ARM_MC_Z,
     ARM_PSC_Z,
     MC_GAP_LENGTH,
     PSC_GAP_LENGTH,
-    guides_straight,
 )
 
 # the slits of the pulse-shaping, then the monochromatic choppers: F wide (flux), R narrow
@@ -258,20 +254,3 @@ def chopper_timings(
         )
         for name, disk in DISKS.items()
     }
-
-
-def disk_choppers() -> dict[str, NXdisk_chopper]:
-    """Create the choppers, by name, in beam order.
-
-    Returns
-    -------
-    :
-        New choppers, each relative to the arm of its gap, as :func:`.choppers_from_disks` creates them,
-        with the guides in front of them.
-    """
-    guides = {
-        name: component
-        for stretch in (*guides_curve(), *guides_straight())
-        for name, component in stretch.items()
-    }
-    return choppers_from_disks(DISKS, guides)
