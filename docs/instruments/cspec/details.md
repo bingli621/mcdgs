@@ -237,8 +237,8 @@ edges of a pair cross the beam in opposite directions, as for the monochromatic 
 Each disk has the center of its first slit on the beam when a neutron of wavelength `lambda0`,
 leaving the moderator at `t0_offset`, reaches it. A disk whose axle is above the beam has the
 beam at 180° from its zero mark, one whose axle is below at 0°. The delay is the time the
-neutron takes to reach the disk, plus `t0_offset`, less the time the disk takes to turn from its
-zero mark to the first slit:
+neutron takes to reach the disk, plus `t0_offset`, less the time the first slit takes to
+turn from the top dead center (TDC) to the beam:
 
 $$
 \text{delay} = t_0 + \frac{L}{v(\lambda_0)} - \frac{\text{phase}}{360° \times \nu},

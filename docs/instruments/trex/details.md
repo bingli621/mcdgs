@@ -269,7 +269,7 @@ The disks of the pulse-shaping and monochromatic choppers have two kinds of slit
 (20° and 2.5°) and wide ones (35° and 4.4°). The mode chooses which is on the beam when a
 neutron of wavelength `lambda0` arrives. In `"RR"` the narrow slit is centered on the beam then,
 so the delay is the arrival time. In `"FF"` the disk is phased to the wide slit instead: it has
-turned past its zero mark by the angle from the center of the wide slit to the beam, 55° for the
+turned since the delay by the angle from the center of the wide slit to the beam, 55° for the
 pulse-shaping choppers, 175° for `mc1` and 185° for `mc2`. In `"RF"` and `"FR"` each pair is
 phased by its letter: in `"RF"` the pulse-shaping choppers as in `"RR"` and the monochromatic ones
 as in `"FF"`, in `"FR"` the other way around. The model keeps the disks as they are and changes

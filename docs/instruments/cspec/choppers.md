@@ -57,8 +57,8 @@ $$
 \text{delay} = t_0 + \frac{L \lambda_0}{3956\ \text{m Å/s}} - \frac{\theta}{360° \times \nu},
 $$
 
-with $t_0$ = `t0_offset`, $\lambda_0$ = `lambda0`, $L$ the flight path to the disk, $\nu$ its frequency and $\theta$ the angle the disk turns from its
-zero mark to put its first slit on the beam: 180° with the axle above the beam, 0° below, as the
+with $t_0$ = `t0_offset`, $\lambda_0$ = `lambda0`, $L$ the flight path to the disk, $\nu$ its frequency and $\theta$ the angle the disk turns after the
+delay to put its first slit on the beam: 180° with the axle above the beam, 0° below, as the
 first slit is centered on the zero mark. `bw3` turns `bw3_delay` later still.
 
 | Chopper | Flight path $L$ | λ0 arrives at | $\theta$ | Delay |
@@ -72,8 +72,8 @@ first slit is centered on the zero mark. `bw3` turns `bw3_delay` later still.
 | `mc1` | 158.50404 m | 121.899 ms | 180° | 119.667 ms |
 | `mc2` | 158.51404 m | 121.907 ms | 0° | 121.907 ms |
 
-A bandwidth chopper turns half a turn, 35.7 ms at 14 Hz, from its zero mark to its slit, so the
-delays of `bw1` and `bw2` are before the start of the pulse. [Chopper timing](details.md#chopper-timing)
+The slit of a bandwidth chopper takes half a turn, 35.7 ms at 14 Hz, from the top dead center to
+the beam, so the delays of `bw1` and `bw2` are before the start of the pulse. [Chopper timing](details.md#chopper-timing)
 gives where the flight paths come from.
 
 ## The disks

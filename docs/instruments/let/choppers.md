@@ -65,7 +65,7 @@ $$
 $$
 
 with $t_0$ = `pha_offset`, $L$ the flight path to the disk, $\nu$ its frequency and $\theta$ the
-angle the disk turns from its zero mark to put its first slit on the beam: 0° with the axle below
+angle the disk turns after the delay to put its first slit on the beam: 0° with the axle below
 the beam, 180° above, as the first slit is centered on the zero mark. The frame-overlap chopper
 has its slit on the beam at `fo_phase` + 14500 µs.
 
@@ -79,8 +79,8 @@ has its slit on the beam at `fo_phase` + 14500 µs.
 | `res1` | 23.494 m | 28.004 ms | 0° | 28.004 ms |
 | `res2` | 23.504 m | 28.016 ms | 180° | 25.516 ms |
 
-The second disk of each pair turns half a turn, 10 ms at 50 Hz and 2.5 ms at 200 Hz, from its
-zero mark to its slit. The frame-overlap chopper turns once in 100 ms, so its delay of 109.5 ms
+The first slit of the second disk of each pair takes half a turn, 10 ms at 50 Hz and 2.5 ms at
+200 Hz, from the top dead center to the beam. The frame-overlap chopper turns once in 100 ms, so its delay of 109.5 ms
 is 9.5 ms into
 each period of the source. [Chopper timing](details.md#chopper-timing) gives where the flight
 paths come from.
