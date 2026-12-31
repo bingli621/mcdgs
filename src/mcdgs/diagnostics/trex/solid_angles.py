@@ -93,8 +93,8 @@ class TRexWithVanadium(TRex):
     The sample is that of :func:`.vanadium`, a cylinder 10 mm high, thinned to a radius of
     ``SAMPLE_RADIUS``, which scatters towards the window of
     :func:`detector_window` only, split ``SAMPLE_SPLIT`` times. With ``rrm`` 0, each disk stands
-    still (``nu = 0``) with the slit of the mode on the beam, turned by
-    :meth:`.TRexDisk.phase_from_mode`: the wide ones in ``"FF"``.
+    still (``nu = 0``) with the slit of the mode on the beam, chosen by
+    :func:`.slits_from_mode`: the wide ones in ``"FF"``.
 
     The time and wavelength monitors near the sample (pre-sample, beamstop and sample) span the
     whole band, with time bins of ``MONITOR_TIME_RESOLUTION``.

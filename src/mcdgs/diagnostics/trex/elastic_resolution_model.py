@@ -45,7 +45,7 @@ from scipy.optimize import OptimizeWarning, curve_fit
 from scipy.signal import fftconvolve
 
 from mcdgs.core import speed_from_energy, speed_from_wavelength
-from mcdgs.instruments.trex.choppers import DISKS
+from mcdgs.instruments.trex.choppers import DISKS, slits_from_mode
 from mcdgs.instruments.trex.model import TRex
 
 FWHM_PER_SIGMA = 2 * np.sqrt(2 * np.log(2))  # the full width at half maximum of a Gaussian
@@ -159,9 +159,9 @@ def read_pair(instrument: TRex, names: tuple[str, str]) -> ChopperPair:
         raise ValueError(
             f"{names}: the rims move across the beam the same way, not counter-rotating"
         )
-    mode = instrument.ctrl_params.mode
-    _, slit_deg = first.slits[first.mode_slit[mode]]
-    _, second_deg = second.slits[second.mode_slit[mode]]
+    slits = slits_from_mode(instrument.ctrl_params.mode)
+    _, slit_deg = first.slits[slits[names[0]]]
+    _, second_deg = second.slits[slits[names[1]]]
     if slit_deg != second_deg:
         raise ValueError(f"{names}: the slits on the beam are {slit_deg} and {second_deg} deg")
     choppers = instrument.get_components(type="NXdisk_chopper")

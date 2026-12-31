@@ -24,11 +24,10 @@ The flight path to a disk is its distance from the moderator along the beam axis
 of its gap in the Table of Optics plus the disk's place in the gap. The path through the bender
 is taken to be that through guide 4a.
 
-:data:`DISKS` describes the design of each disk as a :class:`TRexDisk`, with its flight path
-and the slit of each mode.
+:data:`DISKS` describes the design of each disk as a :class:`.Disk`, with its flight path, and
+:func:`slits_from_mode` gives the slit of each disk that a mode puts on the beam.
 """
 
-from dataclasses import dataclass
 from typing import Literal, get_args
 
 from mcdgs.core import speed_from_wavelength
@@ -59,98 +58,54 @@ MC_DISK_SPACING = 0.01  # FIXME, not in Table of Optics v3.2, in m
 PSC_FREQUENCY_RATIO = 0.75
 
 
-@dataclass(frozen=True, kw_only=True)
-class TRexDisk(Disk):
-    """The design of one chopper disk of T-Rex: a :class:`.Disk` with a slit for each mode.
-
-    Attributes
-    ----------
-    mode_slit:
-        Index in ``slits`` of the slit on the beam in each mode: wide for flux, narrow for
-        resolution.
-    """
-
-    mode_slit: dict[Mode, int]
-
-    def phase_from_mode(self, mode: Mode) -> float:
-        """Compute the angle the disk turns past its zero mark to put the slit of a mode on the beam.
-
-        Parameters
-        ----------
-        mode:
-            A mode of :data:`Mode`.
-
-        Returns
-        -------
-        :
-            Angle from the center of the slit ``mode_slit`` gives for ``mode`` to
-            ``beam_angle``, in [0, 360) deg.
-
-        Examples
-        --------
-        >>> DISKS["ps1"].phase_from_mode("FF"), DISKS["mc1"].phase_from_mode("FF")
-        (55.0, 175.0)
-        >>> DISKS["mc1"].phase_from_mode("RR"), DISKS["mc2"].phase_from_mode("FF")
-        (0.0, 185.0)
-        >>> DISKS["ps1"].phase_from_mode("RF"), DISKS["mc1"].phase_from_mode("RF")
-        (0.0, 175.0)
-        """
-        return self.phase(self.mode_slit[mode])
-
-
 # the six disks, in beam order
-DISKS: dict[str, TRexDisk] = {
-    "bw1": TRexDisk(
+DISKS: dict[str, Disk] = {
+    "bw1": Disk(
         slits=((0, 61.4),),
         radius=0.35,
         beam_angle=0,
         zero_angle=0,
         slit_height=0.085,  # FIXME slit height unknown
-        mode_slit={"FF": 0, "RF": 0, "FR": 0, "RR": 0},
         gap_arm="arm_bwc1",
         gap_z=ARM_BWC1_Z,
         z=BWC1_GAP_LENGTH / 2,  # 0.015, distance 31.96404
     ),
-    "bw2": TRexDisk(
+    "bw2": Disk(
         slits=((0, 63.3),),
         radius=0.35,
         beam_angle=0,
         zero_angle=0,
         slit_height=0.085,  # FIXME slit height unknown
-        mode_slit={"FF": 0, "RF": 0, "FR": 0, "RR": 0},
         gap_arm="arm_bwc2",
         gap_z=ARM_BWC2_Z,
         z=BWC2_GAP_LENGTH / 2,  # 0.015, distance 39.95504
     ),
-    "ps1": TRexDisk(
+    "ps1": Disk(
         slits=((0, 20), (125, 35), (180, 20), (305, 35)),
         radius=0.35,
         beam_angle=180,
         zero_angle=0,
         slit_height=0.095,
-        mode_slit={"FF": 1, "RF": 2, "FR": 1, "RR": 2},
         gap_arm="arm_psc",
         gap_z=ARM_PSC_Z,
         z=(PSC_GAP_LENGTH - PSC_DISK_SPACING) / 2,  # 0.05, distance 107.95
     ),
-    "ps2": TRexDisk(
+    "ps2": Disk(
         slits=((0, 20), (125, 35), (180, 20), (305, 35)),
         radius=0.35,
         beam_angle=180,
         zero_angle=0,
         slit_height=0.095,
-        mode_slit={"FF": 1, "RF": 2, "FR": 1, "RR": 2},
         gap_arm="arm_psc",
         gap_z=ARM_PSC_Z,
         z=(PSC_GAP_LENGTH + PSC_DISK_SPACING) / 2,  # 0.15, distance 108.05
     ),
-    "mc1": TRexDisk(
+    "mc1": Disk(
         slits=((180, 2.5), (365, 4.4)),
         radius=0.35,
         beam_angle=180,
         zero_angle=0,
         slit_height=0.045,
-        mode_slit={"FF": 1, "RF": 1, "FR": 0, "RR": 0},
         gap_arm="arm_mc",
         gap_z=ARM_MC_Z,
         z=(MC_GAP_LENGTH - MC_DISK_SPACING) / 2,  # 0.0425, distance 162.0275
@@ -158,18 +113,42 @@ DISKS: dict[str, TRexDisk] = {
     # the wide slit is centered on 175, not on the 185 of mctrex: the narrow slit then comes by
     # the beam 175 deg of turn after the wide one, and that of mc1 185 deg after, so the two are
     # never open together
-    "mc2": TRexDisk(
+    "mc2": Disk(
         slits=((0, 2.5), (175, 4.4)),
         radius=0.35,
         beam_angle=0,
         zero_angle=0,
         slit_height=0.045,
-        mode_slit={"FF": 1, "RF": 1, "FR": 0, "RR": 0},
         gap_arm="arm_mc",
         gap_z=ARM_MC_Z,
         z=(MC_GAP_LENGTH + MC_DISK_SPACING) / 2,  # 0.0525, distance 162.0375
     ),
 }
+
+
+def slits_from_mode(mode: Mode) -> dict[str, int]:
+    """Return the slit of each disk that a mode puts on the beam.
+
+    Parameters
+    ----------
+    mode:
+        A mode of :data:`Mode`: its first letter chooses the slit of the pulse-shaping choppers,
+        the second that of the monochromatic choppers.
+
+    Returns
+    -------
+    :
+        Index in ``slits`` of each disk of :data:`DISKS`, by name. A bandwidth chopper has only one.
+
+    Examples
+    --------
+    >>> slits_from_mode("RF")
+    {'bw1': 0, 'bw2': 0, 'ps1': 2, 'ps2': 2, 'mc1': 1, 'mc2': 1}
+    """
+    pulse_shaping, monochromatic = mode
+    ps = {"F": 1, "R": 2}[pulse_shaping]  # 35 or 20 deg wide
+    mc = {"F": 1, "R": 0}[monochromatic]  # 4.4 or 2.5 deg wide
+    return {"bw1": 0, "bw2": 0, "ps1": ps, "ps2": ps, "mc1": mc, "mc2": mc}
 
 
 def chopper_timings(
@@ -184,7 +163,7 @@ def chopper_timings(
     wavelength ``lambda0``, leaving at ``t0_offset``, reaches it.
 
     ``rrm`` 0 parks every disk, the bandwidth choppers too: each stands still with the slit of
-    ``mode`` on the beam, its zero mark turned by :meth:`TRexDisk.phase_from_mode`. Nothing is
+    ``mode`` on the beam, its zero mark turned by :meth:`.Disk.phase`. Nothing is
     then phased to a wavelength, so ``lambda0`` may be ``None``.
 
     PSC_FREQUENCY_RATIO is 3/4 because the ratio of the distances from the source to the
@@ -229,10 +208,9 @@ def chopper_timings(
         raise ValueError(f"mode {mode!r} is not one of {', '.join(get_args(Mode))}")
     if rrm < 0:
         raise ValueError(f"rrm {rrm} is negative")
+    slits = slits_from_mode(mode)
     if rrm == 0:
-        return {
-            name: ChopperTiming.parked(disk.phase_from_mode(mode)) for name, disk in DISKS.items()
-        }
+        return {name: ChopperTiming.parked(disk.phase(slits[name])) for name, disk in DISKS.items()}
     if lambda0 is None:
         raise ValueError("lambda0 is None: the choppers have no wavelength to be phased to")
     nu_mc = rrm * source_frequency
@@ -250,7 +228,7 @@ def chopper_timings(
         name: ChopperTiming.turning(
             nu[name],
             on_beam=t0_offset + disk.distance / speed,
-            phase=disk.phase_from_mode(mode),
+            phase=disk.phase(slits[name]),
         )
         for name, disk in DISKS.items()
     }

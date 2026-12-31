@@ -15,6 +15,7 @@ from mcdgs.instruments.trex.choppers import (
     DISKS,
     Mode,
     chopper_timings,
+    slits_from_mode,
 )
 from mcdgs.instruments.trex.guides.sections import split_after
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
@@ -93,25 +94,16 @@ def test_the_slit_of_the_mode_is_centered_on_the_beam_when_the_central_wavelengt
         # as NXdisk_chopper: the disk angle on the beam is beam_angle minus the turn of the mark
         mark = 360 * timing.nu * (arrival - timing.delay)
         on_beam = DISKS[name].beam_angle - mark
-        center, _ = DISKS[name].slits[DISKS[name].mode_slit[mode]]
+        center, _ = DISKS[name].slits[slits_from_mode(mode)[name]]
         off_center = (on_beam - center + 180) % 360 - 180  # in [-180, 180): 359.9... is -0.0...
         assert off_center == pytest.approx(0, abs=1e-3), name
 
 
 def test_the_mode_selects_the_wide_slit_for_flux_and_the_narrow_one_for_resolution():
     for name in ("ps1", "ps2", "mc1", "mc2"):
-        _, wide = DISKS[name].slits[DISKS[name].mode_slit["FF"]]
-        _, narrow = DISKS[name].slits[DISKS[name].mode_slit["RR"]]
+        _, wide = DISKS[name].slits[slits_from_mode("FF")[name]]
+        _, narrow = DISKS[name].slits[slits_from_mode("RR")[name]]
         assert wide > narrow, name
-
-
-@pytest.mark.parametrize("mode", get_args(Mode))
-def test_the_letters_of_the_mode_choose_the_slits_of_each_pair(mode):
-    # F the wide slit of FF, R the narrow one of RR: the pulse-shaping pair first, then the
-    # monochromatic pair, the disks of a pair on the same slit
-    for letter, pair in zip(mode, (("ps1", "ps2"), ("mc1", "mc2"))):
-        for name in pair:
-            assert DISKS[name].mode_slit[mode] == DISKS[name].mode_slit[letter * 2], name
 
 
 @pytest.mark.parametrize("mode", get_args(Mode))
@@ -121,7 +113,7 @@ def test_rrm_0_parks_every_chopper_on_the_slit_of_the_mode(mode):
         assert (timing.nu, timing.delay) == (0, 0), name
         # as NXdisk_chopper: parked, the disk angle on the beam is beam_angle minus park_angle
         on_beam = DISKS[name].beam_angle - timing.park_angle
-        center, _ = DISKS[name].slits[DISKS[name].mode_slit[mode]]
+        center, _ = DISKS[name].slits[slits_from_mode(mode)[name]]
         assert (on_beam - center) % 360 == pytest.approx(0), name
 
 
