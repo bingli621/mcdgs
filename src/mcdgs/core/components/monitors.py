@@ -1,7 +1,7 @@
 """Monitors: Monitor_nD, and what its ``options`` say of its axes.
 
 :func:`monitor_options` writes the axes of a monitor, of any variable, and
-:func:`monitor_time_limits` gives the time window in which a band reaches it.
+:func:`time_range_from_band` gives the time window in which a band reaches it.
 """
 
 import math
@@ -15,8 +15,8 @@ from mcdgs.core.neutron import speed_from_wavelength
 from .base import Component
 
 
-def monitor_time_limits(
-    distance: float, lambda_limits: tuple[float, float], pulse_length: float
+def time_range_from_band(
+    distance: float, lambda_range: tuple[float, float], pulse_length: float
 ) -> tuple[float, float]:
     """Return the time window in which a band of the source reaches a monitor.
 
@@ -27,7 +27,7 @@ def monitor_time_limits(
     ----------
     distance:
         Flight path from the moderator to the monitor, in m.
-    lambda_limits:
+    lambda_range:
         Start and stop of the band, in Å. The start must be above 0 Å.
     pulse_length:
         Time over which the neutrons leave the moderator, in s.
@@ -37,7 +37,7 @@ def monitor_time_limits(
     :
         Start and stop of the window, in s.
     """
-    fastest, slowest = (distance / speed_from_wavelength(limit) for limit in lambda_limits)
+    fastest, slowest = (distance / speed_from_wavelength(limit) for limit in lambda_range)
     return (fastest, slowest + pulse_length)
 
 
@@ -54,7 +54,7 @@ def monitor_options(axes: Mapping[str, tuple[tuple[float, float], float]]) -> st
         Range, start and stop, and step of each axis, by variable, as McStas names it and in its
         unit: ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
         ``"hdiv"`` and ``"vdiv"`` in deg, and so on. McStas ignores, with a warning, a name it does
-        not know. :func:`monitor_time_limits` gives the range of ``"time"`` for a band.
+        not know. :func:`time_range_from_band` gives the range of ``"time"`` for a band.
 
     Returns
     -------

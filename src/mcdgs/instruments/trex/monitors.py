@@ -11,7 +11,7 @@ of the banana detector of :mod:`.detectors`, which stops the direct beam there.
 """
 
 from mcdgs.core.components import Beamstop, Monitor_nD
-from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
+from mcdgs.core.components.monitors import monitor_options, time_range_from_band
 from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH, L_MAX, L_MIN
 
 from .detectors import BANANA_RADIUS
@@ -69,12 +69,12 @@ def source_monitor(
         Width of a wavelength bin, in Å.
     time_range:
         Start and stop of the time axis, in s. ``None`` covers the times at which the wavelengths
-        reach the monitor, see :func:`.monitor_time_limits`.
+        reach the monitor, see :func:`.time_range_from_band`.
     time_step:
         Width of a time bin, in s.
     """
     if time_range is None:
-        time_range = monitor_time_limits(SOURCE_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(SOURCE_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
     entrance = guides_extraction()["arm_nboa"]  # the entrance of guide 1
     return Monitor_nD(
         xwidth=GUIDE_1_IN_WIDTH,
@@ -108,12 +108,12 @@ def beam_monitor(
         Width of a wavelength bin, in Å.
     time_range:
         Start and stop of the time axis, in s. ``None`` covers the times at which the wavelengths
-        reach the monitor, see :func:`.monitor_time_limits`.
+        reach the monitor, see :func:`.time_range_from_band`.
     time_step:
         Width of a time bin, in s.
     """
     if time_range is None:
-        time_range = monitor_time_limits(BEAM_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(BEAM_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=0.06,  # FIXME cell E32, the entrance of guide 5
         yheight=0.046260695185495173,  # FIXME cell F32, the entrance of guide 5
@@ -144,7 +144,7 @@ def pre_sample_monitor(
         As in :func:`beam_monitor`.
     """
     if time_range is None:
-        time_range = monitor_time_limits(PRE_SAMPLE_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(PRE_SAMPLE_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=PRE_SAMPLE_MONITOR_WIDTH,
         yheight=PRE_SAMPLE_MONITOR_HEIGHT,
@@ -174,7 +174,7 @@ def sample_monitor(
         As in :func:`beam_monitor`.
     """
     if time_range is None:
-        time_range = monitor_time_limits(SAMPLE_Z, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(SAMPLE_Z, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
@@ -207,7 +207,7 @@ def beamstop_monitor(
         As in :func:`beam_monitor`.
     """
     if time_range is None:
-        time_range = monitor_time_limits(
+        time_range = time_range_from_band(
             SAMPLE_Z + BEAMSTOP_DISTANCE, lambda_range, ESS_SOURCE_LENGTH
         )
     return Monitor_nD(

@@ -19,7 +19,7 @@ the guide after it, and the bins are those of the monitors of T-Rex.
 """
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
+from mcdgs.core.components.monitors import monitor_options, time_range_from_band
 from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH
 
 from .guides.bender import (
@@ -85,7 +85,7 @@ def source_monitor(
         Width of a wavelength bin, in Å.
     time_range:
         Start and stop of the time axis, in s. ``None`` covers the times at which the wavelengths
-        reach the monitor, see :func:`.monitor_time_limits`.
+        reach the monitor, see :func:`.time_range_from_band`.
     time_step:
         Width of a time bin, in s.
 
@@ -95,7 +95,7 @@ def source_monitor(
         A new monitor, relative to ``arm_iscs``.
     """
     if time_range is None:
-        time_range = monitor_time_limits(GUIDE_START_Z, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(GUIDE_START_Z, lambda_range, ESS_SOURCE_LENGTH)
     entrance = funnel()["guide_01_011"]
     monitor = Monitor_nD(
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
@@ -128,7 +128,7 @@ def beam_monitor(
         Width of a wavelength bin, in Å.
     time_range:
         Start and stop of the time axis, in s. ``None`` covers the times at which the wavelengths
-        reach the monitor, see :func:`.monitor_time_limits`.
+        reach the monitor, see :func:`.time_range_from_band`.
     time_step:
         Width of a time bin, in s.
 
@@ -138,7 +138,7 @@ def beam_monitor(
         A new monitor, relative to ``arm_gap_bbg``.
     """
     if time_range is None:
-        time_range = monitor_time_limits(BEAM_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(BEAM_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=BEAM_MONITOR_WIDTH / MM_PER_M,
         yheight=BEAM_MONITOR_HEIGHT / MM_PER_M,
@@ -171,7 +171,7 @@ def bwfa_monitor(
         A new monitor, relative to ``arm_gap_bwfa``.
     """
     if time_range is None:
-        time_range = monitor_time_limits(BWFA_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(BWFA_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=BWFA_MONITOR_WIDTH / MM_PER_M,
         yheight=BWFA_MONITOR_HEIGHT / MM_PER_M,
@@ -206,7 +206,7 @@ def psc_monitor(
         A new monitor, relative to ``arm_ps2``.
     """
     if time_range is None:
-        time_range = monitor_time_limits(PSC_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(PSC_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=PSC_MONITOR_WIDTH / MM_PER_M,
         yheight=PSC_MONITOR_HEIGHT / MM_PER_M,
@@ -241,7 +241,7 @@ def mc_monitor(
         A new monitor, relative to ``arm_mc2``.
     """
     if time_range is None:
-        time_range = monitor_time_limits(MC_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(MC_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=MC_MONITOR_WIDTH / MM_PER_M,
         yheight=MC_MONITOR_HEIGHT / MM_PER_M,
@@ -271,7 +271,7 @@ def sample_monitor(
         As in :func:`beam_monitor`.
     """
     if time_range is None:
-        time_range = monitor_time_limits(SAMPLE_PATH, lambda_range, ESS_SOURCE_LENGTH)
+        time_range = time_range_from_band(SAMPLE_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,

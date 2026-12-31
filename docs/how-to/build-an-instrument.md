@@ -72,7 +72,7 @@ that reaches the sample in one source period, and the monitors cover the same ba
 <!-- fmt:on -->
 
 The axes of a monitor are written by `monitor_options`, each with its range and its step in the unit of
-McStas. `monitor_time_limits` gives the range of `"time"`: from the arrival of the fastest neutron of the
+McStas. `time_range_from_band` gives the range of `"time"`: from the arrival of the fastest neutron of the
 band, leaving at the start of the pulse, to that of the slowest, leaving at its end. `monitor_options`
 takes any other variable of `Monitor_nD` the same way: `{"energy": ((5.0, 15.0), 0.1)}` is a spectrum of
 energy, in meV, and two axes make a 2D map.

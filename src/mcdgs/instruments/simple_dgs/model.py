@@ -21,7 +21,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
+from mcdgs.core.components.monitors import monitor_options, time_range_from_band
 from mcdgs.core.components.sources.ess import (
     ESS_SOURCE_FREQUENCY,
     ESS_SOURCE_LENGTH,
@@ -131,7 +131,7 @@ def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
     It gives each neutron back unchanged, so it can stand anywhere in the beam.
     """
     band = ess_wavelength_band(lambda0, SAMPLE_Z)
-    time_range = monitor_time_limits(z, band, ESS_SOURCE_LENGTH)  # when the band arrives
+    time_range = time_range_from_band(z, band, ESS_SOURCE_LENGTH)  # when the band arrives
     return Monitor_nD(
         xwidth=0.1,
         yheight=0.1,
