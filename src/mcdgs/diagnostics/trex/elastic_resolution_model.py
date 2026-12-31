@@ -45,7 +45,7 @@ from scipy.optimize import OptimizeWarning, curve_fit
 from scipy.signal import fftconvolve
 
 from mcdgs.core import speed_from_energy, speed_from_wavelength
-from mcdgs.instruments.trex.choppers import DISKS, chopper_timings
+from mcdgs.instruments.trex.choppers import DISKS
 from mcdgs.instruments.trex.model import TRex
 
 FWHM_PER_SIGMA = 2 * np.sqrt(2 * np.log(2))  # the full width at half maximum of a Gaussian
@@ -144,15 +144,7 @@ def read_pair(instrument: TRex, names: tuple[str, str]) -> ChopperPair:
         If a disk is parked, if the disks turn at different speeds, or if their rims do not move
         across the beam in opposite directions.
     """
-    ctrl_params = instrument.ctrl_params
-    timings = chopper_timings(
-        ctrl_params.lambda0,
-        ctrl_params.rrm,
-        instrument.source.frequency,
-        ctrl_params.mode,
-        ctrl_params.t0_offset,
-    )  # as the instrument computes them for McStas
-    nu = {f"nu_{name}": timing.nu for name, timing in timings.items()}
+    nu = instrument.instr_params.numbers()
     first, second = (DISKS[name] for name in names)
     # the rim moves across the beam one way or the other: by the sense of rotation, and by the
     # side of the disk the beam is on, beam_angle 0 or 180 deg
@@ -167,7 +159,7 @@ def read_pair(instrument: TRex, names: tuple[str, str]) -> ChopperPair:
         raise ValueError(
             f"{names}: the rims move across the beam the same way, not counter-rotating"
         )
-    mode = ctrl_params.mode
+    mode = instrument.ctrl_params.mode
     _, slit_deg = first.slits[first.mode_slit[mode]]
     _, second_deg = second.slits[second.mode_slit[mode]]
     if slit_deg != second_deg:
