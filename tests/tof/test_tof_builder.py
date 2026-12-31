@@ -100,7 +100,7 @@ def test_the_banana_detector_is_one_detector_its_radius_beyond_the_sample():
     sample = {n: d for n, _, d in distances_from_source(trex)[1]}["sample_pos"]
     detector = model.detectors[DETECTOR].distance.value
     assert "banana_detector" not in model.detectors
-    assert detector - sample == pytest.approx(trex.banana_detector.curved_radius, abs=1e-12)
+    assert detector - sample == pytest.approx(trex.banana_detector.radius, abs=1e-12)
     assert detector > model.detectors["beamstop_monitor"].distance.value
 
 

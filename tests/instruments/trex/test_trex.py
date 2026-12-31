@@ -288,7 +288,7 @@ def test_the_banana_detector_is_around_the_sample_and_lists_its_pixels():
     bottom, top = y - banana.yheight / 2, y + banana.yheight / 2
     assert math.degrees(math.atan2(bottom, 3.0)) == pytest.approx(-25, abs=0.1)
     assert math.degrees(math.atan2(top, 3.0)) == pytest.approx(15, abs=0.1)
-    assert banana.curved_radius == 3.0
+    assert banana.radius == 3.0
     assert banana.bin_limits["theta"] == (-36.0, 144.0, 288)
     assert "mantid banana" in banana.options
     assert "list all neutrons" in banana.options

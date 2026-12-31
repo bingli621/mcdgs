@@ -77,7 +77,9 @@ def sample_to_detector(component: Monitor_nD, params: Mapping[str, float]) -> fl
     """Return how far a detector component is from the sample, the component it is relative to.
 
     A curved one, such as a banana, is centered on the sample, or on the vertical through it:
-    its radius. A flat one, such as a panel facing the sample: the distance of its center.
+    its radius. A flat one, such as a panel facing the sample: the distance of its center. A
+    component is curved if its ``radius`` is set: one whose size is its ``xwidth`` or ``zdepth``
+    instead, which McStas allows, counts as flat.
 
     Parameters
     ----------
@@ -91,8 +93,8 @@ def sample_to_detector(component: Monitor_nD, params: Mapping[str, float]) -> fl
     :
         The distance in m.
     """
-    if component.curved_radius is not None:
-        return component.curved_radius
+    if component.radius:
+        return component.radius
     return float(np.linalg.norm([float(evaluate(v, params)) for v in component.at]))
 
 
@@ -246,8 +248,8 @@ def build_tof(
                         f"{name}: {reached:g} m from the source, the detector {detector:g} m: tof "
                         "has one detector, all of it as far from the sample"
                     )
-            case Monitor_nD():  # a curved one is centered on its position: its radius further on
-                reached = distance + (component.curved_radius or 0)
+            case Monitor_nD():  # a curved one is centered on its position; flat: radius 0
+                reached = distance + component.radius
                 model.add(tof.Detector(distance=sc.scalar(reached, unit="m"), name=name))  # type: ignore
             case _:  # a sample that changes the energy, else not something tof understands
                 sample = inelastic_sample(name, component, distance, seed)
