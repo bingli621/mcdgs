@@ -20,17 +20,18 @@ Layout, for T-Rex::
       at: [0, 0, 0]               # where it sits: McStas AT, ROTATED and their RELATIVE,
       rotated: [0, 0, 0]          # at_relative and rotated_relative when they differ
       relative: arm_nboa
-      position: [-0.002022816656807591, 0.0, 1.895927]  # in the lab frame
+      position: [-0.002022816657, 0.0, 1.895927]  # in the lab frame
     ...
 
 A component value that an instrument parameter provides is the parameter's name, or an
-expression of them, as in McStas (``rotated: [0, b_rot, 0]``).
+expression of them, as in McStas (``rotated: [0, b_rot, 0]``). ``at``, ``rotated`` and ``position``
+are rounded to 12 decimals, as in the ``.instr`` file (:func:`.rounded`).
 """
 
 from dataclasses import asdict
 from typing import Any
 
-from mcdgs.core import Instrument, ParamDict
+from mcdgs.core import Instrument, ParamDict, rounded
 
 FILE_KEYS = ("instrument", "name", "params", "instr_params")  # the keys that are no component
 
@@ -91,7 +92,7 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
     positions = instrument.get_positions()
     sections = {}
     for name, component in instrument.components.items():
-        placement = component.placement().to_dict()  # moved last
+        placement = component.placement().rounded().to_dict()  # moved last
         left_out = {"name", "relative", *placement}  # name: the key of the section
         values = {
             key: value
@@ -102,6 +103,6 @@ def _components_to_dict(instrument: Instrument) -> dict[str, dict[str, Any]]:
             "component": component.component_name,
             **values,
             **placement,
-            "position": positions[name],
+            "position": rounded(positions[name]),
         }
     return sections

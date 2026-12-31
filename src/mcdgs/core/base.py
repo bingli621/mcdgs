@@ -29,9 +29,9 @@ from typing import Any
 from . import components as component_types
 from .components import Arm, Component
 from .components.base import Placement
-from .geometry import angles_of, place_absolute
+from .geometry import angles_from_rotation, place_in_lab_frame
 from .params import CtrlParams, ParamDict
-from .utils import format_table, format_value
+from .utils import format_table, format_value, rounded
 
 
 class Instrument:
@@ -402,8 +402,8 @@ class Instrument:
         Returns
         -------
         :
-            ``[x, y, z]`` in m by component name, at the current angles. Values are rounded to
-            1 nm so that rotation noise reads ``0.0``, never ``-0.0``.
+            ``[x, y, z]`` in m by component name, at the current angles, in double precision:
+            not rounded.
 
         Raises
         ------
@@ -411,8 +411,8 @@ class Instrument:
             If the components are not valid (:meth:`validate`).
         """
         self.validate()
-        placed = place_absolute(self.components, self.instr_params.numbers())
-        return {name: (position.round(9) + 0.0).tolist() for name, (position, _) in placed.items()}
+        placed = place_in_lab_frame(self.components, self.instr_params.numbers())
+        return {name: position.tolist() for name, (position, _) in placed.items()}
 
     def get_angles(self) -> dict[str, list[float]]:
         """Compute the angles of every component in the lab frame.
@@ -421,7 +421,7 @@ class Instrument:
         -------
         :
             ``[rx, ry, rz]`` in deg by component name, as McStas ROTATED ABSOLUTE, at the current
-            angles. Values are rounded to 1e-10 deg, as those of :meth:`get_positions`.
+            angles, in double precision: not rounded.
 
         Raises
         ------
@@ -429,8 +429,10 @@ class Instrument:
             If the components are not valid (:meth:`validate`).
         """
         self.validate()
-        placed = place_absolute(self.components, self.instr_params.numbers())
-        return {name: (angles_of(m).round(10) + 0.0).tolist() for name, (_, m) in placed.items()}
+        placed = place_in_lab_frame(self.components, self.instr_params.numbers())
+        return {
+            name: angles_from_rotation(rotation).tolist() for name, (_, rotation) in placed.items()
+        }
 
     def get_position_of(self, name: str) -> list[float]:
         """Compute the position of one component in the lab frame.
@@ -506,8 +508,8 @@ class Instrument:
                 name,
                 c.component_name,
                 *c.placement().to_row(),
-                format_value(positions[name]),
-                format_value(angles[name]),
+                format_value(rounded(positions[name])),
+                format_value(rounded(angles[name])),
             )
             for name, c in self.components.items()
         ]

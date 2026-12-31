@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.core import rotation
+from mcdgs.core import rotation_from_angles
 from mcdgs.diagnostics.trex import single_crystal_magnon as diagnostic
 from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.reduction.binning import bin_edges
@@ -14,7 +14,7 @@ def test_the_window_covers_the_detector_at_every_angle_of_the_scan(omega):
     window = diagnostic.scan_window()
     lab = detector_window()
     # the window's direction in the lab, with the crystal at omega
-    target = rotation(0.0, omega, 0.0).T @ [window["target_x"], 0.0, window["target_z"]]
+    target = rotation_from_angles(0.0, omega, 0.0).T @ [window["target_x"], 0.0, window["target_z"]]
     off = np.degrees(
         np.arctan2(target[0], target[2]) - np.arctan2(lab["target_x"], lab["target_z"])
     )

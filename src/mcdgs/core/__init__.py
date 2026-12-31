@@ -8,7 +8,7 @@ from :mod:`.components`.
 """
 
 from .base import Instrument
-from .geometry import place_absolute, rotation
+from .geometry import place_in_lab_frame, rotation_from_angles
 from .params import CtrlParams, Param, ParamDict
 from .section import Section
 from .utils import (
@@ -16,6 +16,7 @@ from .utils import (
     bins_from_limits,
     evaluate,
     format_value,
+    rounded,
     speed_from_energy,
     speed_from_wavelength,
 )
@@ -30,8 +31,9 @@ __all__ = [
     "bins_from_limits",
     "evaluate",
     "format_value",
-    "place_absolute",
-    "rotation",
+    "place_in_lab_frame",
+    "rotation_from_angles",
+    "rounded",
     "speed_from_energy",
     "speed_from_wavelength",
 ]

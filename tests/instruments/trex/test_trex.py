@@ -6,7 +6,7 @@ from typing import get_args
 import numpy as np
 import pytest
 
-from mcdgs.core import place_absolute
+from mcdgs.core import place_in_lab_frame
 from mcdgs.core.components import (
     Arm,
 )
@@ -195,7 +195,7 @@ def test_the_guides_start_at_the_lab_z_of_the_sheet():
 def test_the_center_line_tilts_toward_minus_x():
     trex = TRex(TRexCtrlParams())
     instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
-    (position, rot) = place_absolute(trex.components, instr_param_dict)["guide_1"]
+    (position, rot) = place_in_lab_frame(trex.components, instr_param_dict)["guide_1"]
     axis = rot[2]  # the guide's z axis in the lab frame
     at_exit = position + axis / axis[2] * (5.375927 - 1.895927)
     assert at_exit[0] == pytest.approx(-0.047 + 0.063838 / 2, abs=1e-6)
@@ -206,7 +206,7 @@ def test_the_center_line_tilts_toward_minus_x():
 def test_the_minus_x_wall_of_guide_4_is_the_fixed_wall(name):
     trex = TRex(TRexCtrlParams())
     instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
-    (position, rot) = place_absolute(trex.components, instr_param_dict)[name]
+    (position, rot) = place_in_lab_frame(trex.components, instr_param_dict)[name]
     guide = getattr(trex, name)
     # the rows of rot are the guide's axes in the lab frame
     at_entrance = position - rot[0] * guide.w1 / 2
@@ -225,7 +225,7 @@ def test_guides_4a_and_4b_share_their_exit():
 
 def lab_placement(trex: TRex) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     instr_param_dict = {name: p.value for name, p in trex.instr_params.items()}
-    return place_absolute(trex.components, instr_param_dict)
+    return place_in_lab_frame(trex.components, instr_param_dict)
 
 
 def bearing(rot: np.ndarray) -> float:

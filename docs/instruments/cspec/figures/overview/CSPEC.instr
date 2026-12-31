@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: mcdgs 0.1.0
-* Date: 18:47:23 on December 30, 2026
+* Date: 11:38:23 on December 31, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: ESS
 * 
@@ -156,7 +156,7 @@ AT (0, 0, 0) ABSOLUTE
 ROTATED (0, 0, 0) ABSOLUTE
 
 COMPONENT arm_iscs = Arm()
-AT (0.03271038285817347, 0, 0.02437274816822491) ABSOLUTE
+AT (0.032710382858, 0, 0.024372748168) ABSOLUTE
 ROTATED (0, -0.5, 0) ABSOLUTE
 
 COMPONENT source_monitor = Monitor_nD(
@@ -170,7 +170,7 @@ COMPONENT source_monitor = Monitor_nD(
  options = "time limits=[4.813507662104022e-05 0.013148135076621041] bins=262 lambda limits=[0.1 20.0] bins=398", filename = "source_monitor",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (-5.029695736993744e-06, 0.0, 1.8799388780356139) RELATIVE arm_iscs
+AT (-5.029696e-06, 0.0, 1.879938878036) RELATIVE arm_iscs
 ROTATED (0, 0, 0) RELATIVE arm_iscs
 
 COMPONENT arm_funnel = Arm()
@@ -1899,8 +1899,8 @@ COMPONENT detector_panel_0 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=0 t lambda, list all neutrons", filename = "detector_panel_0",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (2.381963628420358, 0, -2.564419870630105) RELATIVE sample_pos
-ROTATED (0, 137.11249999999998, 0) RELATIVE sample_pos
+AT (2.38196362842, 0, -2.56441987063) RELATIVE sample_pos
+ROTATED (0, 137.1125, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_1 = Monitor_nD(
  xwidth = 0.823239966741101, yheight = 3.5,
@@ -1913,7 +1913,7 @@ COMPONENT detector_panel_1 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=8192 t lambda, list all neutrons", filename = "detector_panel_1",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (2.9330992192118734, 0, -1.9096934231071487) RELATIVE sample_pos
+AT (2.933099219212, 0, -1.909693423107) RELATIVE sample_pos
 ROTATED (0, 123.0675, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_2 = Monitor_nD(
@@ -1927,7 +1927,7 @@ COMPONENT detector_panel_2 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=16384 t lambda, list all neutrons", filename = "detector_panel_2",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (3.3088672833366286, 0, -1.1407880176722045) RELATIVE sample_pos
+AT (3.308867283337, 0, -1.140788017672) RELATIVE sample_pos
 ROTATED (0, 109.0225, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_3 = Monitor_nD(
@@ -1941,8 +1941,8 @@ COMPONENT detector_panel_3 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=24576 t lambda, list all neutrons", filename = "detector_panel_3",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (3.4868009654034795, 0, -0.30367585953013276) RELATIVE sample_pos
-ROTATED (0, 94.97749999999999, 0) RELATIVE sample_pos
+AT (3.486800965403, 0, -0.30367585953) RELATIVE sample_pos
+ROTATED (0, 94.9775, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_4 = Monitor_nD(
  xwidth = 0.823239966741101, yheight = 3.5,
@@ -1955,7 +1955,7 @@ COMPONENT detector_panel_4 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=32768 t lambda, list all neutrons", filename = "detector_panel_4",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (3.4562617607446016, 0, 0.5515928219389982) RELATIVE sample_pos
+AT (3.456261760745, 0, 0.551592821939) RELATIVE sample_pos
 ROTATED (0, 80.9325, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_5 = Monitor_nD(
@@ -1969,8 +1969,8 @@ COMPONENT detector_panel_5 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=40960 t lambda, list all neutrons", filename = "detector_panel_5",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (3.2190755826302717, 0, 1.3738822341502115) RELATIVE sample_pos
-ROTATED (0, 66.88749999999999, 0) RELATIVE sample_pos
+AT (3.21907558263, 0, 1.37388223415) RELATIVE sample_pos
+ROTATED (0, 66.8875, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_6 = Monitor_nD(
  xwidth = 0.823239966741101, yheight = 3.5,
@@ -1983,7 +1983,7 @@ COMPONENT detector_panel_6 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=49152 t lambda, list all neutrons", filename = "detector_panel_6",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (2.78942359245558, 0, 2.1140283871916687) RELATIVE sample_pos
+AT (2.789423592456, 0, 2.114028387192) RELATIVE sample_pos
 ROTATED (0, 52.8425, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_7 = Monitor_nD(
@@ -1997,7 +1997,7 @@ COMPONENT detector_panel_7 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=57344 t lambda, list all neutrons", filename = "detector_panel_7",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (2.192994320070064, 0, 2.727778567285189) RELATIVE sample_pos
+AT (2.19299432007, 0, 2.727778567285) RELATIVE sample_pos
 ROTATED (0, 38.7975, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_8 = Monitor_nD(
@@ -2011,8 +2011,8 @@ COMPONENT detector_panel_8 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=65536 t lambda, list all neutrons", filename = "detector_panel_8",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (1.4654477682601326, 0, 3.1784371691920223) RELATIVE sample_pos
-ROTATED (0, 24.752499999999998, 0) RELATIVE sample_pos
+AT (1.46544776826, 0, 3.178437169192) RELATIVE sample_pos
+ROTATED (0, 24.7525, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_9 = Monitor_nD(
  xwidth = 0.823239966741101, yheight = 3.5,
@@ -2025,8 +2025,8 @@ COMPONENT detector_panel_9 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=73728 t lambda, list all neutrons", filename = "detector_panel_9",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (0.6502833312808893, 0, 3.439059695477563) RELATIVE sample_pos
-ROTATED (0, 10.707499999999996, 0) RELATIVE sample_pos
+AT (0.650283331281, 0, 3.439059695478) RELATIVE sample_pos
+ROTATED (0, 10.7075, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_10 = Monitor_nD(
  xwidth = 0.823239966741101, yheight = 3.5,
@@ -2039,8 +2039,8 @@ COMPONENT detector_panel_10 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=81920 t lambda, list all neutrons", filename = "detector_panel_10",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (-0.6502833312808893, 0, 3.439059695477563) RELATIVE sample_pos
-ROTATED (0, -10.707499999999996, 0) RELATIVE sample_pos
+AT (-0.650283331281, 0, 3.439059695478) RELATIVE sample_pos
+ROTATED (0, -10.7075, 0) RELATIVE sample_pos
 
 COMPONENT detector_panel_11 = Monitor_nD(
  xwidth = 0.823239966741101, yheight = 3.5,
@@ -2053,8 +2053,8 @@ COMPONENT detector_panel_11 = Monitor_nD(
  options = "mantid square, x bins=32, y bins=256, neutron pixel min=90112 t lambda, list all neutrons", filename = "detector_panel_11",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
-AT (-1.4654477682601317, 0, 3.178437169192023) RELATIVE sample_pos
-ROTATED (0, -24.752499999999984, 0) RELATIVE sample_pos
+AT (-1.46544776826, 0, 3.178437169192) RELATIVE sample_pos
+ROTATED (0, -24.7525, 0) RELATIVE sample_pos
 
 FINALLY 
 %{

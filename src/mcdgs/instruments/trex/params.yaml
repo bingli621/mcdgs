@@ -127,16 +127,16 @@ source_monitor:
   filename: source_monitor
   nowritefile: 0
   nexus_bins: 0
-  at: [-0.002022816656807591, 0, 1.895927]
-  rotated: [0, -0.21499811064881996, 0]
+  at: [-0.002022816657, 0, 1.895927]
+  rotated: [0, -0.214998110649, 0]
   relative: source
-  position: [-0.002022817, 0.0, 1.895927]
+  position: [-0.002022816657, 0.0, 1.895927]
 arm_nboa:
   component: Arm
-  at: [-0.002022816656807591, 0, 1.895927]
-  rotated: [0, -0.21499811064881996, 0]
+  at: [-0.002022816657, 0, 1.895927]
+  rotated: [0, -0.214998110649, 0]
   relative: null
-  position: [-0.002022817, 0.0, 1.895927]
+  position: [-0.002022816657, 0.0, 1.895927]
 guide_1:
   component: Guide_gravity
   w1: 0.089955
@@ -165,7 +165,7 @@ guide_1:
   at: [0, 0, 0]
   rotated: [0, 0, 0]
   relative: arm_nboa
-  position: [-0.002022817, 0.0, 1.895927]
+  position: [-0.002022816657, 0.0, 1.895927]
 guide_2:
   component: Guide_gravity
   w1: 0.082447
@@ -191,10 +191,10 @@ guide_2:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 1.0004070432038372]
+  at: [0, 0, 1.000407043204]
   rotated: [0, 0, 0]
   relative: arm_nboa
-  position: [-0.00577676, 0.0, 2.896327]
+  position: [-0.005776760163, 0.0, 2.896327]
 guide_3:
   component: Guide_gravity
   w1: 0.074939
@@ -220,16 +220,16 @@ guide_3:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 2.0008140864076744]
+  at: [0, 0, 2.000814086408]
   rotated: [0, 0, 0]
   relative: arm_nboa
-  position: [-0.009530704, 0.0, 3.896727]
+  position: [-0.009530703668, 0.0, 3.896727]
 arm_guide_4:
   component: Arm
-  at: [-0.015081221289166724, 0, 5.40065]
-  rotated: [0, -0.2133503302705942, 0]
+  at: [-0.015081221289, 0, 5.40065]
+  rotated: [0, -0.213350330271, 0]
   relative: null
-  position: [-0.015081221, 0.0, 5.40065]
+  position: [-0.015081221289, 0.0, 5.40065]
 guide_4a:
   component: Guide_gravity
   when: bender_in==0
@@ -259,7 +259,7 @@ guide_4a:
   at: [0, 0, 0]
   rotated: [0, 0, 0]
   relative: arm_guide_4
-  position: [-0.015081221, 0.0, 5.40065]
+  position: [-0.015081221289, 0.0, 5.40065]
 bender:
   component: Pol_bender
   when: bender_in==1
@@ -283,7 +283,7 @@ bender:
   at: [0, 0, 0]
   rotated: [0, b_rot, 0]
   relative: arm_guide_4
-  position: [-0.015081221, 0.0, 5.40065]
+  position: [-0.015081221289, 0.0, 5.40065]
 guide_4b:
   component: Guide_gravity
   when: bender_in==1
@@ -310,10 +310,10 @@ guide_4b:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.0500003466441639]
+  at: [0, 0, 0.050000346644]
   rotated: [0, 0, 0]
   relative: arm_guide_4
-  position: [-0.015267405, 0.0, 5.45065]
+  position: [-0.015267405436, 0.0, 5.45065]
 beam_monitor:
   component: Monitor_nD
   xwidth: 0.06
@@ -334,16 +334,16 @@ beam_monitor:
   filename: beam_monitor
   nowritefile: 0
   nexus_bins: 0
-  at: [0, 0, 0.5013534758010247]
+  at: [0, 0, 0.501353475801]
   rotated: [0, 0, 0]
   relative: arm_guide_4
-  position: [-0.01694809, 0.0, 5.902]
+  position: [-0.016948089728, 0.0, 5.902]
 arm_start_of_curve:
   component: Arm
-  at: [0, 0, 0.5153535728613906]
-  rotated: [0, 0.2133503302705942, 0]
+  at: [0, 0, 0.515353572861]
+  rotated: [0, 0.213350330271, 0]
   relative: arm_guide_4
-  position: [-0.017000221, 0.0, 5.916]
+  position: [-0.017000221289, 0.0, 5.916]
 guide_5:
   component: Guide_gravity
   w1: 0.06
@@ -370,9 +370,9 @@ guide_5:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 0]
-  rotated: [0, 0.0065949829543704135, 0]
+  rotated: [0, 0.006594982954, 0]
   relative: arm_start_of_curve
-  position: [-0.017000221, 0.0, 5.916]
+  position: [-0.017000221289, 0.0, 5.916]
 guide_6:
   component: Guide_gravity
   w1: 0.06
@@ -398,10 +398,10 @@ guide_6:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 2.775499999999999]
-  rotated: [0, 0.013252036336546662, 0]
+  at: [0, 0, 2.7755]
+  rotated: [0, 0.013252036337, 0]
   relative: guide_5
-  position: [-0.01668075, 0.0, 8.691499982]
+  position: [-0.016680749675, 0.0, 8.691499981614]
 guide_7:
   component: Guide_gravity
   w1: 0.06
@@ -427,10 +427,10 @@ guide_7:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 2.775500000000001]
-  rotated: [0, 0.01620634996768998, 0]
+  at: [0, 0, 2.7755]
+  rotated: [0, 0.016206349968, 0]
   relative: guide_6
-  position: [-0.015719328, 0.0, 11.466999815]
+  position: [-0.015719328059, 0.0, 11.466999815098]
 guide_8:
   component: Guide_gravity
   w1: 0.06
@@ -456,10 +456,10 @@ guide_8:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 4.001999999999999]
-  rotated: [0, 0.019108142467612957, 0]
+  at: [0, 0, 4.002]
+  rotated: [0, 0.019108142468, 0]
   relative: guide_7
-  position: [-0.01320107, 0.0, 15.468999023]
+  position: [-0.013201069725, 0.0, 15.46899902279]
 guide_9:
   component: Guide_gravity
   w1: 0.06
@@ -485,10 +485,10 @@ guide_9:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 4.002000000000001]
-  rotated: [0, 0.017238151463754733, 0]
+  at: [0, 0, 4.002]
+  rotated: [0, 0.017238151464, 0]
   relative: guide_8
-  position: [-0.009348145, 0.0, 19.470997168]
+  position: [-0.00934814482, 0.0, 19.470997168089]
 guide_10:
   component: Guide_gravity
   w1: 0.06
@@ -514,10 +514,10 @@ guide_10:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 3.229700000000001]
-  rotated: [0, 0.011532446753910283, 0]
+  at: [0, 0, 3.2297]
+  rotated: [0, 0.011532446754, 0]
   relative: guide_9
-  position: [-0.005267057, 0.0, 22.70069459]
+  position: [-0.005267056615, 0.0, 22.700694589631]
 guide_11:
   component: Guide_gravity
   w1: 0.06
@@ -543,10 +543,10 @@ guide_11:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 1.600999999999999]
-  rotated: [0, 0.01253082571192574, 0]
+  at: [0, 0, 1.601]
+  rotated: [0, 0.012530825712, 0]
   relative: guide_10
-  position: [-0.002921766, 0.0, 24.301692872]
+  position: [-0.002921765896, 0.0, 24.301692871832]
 guide_12:
   component: Guide_gravity
   w1: 0.06
@@ -572,10 +572,10 @@ guide_12:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 3.6444399999999995]
-  rotated: [0, 0.013497405512311435, 0]
+  at: [0, 0, 3.64444]
+  rotated: [0, 0.013497405512, 0]
   relative: guide_11
-  position: [0.003213995, 0.0, 27.946127707]
+  position: [0.003213995204, 0.0, 27.94612770676]
 guide_13a:
   component: Guide_gravity
   w1: 0.06
@@ -602,15 +602,15 @@ guide_13a:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 2.0031]
-  rotated: [0, 0.009564097995221265, 0]
+  rotated: [0, 0.009564097995, 0]
   relative: guide_12
-  position: [0.007058282, 0.0, 29.949224018]
+  position: [0.007058282272, 0.0, 29.949224017839]
 arm_bwc1:
   component: Arm
-  at: [0, 0, 1.9998000000000005]
-  rotated: [0, 0.0048457905523189414, 0]
+  at: [0, 0, 1.9998]
+  rotated: [0, 0.004845790552, 0]
   relative: guide_13a
-  position: [0.011230052, 0.0, 31.949019666]
+  position: [0.011230052027, 0.0, 31.949019666483]
 bw1:
   component: NXdisk_chopper
   slit_edges: [-30.7, 30.7]
@@ -628,7 +628,7 @@ bw1:
   at: [0, 0, 0.015]
   rotated: [0, 0, 0]
   relative: arm_bwc1
-  position: [0.011262612, 0.0, 31.964019631]
+  position: [0.011262612051, 0.0, 31.964019631145]
 guide_13b:
   component: Guide_gravity
   w1: 0.06
@@ -654,10 +654,10 @@ guide_13b:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.030000000000001137]
-  rotated: [0, 0.0048457905523189414, 0]
+  at: [0, 0, 0.03]
+  rotated: [0, 0.004845790552, 0]
   relative: arm_bwc1
-  position: [0.011295172, 0.0, 31.979019596]
+  position: [0.011295172076, 0.0, 31.979019595806]
 guide_14a:
   component: Guide_gravity
   w1: 0.06
@@ -684,9 +684,9 @@ guide_14a:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 2.0031]
-  rotated: [0, 0.00956409799522125, 0]
+  rotated: [0, 0.009564097995, 0]
   relative: guide_13b
-  position: [0.01581265, 0.0, 33.982114502]
+  position: [0.015812649506, 0.0, 33.982114501795]
 guide_14b:
   component: Guide_gravity
   w1: 0.06
@@ -712,10 +712,10 @@ guide_14b:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 2.0005000000000024]
-  rotated: [0, 0.009464546578317324, 0]
+  at: [0, 0, 2.0005]
+  rotated: [0, 0.009464546578, 0]
   relative: guide_14a
-  position: [0.020658196, 0.0, 35.982608633]
+  position: [0.020658195853, 0.0, 35.982608633424]
 guide_15a:
   component: Guide_gravity
   w1: 0.06
@@ -741,16 +741,16 @@ guide_15a:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 1.9665999999999997]
-  rotated: [0, 0.009455474746561022, 0]
+  at: [0, 0, 1.9666]
+  rotated: [0, 0.009455474747, 0]
   relative: guide_14b
-  position: [0.025746487, 0.0, 37.949202051]
+  position: [0.025746487435, 0.0, 37.949202050805]
 arm_bwc2:
   component: Arm
-  at: [0, 0, 1.9908000000000001]
-  rotated: [0, 0.004824304635001552, 0]
+  at: [0, 0, 1.9908]
+  rotated: [0, 0.004824304635, 0]
   relative: guide_15a
-  position: [0.031225932, 0.0, 39.93999451]
+  position: [0.031225931893, 0.0, 39.939994510026]
 bw2:
   component: NXdisk_chopper
   slit_edges: [-31.65, 31.65]
@@ -768,7 +768,7 @@ bw2:
   at: [0, 0, 0.015]
   rotated: [0, 0, 0]
   relative: arm_bwc2
-  position: [0.031268481, 0.0, 39.95499445]
+  position: [0.031268480636, 0.0, 39.954994449679]
 guide_15b:
   component: Guide_gravity
   w1: 0.06
@@ -794,16 +794,16 @@ guide_15b:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.02999999999999403]
-  rotated: [0, 0.004849132806123829, 0]
+  at: [0, 0, 0.03]
+  rotated: [0, 0.004849132806, 0]
   relative: arm_bwc2
-  position: [0.031311029, 0.0, 39.969994389]
+  position: [0.031311029378, 0.0, 39.969994389332]
 arm_bm1:
   component: Arm
-  at: [0, 0, 2.0078200000000024]
-  rotated: [0, 0.004856867736358142, 0]
+  at: [0, 0, 2.00782]
+  rotated: [0, 0.004856867736, 0]
   relative: guide_15b
-  position: [0.037176305, 0.0, 41.977805822]
+  position: [0.037176304977, 0.0, 41.977805822446]
 guide_16:
   component: Guide_gravity
   w1: 0.06
@@ -829,10 +829,10 @@ guide_16:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.023690000000001987]
-  rotated: [0, 0.009606783350958542, 0]
+  at: [0, 0, 0.02369]
+  rotated: [0, 0.009606783351, 0]
   relative: arm_bm1
-  position: [0.037247517, 0.0, 42.001495715]
+  position: [0.037247516733, 0.0, 42.001495715415]
 guide_17:
   component: Guide_gravity
   w1: 0.06
@@ -859,9 +859,9 @@ guide_17:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_16
-  position: [0.049942129, 0.0, 46.001475571]
+  position: [0.049942128756, 0.0, 46.001475571218]
 guide_18:
   component: Guide_gravity
   w1: 0.06
@@ -888,9 +888,9 @@ guide_18:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_17
-  position: [0.063970067, 0.0, 50.001450973]
+  position: [0.063970066668, 0.0, 50.001450973262]
 guide_19:
   component: Guide_gravity
   w1: 0.06
@@ -917,9 +917,9 @@ guide_19:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_18
-  position: [0.079331329, 0.0, 54.001421477]
+  position: [0.07933132891, 0.0, 54.001421477106]
 guide_20:
   component: Guide_gravity
   w1: 0.06
@@ -946,9 +946,9 @@ guide_20:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_19
-  position: [0.096025914, 0.0, 58.001386638]
+  position: [0.096025913775, 0.0, 58.001386638308]
 guide_21:
   component: Guide_gravity
   w1: 0.06
@@ -975,9 +975,9 @@ guide_21:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_20
-  position: [0.114053819, 0.0, 62.001346012]
+  position: [0.114053819408, 0.0, 62.001346012429]
 guide_22:
   component: Guide_gravity
   w1: 0.06
@@ -1003,10 +1003,10 @@ guide_22:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 3.999999999999993]
-  rotated: [0, 0.019098593171027405, 0]
+  at: [0, 0, 4.0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_21
-  position: [0.133415044, 0.0, 66.001299155]
+  position: [0.133415043806, 0.0, 66.001299155029]
 guide_23:
   component: Guide_gravity
   w1: 0.06
@@ -1033,9 +1033,9 @@ guide_23:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_22
-  position: [0.154109585, 0.0, 70.001245622]
+  position: [0.154109584818, 0.0, 70.001245621667]
 guide_24:
   component: Guide_gravity
   w1: 0.06
@@ -1062,9 +1062,9 @@ guide_24:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_23
-  position: [0.17613744, 0.0, 74.001184968]
+  position: [0.176137440145, 0.0, 74.001184967906]
 guide_25:
   component: Guide_gravity
   w1: 0.06
@@ -1091,9 +1091,9 @@ guide_25:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_24
-  position: [0.199498607, 0.0, 78.001116749]
+  position: [0.199498607338, 0.0, 78.001116749308]
 guide_26:
   component: Guide_gravity
   w1: 0.06
@@ -1120,9 +1120,9 @@ guide_26:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_25
-  position: [0.224193084, 0.0, 82.001040521]
+  position: [0.224193083803, 0.0, 82.001040521435]
 guide_27:
   component: Guide_gravity
   w1: 0.06
@@ -1149,9 +1149,9 @@ guide_27:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_26
-  position: [0.250220867, 0.0, 86.00095584]
+  position: [0.250220866796, 0.0, 86.000955839853]
 guide_28:
   component: Guide_gravity
   w1: 0.06
@@ -1178,9 +1178,9 @@ guide_28:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01909859317102744, 0]
+  rotated: [0, 0.019098593171, 0]
   relative: guide_27
-  position: [0.277581953, 0.0, 90.00086226]
+  position: [0.277581953423, 0.0, 90.000862260126]
 guide_29:
   component: Guide_gravity
   w1: 0.06
@@ -1207,15 +1207,15 @@ guide_29:
   wavy_tb: 0
   wavy_lr: 0
   at: [0, 0, 4.0]
-  rotated: [0, 0.01432704839966084, 0]
+  rotated: [0, 0.0143270484, 0]
   relative: guide_28
-  position: [0.306276341, 0.0, 94.000759338]
+  position: [0.306276340646, 0.0, 94.000759337819]
 arm_end_of_curve:
   component: Arm
   at: [0, 0, 1.998]
-  rotated: [0, 0.004769873644464104, 0]
+  rotated: [0, 0.004769873644, 0]
   relative: guide_29
-  position: [0.321108782, 0.0, 95.998704282]
+  position: [0.321108781981, 0.0, 95.998704281676]
 guide_30:
   component: Guide_gravity
   w1: 0.06
@@ -1241,10 +1241,10 @@ guide_30:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.0030000000000001137]
+  at: [0, 0, 0.003]
   rotated: [0, 0, 0]
   relative: arm_end_of_curve
-  position: [0.321131303, 0.0, 96.001704197]
+  position: [0.321131302657, 0.0, 96.001704197145]
 guide_31:
   component: Guide_gravity
   w1: 0.06
@@ -1273,7 +1273,7 @@ guide_31:
   at: [0, 0, 4.0]
   rotated: [0, 0.0, 0]
   relative: guide_30
-  position: [0.351158871, 0.0, 100.001591489]
+  position: [0.351158870624, 0.0, 100.001591488702]
 guide_32:
   component: Guide_gravity
   w1: 0.06
@@ -1302,13 +1302,13 @@ guide_32:
   at: [0, 0, 4.0]
   rotated: [0, 0.0, 0]
   relative: guide_31
-  position: [0.381186439, 0.0, 104.00147878]
+  position: [0.38118643859, 0.0, 104.00147878026]
 arm_psc:
   component: Arm
-  at: [0, 0, 3.8974500000000063]
+  at: [0, 0, 3.89745]
   rotated: [0, 0.0, 0]
   relative: guide_32
-  position: [0.410444175, 0.0, 107.898818961]
+  position: [0.410444174783, 0.0, 107.89881896138]
 ps1:
   component: NXdisk_chopper
   slit_edges: [-10.0, 10.0, 107.5, 142.5, 170.0, 190.0, 287.5, 322.5]
@@ -1326,7 +1326,7 @@ ps1:
   at: [0, 0, 0.05]
   rotated: [0, 0, 0]
   relative: arm_psc
-  position: [0.410819519, 0.0, 107.948817553]
+  position: [0.410819519383, 0.0, 107.948817552524]
 ps2:
   component: NXdisk_chopper
   slit_edges: [-10.0, 10.0, 107.5, 142.5, 170.0, 190.0, 287.5, 322.5]
@@ -1341,10 +1341,10 @@ ps2:
   jitter: 0
   abs_out: 0
   verbose: 1
-  at: [0, 0, 0.15000000000000002]
+  at: [0, 0, 0.15]
   rotated: [0, 0, 0]
   relative: arm_psc
-  position: [0.411570209, 0.0, 108.048814735]
+  position: [0.411570208582, 0.0, 108.048814734813]
 guide_33:
   component: Guide_gravity
   w1: 0.06
@@ -1370,10 +1370,10 @@ guide_33:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.20369999999999777]
+  at: [0, 0, 0.2037]
   rotated: [0, 0.0, 0]
   relative: arm_psc
-  position: [0.411973329, 0.0, 108.102513222]
+  position: [0.411973328682, 0.0, 108.102513221702]
 guide_34:
   component: Guide_gravity
   w1: 0.06012944068706193
@@ -1399,10 +1399,10 @@ guide_34:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 2.9942999999999955]
+  at: [0, 0, 2.9943]
   rotated: [0, 0.0, 0]
   relative: guide_33
-  position: [0.434451215, 0.0, 111.096728851]
+  position: [0.434451215373, 0.0, 111.09672885098]
 guide_35:
   component: Guide_gravity
   w1: 0.0643426131
@@ -1431,7 +1431,7 @@ guide_35:
   at: [0, 0, 4.0]
   rotated: [0, 0.0, 0]
   relative: guide_34
-  position: [0.464478783, 0.0, 115.096616143]
+  position: [0.46447878334, 0.0, 115.096616142537]
 guide_36:
   component: Guide_gravity
   w1: 0.06732884751673562
@@ -1460,7 +1460,7 @@ guide_36:
   at: [0, 0, 4.0]
   rotated: [0, 0.0, 0]
   relative: guide_35
-  position: [0.494506351, 0.0, 119.096503434]
+  position: [0.494506351306, 0.0, 119.096503434095]
 guide_37:
   component: Guide_gravity
   w1: 0.0692470590224275
@@ -1489,7 +1489,7 @@ guide_37:
   at: [0, 0, 4.0]
   rotated: [0, 0.0, 0]
   relative: guide_36
-  position: [0.524533919, 0.0, 123.096390726]
+  position: [0.524533919273, 0.0, 123.096390725652]
 guide_38:
   component: Guide_gravity
   w1: 0.06954207801364358
@@ -1515,10 +1515,10 @@ guide_38:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.902000000000001]
+  at: [0, 0, 0.902]
   rotated: [0, 0.0, 0]
   relative: guide_37
-  position: [0.531305136, 0.0, 123.99836531]
+  position: [0.53130513585, 0.0, 123.998365309898]
 guide_39:
   component: Guide_gravity
   w1: 0.07026572081948408
@@ -1547,7 +1547,7 @@ guide_39:
   at: [0, 0, 4]
   rotated: [0, 0.0, 0]
   relative: guide_38
-  position: [0.561332704, 0.0, 127.998252601]
+  position: [0.561332703817, 0.0, 127.998252601455]
 guide_40:
   component: Guide_gravity
   w1: 0.07005156712588596
@@ -1576,7 +1576,7 @@ guide_40:
   at: [0, 0, 4]
   rotated: [0, 0.0, 0]
   relative: guide_39
-  position: [0.591360272, 0.0, 131.998139893]
+  position: [0.591360271783, 0.0, 131.998139893013]
 guide_41:
   component: Guide_gravity
   w1: 0.0688908718
@@ -1605,7 +1605,7 @@ guide_41:
   at: [0, 0, 4]
   rotated: [0, 0.0, 0]
   relative: guide_40
-  position: [0.62138784, 0.0, 135.998027185]
+  position: [0.62138783975, 0.0, 135.99802718457]
 guide_42:
   component: Guide_gravity
   w1: 0.0667342641
@@ -1634,7 +1634,7 @@ guide_42:
   at: [0, 0, 4]
   rotated: [0, 0.0, 0]
   relative: guide_41
-  position: [0.651415408, 0.0, 139.997914476]
+  position: [0.651415407717, 0.0, 139.997914476127]
 guide_43:
   component: Guide_gravity
   w1: 0.0634803231
@@ -1663,7 +1663,7 @@ guide_43:
   at: [0, 0, 4]
   rotated: [0, 0.0, 0]
   relative: guide_42
-  position: [0.681442976, 0.0, 143.997801768]
+  position: [0.681442975684, 0.0, 143.997801767685]
 guide_44:
   component: Guide_gravity
   w1: 0.058947607768968735
@@ -1692,7 +1692,7 @@ guide_44:
   at: [0, 0, 4]
   rotated: [0, 0.0, 0]
   relative: guide_43
-  position: [0.711470544, 0.0, 147.997689059]
+  position: [0.71147054365, 0.0, 147.997689059242]
 guide_45:
   component: Guide_gravity
   w1: 0.05366525198351618
@@ -1718,10 +1718,10 @@ guide_45:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 3.5960000000000036]
+  at: [0, 0, 3.596]
   rotated: [0, 0.0, 0]
   relative: guide_44
-  position: [0.738465327, 0.0, 151.593587734]
+  position: [0.738465327253, 0.0, 151.593587734352]
 guide_47:
   component: Guide_gravity
   w1: 0.04538512207564012
@@ -1750,7 +1750,7 @@ guide_47:
   at: [0, 0, 4.0]
   rotated: [0, 0.0, 0]
   relative: guide_45
-  position: [0.768492895, 0.0, 155.593475026]
+  position: [0.768492895219, 0.0, 155.59347502591]
 guide_48b:
   component: Guide_gravity
   w1: 0.03891772821142349
@@ -1776,10 +1776,10 @@ guide_48b:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 2.4039999999999964]
+  at: [0, 0, 2.404]
   rotated: [0, 0.0, 0]
   relative: guide_47
-  position: [0.786539464, 0.0, 157.997407288]
+  position: [0.786539463567, 0.0, 157.997407288135]
 guide_49:
   component: Guide_gravity
   w1: 0.0356569655247204
@@ -1805,16 +1805,16 @@ guide_49:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 1.002999999999986]
+  at: [0, 0, 1.003]
   rotated: [0, 0.0, 0]
   relative: guide_48b
-  position: [0.794068876, 0.0, 159.000379026]
+  position: [0.794068876235, 0.0, 159.000379026493]
 arm_mc:
   component: Arm
-  at: [0, 0, 2.9820000000000277]
+  at: [0, 0, 2.982]
   rotated: [0, 0.0, 0]
   relative: guide_49
-  position: [0.816454428, 0.0, 161.982295002]
+  position: [0.816454428154, 0.0, 161.98229500235]
 mc1:
   component: NXdisk_chopper
   slit_edges: [178.75, 181.25, 362.8, 367.2]
@@ -1832,7 +1832,7 @@ mc1:
   at: [0, 0, 0.0425]
   rotated: [0, 0, 0]
   relative: arm_mc
-  position: [0.816773471, 0.0, 162.024793805]
+  position: [0.816773471064, 0.0, 162.024793804822]
 mc2:
   component: NXdisk_chopper
   slit_edges: [-1.25, 1.25, 172.8, 177.2]
@@ -1850,7 +1850,7 @@ mc2:
   at: [0, 0, 0.0525]
   rotated: [0, 0, 0]
   relative: arm_mc
-  position: [0.81684854, 0.0, 162.034793523]
+  position: [0.816848539984, 0.0, 162.034793523051]
 guide_50a:
   component: Guide_gravity
   w1: 0.022433235171385017
@@ -1876,18 +1876,18 @@ guide_50a:
   wavy_z: 0
   wavy_tb: 0
   wavy_lr: 0
-  at: [0, 0, 0.09799999999998477]
+  at: [0, 0, 0.098]
   rotated: [0, 0.0, 0]
   relative: arm_mc
-  position: [0.817190104, 0.0, 162.080292241]
+  position: [0.81719010357, 0.0, 162.080292240993]
 slit_mc:
   component: Slit
   xwidth: 0.0205
   yheight: 0.0345
-  at: [0, 0, 1.1199999999999761]
+  at: [0, 0, 1.12]
   rotated: [0, 0, 0]
   relative: arm_mc
-  position: [0.824862147, 0.0, 163.102263444]
+  position: [0.824862147185, 0.0, 163.102263443986]
 pre_sample_monitor:
   component: Monitor_nD
   xwidth: 0.1
@@ -1908,10 +1908,10 @@ pre_sample_monitor:
   filename: pre_sample_monitor
   nowritefile: 0
   nexus_bins: 0
-  at: [0, 0, 1.5149999999999864]
+  at: [0, 0, 1.515]
   rotated: [0, 0, 0]
   relative: arm_mc
-  position: [0.82782737, 0.0, 163.497252314]
+  position: [0.827827369522, 0.0, 163.497252314027]
 beamstop_monitor:
   component: Monitor_nD
   xwidth: 0.076
@@ -1932,16 +1932,16 @@ beamstop_monitor:
   filename: beamstop_monitor
   nowritefile: 0
   nexus_bins: 0
-  at: [0, 0, 4.813999999999993]
+  at: [0, 0, 4.814]
   rotated: [0, 0, 0]
   relative: arm_mc
-  position: [0.852592606, 0.0, 166.796159358]
+  position: [0.852592606202, 0.0, 166.796159357739]
 sample_pos:
   component: Arm
-  at: [0, 0, 1.8149999999999977]
+  at: [0, 0, 1.815]
   rotated: [0, 0, 0]
   relative: arm_mc
-  position: [0.830079437, 0.0, 163.797243861]
+  position: [0.830079437119, 0.0, 163.797243860894]
 sample_monitor:
   component: Monitor_nD
   xwidth: 0.1
@@ -1965,7 +1965,7 @@ sample_monitor:
   at: [0, 0, 0]
   rotated: [0, 0, 0]
   relative: sample_pos
-  position: [0.830079437, 0.0, 163.797243861]
+  position: [0.830079437119, 0.0, 163.797243860894]
 beamstop:
   component: Beamstop
   xwidth: 0.076
@@ -1973,7 +1973,7 @@ beamstop:
   at: [0, 0, 2.999]
   rotated: [0, 0, 0]
   relative: sample_pos
-  position: [0.852592606, 0.0, 166.796159358]
+  position: [0.852592606202, 0.0, 166.796159357739]
 banana_detector:
   component: Monitor_nD
   xwidth: 0
@@ -1997,4 +1997,4 @@ banana_detector:
   at: [0, -0.2978, 0]
   rotated: [0, 0, 0]
   relative: sample_pos
-  position: [0.830079437, -0.2978, 163.797243861]
+  position: [0.830079437119, -0.2978, 163.797243860894]

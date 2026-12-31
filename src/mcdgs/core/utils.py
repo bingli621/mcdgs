@@ -1,6 +1,7 @@
 """Small helpers for instruments.
 
 - :func:`format_value` formats a value briefly, for display.
+- :func:`rounded` rounds a position or angles, for display and for the files written.
 - :func:`evaluate` computes the number a component value stands for. A McStas expression of
   instrument parameters (``"-chi"``, ``"2.0*omega + 5"``) is parsed with ``ast`` and computed as
   McStas would. Only what McStas offers is allowed, and no code is run.
@@ -141,6 +142,25 @@ def format_value(value: Any) -> str:
     if isinstance(value, float | int) and not isinstance(value, bool):
         return f"{value:.6g}"
     return str(value)
+
+
+def rounded(values: Iterable[float | str]) -> list[float | str]:
+    """Round a position, in m, or angles, in deg, to 12 decimals, where they are written out.
+
+    The noise of double precision, such as ``-3e-17``, then reads ``0.0``, never ``-0.0``. The
+    values of an instrument itself are not rounded.
+
+    Parameters
+    ----------
+    values:
+        Numbers, or McStas expressions, which are kept as they are.
+
+    Examples
+    --------
+    >>> rounded([-3e-17, 0.1 + 0.2, "-chi"])
+    [0.0, 0.3, '-chi']
+    """
+    return [round(v, 12) + 0.0 if isinstance(v, float) else v for v in values]
 
 
 def format_table(headers: Sequence[str], rows: Iterable[Sequence[str]]) -> str:

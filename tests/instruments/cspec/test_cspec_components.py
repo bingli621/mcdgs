@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mcdgs.core import place_absolute
+from mcdgs.core import place_in_lab_frame
 from mcdgs.core.components import Component, Guide_gravity
 from mcdgs.instruments.cspec.guides.straight import SAMPLE_PATH
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
@@ -14,7 +14,7 @@ def _components() -> dict[str, Component]:
 
 @pytest.fixture(scope="module")
 def placed():
-    return place_absolute(_components(), {})
+    return place_in_lab_frame(_components(), {})
 
 
 def _exit(placed, components, name):
@@ -59,7 +59,7 @@ def test_the_guides_start_and_end_where_the_sheet_has_them_in_mcstas(placed, nam
 def test_each_guide_ends_where_the_next_element_starts():
     # the gaps between the elements are 1 to 40 mm, and the arm of a gap starts at the guide exit
     components = _components()
-    placed = place_absolute(components, {})
+    placed = place_in_lab_frame(components, {})
     guides = [n for n, c in components.items() if isinstance(c, Guide_gravity)]
     starts = [n for n in components if n.startswith(("guide_", "arm_"))]
     for name in guides:

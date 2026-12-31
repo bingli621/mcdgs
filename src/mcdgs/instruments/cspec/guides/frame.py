@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 
 from mcdgs.core.components import Arm, Component, Guide_gravity
-from mcdgs.core.geometry import angles_of, rotation
+from mcdgs.core.geometry import angles_from_rotation, rotation_from_angles
 
 BEAMLINE_ANGLE = 138.0  # deg, cell K3 of Coords-Trans, beamline W3
 ISCS_ANGLE = 137.5  # deg, cell T3 of Coords-Trans, the insert of beamport W3
@@ -88,7 +88,7 @@ def arm(
         A new arm, relative to ``arm_iscs``.
     """
     placement = _placement(x, y, z, chi, phi)
-    along = rotation(*placement["rotated"])[2]  # the direction of the trajectory
+    along = rotation_from_angles(*placement["rotated"])[2]  # the direction of the trajectory
     placement["at"] = (placement["at"] + distance / MM_PER_M * along).tolist()
     return Arm(**placement)
 
@@ -177,10 +177,9 @@ def chain(**sections: dict[str, Component]) -> list[dict[str, Component]]:
             if component.relative != "arm_iscs":
                 continue
             position = np.array(component.at, float)
-            matrix = rotation(*map(float, component.rotated))
-            # rounded, so that rotation noise reads 0.0; + 0.0: never -0.0
-            component.at = ((axes @ (position - origin)).round(12) + 0.0).tolist()
-            component.rotated = (angles_of(matrix @ axes.T).round(12) + 0.0).tolist()
+            matrix = rotation_from_angles(*map(float, component.rotated))
+            component.at = (axes @ (position - origin)).tolist()
+            component.rotated = angles_from_rotation(matrix @ axes.T).tolist()
             component.relative = in_front
             if name == arm_name or isinstance(component, Guide_gravity):
                 in_front, origin, axes = name, position, matrix

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from .components import Component
 
 
-def rotation(rx: float, ry: float, rz: float) -> np.ndarray:
+def rotation_from_angles(rx: float, ry: float, rz: float) -> np.ndarray:
     """Compute the McStas rotation matrix of ROTATED (rx, ry, rz).
 
     Parameters
@@ -45,7 +45,7 @@ def rotation(rx: float, ry: float, rz: float) -> np.ndarray:
     )
 
 
-def place_absolute(
+def place_in_lab_frame(
     components: Mapping[str, "Component"], instr_param_dict: Mapping[str, float]
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """Place every component in the lab frame, as McStas ABSOLUTE.
@@ -69,34 +69,34 @@ def place_absolute(
         ``(position, rotation)`` by component name: the position in m, and the rotation matrix
         from the lab frame to the component's frame.
     """
-    at_rotated_absolute_dict: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    placed: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    lab = (np.zeros(3), np.eye(3))
     for name, c in components.items():
-        lab = (np.zeros(3), np.eye(3))
-        at_pos, at_rot = at_rotated_absolute_dict[c.at_relative] if c.at_relative else lab
-        _, rotated_rot = at_rotated_absolute_dict[c.rotated_relative] if c.rotated_relative else lab
+        origin, axes = placed[c.at_relative] if c.at_relative else lab
+        _, reference = placed[c.rotated_relative] if c.rotated_relative else lab
         at = np.array([evaluate(v, instr_param_dict) for v in c.at], float)
         rx, ry, rz = (evaluate(v, instr_param_dict) for v in c.rotated)
-        rot = rotation(rx, ry, rz) @ rotated_rot
-        at_rotated_absolute_dict[name] = (at_pos + at_rot.T @ at, rot)
-    return at_rotated_absolute_dict
+        placed[name] = (origin + axes.T @ at, rotation_from_angles(rx, ry, rz) @ reference)
+    return placed
 
 
-def angles_of(matrix: np.ndarray) -> np.ndarray:
-    """Return the angles [rx, ry, rz], in deg, whose :func:`rotation` is a matrix.
+def angles_from_rotation(rotation: np.ndarray) -> np.ndarray:
+    """Compute the angles [rx, ry, rz], in deg, of a rotation matrix.
 
+    The inverse of :func:`rotation_from_angles`.
     ``ry`` is from -90 to 90. At ±90, where ``rx`` and ``rz`` turn about the same axis, ``rz`` is 0.
 
     Examples
     --------
-    >>> angles_of(rotation(10, 20, 30)).round(6).tolist()
+    >>> angles_from_rotation(rotation_from_angles(10, 20, 30)).round(6).tolist()
     [10.0, 20.0, 30.0]
     """
-    cos_y = np.hypot(matrix[0, 0], matrix[1, 0])
-    ry = np.arctan2(matrix[2, 0], cos_y)
+    cos_y = np.hypot(rotation[0, 0], rotation[1, 0])
+    ry = np.arctan2(rotation[2, 0], cos_y)
     if cos_y > 1e-9:
-        rx = np.arctan2(-matrix[2, 1], matrix[2, 2])
-        rz = np.arctan2(-matrix[1, 0], matrix[0, 0])
+        rx = np.arctan2(-rotation[2, 1], rotation[2, 2])
+        rz = np.arctan2(-rotation[1, 0], rotation[0, 0])
     else:
-        rx = np.arctan2(matrix[0, 1] * np.sign(matrix[2, 0]), matrix[1, 1])
+        rx = np.arctan2(rotation[0, 1] * np.sign(rotation[2, 0]), rotation[1, 1])
         rz = 0.0
     return np.degrees([rx, ry, rz])

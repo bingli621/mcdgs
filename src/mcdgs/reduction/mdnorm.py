@@ -22,7 +22,7 @@ import scipp as sc
 from numpy.typing import ArrayLike, NDArray
 from scipp import constants
 
-from mcdgs.core import rotation
+from mcdgs.core import rotation_from_angles
 
 __all__ = [
     "HBAR2_OVER_2M",
@@ -424,7 +424,9 @@ def _crystal_trajectories(
     """
     ei = float(incident_energy.to(unit=energy_edges.unit).value)
     ki = np.sqrt(ei / HBAR2_OVER_2M)
-    turns = np.stack([rotation(0.0, float(omega), 0.0) for omega in np.atleast_1d(omegas)])
+    turns = np.stack(
+        [rotation_from_angles(0.0, float(omega), 0.0) for omega in np.atleast_1d(omegas)]
+    )
     weights = solid_angle.values
     points, rows, spacing = _energy_points(energy_edges.values, window, ei, samples_per_bin)
     for point, row, length in zip(points, rows, spacing):

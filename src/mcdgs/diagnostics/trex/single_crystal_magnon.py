@@ -34,7 +34,7 @@ from matplotlib.collections import QuadMesh
 from matplotlib.colors import Colormap, Normalize
 from matplotlib.figure import Figure
 
-from mcdgs.core import rotation
+from mcdgs.core import rotation_from_angles
 from mcdgs.core.components import SpinWave_BCO
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.diffraction_scan import crystal_frame
@@ -103,7 +103,7 @@ def scan_window(omegas: np.ndarray = OMEGAS) -> dict[str, float]:
     """
     lab = detector_window()
     middle = (float(np.min(omegas)) + float(np.max(omegas))) / 2
-    target = rotation(0.0, middle, 0.0) @ [lab["target_x"], 0.0, lab["target_z"]]
+    target = rotation_from_angles(0.0, middle, 0.0) @ [lab["target_x"], 0.0, lab["target_z"]]
     return {
         "target_x": float(target[0]),
         "target_z": float(target[2]),

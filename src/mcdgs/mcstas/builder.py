@@ -4,7 +4,8 @@ The instrument parameters are added first, then the components one by one in bea
 McStas positions are relative to earlier components. Each component is:
 
 - added as its ``component_name``, named after its attribute in the instrument, with its instance
-  keywords (``at``, ``rotated``, ``relative``, ``when``, ...);
+  keywords (``at``, ``rotated``, ``relative``, ``when``, ...), ``at`` and ``rotated`` rounded to
+  12 decimals (:func:`.rounded`), so that the noise of double precision is not written;
 - given its McStas parameters (``Component.mcstas_parameters``: its fields plus what it
   computes), written as McStas expects them: see :func:`_parameter_value`. A list, the value
   of a McStas ``vector``, is declared as an array named ``<component>_<parameter>`` in DECLARE
@@ -36,7 +37,7 @@ from typing import Any
 
 from mcstasscript.interface import instr
 
-from mcdgs.core import Instrument, Param, Section
+from mcdgs.core import Instrument, Param, Section, rounded
 from mcdgs.core.components import Component
 from mcdgs.core.components.sources import MaskedSource
 from mcdgs.mcstas.instr_file import McdgsInstr
@@ -292,8 +293,8 @@ def build_mcstas(instrument: Instrument, input_path: str | Path | None = None) -
         mcstas_comp = mcstas_instr.add_component(
             name,
             component.component_name,
-            AT=list(component.at),
-            ROTATED=list(component.rotated),
+            AT=rounded(component.at),
+            ROTATED=rounded(component.rotated),
             AT_RELATIVE=component.at_relative or "ABSOLUTE",
             ROTATED_RELATIVE=component.rotated_relative or "ABSOLUTE",
             WHEN=component.when,

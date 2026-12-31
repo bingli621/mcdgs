@@ -48,7 +48,7 @@ L_PR = 11.749  # m, the pulse-removal chopper
 L_CR = 15.664  # m, the contaminant-removal chopper
 L_RES = 23.499  # m, the resolution choppers, between the two disks
 PAIR_HALFGAP = 0.005  # m, from the place of a pair to each of its disks
-NM_DIGITS = 9  # a distance is kept to 1 nm, in m, as get_positions gives them
+NM_DIGITS = 9  # a distance is kept to 1 nm, in m
 
 JITTER = 7e-7  # s, of every disk
 FO_SPEED = 10.0  # Hz, the frame-overlap chopper

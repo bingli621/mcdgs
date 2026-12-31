@@ -17,7 +17,7 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.artist import Artist
 from matplotlib.figure import Figure
 
-from mcdgs.core import rotation
+from mcdgs.core import rotation_from_angles
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import diffraction as pattern
 from mcdgs.mcstas import numeric_parameters
@@ -66,7 +66,8 @@ def crystal_frame(events: sc.DataArray, omega: float) -> sc.DataArray:
     names = ("Qx", "Qy", "Qz")
     unit = events.coords["Qx"].unit
     lab = np.stack([events.coords[name].to(unit=unit).values for name in names])
-    turned = rotation(0.0, omega, 0.0) @ lab  # McStas: from the lab frame to the crystal's
+    # McStas: from the lab frame to the crystal's
+    turned = rotation_from_angles(0.0, omega, 0.0) @ lab
     events = events.copy(deep=False)
     for name, values in zip(names, turned):
         events.coords[name] = sc.array(dims=events.dims, values=values, unit=unit)

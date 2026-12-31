@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, NamedTuple
 
-from mcdgs.core.utils import format_table, format_value
+from mcdgs.core.utils import format_table, format_value, rounded
 
 
 class Placement(NamedTuple):
@@ -32,9 +32,13 @@ class Placement(NamedTuple):
             return {"at": self.at, "rotated": self.rotated, "relative": self.at_relative}
         return self._asdict()
 
+    def rounded(self) -> "Placement":
+        """Return the placement with ``at`` and ``rotated`` as :func:`.utils.rounded` gives them."""
+        return self._replace(at=rounded(self.at), rotated=rounded(self.rotated))
+
     def to_row(self) -> list[str]:
         """Return the text of each field, for a table; ``"-"`` is the lab frame."""
-        return ["-" if value is None else format_value(value) for value in self]
+        return ["-" if value is None else format_value(value) for value in self.rounded()]
 
 
 @dataclass(kw_only=True, repr=False)  # repr: its own, below; each subclass keeps it
@@ -215,7 +219,7 @@ class Component:
         shown.
         """
         title = self.component_name if self.name is None else f"{self.name} ({self.component_name})"
-        placement = self.placement().to_dict()
+        placement = self.placement().rounded().to_dict()
         exclude = {"name", "relative", *placement}  # relative: only as placement gives it
         keywords = {  # the other instance keywords, when set
             key: getattr(self, key)

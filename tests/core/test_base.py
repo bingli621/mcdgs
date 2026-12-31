@@ -119,8 +119,10 @@ def test_positions_follow_the_instrument_parameters():
     toy = Toy(ToyCtrlParams())
     assert toy.get_position_of("detector") == [0.0, 0.0, 3.0]
     toy.update_ctrl_params(omega=90)
-    assert toy.get_position_of("detector") == [2.0, 0.0, 1.0]  # the sample's z is the lab's x
-    assert toy.get_positions()["detector"] == [2.0, 0.0, 1.0]
+    assert toy.get_position_of("detector") == pytest.approx(
+        [2, 0, 1]
+    )  # the sample's z is the lab's x
+    assert toy.get_positions()["detector"] == pytest.approx([2, 0, 1])
     with pytest.raises(KeyError, match="missing"):
         toy.get_position_of("missing")
 
