@@ -24,7 +24,7 @@ and bins, and the neutron left unchanged.
 
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options
+from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
 
 from .choppers import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 from .detectors import L_SAMPLE
@@ -231,11 +231,9 @@ def sample_monitor(ei: float, de: float | None) -> Monitor_nD:
     band = wavelength_band(ei, de)
     options = monitor_options(
         {
-            "time": (None, SAMPLE_TIME_RESOLUTION),
+            "time": (monitor_time_limits(L_SAMPLE, band, EMISSION_TIME), SAMPLE_TIME_RESOLUTION),
             "lambda": (band, (band[1] - band[0]) / SAMPLE_LAMBDA_BINS),
-        },
-        distance=L_SAMPLE,
-        pulse_length=EMISSION_TIME,
+        }
     )
     return _sample_monitor("sample_monitor", options)
 
@@ -262,15 +260,16 @@ def shutter_monitor(ei: float, de: float | None) -> Monitor_nD:
         A new monitor named ``source_monitor`` in McStas, relative to ``origin``.
     """
     band = wavelength_band(ei, de)
+    time_range = monitor_time_limits(FOCUS_DISTANCE, band, EMISSION_TIME)
     axes = {
-        "time": (None, SHUTTER_TIME_RESOLUTION),
+        "time": (time_range, SHUTTER_TIME_RESOLUTION),
         "lambda": (band, (band[1] - band[0]) / SHUTTER_LAMBDA_BINS),
     }
     return Monitor_nD(
         xwidth=FOCUS_WIDTH,
         yheight=FOCUS_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(axes, distance=FOCUS_DISTANCE, pulse_length=EMISSION_TIME),
+        options=monitor_options(axes),
         filename="source_monitor",
         at=[0, 0, FOCUS_DISTANCE],
         relative="origin",

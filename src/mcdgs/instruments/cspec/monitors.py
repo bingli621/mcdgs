@@ -19,7 +19,8 @@ the guide after it, and the bins are those of the monitors of T-Rex.
 """
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options
+from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
+from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH
 
 from .guides.bender import (
     ARM_GAP_BBG_PATH,
@@ -93,14 +94,15 @@ def source_monitor(
     :
         A new monitor, relative to ``arm_iscs``.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(GUIDE_START_Z, lambda_range, ESS_SOURCE_LENGTH)
     entrance = funnel()["guide_01_011"]
     monitor = Monitor_nD(
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=GUIDE_START_Z,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),
@@ -135,13 +137,14 @@ def beam_monitor(
     :
         A new monitor, relative to ``arm_gap_bbg``.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(BEAM_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=BEAM_MONITOR_WIDTH / MM_PER_M,
         yheight=BEAM_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=BEAM_MONITOR_PATH,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="beam_monitor",
         at=[0, 0, BEAM_MONITOR_Z / MM_PER_M],
@@ -167,13 +170,14 @@ def bwfa_monitor(
     :
         A new monitor, relative to ``arm_gap_bwfa``.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(BWFA_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=BWFA_MONITOR_WIDTH / MM_PER_M,
         yheight=BWFA_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=BWFA_MONITOR_PATH,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="bwfa_monitor",
         at=[0, 0, BWFA_MONITOR_Z / MM_PER_M],
@@ -201,13 +205,14 @@ def psc_monitor(
     :
         A new monitor, relative to ``arm_ps2``.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(PSC_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=PSC_MONITOR_WIDTH / MM_PER_M,
         yheight=PSC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=PSC_MONITOR_PATH,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="psc_monitor",
         at=[0, 0, PSC_MONITOR_Z / MM_PER_M],
@@ -235,13 +240,14 @@ def mc_monitor(
     :
         A new monitor, relative to ``arm_mc2``.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(MC_MONITOR_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=MC_MONITOR_WIDTH / MM_PER_M,
         yheight=MC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=MC_MONITOR_PATH,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="mc_monitor",
         at=[0, 0, MC_MONITOR_Z / MM_PER_M],
@@ -264,13 +270,14 @@ def sample_monitor(
     lambda_range, lambda_step, time_range, time_step:
         As in :func:`beam_monitor`.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(SAMPLE_PATH, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=SAMPLE_PATH,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="sample_monitor",
         relative="sample_pos",

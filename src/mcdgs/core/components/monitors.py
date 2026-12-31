@@ -13,13 +13,12 @@ from typing import Any
 from mcdgs.core.neutron import speed_from_wavelength
 
 from .base import Component
-from .sources.ess import ESS_SOURCE_LENGTH
 
 # one axis of ``options`` as :func:`monitor_options` writes it: ``<variable> limits=[<start> <stop>] bins=<bins>``
 _AXIS = re.compile(r"(\w+)\s+limits=\[\s*(\S+)\s+(\S+)\s*\]\s+bins=(\d+)")
 _CURVED_SHAPES = ("cylinder", "banana", "sphere")  # the shapes McStas centers on the sample
 
-type MonitorAxes = Mapping[str, tuple[tuple[float, float] | None, float]]
+type MonitorAxes = Mapping[str, tuple[tuple[float, float], float]]
 """The axes of a monitor by variable, each as its range, start and stop, and its step."""
 
 
@@ -51,11 +50,7 @@ def monitor_time_limits(
     return (t_start, t_stop)
 
 
-def monitor_options(
-    axes: MonitorAxes,
-    distance: float | None = None,
-    pulse_length: float = ESS_SOURCE_LENGTH,
-) -> str:
+def monitor_options(axes: MonitorAxes) -> str:
     """Return the ``options`` of a :class:`Monitor_nD` that records ``axes``.
 
     One axis makes a spectrum, two a 2D map. Each axis starts at the start of its range and has the
@@ -68,12 +63,7 @@ def monitor_options(
         Range, start and stop, and step of each axis, by variable, as McStas names it and in its
         unit: ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
         ``"hdiv"`` and ``"vdiv"`` in deg, and so on. McStas ignores, with a warning, a name it does
-        not know. The range of ``"time"`` may be ``None``: it then covers the times at which the
-        wavelengths of ``"lambda"`` reach the monitor, see :func:`monitor_time_limits`.
-    distance:
-        Flight path from the moderator to the monitor, in m, for a ``"time"`` without a range.
-    pulse_length:
-        Time over which the neutrons leave the moderator, in s, likewise.
+        not know. :func:`monitor_time_limits` gives the range of ``"time"`` for a band.
 
     Returns
     -------
@@ -83,8 +73,7 @@ def monitor_options(
     Raises
     ------
     ValueError
-        If a step is not positive, a stop is not above its start, or an axis has no range and it
-        does not follow from ``"lambda"`` and ``distance``.
+        If a step is not positive, or a stop is not above its start.
 
     Examples
     --------
@@ -94,19 +83,10 @@ def monitor_options(
     'hdiv limits=[-3.0 3.0] bins=12 vdiv limits=[-2.0 2.0] bins=8'
     """
     options = []
-    for variable, (limits, step) in axes.items():
-        if limits is None:
-            wavelengths, _ = axes.get("lambda", (None, None))
-            if variable != "time" or wavelengths is None or distance is None:
-                raise ValueError(
-                    f"{variable}: give its range; only that of time can be None, with a range of "
-                    "lambda and the distance of the monitor"
-                )
-            limits = monitor_time_limits(distance, wavelengths, pulse_length)
-        start, stop = limits
+    for variable, ((start, stop), step) in axes.items():
         if step <= 0 or stop <= start:
             raise ValueError(
-                f"{variable}: need stop > start and a positive step, not {limits} and {step}"
+                f"{variable}: need stop > start and a positive step, not {(start, stop)} and {step}"
             )
         bins = math.ceil((stop - start) / step - 1e-9)  # an exact multiple is not one more
         last = start + bins * step

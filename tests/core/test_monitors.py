@@ -16,29 +16,10 @@ def test_the_bins_of_an_axis_have_its_step_and_cover_its_range(axis, options):
     assert monitor_options({"energy": axis}) == options
 
 
-def test_a_time_axis_without_a_range_covers_the_arrival_of_the_wavelengths():
-    axes = {"time": (None, 0.5), "lambda": ((1.0, 2.0), 0.1)}
-    monitor = Monitor_nD(options=monitor_options(axes, distance=3956.034006119441, pulse_length=1))
-    assert monitor.bin_limits == {
-        "time": pytest.approx((1.0, 3.0, 4)),
-        "lambda": pytest.approx((1.0, 2.0, 10)),
-    }
-
-
-@pytest.mark.parametrize(
-    ("axes", "distance"),
-    [
-        ({"x": ((1.0, 2.0), 0.0)}, None),
-        ({"x": ((1.0, 2.0), -0.1)}, None),
-        ({"x": ((2.0, 1.0), 0.1)}, None),
-        ({"x": (None, 0.1), "lambda": ((1.0, 2.0), 0.1)}, 10.0),  # only time can have none
-        ({"time": (None, 0.1)}, 10.0),
-        ({"time": (None, 0.1), "lambda": ((1.0, 2.0), 0.1)}, None),
-    ],
-)
-def test_axes_that_give_no_bins_are_refused(axes, distance):
-    with pytest.raises(ValueError, match="^(x|time): "):
-        monitor_options(axes, distance)
+@pytest.mark.parametrize("axis", [((1.0, 2.0), 0.0), ((1.0, 2.0), -0.1), ((2.0, 1.0), 0.1)])
+def test_an_axis_that_gives_no_bins_is_refused(axis):
+    with pytest.raises(ValueError, match="^x: "):
+        monitor_options({"x": axis})
 
 
 def test_the_time_window_runs_from_the_fastest_to_the_slowest_leaving_at_the_end():

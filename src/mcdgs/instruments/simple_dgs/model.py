@@ -21,8 +21,12 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.monitors import monitor_options
-from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ess_wavelength_band
+from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
+from mcdgs.core.components.sources.ess import (
+    ESS_SOURCE_FREQUENCY,
+    ESS_SOURCE_LENGTH,
+    ess_wavelength_band,
+)
 
 GUIDE_IN_Z = 2.0  # m, all distances from the moderator
 BW_Z = 20.0  # m, the bandwidth chopper
@@ -127,12 +131,13 @@ def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
     It gives each neutron back unchanged, so it can stand anywhere in the beam.
     """
     band = ess_wavelength_band(lambda0, SAMPLE_Z)
+    time_range = monitor_time_limits(z, band, ESS_SOURCE_LENGTH)  # when the band arrives
     return Monitor_nD(
         xwidth=0.1,
         yheight=0.1,
         restore_neutron=1,
         options=monitor_options(  # in steps of 5 µs and 0.01 Å
-            {"time": (None, 5e-6), "lambda": (band, 0.01)}, distance=z
+            {"time": (time_range, 5e-6), "lambda": (band, 0.01)}
         ),
         filename=name,
         at=[0, 0, z],

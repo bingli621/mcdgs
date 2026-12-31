@@ -11,8 +11,8 @@ of the banana detector of :mod:`.detectors`, which stops the direct beam there.
 """
 
 from mcdgs.core.components import Beamstop, Monitor_nD
-from mcdgs.core.components.monitors import monitor_options
-from mcdgs.core.components.sources.ess import L_MAX, L_MIN
+from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
+from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH, L_MAX, L_MIN
 
 from .detectors import BANANA_RADIUS
 from .guides.bispectral import GUIDE_4_TILT, GUIDE_4A_IN_Z
@@ -73,14 +73,15 @@ def source_monitor(
     time_step:
         Width of a time bin, in s.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(SOURCE_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
     entrance = guides_extraction()["arm_nboa"]  # the entrance of guide 1
     return Monitor_nD(
         xwidth=GUIDE_1_IN_WIDTH,
         yheight=GUIDE_1_IN_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=SOURCE_MONITOR_Z,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),  # the arm is placed absolute, as the source: the same frame
@@ -111,13 +112,14 @@ def beam_monitor(
     time_step:
         Width of a time bin, in s.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(BEAM_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=0.06,  # FIXME cell E32, the entrance of guide 5
         yheight=0.046260695185495173,  # FIXME cell F32, the entrance of guide 5
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=BEAM_MONITOR_Z,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="beam_monitor",
         at=[0, 0, z_along_arm(BEAM_MONITOR_Z, GUIDE_4A_IN_Z, GUIDE_4_TILT)],
@@ -141,13 +143,14 @@ def pre_sample_monitor(
     lambda_range, lambda_step, time_range, time_step:
         As in :func:`beam_monitor`.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(PRE_SAMPLE_MONITOR_Z, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=PRE_SAMPLE_MONITOR_WIDTH,
         yheight=PRE_SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=PRE_SAMPLE_MONITOR_Z,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="pre_sample_monitor",
         at=[0, 0, PRE_SAMPLE_MONITOR_Z - ARM_MC_Z],
@@ -170,13 +173,14 @@ def sample_monitor(
     lambda_range, lambda_step, time_range, time_step:
         As in :func:`beam_monitor`.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(SAMPLE_Z, lambda_range, ESS_SOURCE_LENGTH)
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=SAMPLE_Z,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="sample_monitor",
         relative="sample_pos",
@@ -202,13 +206,16 @@ def beamstop_monitor(
     lambda_range, lambda_step, time_range, time_step:
         As in :func:`beam_monitor`.
     """
+    if time_range is None:
+        time_range = monitor_time_limits(
+            SAMPLE_Z + BEAMSTOP_DISTANCE, lambda_range, ESS_SOURCE_LENGTH
+        )
     return Monitor_nD(
         xwidth=BEAMSTOP_WIDTH,
         yheight=BEAMSTOP_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
-            distance=SAMPLE_Z + BEAMSTOP_DISTANCE,
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
         ),
         filename="beamstop_monitor",
         at=[0, 0, SAMPLE_Z + BEAMSTOP_DISTANCE - ARM_MC_Z],
