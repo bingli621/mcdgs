@@ -14,12 +14,6 @@ from mcdgs.core.neutron import speed_from_wavelength
 
 from .base import Component
 
-# one axis of ``options`` as :func:`monitor_options` writes it: ``<variable> limits=[<start> <stop>] bins=<bins>``
-_AXIS = re.compile(r"(\w+)\s+limits=\[\s*(\S+)\s+(\S+)\s*\]\s+bins=(\d+)")
-
-type MonitorAxes = Mapping[str, tuple[tuple[float, float], float]]
-"""The axes of a monitor by variable, each as its range, start and stop, and its step."""
-
 
 def monitor_time_limits(
     distance: float, lambda_limits: tuple[float, float], pulse_length: float
@@ -43,13 +37,11 @@ def monitor_time_limits(
     :
         Start and stop of the window, in s.
     """
-    l_start, l_stop = lambda_limits
-    t_start = distance / speed_from_wavelength(l_start)
-    t_stop = distance / speed_from_wavelength(l_stop) + pulse_length
-    return (t_start, t_stop)
+    fastest, slowest = (distance / speed_from_wavelength(limit) for limit in lambda_limits)
+    return (fastest, slowest + pulse_length)
 
 
-def monitor_options(axes: MonitorAxes) -> str:
+def monitor_options(axes: Mapping[str, tuple[tuple[float, float], float]]) -> str:
     """Return the ``options`` of a :class:`Monitor_nD` that records ``axes``.
 
     One axis makes a spectrum, two a 2D map. Each axis starts at the start of its range and has the
@@ -198,13 +190,8 @@ class Monitor_nD(Component):
         :
             Values by McStas parameter name.
         """
-        unset = {
-            name
-            for i in (1, 2, 3)
-            for name in (f"user{i}", f"username{i}")
-            if getattr(self, name) is None
-        }
-        return {k: v for k, v in super().mcstas_parameters().items() if k not in unset}
+        params = super().mcstas_parameters()
+        return {k: v for k, v in params.items() if v is not None or not k.startswith("user")}
 
     @property
     def bin_limits(self) -> dict[str, tuple[float, float, int]]:
@@ -215,7 +202,8 @@ class Monitor_nD(Component):
         An axis written in another form McStas accepts (``bins`` before ``limits``, or no
         ``limits``) is left out. Empty if ``options`` is ``None`` or has no such axis.
         """
+        axis = r"(\w+)\s+limits=\[\s*(\S+)\s+(\S+)\s*\]\s+bins=(\d+)"
         return {
             variable: (float(start), float(stop), int(bins))
-            for variable, start, stop, bins in _AXIS.findall(self.options or "")
+            for variable, start, stop, bins in re.findall(axis, self.options or "")
         }
