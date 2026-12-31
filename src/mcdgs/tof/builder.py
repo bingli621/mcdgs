@@ -230,7 +230,8 @@ def build_tof(
                 # tof's conversion turns the signed frequency into a direction, and the phase
                 disk = disk_chopper(component, distance, params)
                 model.add(tof.Chopper.from_diskchopper(disk, name=name))
-            case Monitor_nD() if component.lists_pixels:  # part of the detector
+            # part of the detector: it lists each neutron with its pixel
+            case Monitor_nD(options=str(options)) if "pixel" in options and "list" in options:
                 if component.at_relative not in distances:
                     raise ValueError(
                         f"{name}: the detector must be relative to the sample, after the source, "
