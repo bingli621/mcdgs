@@ -135,9 +135,8 @@ def test_bw3_delay_delays_bw3_alone_by_as_much():
 
 
 def test_without_lambda0_turning_choppers_have_no_timing():
-    cspec = CSPEC(ctrl_params=CSPECCtrlParams(lambda0=None))
     with pytest.raises(ValueError, match="lambda0"):
-        _ = cspec.instr_params
+        CSPEC(ctrl_params=CSPECCtrlParams(lambda0=None))
 
 
 def test_nu_mc_0_parks_every_chopper_on_its_first_slit():

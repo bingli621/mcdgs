@@ -14,10 +14,11 @@ from mcdgs.core.components import (
     Polygon_ESS_butterfly,
     Progress_bar,
 )
+from mcdgs.core.components.sources.chopper_train import chopper_train
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
-from .choppers import chopper_timings, disk_choppers, masked_chopper_train
+from .choppers import DISKS, chopper_timings, disk_choppers
 from .detectors import detector_panels
 from .guides.bender import funnel, s_bender
 from .guides.exchanger import guide_exchanger
@@ -160,11 +161,18 @@ class CSPEC(Instrument):
 
         ``lambda0`` gives the source and the time and wavelength monitors, all but the source
         monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
-        that masks it, unless ``nu_mc`` is 0, which parks the choppers.
+        that masks it, of the disks that turn: their frequencies ``nu_<name>`` are not 0.
         """
         band = wavelength_band(ctrl_params.lambda0)
         choppers = disk_choppers()
-        train = masked_chopper_train(choppers) if ctrl_params.nu_mc != 0 else []
+        nu = self.create_instr_params(ctrl_params).numbers()
+        train = chopper_train(
+            [
+                (chopper, DISKS[name].distance)
+                for name, chopper in choppers.items()
+                if nu[f"nu_{name}"] != 0  # a parked disk does not mask the source
+            ]
+        )
         # what stands in each gap of the guide, after its arm: a chopper, a monitor or both
         in_gaps: dict[str, dict[str, Component]] = {
             "arm_gap_bbg": {"beam_monitor": beam_monitor(band)},

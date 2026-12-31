@@ -16,10 +16,11 @@ from mcdgs.core.components import (
     Progress_bar,
     Slit,
 )
+from mcdgs.core.components.sources.chopper_train import chopper_train
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
-from .choppers import Mode, chopper_timings, disk_choppers, masked_chopper_train
+from .choppers import DISKS, Mode, chopper_timings, disk_choppers
 from .detectors import banana_detector
 from .guides.bispectral import BENDER_ROTATION, arm_guide_4, bender, guide_4a, guide_4b
 from .guides.curve import guides_curve
@@ -157,11 +158,18 @@ class TRex(Instrument):
 
         ``lambda0`` gives the source and the time and wavelength monitors, all but the source
         monitor, their band, :func:`.sources.wavelength_band`. The source has the chopper train
-        that masks it, unless ``rrm`` is 0, which parks the choppers.
+        that masks it, of the disks that turn: their frequencies ``nu_<name>`` are not 0.
         """
         band = wavelength_band(ctrl_params.lambda0)
         choppers = disk_choppers()
-        train = masked_chopper_train(choppers) if ctrl_params.rrm != 0 else []
+        nu = self.create_instr_params(ctrl_params).numbers()
+        train = chopper_train(
+            [
+                (chopper, DISKS[name].distance)
+                for name, chopper in choppers.items()
+                if nu[f"nu_{name}"] != 0  # a parked disk does not mask the source
+            ]
+        )
         to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
         to_psc, to_mc, to_slit = guides_straight()
         return {

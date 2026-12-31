@@ -21,12 +21,9 @@ side.
 :data:`DISKS` describes the design of each disk as a :class:`.Disk`, with its flight path.
 """
 
-from collections.abc import Mapping
-
 from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import NXdisk_chopper
 from mcdgs.core.components.choppers import ChopperTiming, Disk
-from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters, chopper_train
 from mcdgs.instruments.disk_chopper import choppers_from_disks
 
 from .guides.bender import BW1_PATH, BW2_PATH, s_bender
@@ -231,20 +228,3 @@ def disk_choppers() -> dict[str, NXdisk_chopper]:
     """
     guides = s_bender() | vertical_ellipse() | focusing_ellipse()  # the sections with choppers
     return choppers_from_disks(DISKS, guides)
-
-
-def masked_chopper_train(choppers: Mapping[str, NXdisk_chopper]) -> list[ChopperTrainParameters]:
-    """Describe the disks to chopper-lib, as the masked source takes them.
-
-    Parameters
-    ----------
-    choppers:
-        The turning disks, by name, in beam order: the train does not say where a parked one
-        stands. Their flight paths are those of :data:`DISKS`.
-
-    Returns
-    -------
-    :
-        One entry per disk, from :func:`.chopper_train`.
-    """
-    return chopper_train([(disk, DISKS[name].distance) for name, disk in choppers.items()])
