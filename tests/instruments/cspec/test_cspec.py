@@ -109,9 +109,11 @@ def test_the_first_slit_is_on_the_beam_when_the_central_wavelength_arrives(name)
     lambda0, t0_offset = 4.0, 0.002
     timing = chopper_timings(lambda0, 168.0, 3, 14, t0_offset)[name]
     arrival = t0_offset + DISKS[name].distance / speed_from_wavelength(lambda0)
-    # the angle the disk has turned past its zero mark at the arrival, in the sense of nu
-    turned = 360 * timing.nu * (arrival - timing.delay)
-    assert turned % 360 == pytest.approx(DISKS[name].phase() % 360)
+    # as NXdisk_chopper: the disk angle on the beam is beam_angle minus the turn of the mark
+    on_beam = DISKS[name].beam_angle - 360 * timing.nu * (arrival - timing.delay)
+    center, _ = DISKS[name].slits[0]
+    off_center = (on_beam - center + 180) % 360 - 180  # in [-180, 180): 359.9... is -0.0...
+    assert off_center == pytest.approx(0, abs=1e-9)
 
 
 def test_each_chopper_takes_its_timing_from_the_instrument_parameters():

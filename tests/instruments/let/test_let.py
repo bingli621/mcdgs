@@ -239,6 +239,7 @@ def test_a_new_band_or_resolution_keeps_the_source_masked_or_not(values, masked)
         ({"snout": "half"}, "snout 'half'"),
         ({"ei": 0.0}, "is not positive"),
         ({"de": 1.0}, "no band"),
+        ({"res_speed": 0.0}, "res_speed is 0"),
     ],
 )
 def test_a_value_the_file_cannot_take_is_refused_and_the_params_stay(values, match):

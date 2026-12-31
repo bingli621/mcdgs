@@ -51,8 +51,8 @@ The two pairs do this in different ways:
 
 ## Delays
 
-`lambda0` sets the delay of each disk, the time its zero mark is on the beam. Each disk is phased
-so that the slit of the mode is centered on the beam when a neutron of wavelength `lambda0`,
+`lambda0` sets the delay of each disk, the time its zero mark is at the top dead center (TDC): the
+disk angle `beam_angle` is then on the beam. Each disk is phased so that the slit of the mode is centered on the beam when a neutron of wavelength `lambda0`,
 leaving the moderator at `t0_offset`, reaches it:
 
 $$

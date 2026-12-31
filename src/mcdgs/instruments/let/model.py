@@ -83,7 +83,8 @@ class LETCtrlParams(CtrlParams):
     ------
     ValueError
         If a parameter has no value LET can take: ``ei`` not positive, ``de`` neither ``None`` nor
-        above 1, or ``res`` or ``snout`` not one of those of ISIS_LET.instr.
+        above 1, ``pr_speed`` or ``res_speed`` 0, or ``res`` or ``snout`` not one of those of
+        ISIS_LET.instr.
     """
 
     ei: Annotated[float, "meV", "incident energy the choppers are phased to"] = 3.7
@@ -107,6 +108,9 @@ class LETCtrlParams(CtrlParams):
 
     def __post_init__(self) -> None:
         energy_band(self.ei, self.de)  # raises if they give no band
+        for name in ("pr_speed", "res_speed"):
+            if getattr(self, name) == 0:  # the disks have no park angle
+                raise ValueError(f"{name} is 0: the choppers of LET cannot be parked")
         if self.res not in RESOLUTIONS:
             raise ValueError(f"res {self.res!r}: one of {', '.join(RESOLUTIONS)}")
         if self.snout not in SNOUT_LENGTHS:

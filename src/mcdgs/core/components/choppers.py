@@ -2,12 +2,12 @@
 
 :class:`Disk` is not a component: it holds what a disk is and where it sits, its slits, its size
 and the gap it turns in. An instrument describes its disks with it and builds an
-:class:`NXdisk_chopper` from each. :class:`ChopperTiming` holds how fast a disk turns and when,
-or where it is parked.
+:class:`NXdisk_chopper` from each. :meth:`Disk.timing` gives its :class:`ChopperTiming`: how fast
+the disk turns and when, or where it is parked.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple, Self
+from typing import Any, NamedTuple
 
 from .base import Component
 
@@ -33,7 +33,8 @@ class NXdisk_chopper(Component):
     nu:
         Signed rotation frequency in Hz. 0 parks the disk at ``park_angle``.
     delay:
-        Time at which the disk's zero mark is on the beam, in s.
+        Time at which the disk's zero mark is at the pickup, in s: the disk angle ``beam_angle`` is
+        then on the beam.
     park_angle:
         Where the zero mark stands while parked, in deg. Only read when ``nu`` is 0.
     beam_angle:
@@ -84,6 +85,26 @@ class NXdisk_chopper(Component):
         return super().mcstas_parameters() | {"n_edges": len(self.slit_edges)}
 
 
+class ChopperTiming(NamedTuple):
+    """The timing of one chopper, as the instrument parameters of its ``NXdisk_chopper``.
+
+    Attributes
+    ----------
+    nu:
+        Signed rotation frequency, in Hz. 0 parks the disk.
+    delay:
+        Time at which the disk's zero mark is at the pickup, in s: the disk angle ``beam_angle`` is
+        then on the beam. 0 while parked.
+    park_angle:
+        Where the zero mark stands while parked, in deg. 0 while turning, where
+        ``NXdisk_chopper`` does not read it.
+    """
+
+    nu: float
+    delay: float
+    park_angle: float = 0.0
+
+
 @dataclass(frozen=True, kw_only=True)
 class Disk:
     """The design of one chopper disk, placed in a gap at an arm.
@@ -128,18 +149,26 @@ class Disk:
         """Distance of the disk from the moderator along the beam axis, in m: its flight path."""
         return self.gap_z + self.z
 
-    def phase(self, slit: int = 0) -> float:
-        """Compute the angle the disk turns past its zero mark to put a slit on the beam.
+    def timing(self, nu: float, on_beam: float = 0.0, slit: int = 0) -> ChopperTiming:
+        """Time the disk to have a slit centered on the beam at a given time, or park it there.
+
+        ``NXdisk_chopper`` has the disk angle ``beam_angle`` minus the turn of the disk on the beam,
+        so the slit is there once the disk has turned by the angle from the center of the slit to
+        ``beam_angle``.
 
         Parameters
         ----------
+        nu:
+            Signed rotation frequency, in Hz. 0 parks the disk with the slit on the beam.
+        on_beam:
+            Time at which the slit is centered on the beam, in s. Not used with ``nu`` 0.
         slit:
             Index of the slit in ``slits``; the first by default.
 
         Returns
         -------
         :
-            Angle from the center of the slit to ``beam_angle``, in [0, 360) deg.
+            The timing, with that angle, in [0, 360) deg, as the ``park_angle`` of a parked disk.
 
         Examples
         --------
@@ -147,59 +176,13 @@ class Disk:
         ...     slits=((0, 20), (125, 35)), radius=0.35, beam_angle=180, zero_angle=0,
         ...     slit_height=0.1, gap_arm="arm_psc", gap_z=107.9, z=0.05,
         ... )
-        >>> disk.phase(), disk.phase(1)
-        (180.0, 55.0)
+        >>> disk.timing(nu=10.0, on_beam=0.1)
+        ChopperTiming(nu=10.0, delay=0.05, park_angle=0.0)
+        >>> disk.timing(nu=0, slit=1)
+        ChopperTiming(nu=0.0, delay=0.0, park_angle=55.0)
         """
         center, _ = self.slits[slit]
-        return float((self.beam_angle - center) % 360)
-
-
-class ChopperTiming(NamedTuple):
-    """The timing of one chopper, as the instrument parameters of its ``NXdisk_chopper``.
-
-    Attributes
-    ----------
-    nu:
-        Signed rotation frequency, in Hz. 0 parks the disk.
-    delay:
-        Time at which the disk's zero mark is on the beam, in s. 0 while parked.
-    park_angle:
-        Where the zero mark stands while parked, in deg. 0 while turning, where
-        ``NXdisk_chopper`` does not read it.
-    """
-
-    nu: float
-    delay: float
-    park_angle: float = 0.0
-
-    @classmethod
-    def turning(cls, nu: float, on_beam: float, phase: float) -> Self:
-        """Time a turning disk to have a slit centered on the beam at a given time.
-
-        Parameters
-        ----------
-        nu:
-            Signed rotation frequency, in Hz, not 0.
-        on_beam:
-            Time at which the slit is centered on the beam, in s.
-        phase:
-            The angle from the zero mark to the slit, as :meth:`Disk.phase` gives it, in deg. The
-            zero mark passes the beam earlier, by the time the disk takes to turn by it.
-
-        Examples
-        --------
-        >>> ChopperTiming.turning(nu=10.0, on_beam=0.1, phase=180.0)
-        ChopperTiming(nu=10.0, delay=0.05, park_angle=0.0)
-        """
-        return cls(nu=nu, delay=on_beam - phase / (360 * nu))
-
-    @classmethod
-    def parked(cls, phase: float) -> Self:
-        """Park a disk with a slit on the beam.
-
-        Parameters
-        ----------
-        phase:
-            The angle from the zero mark to the slit, as :meth:`Disk.phase` gives it, in deg.
-        """
-        return cls(nu=0.0, delay=0.0, park_angle=phase)
+        turn = float((self.beam_angle - center) % 360)  # deg
+        if nu == 0:
+            return ChopperTiming(nu=0.0, delay=0.0, park_angle=turn)
+        return ChopperTiming(nu=nu, delay=on_beam - turn / (360 * nu))

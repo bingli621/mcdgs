@@ -15,8 +15,8 @@ same:
   about the beam, which puts its axle above it: ``beam_angle`` 180, turning the same way, so
   the two cross the beam in opposite directions;
 - the timing of ``DiskChopper``: a slit centered on the beam at ``delay``. A disk with its axle
-  above the beam has its first slit there half a turn after its zero mark, so its delay is half
-  a turn earlier than ISIS_LET.instr's (:meth:`.Disk.phase`).
+  above the beam has its first slit there half a turn after its delay, so its delay is half
+  a turn earlier than ISIS_LET.instr's (:meth:`.Disk.timing`).
 
 The timing, from the incident energy ``ei`` (:func:`chopper_timings`): every chopper but the
 frame-overlap chopper opens as the neutrons of ``ei`` that leave the moderator at ``pha_offset``
@@ -230,7 +230,7 @@ def chopper_timings(
             on_beam = (fo_phase + FO_OFFSET) / US_PER_S
         else:  # when the neutrons of ei reach the disk
             on_beam = disk.distance / v_foc + pha_offset
-        timings[name] = ChopperTiming.turning(speeds[name], on_beam=on_beam, phase=disk.phase())
+        timings[name] = disk.timing(speeds[name], on_beam=on_beam)
     return timings
 
 

@@ -54,7 +54,8 @@ opposite directions, so a pair opens and closes the beam faster than one disk.
 
 ## Delays
 
-The delay of a disk is when its zero mark passes the beam. Every disk but the frame-overlap
+The delay of a disk is when its zero mark is at the top dead center (TDC): the disk angle
+`beam_angle` is then on the beam. Every disk but the frame-overlap
 chopper is phased so that a slit is centered on the beam when the neutrons of `ei`, leaving the
 moderator at `pha_offset`, reach it. They fly at $v = 437.393 \sqrt{E_i}$ m/s, with $E_i$ in
 meV: 841.343 m/s at 3.7 meV, a wavelength of 4.70 Å. So

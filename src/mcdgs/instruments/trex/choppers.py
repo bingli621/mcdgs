@@ -163,7 +163,7 @@ def chopper_timings(
     wavelength ``lambda0``, leaving at ``t0_offset``, reaches it.
 
     ``rrm`` 0 parks every disk, the bandwidth choppers too: each stands still with the slit of
-    ``mode`` on the beam, its zero mark turned by :meth:`.Disk.phase`. Nothing is
+    ``mode`` on the beam, as :meth:`.Disk.timing` parks it. Nothing is
     then phased to a wavelength, so ``lambda0`` may be ``None``.
 
     PSC_FREQUENCY_RATIO is 3/4 because the ratio of the distances from the source to the
@@ -210,7 +210,7 @@ def chopper_timings(
         raise ValueError(f"rrm {rrm} is negative")
     slits = slits_from_mode(mode)
     if rrm == 0:
-        return {name: ChopperTiming.parked(disk.phase(slits[name])) for name, disk in DISKS.items()}
+        return {name: disk.timing(nu=0, slit=slits[name]) for name, disk in DISKS.items()}
     if lambda0 is None:
         raise ValueError("lambda0 is None: the choppers have no wavelength to be phased to")
     nu_mc = rrm * source_frequency
@@ -225,10 +225,6 @@ def chopper_timings(
     }
     speed = speed_from_wavelength(lambda0)
     return {
-        name: ChopperTiming.turning(
-            nu[name],
-            on_beam=t0_offset + disk.distance / speed,
-            phase=disk.phase(slits[name]),
-        )
+        name: disk.timing(nu[name], on_beam=t0_offset + disk.distance / speed, slit=slits[name])
         for name, disk in DISKS.items()
     }

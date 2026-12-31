@@ -13,8 +13,8 @@ CSPEC_nl-specs_1.E.xlsx does not describe the disks themselves. What is marked "
 from P. P. Deen et al., Rev. Sci. Instrum. 92, 105104 (2021), https://doi.org/10.1063/5.0059907.
 
 Each disk's slits are centered on angles from its zero mark. A disk whose axle is above the beam
-has it at ``beam_angle`` 180, one whose axle is below at 0. :meth:`.Disk.phase` is the
-angle the disk turns past its zero mark to put the center of its first slit on the beam.
+has it at ``beam_angle`` 180, one whose axle is below at 0. :meth:`.Disk.timing` puts
+the center of its first slit on the beam.
 
 Each disk has a beam window as wide as the exit of the guide in front of it, on the source
 side.
@@ -152,7 +152,7 @@ def chopper_timings(
     leaving at ``t0_offset``, reaches it. ``bw3`` turns ``bw3_delay`` later still.
 
     ``nu_mc`` 0 parks every disk, the bandwidth choppers too: each stands still with its first
-    slit on the beam, its zero mark turned by :meth:`.Disk.phase`. Nothing is then phased to
+    slit on the beam, as :meth:`.Disk.timing` parks it. Nothing is then phased to
     a wavelength, so ``lambda0`` may be ``None``, and ``bw3_delay`` is not used.
 
     Parameters
@@ -189,7 +189,7 @@ def chopper_timings(
     if nu_mc < 0:
         raise ValueError(f"nu_mc {nu_mc} is negative")
     if nu_mc == 0:
-        return {name: ChopperTiming.parked(disk.phase()) for name, disk in DISKS.items()}
+        return {name: disk.timing(nu=0) for name, disk in DISKS.items()}
     if lambda0 is None:
         raise ValueError("lambda0 is None: the choppers have no wavelength to be phased to")
     nu_psc = PSC_FREQUENCY_RATIO * nu_mc
@@ -205,9 +205,7 @@ def chopper_timings(
     }
     speed = speed_from_wavelength(lambda0)
     timings = {
-        name: ChopperTiming.turning(
-            nu[name], on_beam=t0_offset + disk.distance / speed, phase=disk.phase()
-        )
+        name: disk.timing(nu[name], on_beam=t0_offset + disk.distance / speed)
         for name, disk in DISKS.items()
     }
     timings["bw3"] = timings["bw3"]._replace(delay=timings["bw3"].delay + bw3_delay)

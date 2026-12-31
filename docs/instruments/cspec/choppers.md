@@ -49,8 +49,8 @@ directions, as the monochromatic choppers of [T-Rex](../trex/choppers.md#frequen
 
 ## Delays
 
-`lambda0` sets the delay of each disk, the time its zero mark is on the beam. Each disk is phased
-so that its first slit is centered on the beam when a neutron of wavelength `lambda0`, leaving
+`lambda0` sets the delay of each disk, the time its zero mark is at the top dead center (TDC): the
+disk angle `beam_angle` is then on the beam. Each disk is phased so that its first slit is centered on the beam when a neutron of wavelength `lambda0`, leaving
 the moderator at `t0_offset`, reaches it:
 
 $$
