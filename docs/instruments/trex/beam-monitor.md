@@ -20,7 +20,7 @@ beam goes through the thermal guide 4a.
 | `arm_nboa`, `guide_1` to `guide_3` | The extraction guides, as in `TRex`. |
 | `arm_guide_4`, `guide_4a` | Guide 4a, the thermal guide, on the beam while `bender_in` is 0. |
 | `bender`, `guide_4b` | The bender and the cold guide, on the beam only while `bender_in` is 1: not here. |
-| `beam_monitor` | `beam_monitor()` of [`mcdgs.instruments.trex.monitors`](../../reference/trex.md), a `Monitor_nD` in the middle of the gap after guide 4, at 5.902 m, 0.06 m wide and 0.0463 m high. |
+| `beam_monitor` | `beam_monitor` of [`mcdgs.instruments.trex.monitors`](../../reference/trex.md), a `Monitor_nD` in the middle of the gap after guide 4, at 5.902 m, 0.06 m wide and 0.0463 m high. |
 
 The beam monitor records one 2D map of time against wavelength:
 

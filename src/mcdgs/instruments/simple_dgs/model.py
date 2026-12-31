@@ -21,7 +21,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.monitors import time_lambda_options
+from mcdgs.core.components.monitors import MonitorAxes, monitor_options
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, ess_wavelength_band
 
 GUIDE_IN_Z = 2.0  # m, all distances from the moderator
@@ -121,17 +121,22 @@ def source(lambda0: float) -> ESS_butterfly:
     )
 
 
-def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
-    """Create a time and wavelength monitor at a distance from the moderator, with the same band.
+def monitor_axes(lambda0: float) -> MonitorAxes:
+    """Return what the monitors record: time against wavelength, over the same band."""
+    band = ess_wavelength_band(lambda0, SAMPLE_Z)
+    return {"time": 5e-6, "lambda": (*band, 0.01)}  # bins of 5 µs and 0.01 Å
+
+
+def monitor(name: str, z: float, axes: MonitorAxes) -> Monitor_nD:
+    """Create a monitor at a distance from the moderator, which records ``axes``.
 
     It gives each neutron back unchanged, so it can stand anywhere in the beam.
     """
-    band = ess_wavelength_band(lambda0, SAMPLE_Z)
     return Monitor_nD(
         xwidth=0.1,
         yheight=0.1,
         restore_neutron=1,
-        options=time_lambda_options(z, None, band, 0.01, 5e-6),  # bins of 0.01 Å, 5 µs
+        options=monitor_options(axes, distance=z),
         filename=name,
         at=[0, 0, z],
     )
@@ -166,21 +171,21 @@ class SimpleDGS(Instrument):
         self, ctrl_params: SimpleDGSCtrlParams, sample: Component | None = None
     ) -> dict[str, Component]:
         """Create the components, in beam order; ``lambda0`` gives source and monitors their band."""
-        lambda0 = ctrl_params.lambda0
+        axes = monitor_axes(ctrl_params.lambda0)
         return {
             "origin": Progress_bar(at=[0, 0, 0]),
-            "source": source(lambda0),
+            "source": source(ctrl_params.lambda0),
             "guide_1": guide(GUIDE_IN_Z, BW_Z - CHOPPER_GAP / 2),
             "bw": chopper("bw", BW_Z, BW_SLIT),
             "guide_2": guide(BW_Z + CHOPPER_GAP / 2, PS_Z - CHOPPER_GAP / 2),
             "ps": chopper("ps", PS_Z, SLIT),
             "guide_3": guide(PS_Z + CHOPPER_GAP / 2, MC_Z - CHOPPER_GAP / 2),
             "mc": chopper("mc", MC_Z, SLIT),
-            "pre_sample_monitor": monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, lambda0),
+            "pre_sample_monitor": monitor("pre_sample_monitor", PRE_SAMPLE_MONITOR_Z, axes),
             # after the sample in space, but before it here: it counts the direct beam
-            "beamstop_monitor": monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, lambda0),
+            "beamstop_monitor": monitor("beamstop_monitor", BEAMSTOP_MONITOR_Z, axes),
             "sample_pos": Arm(at=[0, 0, SAMPLE_Z]),
-            "sample_monitor": monitor("sample_monitor", SAMPLE_Z, lambda0),
+            "sample_monitor": monitor("sample_monitor", SAMPLE_Z, axes),
             **self.place_sample(sample),
             "banana_detector": banana_detector(),
         }

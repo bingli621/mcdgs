@@ -32,7 +32,7 @@ whatever the sample does.
 | Monitor | Along the beam | Size | Time | Time bins | Wavelength |
 | ------- | -------------- | ---- | ---- | --------- | ---------- |
 | `pre_sample_monitor` | 163.5 m, between `slit_mc` and the sample | 0.1 m × 0.1 m | 45.3 to 123.6 ms | 15659 of 5 µs | 1.095 to 2.915 Å, in 91 bins of 0.02 Å |
-| `beamstop_monitor` | 166.8 m, 2.999 m after `sample_pos` | 0.1 m × 0.1 m | 46.2 to 126.0 ms | 15961 of 5 µs | 1.095 to 2.915 Å, in 91 bins of 0.02 Å |
+| `beamstop_monitor` | 166.8 m, 2.999 m after `sample_pos` | 0.076 m × 0.076 m | 46.2 to 126.0 ms | 15961 of 5 µs | 1.095 to 2.915 Å, in 91 bins of 0.02 Å |
 
 tof is scaled to McStas with `rescale_tof_to_mcstas`, as on
 [Neutrons on sample](neutrons-on-sample.md#scale-and-transmission): a scale set at the source
@@ -52,7 +52,7 @@ sub-pulse reaches the beamstop monitor 1.1 to 2.2 ms after the pre-sample monito
 ones later.
 
 In McStas, the beamstop monitor counts 1.948e7 n/s, 23 % less than the 2.546e7 n/s at the
-pre-sample monitor: the beam spreads over the 3.3 m, and part of it misses the 0.1 m monitor.
+pre-sample monitor: the beam spreads over the 3.3 m, and part of it misses the 0.076 m monitor.
 tof has no divergence and counts all of it. This loss hardly changes Ei: with the plain source, a
 1 m × 1 m beamstop monitor, which catches the whole beam, moved Ei by at most 0.3 %, within the
 scatter of the sub-pulses then.

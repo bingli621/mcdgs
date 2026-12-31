@@ -204,7 +204,7 @@ They are in [`mcdgs.instruments.trex.monitors`](../../reference/trex.md).
 | `beam_monitor` | In the middle of the bunker gap of row 29, after guide 4, 5.902 m along the beam, on the arm of guide 4 | 0.06 m × 0.0463 m | Time against wavelength, in bins of 0.05 ms and 0.02 Å |
 | `pre_sample_monitor` | Between `slit_mc` and the sample, 163.5 m along the beam, on the arm of the monochromatic choppers | 0.1 m × 0.1 m | Time against wavelength, in bins of 0.005 ms and 0.02 Å |
 | `sample_monitor` | At `sample_pos` | 0.1 m × 0.1 m | Time against wavelength, in bins of 0.05 ms and 0.02 Å |
-| `beamstop_monitor` | On the face of the [`beamstop`](#detectors), 2.999 m after `sample_pos`, but before the sample in beam order, on the arm of the monochromatic choppers | 0.1 m × 0.1 m, that of the beamstop | Time against wavelength, in bins of 0.005 ms and 0.02 Å, of the direct beam as if there were no sample |
+| `beamstop_monitor` | On the face of the [`beamstop`](#detectors), 2.999 m after `sample_pos`, but before the sample in beam order, on the arm of the monochromatic choppers | 0.076 m × 0.076 m, that of the beamstop | Time against wavelength, in bins of 0.005 ms and 0.02 Å, of the direct beam as if there were no sample |
 
 The time and wavelength maps (`source_monitor`, `beam_monitor`, `pre_sample_monitor`,
 `sample_monitor` and `beamstop_monitor`) follow one rule. The wavelength axis is the band
@@ -235,12 +235,12 @@ through.
 
 | Component | Where | Size | What it does |
 | --------- | ----- | ---- | ------------ |
-| `beamstop` | On the beam axis, 2.999 m after `sample_pos`, 1 mm in front of the banana detector | 0.1 m × 0.1 m, as `pre_sample_monitor` | A McStas `Beamstop`: absorbs every neutron that hits it, so the direct beam does not reach the banana detector |
+| `beamstop` | On the beam axis, 2.999 m after `sample_pos`, 1 mm in front of the banana detector | 0.076 m × 0.076 m | A McStas `Beamstop`: absorbs every neutron that hits it, so the direct beam does not reach the banana detector |
 | `banana_detector` | A vertical cylinder of radius 3 m centered on `sample_pos` | −36° to 144° in the horizontal plane, 0° along the beam; 2.2 m high, lowered by 0.2978 m so that, seen from the sample, it spans about 25° below the beam to 15° above | Lists every neutron reaching it, with its pixel, time and wavelength. The pixels are 288 in angle by 136 in height, numbered from 0 as Mantid does |
 
 A neutron that misses the beamstop, or is scattered away from it, goes on to the banana
-detector. The beamstop is small: seen from the sample it covers ±0.95°, so the edge of the direct
-beam reaches the banana detector at about ±1° to ±1.5°.
+detector. The beamstop is small: seen from the sample it covers ±0.73°, so the edge of the direct
+beam passes it and reaches the banana detector, out to about ±1.6°.
 
 The events of `banana_detector` are read per pixel with `read_pixels` (see
 [Detector pixels](../../how-to/read-the-output.md#detector-pixels)). In the tof model, the

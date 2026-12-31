@@ -1,36 +1,44 @@
 import pytest
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_axis, monitor_time_limits
+from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
 
 
 @pytest.mark.parametrize(
-    ("limits", "size", "axis"),
+    ("axis", "options"),
     [
         # exactly 20: 0.1 + 398 * 0.05 is 20.000000000000004 in floating point
-        ((0.1, 20.0), {"bin_width": 0.05}, "energy limits=[0.1 20.0] bins=398"),
-        ((1.0, 2.9), {"bin_width": 0.25}, "energy limits=[1.0 3.0] bins=8"),  # 7.6 bins
-        ((1.0, 2.9), {"bins": 8}, "energy limits=[1.0 2.9] bins=8"),
+        ((0.1, 20.0, 0.05), "energy limits=[0.1 20.0] bins=398"),
+        ((1.0, 2.9, 0.25), "energy limits=[1.0 3.0] bins=8"),  # 7.6 bins: the stop moves up
     ],
 )
-def test_an_axis_has_the_bin_width_or_the_number_of_bins(limits, size, axis):
-    assert monitor_axis("energy", limits, **size) == axis
+def test_the_bins_of_an_axis_have_its_width_and_cover_it(axis, options):
+    assert monitor_options({"energy": axis}) == options
+
+
+def test_a_time_axis_without_limits_covers_the_arrival_of_the_wavelengths():
+    axes = {"time": 0.5, "lambda": (1.0, 2.0, 0.1)}
+    monitor = Monitor_nD(options=monitor_options(axes, distance=3956.034006119441, pulse_length=1))
+    assert monitor.bin_limits == {
+        "time": pytest.approx((1.0, 3.0, 4)),
+        "lambda": pytest.approx((1.0, 2.0, 10)),
+    }
 
 
 @pytest.mark.parametrize(
-    ("limits", "size"),
+    ("axes", "distance"),
     [
-        ((1.0, 2.0), {}),
-        ((1.0, 2.0), {"bin_width": 0.1, "bins": 10}),
-        ((1.0, 2.0), {"bin_width": 0.0}),
-        ((1.0, 2.0), {"bin_width": -0.1}),
-        ((1.0, 2.0), {"bins": 0}),
-        ((2.0, 1.0), {"bins": 10}),
+        ({"x": (1.0, 2.0, 0.0)}, None),
+        ({"x": (1.0, 2.0, -0.1)}, None),
+        ({"x": (2.0, 1.0, 0.1)}, None),
+        ({"x": 0.1, "lambda": (1.0, 2.0, 0.1)}, 10.0),  # only time can be a width alone
+        ({"time": 0.1}, 10.0),
+        ({"time": 0.1, "lambda": (1.0, 2.0, 0.1)}, None),
     ],
 )
-def test_bins_or_limits_that_make_no_axis_are_refused(limits, size):
-    with pytest.raises(ValueError, match="energy: "):
-        monitor_axis("energy", limits, **size)
+def test_axes_that_give_no_bins_are_refused(axes, distance):
+    with pytest.raises(ValueError, match="^(x|time): "):
+        monitor_options(axes, distance)
 
 
 def test_the_time_window_runs_from_the_fastest_to_the_slowest_leaving_at_the_end():

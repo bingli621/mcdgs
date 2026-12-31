@@ -22,7 +22,7 @@ from mcdgs.diagnostics import cli, compare
 from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
-from mcdgs.instruments.cspec.monitors import mc_monitor
+from mcdgs.instruments.cspec.monitors import MONITOR_LAMBDA_RESOLUTION, mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -55,8 +55,10 @@ def define_instrument() -> Section:
     )
     cspec = Section(CSPEC(ctrl_params), before="guide_09_02", name="to_mc_monitor")
     cspec.mc_monitor = mc_monitor(  # in its place, with finer time bins
-        lambda_limits=wavelength_band(ctrl_params.lambda0),
-        time_resolution=MC_MONITOR_TIME_RESOLUTION,
+        {
+            "time": MC_MONITOR_TIME_RESOLUTION,
+            "lambda": (*wavelength_band(ctrl_params.lambda0), MONITOR_LAMBDA_RESOLUTION),
+        }
     )
     return cspec
 

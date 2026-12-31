@@ -71,6 +71,11 @@ that reaches the sample in one source period, and the monitors cover the same ba
 ```
 <!-- fmt:on -->
 
+`monitor_axes` says what the monitors record. Each axis is its start, its stop and the width of a bin,
+in the unit of McStas. `"time"` can be the width alone: it then covers the times at which the wavelengths
+reach the monitor. A monitor records any other variable of `Monitor_nD` the same way:
+`{"energy": (5.0, 15.0, 0.1)}` is a spectrum of energy, in meV, and two axes make a 2D map.
+
 The instrument creates its components in `create_components`, which gets the control parameters and
 returns the components by name. `Instrument` calls it when the instrument is created, and sets them as
 its attributes:

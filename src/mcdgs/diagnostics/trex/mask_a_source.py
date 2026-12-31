@@ -15,7 +15,6 @@ Run it::
 import math
 import re
 from collections.abc import Sequence
-from dataclasses import replace
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -29,7 +28,6 @@ from numpy.typing import NDArray
 from scipy.spatial import ConvexHull
 
 from mcdgs.core import Section
-from mcdgs.core.components.monitors import time_lambda_options
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.masked_source import MONITOR, SourceRun, run_source
@@ -50,7 +48,7 @@ from mcdgs.diagnostics.trex.source_region import (
 )
 from mcdgs.diagnostics.trex.to_sample_monitor import cut_to_sample_monitor
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.instruments.trex.monitors import SOURCE_MONITOR_Z
+from mcdgs.instruments.trex.monitors import SOURCE_MONITOR_Z, source_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import read_mcstas_maps
 from mcdgs.mcstas.runs import Run
@@ -102,14 +100,12 @@ def define_instrument(source_masked: bool = False) -> Section:
         SOURCE_MONITOR_Z * fastest,
         emission_end + (SOURCE_MONITOR_Z + 0.05) * slowest,
     )
-    options = time_lambda_options(
-        SOURCE_MONITOR_Z,
-        time_limits,
-        band,
-        SOURCE_LAMBDA_RESOLUTION,
-        SOURCE_TIME_RESOLUTION,
+    trex.source_monitor = source_monitor(  # in its place, with these axes
+        {
+            "time": (*time_limits, SOURCE_TIME_RESOLUTION),
+            "lambda": (*band, SOURCE_LAMBDA_RESOLUTION),
+        }
     )
-    trex.source_monitor = replace(trex.source_monitor, options=options)
     return trex
 
 

@@ -21,7 +21,7 @@ it.
 | `arm_funnel`, `arm_s_bender` | The start of the first two [sections of the guide](details.md#guides). |
 | `guide_01_011` to `guide_02_01` | The guides from W03-01-011 to the BBG, W03-02-01, rows 14 to 21, as in `CSPEC`. |
 | `arm_gap_bbg` | The start of the gap after the BBG, row 22. |
-| `beam_monitor` | `beam_monitor()` of [`mcdgs.instruments.cspec.monitors`](../../reference/cspec.md), a `Monitor_nD` in the middle of that gap, at 5.915 m, 70 mm wide and 55 mm high (see [Monitors](details.md#monitors)). |
+| `beam_monitor` | `beam_monitor` of [`mcdgs.instruments.cspec.monitors`](../../reference/cspec.md), a `Monitor_nD` in the middle of that gap, at 5.915 m, 70 mm wide and 55 mm high (see [Monitors](details.md#monitors)). |
 
 The beam monitor records one 2D map of time against wavelength:
 

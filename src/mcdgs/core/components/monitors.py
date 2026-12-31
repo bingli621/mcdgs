@@ -1,8 +1,7 @@
 """Monitors: Monitor_nD, and what its ``options`` say of its axes.
 
-:func:`monitor_axis` writes one axis of any variable. :func:`time_lambda_options` writes the two of
-a map of time against wavelength, and :func:`monitor_time_limits` gives the time window in which a
-band reaches a monitor.
+:func:`monitor_options` writes the axes of a monitor, of any variable, and
+:func:`monitor_time_limits` gives the time window in which a band reaches it.
 """
 
 import math
@@ -13,70 +12,14 @@ from typing import Any
 from mcdgs.core.neutron import speed_from_wavelength
 
 from .base import Component
-from .sources.ess import ESS_SOURCE_LENGTH, L_MAX, L_MIN
+from .sources.ess import ESS_SOURCE_LENGTH
 
-# one axis of ``options`` as :func:`monitor_axis` writes it: ``<variable> limits=[<start> <stop>] bins=<bins>``
+# one axis of ``options`` as :func:`monitor_options` writes it: ``<variable> limits=[<start> <stop>] bins=<bins>``
 _AXIS = re.compile(r"(\w+)\s+limits=\[\s*(\S+)\s+(\S+)\s*\]\s+bins=(\d+)")
 _CURVED_SHAPES = ("cylinder", "banana", "sphere")  # the shapes McStas centers on the sample
 
-
-def monitor_axis(
-    variable: str,
-    limits: tuple[float, float],
-    *,
-    bin_width: float | None = None,
-    bins: int | None = None,
-) -> str:
-    """Return one axis of the ``options`` of a :class:`Monitor_nD`, of any variable it records.
-
-    Give either ``bin_width`` or ``bins``. Two axes, one after the other, make a 2D map.
-
-    Parameters
-    ----------
-    variable:
-        The variable as McStas names it, such as ``"lambda"``, ``"time"``, ``"x"`` or ``"hdiv"``.
-        McStas ignores, with a warning, a name it does not know.
-    limits:
-        Start and stop of the axis, in the unit McStas gives the variable, such as Å, s, m or deg.
-    bin_width:
-        Width of a bin, in the unit of ``limits``. The axis has the fewest bins of exactly this
-        width that cover ``limits``, so its stop moves up to the end of the last bin, by less than
-        one bin.
-    bins:
-        Number of bins, which divide ``limits`` as they are.
-
-    Returns
-    -------
-    :
-        The axis, with every digit of its limits, as :attr:`Monitor_nD.bin_limits` reads it.
-
-    Raises
-    ------
-    ValueError
-        If not exactly one of ``bin_width`` and ``bins`` is given, if it is not positive, or if
-        the stop is not above the start.
-
-    Examples
-    --------
-    >>> monitor_axis("hdiv", (-3.0, 3.0), bins=50)
-    'hdiv limits=[-3.0 3.0] bins=50'
-    >>> monitor_axis("lambda", (0.0, 1.1), bin_width=0.5)  # 2.2 bins: 3, up to 1.5
-    'lambda limits=[0.0 1.5] bins=3'
-    """
-    start, stop = limits
-    if (bin_width is None) == (bins is None):
-        raise ValueError(f"{variable}: give either bin_width or bins")
-    if (bin_width or bins or 0) <= 0 or stop <= start:
-        raise ValueError(
-            f"{variable}: need a positive bin_width or bins, not {bin_width or bins}, and "
-            f"stop > start, not {limits}"
-        )
-    if bin_width is not None:
-        bins = math.ceil((stop - start) / bin_width - 1e-9)  # an exact multiple is not one more
-        last = start + bins * bin_width
-        if not math.isclose(last, stop, rel_tol=1e-9):  # an exact multiple keeps the stop given
-            stop = last
-    return f"{variable} limits=[{start} {stop}] bins={bins}"
+type MonitorAxes = dict[str, float | tuple[float, float, float]]
+"""The axes of a monitor by variable: start, stop and bin width, or for time the width alone."""
 
 
 def monitor_time_limits(
@@ -107,44 +50,67 @@ def monitor_time_limits(
     return (t_start, t_stop)
 
 
-def time_lambda_options(
-    distance: float,
-    time_limits: tuple[float, float] | None,
-    lambda_limits: tuple[float, float] | None,
-    lambda_resolution: float,
-    time_resolution: float,
+def monitor_options(
+    axes: MonitorAxes,
+    distance: float | None = None,
+    pulse_length: float = ESS_SOURCE_LENGTH,
 ) -> str:
-    """Return the ``options`` of a monitor that records one 2D map of time against wavelength.
+    """Return the ``options`` of a :class:`Monitor_nD` that records ``axes``.
+
+    One axis makes a spectrum, two a 2D map. Each axis starts at its start and has the fewest bins
+    of exactly its width that cover it, so its stop moves up to the end of the last bin, by less
+    than one bin.
 
     Parameters
     ----------
+    axes:
+        Start, stop and bin width of each axis, by variable, both as McStas names it and in its
+        unit: ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
+        ``"hdiv"`` and ``"vdiv"`` in deg, and so on. McStas ignores, with a warning, a name it does
+        not know. ``"time"`` may be its bin width alone: it then covers the times at which the
+        wavelengths of ``"lambda"`` reach the monitor, see :func:`monitor_time_limits`.
     distance:
-        Flight path from the moderator to the monitor, in m.
-    time_limits:
-        Start and stop of the time axis, in s. ``None`` takes them from
-        :func:`monitor_time_limits` at ``distance``, for ``lambda_limits`` and a pulse of
-        ``ESS_SOURCE_LENGTH``.
-    lambda_limits:
-        Start and stop of the wavelength axis, in Å. ``None`` takes the widest band the source
-        simulates, ``L_MIN`` to ``L_MAX``.
-    lambda_resolution:
-        Width of a wavelength bin, in Å. The axis has the fewest bins that cover
-        ``lambda_limits``, see :func:`monitor_axis`.
-    time_resolution:
-        Width of a time bin, in s, likewise.
+        Flight path from the moderator to the monitor, in m, for the limits of ``"time"``.
+    pulse_length:
+        Time over which the neutrons leave the moderator, in s, likewise.
 
     Returns
     -------
     :
-        Such as ``"time limits=[0.0016 0.0078] bins=124 lambda limits=[1.095 2.915] bins=91"``.
+        The axes, with every digit of their limits, as :attr:`Monitor_nD.bin_limits` reads them.
+
+    Raises
+    ------
+    ValueError
+        If a bin width is not positive, a stop is not above its start, or an axis has no limits and
+        they do not follow from ``"lambda"`` and ``distance``.
+
+    Examples
+    --------
+    >>> monitor_options({"energy": (0.0, 1.1, 0.5)})  # 2.2 bins: 3, up to 1.5
+    'energy limits=[0.0 1.5] bins=3'
+    >>> monitor_options({"hdiv": (-3.0, 3.0, 0.5), "vdiv": (-2.0, 2.0, 0.5)})
+    'hdiv limits=[-3.0 3.0] bins=12 vdiv limits=[-2.0 2.0] bins=8'
     """
-    if lambda_limits is None:
-        lambda_limits = (L_MIN, L_MAX)
-    if time_limits is None:
-        time_limits = monitor_time_limits(distance, lambda_limits, ESS_SOURCE_LENGTH)
-    time = monitor_axis("time", time_limits, bin_width=time_resolution)
-    wavelength = monitor_axis("lambda", lambda_limits, bin_width=lambda_resolution)
-    return f"{time} {wavelength}"  # one 2D map
+    options = []
+    for variable, axis in axes.items():
+        if not isinstance(axis, tuple):
+            band = axes.get("lambda")
+            if variable != "time" or distance is None or not isinstance(band, tuple):
+                raise ValueError(
+                    f"{variable}: give (start, stop, bin width), not {axis}; only time can be a "
+                    "bin width alone, with a lambda axis and the distance of the monitor"
+                )
+            axis = (*monitor_time_limits(distance, band[:2], pulse_length), axis)
+        start, stop, width = axis
+        if width <= 0 or stop <= start:
+            raise ValueError(f"{variable}: need stop > start and a positive bin width, not {axis}")
+        bins = math.ceil((stop - start) / width - 1e-9)  # an exact multiple is not one more
+        last = start + bins * width
+        if not math.isclose(last, stop, rel_tol=1e-9):  # an exact multiple keeps the stop given
+            stop = last
+        options.append(f"{variable} limits=[{start} {stop}] bins={bins}")
+    return " ".join(options)
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's

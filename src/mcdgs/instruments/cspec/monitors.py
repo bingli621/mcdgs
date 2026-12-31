@@ -1,6 +1,6 @@
 """The monitors of CSPEC.
 
-Each monitor records one 2D map of time against wavelength and leaves the neutrons unchanged.
+Each monitor leaves the neutrons unchanged, and records the axes it is given.
 In the order of the beam, at the places of the monitors of drcspec:
 
 - ``source_monitor``: the entrance of W03-01-011, where the guide system begins;
@@ -18,7 +18,7 @@ the guide after it, and the bins are those of the monitors of T-Rex.
 """
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import time_lambda_options
+from mcdgs.core.components.monitors import MonitorAxes, monitor_options
 
 from .guides.bender import (
     ARM_GAP_BBG_PATH,
@@ -32,19 +32,13 @@ from .guides.bender import (
 )
 from .guides.frame import MM_PER_M
 from .guides.straight import MC2_GAP_BEFORE, MC2_PATH, PS2_GAP_BEFORE, PS2_PATH, SAMPLE_PATH
-from .sources import L_MAX, L_MIN
 
-# Å, what the source of CSPEC simulates at most: the axis of a monitor without lambda_limits. That
-# of time_lambda_options, the band of mcdgs.core.components.sources.ess, ends at 10 Å
-WIDEST_BAND = (L_MIN, L_MAX)
-
-SOURCE_MONITOR_LAMBDA_RESOLUTION = 0.05  # Å, the width of a wavelength bin, as for T-Rex
-SOURCE_MONITOR_TIME_RESOLUTION = 5e-5  # s, the width of a time bin, 0.05 ms, as for T-Rex
+# the bins of the time and wavelength maps. FIXME, not in CSPEC_nl-specs_1.E.xlsx: as for T-Rex
+MONITOR_LAMBDA_RESOLUTION = 0.02  # Å
+MONITOR_TIME_RESOLUTION = 5e-5  # s, 0.05 ms
+SOURCE_MONITOR_LAMBDA_RESOLUTION = 0.05  # Å, wider, over the wider band of the source monitor
 
 # the monitors in the gaps: FIXME, not in CSPEC_nl-specs_1.E.xlsx
-GAP_MONITOR_LAMBDA_RESOLUTION = 0.02  # Å, FIXME, as the beam monitor of T-Rex
-GAP_MONITOR_TIME_RESOLUTION = 5e-5  # s, FIXME, as the beam monitor of T-Rex
-
 BEAM_MONITOR_Z = GAP_BBG_LENGTH / 2  # mm, from the start of the gap, its middle
 BEAM_MONITOR_PATH = ARM_GAP_BBG_PATH + BEAM_MONITOR_Z / MM_PER_M  # m
 BEAM_MONITOR_WIDTH = 70  # mm, FIXME cell X23, the entrance of W03-03-01
@@ -71,29 +65,18 @@ MC_MONITOR_HEIGHT = 49  # mm, FIXME cell Z189, the entrance of W03-09-02
 
 SAMPLE_MONITOR_WIDTH = 0.1  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: wider than the beam
 SAMPLE_MONITOR_HEIGHT = 0.1  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: wider than the beam
-SAMPLE_MONITOR_LAMBDA_RESOLUTION = 0.02  # Å, FIXME, as the sample monitor of T-Rex
-SAMPLE_MONITOR_TIME_RESOLUTION = 5e-5  # s, FIXME, as the sample monitor of T-Rex
 
 
-def source_monitor(
-    lambda_resolution: float = SOURCE_MONITOR_LAMBDA_RESOLUTION,
-    time_resolution: float = SOURCE_MONITOR_TIME_RESOLUTION,
-) -> Monitor_nD:
-    """Create the time and wavelength monitor at the entrance of W03-01-011.
+def source_monitor(axes: MonitorAxes) -> Monitor_nD:
+    """Create the monitor at the entrance of W03-01-011.
 
     It is the entrance of W03-01-011: its opening, at the place and with the rotation of that
-    guide on ``arm_iscs``, so it counts what enters the guide system. Its axes are those of
-    :func:`.time_lambda_options` at ``GUIDE_START_Z``, without limits: the widest band the
-    source simulates, ``L_MIN`` to ``L_MAX``, and the time window in which it reaches the
-    monitor.
+    guide on ``arm_iscs``, so it counts what enters the guide system.
 
     Parameters
     ----------
-    lambda_resolution:
-        Width of a wavelength bin, in Å. The axis has the fewest bins that cover the band, see
-        :func:`.monitor_axis`.
-    time_resolution:
-        Width of a time bin, in s, likewise.
+    axes:
+        What it records, as :func:`.monitor_options` takes it.
 
     Returns
     -------
@@ -105,9 +88,7 @@ def source_monitor(
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=time_lambda_options(
-            GUIDE_START_Z, None, WIDEST_BAND, lambda_resolution, time_resolution
-        ),
+        options=monitor_options(axes, distance=GUIDE_START_Z),
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),
         rotated=list(entrance.rotated),
@@ -116,212 +97,121 @@ def source_monitor(
     return monitor
 
 
-def _gap_monitor(
-    name: str,
-    *,
-    width: float,
-    height: float,
-    path: float,
-    z: float,
-    relative: str,
-    time_limits: tuple[float, float] | None,
-    lambda_limits: tuple[float, float] | None,
-    lambda_resolution: float,
-    time_resolution: float,
-) -> Monitor_nD:
-    """Create a time and wavelength monitor in a gap of the guide.
+def beam_monitor(axes: MonitorAxes) -> Monitor_nD:
+    """Create the monitor in the middle of the gap after the BBG, row 22.
 
     Parameters
     ----------
-    name:
-        Name of its output file, as the attribute of the instrument that holds it.
-    width, height:
-        Size of the opening, in mm.
-    path:
-        Flight path from the moderator, in m.
-    z:
-        Distance from ``relative``, along the gap, in mm.
-    relative:
-        The arm in the gap.
-    time_limits, lambda_limits, lambda_resolution, time_resolution:
-        As in :func:`.time_lambda_options`, at ``path``.
-
-    Returns
-    -------
-    :
-        A new monitor, relative to ``relative``.
-    """
-    return Monitor_nD(
-        xwidth=width / MM_PER_M,
-        yheight=height / MM_PER_M,
-        restore_neutron=1,
-        options=time_lambda_options(
-            path, time_limits, lambda_limits or WIDEST_BAND, lambda_resolution, time_resolution
-        ),
-        filename=name,
-        at=[0, 0, z / MM_PER_M],
-        relative=relative,
-    )
-
-
-def beam_monitor(
-    time_limits: tuple[float, float] | None = None,
-    lambda_limits: tuple[float, float] | None = None,
-    lambda_resolution: float = GAP_MONITOR_LAMBDA_RESOLUTION,
-    time_resolution: float = GAP_MONITOR_TIME_RESOLUTION,
-) -> Monitor_nD:
-    """Create the time and wavelength monitor in the middle of the gap after the BBG, row 22.
-
-    Parameters
-    ----------
-    time_limits, lambda_limits, lambda_resolution, time_resolution:
-        As in :func:`.time_lambda_options`, at ``BEAM_MONITOR_PATH``.
+    axes:
+        What it records, as :func:`.monitor_options` takes it.
 
     Returns
     -------
     :
         A new monitor, relative to ``arm_gap_bbg``.
     """
-    return _gap_monitor(
-        "beam_monitor",
-        width=BEAM_MONITOR_WIDTH,
-        height=BEAM_MONITOR_HEIGHT,
-        path=BEAM_MONITOR_PATH,
-        z=BEAM_MONITOR_Z,
+    return Monitor_nD(
+        xwidth=BEAM_MONITOR_WIDTH / MM_PER_M,
+        yheight=BEAM_MONITOR_HEIGHT / MM_PER_M,
+        restore_neutron=1,
+        options=monitor_options(axes, distance=BEAM_MONITOR_PATH),
+        filename="beam_monitor",
+        at=[0, 0, BEAM_MONITOR_Z / MM_PER_M],
         relative="arm_gap_bbg",
-        time_limits=time_limits,
-        lambda_limits=lambda_limits,
-        lambda_resolution=lambda_resolution,
-        time_resolution=time_resolution,
     )
 
 
-def bwfa_monitor(
-    time_limits: tuple[float, float] | None = None,
-    lambda_limits: tuple[float, float] | None = None,
-    lambda_resolution: float = GAP_MONITOR_LAMBDA_RESOLUTION,
-    time_resolution: float = GAP_MONITOR_TIME_RESOLUTION,
-) -> Monitor_nD:
-    """Create the time and wavelength monitor in the middle of the gap after the BWFA, row 50.
+def bwfa_monitor(axes: MonitorAxes) -> Monitor_nD:
+    """Create the monitor in the middle of the gap after the BWFA, row 50.
 
     Parameters
     ----------
-    time_limits, lambda_limits, lambda_resolution, time_resolution:
-        As in :func:`.time_lambda_options`, at ``BWFA_MONITOR_PATH``.
+    axes:
+        What it records, as :func:`.monitor_options` takes it.
 
     Returns
     -------
     :
         A new monitor, relative to ``arm_gap_bwfa``.
     """
-    return _gap_monitor(
-        "bwfa_monitor",
-        width=BWFA_MONITOR_WIDTH,
-        height=BWFA_MONITOR_HEIGHT,
-        path=BWFA_MONITOR_PATH,
-        z=BWFA_MONITOR_Z,
+    return Monitor_nD(
+        xwidth=BWFA_MONITOR_WIDTH / MM_PER_M,
+        yheight=BWFA_MONITOR_HEIGHT / MM_PER_M,
+        restore_neutron=1,
+        options=monitor_options(axes, distance=BWFA_MONITOR_PATH),
+        filename="bwfa_monitor",
+        at=[0, 0, BWFA_MONITOR_Z / MM_PER_M],
         relative="arm_gap_bwfa",
-        time_limits=time_limits,
-        lambda_limits=lambda_limits,
-        lambda_resolution=lambda_resolution,
-        time_resolution=time_resolution,
     )
 
 
-def psc_monitor(
-    time_limits: tuple[float, float] | None = None,
-    lambda_limits: tuple[float, float] | None = None,
-    lambda_resolution: float = GAP_MONITOR_LAMBDA_RESOLUTION,
-    time_resolution: float = GAP_MONITOR_TIME_RESOLUTION,
-) -> Monitor_nD:
-    """Create the time and wavelength monitor after the pulse-shaping choppers.
+def psc_monitor(axes: MonitorAxes) -> Monitor_nD:
+    """Create the monitor after the pulse-shaping choppers.
 
     It is in their gap, halfway from ``ps2`` to the end of the gap.
 
     Parameters
     ----------
-    time_limits, lambda_limits, lambda_resolution, time_resolution:
-        As in :func:`.time_lambda_options`, at ``PSC_MONITOR_PATH``.
+    axes:
+        What it records, as :func:`.monitor_options` takes it.
 
     Returns
     -------
     :
         A new monitor, relative to ``arm_ps2``.
     """
-    return _gap_monitor(
-        "psc_monitor",
-        width=PSC_MONITOR_WIDTH,
-        height=PSC_MONITOR_HEIGHT,
-        path=PSC_MONITOR_PATH,
-        z=PSC_MONITOR_Z,
+    return Monitor_nD(
+        xwidth=PSC_MONITOR_WIDTH / MM_PER_M,
+        yheight=PSC_MONITOR_HEIGHT / MM_PER_M,
+        restore_neutron=1,
+        options=monitor_options(axes, distance=PSC_MONITOR_PATH),
+        filename="psc_monitor",
+        at=[0, 0, PSC_MONITOR_Z / MM_PER_M],
         relative="arm_ps2",
-        time_limits=time_limits,
-        lambda_limits=lambda_limits,
-        lambda_resolution=lambda_resolution,
-        time_resolution=time_resolution,
     )
 
 
-def mc_monitor(
-    time_limits: tuple[float, float] | None = None,
-    lambda_limits: tuple[float, float] | None = None,
-    lambda_resolution: float = GAP_MONITOR_LAMBDA_RESOLUTION,
-    time_resolution: float = GAP_MONITOR_TIME_RESOLUTION,
-) -> Monitor_nD:
-    """Create the time and wavelength monitor after the monochromatic choppers.
+def mc_monitor(axes: MonitorAxes) -> Monitor_nD:
+    """Create the monitor after the monochromatic choppers.
 
     It is in their gap, halfway from ``mc2`` to the end of the gap.
 
     Parameters
     ----------
-    time_limits, lambda_limits, lambda_resolution, time_resolution:
-        As in :func:`.time_lambda_options`, at ``MC_MONITOR_PATH``.
+    axes:
+        What it records, as :func:`.monitor_options` takes it.
 
     Returns
     -------
     :
         A new monitor, relative to ``arm_mc2``.
     """
-    return _gap_monitor(
-        "mc_monitor",
-        width=MC_MONITOR_WIDTH,
-        height=MC_MONITOR_HEIGHT,
-        path=MC_MONITOR_PATH,
-        z=MC_MONITOR_Z,
+    return Monitor_nD(
+        xwidth=MC_MONITOR_WIDTH / MM_PER_M,
+        yheight=MC_MONITOR_HEIGHT / MM_PER_M,
+        restore_neutron=1,
+        options=monitor_options(axes, distance=MC_MONITOR_PATH),
+        filename="mc_monitor",
+        at=[0, 0, MC_MONITOR_Z / MM_PER_M],
         relative="arm_mc2",
-        time_limits=time_limits,
-        lambda_limits=lambda_limits,
-        lambda_resolution=lambda_resolution,
-        time_resolution=time_resolution,
     )
 
 
-def sample_monitor(
-    time_limits: tuple[float, float] | None = None,
-    lambda_limits: tuple[float, float] | None = None,
-    lambda_resolution: float = SAMPLE_MONITOR_LAMBDA_RESOLUTION,
-    time_resolution: float = SAMPLE_MONITOR_TIME_RESOLUTION,
-) -> Monitor_nD:
-    """Create the time and wavelength monitor at the sample position.
+def sample_monitor(axes: MonitorAxes) -> Monitor_nD:
+    """Create the monitor at the sample position.
 
     It records the beam reaching the sample. It is at ``sample_pos``, before the sample.
 
     Parameters
     ----------
-    time_limits, lambda_limits, lambda_resolution, time_resolution:
-        As in :func:`.time_lambda_options`, at ``SAMPLE_PATH``.
+    axes:
+        What it records, as :func:`.monitor_options` takes it.
     """
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
-        options=time_lambda_options(
-            SAMPLE_PATH,
-            time_limits,
-            lambda_limits or WIDEST_BAND,
-            lambda_resolution,
-            time_resolution,
-        ),
+        options=monitor_options(axes, distance=SAMPLE_PATH),
         filename="sample_monitor",
         relative="sample_pos",
     )

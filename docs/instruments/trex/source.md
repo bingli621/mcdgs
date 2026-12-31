@@ -13,7 +13,7 @@ The instrument is a section of `TRex`, cut right after its source monitor:
 | Component | What it is |
 | --------- | ---------- |
 | `source` | The T-Rex source on beam port W7, one pulse at 2 MW. Its mask is off, so it emits as `ESS_butterfly`. By default it has the widest band, 0.1 to 10 Å; with `lambda0`, the band of `TRex` around it. |
-| `source_monitor` | `source_monitor()` of [`mcdgs.instruments.trex.monitors`](../../reference/trex.md), a `Monitor_nD` that is the entrance of guide 1: its opening, 0.089955 m wide and 0.029992 m high, 1.895927 m from the source, 2.0 mm off its axis towards −x and turned by −0.215°, the place and rotation of `arm_nboa` in `TRex`. |
+| `source_monitor` | `source_monitor` of [`mcdgs.instruments.trex.monitors`](../../reference/trex.md), a `Monitor_nD` that is the entrance of guide 1: its opening, 0.089955 m wide and 0.029992 m high, 1.895927 m from the source, 2.0 mm off its axis towards −x and turned by −0.215°, the place and rotation of `arm_nboa` in `TRex`. |
 
 The monitor records one 2D map of time against wavelength:
 

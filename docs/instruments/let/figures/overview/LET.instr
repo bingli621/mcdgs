@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: mcdgs 0.1.0
-* Date: 13:36:31 on December 31, 2026
+* Date: 16:17:27 on December 31, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: ISIS
 * 
@@ -365,7 +365,7 @@ COMPONENT movable_front_psd = Monitor_nD(
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "x limits=[-0.03 0.03] bins=50, y limits=[-0.04 0.04] bins=50", filename = "movable_front_psd",
+ options = "x limits=[-0.03 0.03] bins=50 y limits=[-0.04 0.04] bins=50", filename = "movable_front_psd",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 WHEN (movable_monitors == 1)
@@ -380,7 +380,7 @@ COMPONENT movable_front_divergence = Monitor_nD(
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50", filename = "movable_front_divergence",
+ options = "hdiv limits=[-3.0 3.0] bins=50 vdiv limits=[-3.0 3.0] bins=50", filename = "movable_front_divergence",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 WHEN (movable_monitors == 1)
@@ -409,7 +409,7 @@ COMPONENT movable_back_psd = Monitor_nD(
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "x limits=[-0.03 0.03] bins=100, y limits=[-0.04 0.04] bins=100", filename = "movable_back_psd",
+ options = "x limits=[-0.03 0.03] bins=100 y limits=[-0.04 0.04] bins=100", filename = "movable_back_psd",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 WHEN (movable_monitors == 1)
@@ -424,7 +424,7 @@ COMPONENT movable_back_divergence = Monitor_nD(
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "hdiv limits=[-3.0 3.0] bins=50, vdiv limits=[-3.0 3.0] bins=50", filename = "movable_back_divergence",
+ options = "hdiv limits=[-3.0 3.0] bins=50 vdiv limits=[-3.0 3.0] bins=50", filename = "movable_back_divergence",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 WHEN (movable_monitors == 1)
@@ -522,7 +522,7 @@ COMPONENT sample_psd = Monitor_nD(
  zmax = 0, bins = 0,
  min = -1e+40, max = 1e+40,
  restore_neutron = 1, radius = 0,
- options = "x limits=[-0.04 0.04] bins=100, y limits=[-0.05 0.05] bins=100", filename = "sample_psd",
+ options = "x limits=[-0.04 0.04] bins=100 y limits=[-0.05 0.05] bins=100", filename = "sample_psd",
  geometry = "NULL", nowritefile = 0,
  nexus_bins = 0)
 AT (0, 0, 0) RELATIVE sample_pos
