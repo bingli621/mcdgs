@@ -30,8 +30,8 @@ import scipp as sc
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from mcdgs.core import bins_from_limits
 from mcdgs.core.components import Component, Monitor_nD, PowderN, Slit
+from mcdgs.core.components.monitors import monitor_axis
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
@@ -170,14 +170,14 @@ def sample_divergence_monitor() -> Monitor_nD:
         ± ``MAX_DIVERGENCE`` in bins of ``DIVERGENCE_RESOLUTION``, that leaves the neutrons
         unchanged.
     """
-    start, stop, n_bins = bins_from_limits((-MAX_DIVERGENCE, MAX_DIVERGENCE), DIVERGENCE_RESOLUTION)
+    limits = (-MAX_DIVERGENCE, MAX_DIVERGENCE)
+    horizontal = monitor_axis("hdiv", limits, bin_width=DIVERGENCE_RESOLUTION)
+    vertical = monitor_axis("vdiv", limits, bin_width=DIVERGENCE_RESOLUTION)
     return Monitor_nD(
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
         restore_neutron=1,
-        options=(  # horizontal then vertical divergence, in deg: one 2D map
-            f"hdiv limits=[{start} {stop}] bins={n_bins} vdiv limits=[{start} {stop}] bins={n_bins}"
-        ),
+        options=f"{horizontal} {vertical}",  # one 2D map
         filename=DIVERGENCE,
         relative="sample_pos",
     )
@@ -196,12 +196,11 @@ def sample_lambda_monitor(lambda_limits: tuple[float, float]) -> Monitor_nD:
     :
         A new monitor at ``sample_pos`` that leaves the neutrons unchanged.
     """
-    start, stop, n_bins = bins_from_limits(lambda_limits, SAMPLE_MONITOR_LAMBDA_RESOLUTION)
     return Monitor_nD(
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
         restore_neutron=1,
-        options=f"lambda limits=[{start} {stop}] bins={n_bins}",
+        options=monitor_axis("lambda", lambda_limits, bin_width=SAMPLE_MONITOR_LAMBDA_RESOLUTION),
         filename=WAVELENGTH,
         relative="sample_pos",
     )
@@ -228,27 +227,23 @@ def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_n
         A new monitor at ``sample_pos`` for each of ``SUBPULSE_MONITORS``, by its name, that
         leaves the neutrons unchanged.
     """
-    l_start, l_stop, l_bins = bins_from_limits(lambda_limits, SAMPLE_MONITOR_LAMBDA_RESOLUTION)
-    x_bins = bins_from_limits((-XY_WIDTH / 2, XY_WIDTH / 2), XY_RESOLUTION)
-    y_bins = bins_from_limits((-XY_HEIGHT / 2, XY_HEIGHT / 2), XY_RESOLUTION)
-    divergence_bins = bins_from_limits((-MAX_DIVERGENCE, MAX_DIVERGENCE), DIVERGENCE_RESOLUTION)
-    axes = {  # by variable: its bins, and the width and the height of the monitor
-        "x": (x_bins, XY_WIDTH, XY_HEIGHT),
-        "y": (y_bins, XY_WIDTH, XY_HEIGHT),
-        "hdiv": (divergence_bins, WINDOW_WIDTH, WINDOW_HEIGHT),
-        "vdiv": (divergence_bins, WINDOW_WIDTH, WINDOW_HEIGHT),
+    wavelength = monitor_axis("lambda", lambda_limits, bin_width=SAMPLE_MONITOR_LAMBDA_RESOLUTION)
+    divergence = (-MAX_DIVERGENCE, MAX_DIVERGENCE)
+    axes = {  # by variable: its limits and bin width, and the width and height of the monitor
+        "x": ((-XY_WIDTH / 2, XY_WIDTH / 2), XY_RESOLUTION, XY_WIDTH, XY_HEIGHT),
+        "y": ((-XY_HEIGHT / 2, XY_HEIGHT / 2), XY_RESOLUTION, XY_WIDTH, XY_HEIGHT),
+        "hdiv": (divergence, DIVERGENCE_RESOLUTION, WINDOW_WIDTH, WINDOW_HEIGHT),
+        "vdiv": (divergence, DIVERGENCE_RESOLUTION, WINDOW_WIDTH, WINDOW_HEIGHT),
     }
     monitors = {}
-    for variable, ((start, stop, n_bins), width, height) in axes.items():
+    for variable, (limits, resolution, width, height) in axes.items():
         name = SUBPULSE_MONITORS[variable][0]
+        axis = monitor_axis(variable, limits, bin_width=resolution)
         monitors[name] = Monitor_nD(
             xwidth=width,
             yheight=height,
             restore_neutron=1,
-            options=(  # the variable then the wavelength: one 2D map
-                f"{variable} limits=[{start} {stop}] bins={n_bins} "
-                f"lambda limits=[{l_start} {l_stop}] bins={l_bins}"
-            ),
+            options=f"{axis} {wavelength}",  # one 2D map
             filename=name,
             relative="sample_pos",
         )

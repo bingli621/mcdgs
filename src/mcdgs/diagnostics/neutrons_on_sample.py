@@ -25,8 +25,9 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from scippneutron.conversion import tof as tof_kernels
 
-from mcdgs.core import Instrument, bins_from_limits
+from mcdgs.core import Instrument
 from mcdgs.core.components import Monitor_nD
+from mcdgs.core.components.monitors import monitor_axis
 from mcdgs.diagnostics import cli, compare
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -54,18 +55,15 @@ def sample_xy_monitor(
         Size of the opening, in m, that of the sample monitor.
     resolution:
         Width of a bin of x and of y, in m. Each axis has the fewest bins that cover the
-        opening, see :func:`.bins_from_limits`.
+        opening, see :func:`.monitor_axis`.
     """
-    x_start, x_stop, x_bins = bins_from_limits((-width / 2, width / 2), resolution)
-    y_start, y_stop, y_bins = bins_from_limits((-height / 2, height / 2), resolution)
+    x = monitor_axis("x", (-width / 2, width / 2), bin_width=resolution)
+    y = monitor_axis("y", (-height / 2, height / 2), bin_width=resolution)
     return Monitor_nD(
         xwidth=width,
         yheight=height,
         restore_neutron=1,
-        options=(  # x and y in m: one 2D map
-            f"x limits=[{x_start} {x_stop}] bins={x_bins} "
-            f"y limits=[{y_start} {y_stop}] bins={y_bins}"
-        ),
+        options=f"{x} {y}",  # one 2D map
         filename="sample_xy_monitor",
         relative="sample_pos",
     )

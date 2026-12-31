@@ -71,7 +71,7 @@ def source_monitor(
     ----------
     lambda_resolution:
         Width of a wavelength bin, in Å. The axis has the fewest bins that cover the band, see
-        :func:`.bins_from_limits`.
+        :func:`.monitor_axis`.
     time_resolution:
         Width of a time bin, in s, likewise.
     """
@@ -112,7 +112,7 @@ def beam_monitor(
         simulates, ``L_MIN`` to ``L_MAX``.
     lambda_resolution:
         Width of a wavelength bin, in Å. The axis has the fewest bins that cover
-        ``lambda_limits``, see :func:`.bins_from_limits`.
+        ``lambda_limits``, see :func:`.monitor_axis`.
     time_resolution:
         Width of a time bin, in s, likewise.
     """

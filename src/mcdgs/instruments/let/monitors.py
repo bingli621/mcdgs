@@ -24,7 +24,11 @@ and bins, and the neutron left unchanged.
 
 from mcdgs.core import speed_from_energy
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_time_limits, time_lambda_options
+from mcdgs.core.components.monitors import (
+    monitor_axis,
+    monitor_time_limits,
+    time_lambda_options,
+)
 
 from .choppers import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 from .detectors import L_SAMPLE
@@ -94,14 +98,6 @@ def time_limits(
     )
 
 
-def _axis(variable: str, start: float, stop: float, bins: int) -> str:
-    """Write an axis of ``Monitor_nD`` as McDGS reads it (:attr:`.Monitor_nD.bin_limits`).
-
-    Every digit of the limits, so that McStas bins exactly where they say.
-    """
-    return f"{variable} limits=[{start!r} {stop!r}] bins={bins}"
-
-
 def time_monitor(name: str, e_min: float, e_max: float, pha_offset: float) -> Monitor_nD:
     """Create one of ``monitor1`` to ``monitor6``, the ``TOF_monitor`` of that name.
 
@@ -121,12 +117,12 @@ def time_monitor(name: str, e_min: float, e_max: float, pha_offset: float) -> Mo
         ``monitors_on`` is 1.
     """
     distance, height = TIME_MONITORS[name]
-    start, stop = time_limits(distance, e_min, e_max, pha_offset)
+    limits = time_limits(distance, e_min, e_max, pha_offset)
     return Monitor_nD(
         xwidth=TOF_WIDTH,
         yheight=height,
         restore_neutron=1,
-        options=_axis("time", start, stop, TIME_BINS),
+        options=monitor_axis("time", limits, bins=TIME_BINS),
         filename=name,
         when=MONITORS_ON,
         at=[0, 0, distance],
@@ -136,12 +132,14 @@ def time_monitor(name: str, e_min: float, e_max: float, pha_offset: float) -> Mo
 
 def _psd_options(bins: int, width: float, height: float) -> str:
     """Write the axes of a ``PSD_monitor`` of ``bins`` by ``bins`` over its window."""
-    return f"{_axis('x', -width / 2, width / 2, bins)}, {_axis('y', -height / 2, height / 2, bins)}"
+    x = monitor_axis("x", (-width / 2, width / 2), bins=bins)
+    y = monitor_axis("y", (-height / 2, height / 2), bins=bins)
+    return f"{x}, {y}"
 
 
-DIVERGENCE_OPTIONS = (  # those of every Divergence_monitor of ISIS_LET.instr
-    f"{_axis('hdiv', -MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_BINS)}, "
-    f"{_axis('vdiv', -MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_BINS)}"
+DIVERGENCE_OPTIONS = ", ".join(  # those of every Divergence_monitor of ISIS_LET.instr
+    monitor_axis(variable, (-MAX_DIVERGENCE, MAX_DIVERGENCE), bins=DIVERGENCE_BINS)
+    for variable in ("hdiv", "vdiv")
 )
 
 

@@ -17,12 +17,7 @@ from .neutron import (
 )
 from .params import CtrlParams, Param, ParamDict
 from .section import Section
-from .utils import (
-    bins_from_limits,
-    evaluate,
-    format_value,
-    rounded,
-)
+from .utils import evaluate, format_value, rounded
 
 __all__ = [
     "CtrlParams",
@@ -30,7 +25,6 @@ __all__ = [
     "Param",
     "ParamDict",
     "Section",
-    "bins_from_limits",
     "energy_from_wavelength",
     "evaluate",
     "format_value",

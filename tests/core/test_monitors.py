@@ -1,7 +1,36 @@
 import pytest
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_time_limits
+from mcdgs.core.components.monitors import monitor_axis, monitor_time_limits
+
+
+@pytest.mark.parametrize(
+    ("limits", "size", "axis"),
+    [
+        # exactly 20: 0.1 + 398 * 0.05 is 20.000000000000004 in floating point
+        ((0.1, 20.0), {"bin_width": 0.05}, "energy limits=[0.1 20.0] bins=398"),
+        ((1.0, 2.9), {"bin_width": 0.25}, "energy limits=[1.0 3.0] bins=8"),  # 7.6 bins
+        ((1.0, 2.9), {"bins": 8}, "energy limits=[1.0 2.9] bins=8"),
+    ],
+)
+def test_an_axis_has_the_bin_width_or_the_number_of_bins(limits, size, axis):
+    assert monitor_axis("energy", limits, **size) == axis
+
+
+@pytest.mark.parametrize(
+    ("limits", "size"),
+    [
+        ((1.0, 2.0), {}),
+        ((1.0, 2.0), {"bin_width": 0.1, "bins": 10}),
+        ((1.0, 2.0), {"bin_width": 0.0}),
+        ((1.0, 2.0), {"bin_width": -0.1}),
+        ((1.0, 2.0), {"bins": 0}),
+        ((2.0, 1.0), {"bins": 10}),
+    ],
+)
+def test_bins_or_limits_that_make_no_axis_are_refused(limits, size):
+    with pytest.raises(ValueError, match="energy: "):
+        monitor_axis("energy", limits, **size)
 
 
 def test_the_time_window_runs_from_the_fastest_to_the_slowest_leaving_at_the_end():
