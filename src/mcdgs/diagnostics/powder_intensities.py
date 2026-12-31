@@ -25,6 +25,7 @@ import numpy as np
 import scipp as sc
 from matplotlib.figure import Figure
 
+from mcdgs.core import speed_from_wavelength
 from mcdgs.core.components import PowderN
 from mcdgs.core.components.base import Component
 from mcdgs.core.components.samples.crystal import CIF_DIR
@@ -37,7 +38,7 @@ from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
 LINE_HALF_WIDTH = 0.08  # 1/Å: each line is integrated this far either side of its reflections
 PATH_SEED = 0  # the random numbers of the scattering points and directions of the expectation
 # λ [Å] of a neutron at 2200 m/s, the speed at which PowderN takes the absorption cross-section
-WAVELENGTH_2200 = 3956.0346 / 2200
+WAVELENGTH_2200 = speed_from_wavelength(1.0) / 2200
 INITIAL_RAY_COUNT = "initial_ray_count"  # the MCPL statistic MCPL_input scales the weights by
 
 

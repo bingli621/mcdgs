@@ -17,19 +17,19 @@ instr_params:
   source_masked: {value: 0, unit: '', comment: 'source masked = 1, not = 0'}
   omega: {value: 0.0, unit: deg, comment: rotation of the goniometer about +Y}
   nu_ps1: {value: 50.0, unit: Hz, comment: rotation frequency of ps1}
-  delay_ps1: {value: 0.009384172470713393, unit: s, comment: delay of ps1}
+  delay_ps1: {value: 0.009384172783937985, unit: s, comment: delay of ps1}
   nu_ps2: {value: 50.0, unit: Hz, comment: rotation frequency of ps2}
-  delay_ps2: {value: -0.000603941769870775, unit: s, comment: delay of ps2}
+  delay_ps2: {value: -0.0006039414562460498, unit: s, comment: delay of ps2}
   nu_fo: {value: 10.0, unit: Hz, comment: rotation frequency of fo}
   delay_fo: {value: 0.1095, unit: s, comment: delay of fo}
   nu_pr: {value: 100.0, unit: Hz, comment: rotation frequency of pr}
-  delay_pr: {value: 0.014044578737661174, unit: s, comment: delay of pr}
+  delay_pr: {value: 0.014044579207778154, unit: s, comment: delay of pr}
   nu_cr: {value: 100.0, unit: Hz, comment: rotation frequency of cr}
-  delay_cr: {value: 0.01869785354895945, unit: s, comment: delay of cr}
+  delay_cr: {value: 0.01869785417572874, unit: s, comment: delay of cr}
   nu_res1: {value: 200.0, unit: Hz, comment: rotation frequency of res1}
-  delay_res1: {value: 0.028004403171556013, unit: s, comment: delay of res1}
+  delay_res1: {value: 0.028004404111629917, unit: s, comment: delay of res1}
   nu_res2: {value: 200.0, unit: Hz, comment: rotation frequency of res2}
-  delay_res2: {value: 0.025516288930971846, unit: s, comment: delay of res2}
+  delay_res2: {value: 0.02551628987144589, unit: s, comment: delay of res2}
   monitors_on: {value: 1, unit: '', comment: 1 records monitor1 to monitor6}
   movable_monitors: {value: 0, unit: '', comment: 1 records the monitors at the movable guide}
 origin:
@@ -42,8 +42,8 @@ origin:
 source:
   component: Polygon_Commodus_I3
   Face: Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas
-  E0: 0.8180420472733168
-  E1: 8180.420472733168
+  E0: 0.8180421023520227
+  E1: 8180.421023520227
   modPosition: 0
   dist: 1.68
   verbose: 0

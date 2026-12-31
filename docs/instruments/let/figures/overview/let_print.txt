@@ -24,7 +24,7 @@ omega             0             deg     rotation of the goniometer about +Y
 nu_ps1            50            Hz      rotation frequency of ps1
 delay_ps1         0.00938417    s       delay of ps1
 nu_ps2            50            Hz      rotation frequency of ps2
-delay_ps2         -0.000603942  s       delay of ps2
+delay_ps2         -0.000603941  s       delay of ps2
 nu_fo             10            Hz      rotation frequency of fo
 delay_fo          0.1095        s       delay of fo
 nu_pr             100           Hz      rotation frequency of pr

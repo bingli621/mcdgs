@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from ...utils import speed_from_wavelength
+from ...neutron import speed_from_wavelength
 from ..base import Component
 
 ESS_SOURCE_FREQUENCY = 14  # Hz, the pulse frequency

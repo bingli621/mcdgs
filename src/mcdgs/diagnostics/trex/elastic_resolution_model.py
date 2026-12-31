@@ -41,11 +41,10 @@ from dataclasses import dataclass
 
 import numpy as np
 import scipp as sc
-from scipy.constants import electron_volt, h, m_n
 from scipy.optimize import OptimizeWarning, curve_fit
 from scipy.signal import fftconvolve
 
-from mcdgs.core import speed_from_wavelength
+from mcdgs.core import speed_from_energy, speed_from_wavelength
 from mcdgs.instruments.trex.choppers import DISKS, chopper_timings
 from mcdgs.instruments.trex.model import TRex
 
@@ -467,7 +466,7 @@ def literature_resolution(
         name: [] for name in ("fwhm", "pulse_shaping", "monochromatic", "sample")
     }
     for ei in energies:
-        v0 = _speed(float(ei))
+        v0 = speed_from_energy(float(ei))
         taus = {}
         for name in PAIRS:
             pair: ChopperPair = getattr(geometry, name)
@@ -510,22 +509,6 @@ def optimal_ratio(geometry: ResolutionGeometry) -> float:
     return a_coefficient / b_coefficient
 
 
-def energy_of(wavelength: float) -> float:
-    """Return the energy of a neutron of ``wavelength`` Å, in meV.
-
-    Examples
-    --------
-    >>> round(energy_of(2.0), 2)
-    20.45
-    """
-    return float((h / (wavelength * 1e-10)) ** 2 / (2 * m_n) / electron_volt * 1e3)
-
-
-def _speed(energy: float) -> float:
-    """Return the speed of a neutron of ``energy`` meV, in m/s."""
-    return float(np.sqrt(2 * energy * 1e-3 * electron_volt / m_n))
-
-
 def line_shapes(
     geometry: ResolutionGeometry, ei: float
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
@@ -565,7 +548,7 @@ def line_shapes(
     >>> widths["total"] > max(widths[name] for name in ("pulse_shaping", "monochromatic", "sample"))
     True
     """
-    v0 = _speed(ei)
+    v0 = speed_from_energy(ei)
     k = 2 * ei * v0 / geometry.detector_distance  # meV per s of flight time
     a_coefficient, b_coefficient = geometry.coefficients
     v_lambda0 = speed_from_wavelength(geometry.lambda0)

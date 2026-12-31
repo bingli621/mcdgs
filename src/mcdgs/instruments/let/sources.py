@@ -16,7 +16,7 @@ and its weight carries the share of the table it is drawn from.
 
 from typing import Any, overload
 
-from mcdgs.core import SE2V, speed_from_energy, speed_from_wavelength
+from mcdgs.core import energy_from_wavelength, wavelength_from_energy
 from mcdgs.core.components import Commodus_I3, Polygon_Commodus_I3
 from mcdgs.core.components.sources.chopper_train import ChopperTrainParameters
 from mcdgs.core.components.sources.ess import L_MAX, L_MIN
@@ -33,27 +33,6 @@ EMISSION_TIME = 3.2e-3  # s
 # extra flight path a neutron may have, as a fraction of each disk's path: the guides are not a
 # straight line. FIXME, not from LET: Polygon_ESS_butterfly's "realistic figure", as for T-Rex
 PATH_SPREAD_FRACTION = 1e-4
-
-
-def energy_of(wavelength: float) -> float:
-    """Return the energy McStas gives a neutron of a wavelength: that of its speed, ``SE2V √E``.
-
-    Parameters
-    ----------
-    wavelength:
-        In Å.
-
-    Returns
-    -------
-    :
-        In meV.
-
-    Examples
-    --------
-    >>> round(energy_of(10.0), 6)
-    0.818042
-    """
-    return (speed_from_wavelength(wavelength) / SE2V) ** 2
 
 
 def energy_band(ei: float, de: float | None) -> tuple[float, float]:
@@ -83,22 +62,19 @@ def energy_band(ei: float, de: float | None) -> tuple[float, float]:
     >>> [round(e, 6) for e in energy_band(3.7, 1.1)]
     [3.363636, 4.07]
     >>> [round(e, 3) for e in energy_band(3.7, None)]
-    [0.818, 8180.42]
+    [0.818, 8180.421]
     """
     if ei <= 0:
         raise ValueError(f"ei {ei} meV is not positive")
     if de is None:
-        return energy_of(L_MAX), energy_of(L_MIN)
+        return energy_from_wavelength(L_MAX), energy_from_wavelength(L_MIN)
     if de <= 1:
         raise ValueError(f"de {de}: no band; de must be above 1, or None for the widest band")
     return ei / de, ei * de
 
 
 def wavelength_band(ei: float, de: float | None) -> tuple[float, float]:
-    """Return the band the source simulates in wavelength, as McStas flies its neutrons.
-
-    The wavelength of a neutron of energy E is that of the speed McStas gives it,
-    ``SE2V √E``, as tof takes it.
+    """Return the band the source simulates in wavelength.
 
     Parameters
     ----------
@@ -128,8 +104,7 @@ def wavelength_band(ei: float, de: float | None) -> tuple[float, float]:
     e_min, e_max = energy_band(ei, de)  # also checks them
     if de is None:
         return L_MIN, L_MAX
-    h_over_m_n = speed_from_wavelength(1.0)  # m·Å/s: the speed of a neutron of 1 Å
-    return h_over_m_n / speed_from_energy(e_max), h_over_m_n / speed_from_energy(e_min)
+    return wavelength_from_energy(e_max), wavelength_from_energy(e_min)
 
 
 def _source(e_min: float, e_max: float) -> dict[str, Any]:

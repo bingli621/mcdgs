@@ -12,6 +12,7 @@ import scipp as sc
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
+from mcdgs.core import energy_from_wavelength
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.elastic_resolution import FIT_FRACTION, FONT_SIZE
 from mcdgs.diagnostics.trex import elastic_resolution_model as model
@@ -163,7 +164,7 @@ def model_terms(
     """
     if calculation not in ("model", "literature"):
         raise ValueError(f"calculation {calculation!r} is not 'model' or 'literature'")
-    ei = model.energy_of(next(iter(geometries.values())).lambda0)
+    ei = energy_from_wavelength(next(iter(geometries.values())).lambda0)
     energies = sc.array(dims=["incident_energy"], values=[ei], unit="meV")
     if calculation == "literature":
         return ei, {
@@ -349,7 +350,7 @@ def lechner_table(
     for mode in modes:
         geometry = geometries[mode]
         openings[mode] = [model.opening_of(getattr(geometry, name)) for name in model.PAIRS]
-    ei = model.energy_of(geometries[modes[0]].lambda0)
+    ei = energy_from_wavelength(geometries[modes[0]].lambda0)
     first = pulses[modes[0]]
     index = int(np.argmin(np.abs(first.coords["incident_energy"].to(unit="meV").values - ei)))
     (tau1_first, area1_first), (tau2_first, area2_first) = openings[modes[0]]

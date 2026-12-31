@@ -8,7 +8,8 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from mcdgs.core.utils import bins_from_limits, speed_from_wavelength
+from mcdgs.core.neutron import speed_from_wavelength
+from mcdgs.core.utils import bins_from_limits
 
 from .base import Component
 from .sources.ess import ESS_SOURCE_LENGTH, L_MAX, L_MIN

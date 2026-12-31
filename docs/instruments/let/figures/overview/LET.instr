@@ -15,7 +15,7 @@
 * 
 * %Identification
 * Written by: mcdgs 0.1.0
-* Date: 19:43:59 on December 26, 2026
+* Date: 13:36:31 on December 31, 2026
 * Origin: ESS DMSC
 * %INSTRUMENT_SITE: ISIS
 * 
@@ -56,19 +56,19 @@ DEFINE INSTRUMENT LET (
 source_masked = 0, // source masked = 1, not = 0
 omega = 0.0, // rotation of the goniometer about +Y
 nu_ps1 = 50.0, // rotation frequency of ps1
-delay_ps1 = 0.009384172470713393, // delay of ps1
+delay_ps1 = 0.009384172783937985, // delay of ps1
 nu_ps2 = 50.0, // rotation frequency of ps2
-delay_ps2 = -0.000603941769870775, // delay of ps2
+delay_ps2 = -0.0006039414562460498, // delay of ps2
 nu_fo = 10.0, // rotation frequency of fo
 delay_fo = 0.1095, // delay of fo
 nu_pr = 100.0, // rotation frequency of pr
-delay_pr = 0.014044578737661174, // delay of pr
+delay_pr = 0.014044579207778154, // delay of pr
 nu_cr = 100.0, // rotation frequency of cr
-delay_cr = 0.01869785354895945, // delay of cr
+delay_cr = 0.01869785417572874, // delay of cr
 nu_res1 = 200.0, // rotation frequency of res1
-delay_res1 = 0.028004403171556013, // delay of res1
+delay_res1 = 0.028004404111629917, // delay of res1
 nu_res2 = 200.0, // rotation frequency of res2
-delay_res2 = 0.025516288930971846, // delay of res2
+delay_res2 = 0.02551628987144589, // delay of res2
 monitors_on = 1, // 1 records monitor1 to monitor6
 movable_monitors = 0 // 1 records the monitors at the movable guide
 )
@@ -117,8 +117,8 @@ AT (0, 0, 0) ABSOLUTE
 ROTATED (0, 0, 0) ABSOLUTE
 
 COMPONENT source = Polygon_Commodus_I3(
- Face = "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas", E0 = 0.8180420472733168,
- E1 = 8180.420472733168, modPosition = 0,
+ Face = "Let_TS2_HydroMod_Upgrade2021_8cmThick.mcstas", E0 = 0.8180421023520227,
+ E1 = 8180.421023520227, modPosition = 0,
  dist = 1.68, verbose = 0,
  beamcurrent = 1, modXsize = 0.12,
  modZsize = 0.12, xw = 0.04,

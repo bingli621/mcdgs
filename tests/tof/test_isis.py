@@ -5,7 +5,7 @@ from itertools import pairwise
 import numpy as np
 import pytest
 
-from mcdgs.core import SE2V, CtrlParams, Instrument, speed_from_wavelength
+from mcdgs.core import CtrlParams, Instrument, energy_from_wavelength, wavelength_from_energy
 from mcdgs.core.components import Arm, Commodus_I3, Monitor_nD, Progress_bar
 from mcdgs.tof import build_tof, distances_from_source, wavelength_band
 from mcdgs.tof.acceptance import chopper_cascade
@@ -109,7 +109,7 @@ def test_one_energy_bin_gives_its_time_profile_and_energies_uniform_across_it(ta
     assert _marginal(pulse, "birth_time") == pytest.approx([0.25, 0.25, 0.5])
     edges = pulse.coords["wavelength"].values
     # uniform in energy: the part of the bin between the energies of two wavelength edges
-    energies = (speed_from_wavelength(1.0) / (SE2V * edges)) ** 2
+    energies = energy_from_wavelength(edges)
     expected = -np.diff(energies) / 2.0
     assert _marginal(pulse, "wavelength") == pytest.approx(
         expected, rel=1e-5
@@ -192,17 +192,15 @@ def test_the_tof_source_of_an_isis_moderator_is_its_pulse_at_its_frequency(isis)
     times = source.data["pulse", 0].coords["birth_time"].to(unit="us").values
     assert 0.0 <= times.min() and times.max() <= 4.5
     wavelengths = source.data.coords["wavelength"].values
-    speeds = SE2V * np.sqrt([4.0, 2.0])
-    assert wavelengths.min() >= speed_from_wavelength(1.0) / speeds[0] * (1 - 1e-3)
-    assert wavelengths.max() <= speed_from_wavelength(1.0) / speeds[1] * (1 + 1e-3)
+    assert wavelengths.min() >= wavelength_from_energy(4.0) * (1 - 1e-3)
+    assert wavelengths.max() <= wavelength_from_energy(2.0) * (1 + 1e-3)
 
 
-def test_the_band_of_an_isis_moderator_is_that_of_the_speeds_mcstas_gives_its_energies(isis):
+def test_the_band_of_an_isis_moderator_is_that_of_its_energies(isis):
     source, _ = distances_from_source(isis)
     l_min, l_max = wavelength_band(source, isis.instr_params.numbers())
-    h_over_m_n = speed_from_wavelength(1.0)
-    assert l_min == pytest.approx(h_over_m_n / (SE2V * np.sqrt(4.0)), rel=1e-12)
-    assert l_max == pytest.approx(h_over_m_n / (SE2V * np.sqrt(2.0)), rel=1e-12)
+    assert l_min == pytest.approx(wavelength_from_energy(4.0), rel=1e-12)
+    assert l_max == pytest.approx(wavelength_from_energy(2.0), rel=1e-12)
 
 
 def test_the_acceptance_diagram_of_an_isis_moderator_needs_the_end_of_its_pulse(isis):

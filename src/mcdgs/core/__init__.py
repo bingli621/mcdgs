@@ -9,26 +9,29 @@ from :mod:`.components`.
 
 from .base import Instrument
 from .geometry import place_in_lab_frame, rotation_from_angles
+from .neutron import (
+    energy_from_wavelength,
+    speed_from_energy,
+    speed_from_wavelength,
+    wavelength_from_energy,
+)
 from .params import CtrlParams, Param, ParamDict
 from .section import Section
 from .utils import (
-    SE2V,
     bins_from_limits,
     evaluate,
     format_value,
     rounded,
-    speed_from_energy,
-    speed_from_wavelength,
 )
 
 __all__ = [
-    "SE2V",
     "CtrlParams",
     "Instrument",
     "Param",
     "ParamDict",
     "Section",
     "bins_from_limits",
+    "energy_from_wavelength",
     "evaluate",
     "format_value",
     "place_in_lab_frame",
@@ -36,4 +39,5 @@ __all__ = [
     "rounded",
     "speed_from_energy",
     "speed_from_wavelength",
+    "wavelength_from_energy",
 ]

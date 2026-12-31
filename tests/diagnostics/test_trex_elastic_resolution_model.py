@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
+from mcdgs.core import energy_from_wavelength
 from mcdgs.diagnostics.trex.elastic_resolution import (
     MIN_TWO_THETA,
     TRexElasticResolution,
@@ -12,7 +13,6 @@ from mcdgs.diagnostics.trex.elastic_resolution import (
 from mcdgs.diagnostics.trex.elastic_resolution_model import (
     ChopperPair,
     elastic_resolution,
-    energy_of,
     fwhm_of,
     geometry_of,
     literature_resolution,
@@ -136,7 +136,7 @@ def test_the_formula_of_lechner_has_the_prefactor_of_his_eq_3():
         detector_distance=1.0,
         sample_radius=1e-12,
     )
-    energies = sc.array(dims=["subpulse"], values=[energy_of(2.0)], unit="meV")
+    energies = sc.array(dims=["subpulse"], values=[energy_from_wavelength(2.0)], unit="meV")
     width = literature_resolution(simple, energies)["fwhm"].values[0]
     # eq. (3): 647.2 · τ2 (L12 + LSD) / (L12 LSD λ³) µeV
     assert width * 1000 == pytest.approx(647.2 * 10 * 2 / 2**3, rel=1e-3)

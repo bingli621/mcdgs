@@ -3,12 +3,11 @@
 The sample and the detector are those of LET_vanad.instr, with the detector over -40 to 140 deg.
 """
 
-import math
 from dataclasses import replace
 
 import pytest
 
-from mcdgs.core import SE2V, speed_from_wavelength
+from mcdgs.core import speed_from_energy, speed_from_wavelength
 from mcdgs.core.components.sources.chopper_train import aperture
 from mcdgs.instruments import LET
 from mcdgs.instruments.let.choppers import (
@@ -75,7 +74,7 @@ def _file_delay(name, ei=3.7, pha_offset=8e-5):
     """The delay ISIS_LET.instr gives a DiskChopper: its slit on the beam, then."""
     if name == "fo":
         return (95000 + 14500) / 1e6
-    return FILE_ORDER[name] / (SE2V * math.sqrt(ei)) + pha_offset
+    return FILE_ORDER[name] / speed_from_energy(ei) + pha_offset
 
 
 def test_the_components_are_those_of_the_file_in_its_order_and_places():
@@ -153,8 +152,8 @@ def test_each_time_monitor_spans_the_arrivals_of_the_band_as_in_the_file(number)
     monitor = _file_let().components[f"monitor{number}"]
     z = FILE_ORDER[f"monitor{number}"]
     start, stop, bins = monitor.bin_limits["time"]
-    assert start == pytest.approx(z / SE2V / math.sqrt(3.7 * 1.1) + 8e-5, rel=1e-12)
-    assert stop == pytest.approx(z / SE2V / math.sqrt(3.7 / 1.1) + 8e-5, rel=1e-12)
+    assert start == pytest.approx(z / speed_from_energy(3.7 * 1.1) + 8e-5, rel=1e-12)
+    assert stop == pytest.approx(z / speed_from_energy(3.7 / 1.1) + 8e-5, rel=1e-12)
     assert bins == 100
     assert monitor.when == "monitors_on == 1"
     assert monitor.xwidth == 0.06

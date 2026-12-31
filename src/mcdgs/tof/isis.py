@@ -24,7 +24,7 @@ How ``Commodus_I3`` draws a neutron, in the band ``E0`` to ``E1``:
 
 The neutron leaves the moderator face at its emission time: the time offset of the table
 cancels in McStas (``rdumMid`` is ``timeOffset``), so the tof source is at 0 m. Its wavelength is
-the one tof gives McStas's speed of its energy, ``SE2V √E``, so the two fly alike.
+that of its energy.
 
 tof spreads a neutron across the width of its bin, which it takes from the centers of the bins
 around it. That is the width of the bin to 0.3 % for the times of the tables of McStas, in even
@@ -45,7 +45,7 @@ import scipp as sc
 import tof
 from scipy.interpolate import BarycentricInterpolator
 
-from mcdgs.core import SE2V, evaluate, speed_from_wavelength
+from mcdgs.core import evaluate, wavelength_from_energy
 from mcdgs.core.components import Commodus_I3
 
 TABLES_FOLDER = Path("data", "ISIS_tables")  # in McStas's resources folder
@@ -204,7 +204,7 @@ def isis_pulse(table: sc.DataArray, e_min: float, e_max: float) -> sc.DataArray:
     energies = np.concatenate([[max(edges[:-1][read][0], e_min)], edges[1:][read][:-1], [e_max]])
     # the wavelengths across each bin, at evenly spaced values of its cumulative intensity
     paths = [
-        _wavelength(
+        wavelength_from_energy(
             _polynomial(cumulative, energies, i)(
                 np.linspace(cumulative[i], cumulative[i + 1], SEGMENTS_PER_BIN + 1)
             )
@@ -225,11 +225,6 @@ def isis_pulse(table: sc.DataArray, e_min: float, e_max: float) -> sc.DataArray:
             "wavelength": sc.array(dims=["wavelength"], values=wavelength_edges, unit="angstrom"),
         },
     )
-
-
-def _wavelength(energy: np.ndarray) -> np.ndarray:
-    """Return the wavelength in Å of a neutron McStas gives an energy in meV: that of its speed."""
-    return speed_from_wavelength(1.0) / (SE2V * np.sqrt(energy))
 
 
 def _spectrum(path: np.ndarray, edges: np.ndarray) -> np.ndarray:
@@ -272,13 +267,13 @@ def source_wavelengths(source: Commodus_I3, params: dict[str, float]) -> tuple[f
     Returns
     -------
     :
-        The shortest and the longest wavelength, in Å: those of the speeds McStas gives the
-        highest and the lowest energy of the band.
+        The shortest and the longest wavelength, in Å: those of the highest and the
+        lowest energy of the band.
     """
     e_min, e_max = band_energies(
         float(evaluate(source.E0, params)), float(evaluate(source.E1, params))
     )
-    return float(_wavelength(np.array(e_max))), float(_wavelength(np.array(e_min)))
+    return wavelength_from_energy(e_max), wavelength_from_energy(e_min)
 
 
 def isis_source(
