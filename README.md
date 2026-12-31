@@ -34,8 +34,7 @@ src/mcdgs/
   core/          entities shared by any instrument: Instrument, components, params, geometry,
                  and the speed, energy and wavelength of a neutron
   instruments/   the instruments, one package each, T-Rex, CSPEC and LET: their sources, guides,
-                 choppers, monitors and detectors; disk_chopper.py makes the choppers of
-                 T-Rex and CSPEC
+                 choppers, monitors and detectors
   samples/       ready-made samples
   io/            save an instrument to a YAML file, a record for reading only
   mcstas/        write the instrument with McStasScript, run it with mcrun, read the NeXus

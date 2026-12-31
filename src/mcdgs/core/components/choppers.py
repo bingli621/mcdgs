@@ -3,13 +3,18 @@
 :class:`Disk` is not a component: it holds what a disk is and where it sits, its slits, its size
 and the gap it turns in. An instrument describes its disks with it and builds an
 :class:`NXdisk_chopper` from each. :meth:`Disk.timing` gives its :class:`ChopperTiming`: how fast
-the disk turns and when, or where it is parked.
+the disk turns and when, or where it is parked. :func:`choppers_from_disks` creates the choppers of
+an instrument from its disks, and :func:`chopper_instr_params` the instrument parameters that turn or
+park them.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
+from ..params import Param, ParamDict
 from .base import Component
+from .optics import Guide_gravity
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's
@@ -189,3 +194,71 @@ class Disk:
         if nu == 0:
             return ChopperTiming(nu=0.0, delay=0.0, park_angle=turn)
         return ChopperTiming(nu=nu, delay=neutron_arrival_time - turn / (360 * nu))
+
+
+def choppers_from_disks(
+    disks: Mapping[str, Disk], guides: Mapping[str, Component]
+) -> dict[str, NXdisk_chopper]:
+    """Create the choppers of an instrument, each in its gap.
+
+    Each has a beam window, passes the neutrons outside the disk, and takes its timing, with a park
+    angle, from instrument parameters. An instrument whose choppers differ, such as LET, creates its
+    own.
+
+    Parameters
+    ----------
+    disks:
+        The design of each disk, by name, such as ``"ps1"``.
+    guides:
+        The guides and the arms of the gaps, in beam order. The beam window of a disk is as wide as
+        the exit of the last guide in front of its arm.
+
+    Returns
+    -------
+    :
+        New choppers, by name, each relative to the arm of its gap. The frequency, delay and park
+        angle are the instrument parameters ``nu_<name>``, ``delay_<name>`` and ``park_<name>``.
+    """
+    names = list(guides)
+    choppers = {}
+    for name, disk in disks.items():
+        upstream = [guides[n] for n in names[: names.index(disk.gap_arm)]]
+        exit_widths = [float(c.w2) for c in upstream if isinstance(c, Guide_gravity)]
+        choppers[name] = NXdisk_chopper(
+            slit_edges=list(disk.slit_edges),
+            radius=disk.radius,
+            yheight=disk.slit_height,
+            xwidth=exit_widths[-1],
+            nu=f"nu_{name}",
+            delay=f"delay_{name}",
+            park_angle=f"park_{name}",
+            beam_angle=disk.beam_angle,
+            zero_angle=disk.zero_angle,
+            abs_out=0,
+            verbose=1,
+            at=[0, 0, disk.z],
+            relative=disk.gap_arm,
+        )
+    return choppers
+
+
+def chopper_instr_params(timings: Mapping[str, ChopperTiming]) -> ParamDict:
+    """Return the instrument parameters of the choppers of :func:`choppers_from_disks`.
+
+    Parameters
+    ----------
+    timings:
+        The timing of each chopper, by name.
+
+    Returns
+    -------
+    :
+        ``nu_<name>``, ``delay_<name>`` and ``park_<name>`` of each chopper, in the order of
+        ``timings``.
+    """
+    params = ParamDict()
+    for name, timing in timings.items():
+        params[f"nu_{name}"] = Param(timing.nu, "Hz", f"rotation frequency of chopper {name}")
+        params[f"delay_{name}"] = Param(timing.delay, "s", f"delay of chopper {name}")
+        params[f"park_{name}"] = Param(timing.park_angle, "deg", f"park angle of chopper {name}")
+    return params

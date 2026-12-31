@@ -14,9 +14,9 @@ from mcdgs.core.components import (
     Polygon_ESS_butterfly,
     Progress_bar,
 )
+from mcdgs.core.components.choppers import chopper_instr_params, choppers_from_disks
 from mcdgs.core.components.sources.chopper_train import chopper_train
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
-from mcdgs.instruments.disk_chopper import chopper_instr_params, choppers_from_disks
 
 from .choppers import DISKS, chopper_timings
 from .detectors import detector_panels
