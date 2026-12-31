@@ -153,8 +153,10 @@ def guide_exit_slit() -> Slit:
         the unfocused guide, 0.75 m long, and at that of the focusing nose.
     """
     return Slit(
-        xwidth=SLIT_WIDTH,
-        yheight=SLIT_HEIGHT,
+        xmin=-SLIT_WIDTH / 2,
+        xmax=SLIT_WIDTH / 2,
+        ymin=-SLIT_HEIGHT / 2,
+        ymax=SLIT_HEIGHT / 2,
         at=[0, 0, NOSE_LENGTH],
         relative="arm_guide_exchanger",
     )

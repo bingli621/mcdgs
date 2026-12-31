@@ -319,23 +319,30 @@ class Slit(Component):
     """A rectangular opening in an absorbing plane, as McStas ``Slit``.
 
     Name and instance keywords (``name``, ``at``, ...) are as in :class:`.Component`. The
-    McStas parameters left out here (edges ``xmin``, ``xmax``, ``ymin``, ``ymax``; a circular
+    McStas parameters left out here (``xwidth`` and ``yheight`` of a centered opening; a circular
     opening's ``radius``) keep McStas's defaults.
+
+    Each blade is set on its own, by the position of its edge from the center of the slit. Left
+    and right are as seen along the beam: +x is to the left.
 
     Parameters
     ----------
-    xwidth, yheight:
-        Width and height of the opening in m.
+    xmin, xmax:
+        Edge of the right and of the left blade in m.
+    ymin, ymax:
+        Edge of the bottom and of the top blade in m.
 
     Examples
     --------
-    >>> slit = Slit(name="slit", xwidth=0.02, yheight=0.03)
+    >>> slit = Slit(name="slit", xmin=-0.01, xmax=0.005, ymin=-0.015, ymax=0.015)
     >>> slit.mcstas_parameters()
-    {'xwidth': 0.02, 'yheight': 0.03}
+    {'xmin': -0.01, 'xmax': 0.005, 'ymin': -0.015, 'ymax': 0.015}
     """
 
-    xwidth: float
-    yheight: float
+    xmin: float
+    xmax: float
+    ymin: float
+    ymax: float
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's

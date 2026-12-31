@@ -297,8 +297,10 @@ def slit_mc() -> Slit:
     slit_mc_z = 163.105  # m, cell AB145
 
     return Slit(
-        xwidth=0.0205,  # FIXME, not in Table of Optics v3.2
-        yheight=0.0345,  # FIXME, not in Table of Optics v3.2
+        xmin=-0.01025,  # FIXME, not in Table of Optics v3.2
+        xmax=0.01025,  # FIXME, not in Table of Optics v3.2
+        ymin=-0.01725,  # FIXME, not in Table of Optics v3.2
+        ymax=0.01725,  # FIXME, not in Table of Optics v3.2
         at=[0, 0, slit_mc_z - ARM_MC_Z],
         relative="arm_mc",
     )

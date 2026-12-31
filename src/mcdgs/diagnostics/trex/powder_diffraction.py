@@ -64,8 +64,9 @@ class TRexWithAl2O3(TRex):
     def __init__(self, ctrl_params: TRexCtrlParams) -> None:
         sample = al2o3(name="sample", d_phi=detector_window()["focus_ah"], split=SAMPLE_SPLIT)
         super().__init__(sample=sample, ctrl_params=ctrl_params)
-        self.slit_mc.xwidth = 2 * sample.radius  # the slit, closed to the size of the powder
-        self.slit_mc.yheight = sample.yheight
+        # the slit, closed to the size of the powder
+        self.slit_mc.xmin, self.slit_mc.xmax = -sample.radius, sample.radius
+        self.slit_mc.ymin, self.slit_mc.ymax = -sample.yheight / 2, sample.yheight / 2
 
 
 def define_instrument() -> TRexWithAl2O3:

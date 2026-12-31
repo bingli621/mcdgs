@@ -1882,8 +1882,10 @@ guide_50a:
   position: [0.81719010357, 0.0, 162.080292240993]
 slit_mc:
   component: Slit
-  xwidth: 0.0205
-  yheight: 0.0345
+  xmin: -0.01025
+  xmax: 0.01025
+  ymin: -0.01725
+  ymax: 0.01725
   at: [0, 0, 1.12]
   rotated: [0, 0, 0]
   relative: arm_mc

@@ -92,10 +92,7 @@ def test_the_diagnostics_at_the_same_settings_read_the_same_beam():
 def test_the_powder_of_trex_has_a_beam_of_its_own_through_the_closed_slit():
     powder = trex_powder_diffraction.define_instrument()
     shared = trex_runs.beam_instrument(powder.ctrl_params)
-    assert (powder.slit_mc.xwidth, powder.slit_mc.yheight) != (
-        shared.slit_mc.xwidth,
-        shared.slit_mc.yheight,
-    )
+    assert powder.slit_mc != shared.slit_mc
     assert trex_powder_diffraction.TO_SAMPLE != trex_runs.beam_name(powder.ctrl_params)
 
 
