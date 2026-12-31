@@ -71,10 +71,10 @@ that reaches the sample in one source period, and the monitors cover the same ba
 ```
 <!-- fmt:on -->
 
-The axes of a monitor are written by `monitor_options`, each as its start, stop and step in the unit of
-McStas. `time_range_from_band` gives the range of `"time"`: from the arrival of the fastest neutron of the
-band, leaving at the start of the pulse, to that of the slowest, leaving at its end. `monitor_options`
-takes any other variable of `Monitor_nD` the same way: `{"energy": (5.0, 15.0, 0.1)}` is a spectrum of
+The axes of a monitor are written by `Monitor_nD.options_from_axes`, each as its start, stop and step in
+the unit of McStas. `time_range_from_band` gives the range of `"time"`: from the arrival of the fastest
+neutron of the band, leaving at the start of the pulse, to that of the slowest, leaving at its end. Any
+other variable of `Monitor_nD` is written the same way: `{"energy": (5.0, 15.0, 0.1)}` is a spectrum of
 energy, in meV, and two axes make a 2D map.
 
 The instrument creates its components in `create_components`, which gets the control parameters and

@@ -28,7 +28,6 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.monitors import monitor_options
 from mcdgs.core.components.sources.ess import (
     ESS_SOURCE_FREQUENCY,
     ESS_SOURCE_LENGTH,
@@ -143,7 +142,7 @@ def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
         xwidth=0.1,
         yheight=0.1,
         restore_neutron=1,
-        options=monitor_options(  # in steps of 5 µs and 0.01 Å
+        options=Monitor_nD.options_from_axes(  # in steps of 5 µs and 0.01 Å
             {"time": (*time_range, 5e-6), "lambda": (*band, 0.01)}
         ),
         filename=name,

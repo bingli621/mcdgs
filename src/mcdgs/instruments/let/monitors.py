@@ -24,7 +24,6 @@ and bins, and the neutron left unchanged.
 
 from mcdgs.core import speed_from_energy, time_range_from_band
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options
 
 from .choppers import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 from .detectors import L_SAMPLE
@@ -118,7 +117,7 @@ def time_monitor(name: str, e_min: float, e_max: float, pha_offset: float) -> Mo
         xwidth=TOF_WIDTH,
         yheight=height,
         restore_neutron=1,
-        options=monitor_options({"time": (start, stop, (stop - start) / TIME_BINS)}),
+        options=Monitor_nD.options_from_axes({"time": (start, stop, (stop - start) / TIME_BINS)}),
         filename=name,
         when=MONITORS_ON,
         at=[0, 0, distance],
@@ -128,7 +127,7 @@ def time_monitor(name: str, e_min: float, e_max: float, pha_offset: float) -> Mo
 
 def _psd_options(bins: int, width: float, height: float) -> str:
     """Write the axes of a ``PSD_monitor`` of ``bins`` by ``bins`` over its window."""
-    return monitor_options(
+    return Monitor_nD.options_from_axes(
         {
             "x": (-width / 2, width / 2, width / bins),
             "y": (-height / 2, height / 2, height / bins),
@@ -138,7 +137,9 @@ def _psd_options(bins: int, width: float, height: float) -> str:
 
 DIVERGENCE_AXIS = (-MAX_DIVERGENCE, MAX_DIVERGENCE, 2 * MAX_DIVERGENCE / DIVERGENCE_BINS)  # deg
 # those of every Divergence_monitor of ISIS_LET.instr
-DIVERGENCE_OPTIONS = monitor_options({"hdiv": DIVERGENCE_AXIS, "vdiv": DIVERGENCE_AXIS})
+DIVERGENCE_OPTIONS = Monitor_nD.options_from_axes(
+    {"hdiv": DIVERGENCE_AXIS, "vdiv": DIVERGENCE_AXIS}
+)
 
 
 def movable_monitors() -> dict[str, dict[str, Monitor_nD]]:
@@ -229,7 +230,7 @@ def sample_monitor(ei: float, de: float | None) -> Monitor_nD:
         A new monitor, relative to ``sample_pos``, wider than the beam.
     """
     band = wavelength_band(ei, de)
-    options = monitor_options(
+    options = Monitor_nD.options_from_axes(
         {
             "time": (*time_range_from_band(L_SAMPLE, band, EMISSION_TIME), SAMPLE_TIME_RESOLUTION),
             "lambda": (*band, (band[1] - band[0]) / SAMPLE_LAMBDA_BINS),
@@ -269,7 +270,7 @@ def shutter_monitor(ei: float, de: float | None) -> Monitor_nD:
         xwidth=FOCUS_WIDTH,
         yheight=FOCUS_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(axes),
+        options=Monitor_nD.options_from_axes(axes),
         filename="source_monitor",
         at=[0, 0, FOCUS_DISTANCE],
         relative="origin",

@@ -1,4 +1,4 @@
-"""Monitors: Monitor_nD, and :func:`monitor_options`, which writes the axes it records."""
+"""The general monitor of McStas, Monitor_nD, for the monitors and the detectors."""
 
 import math
 import re
@@ -7,54 +7,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from .base import Component
-
-
-def monitor_options(axes: Mapping[str, tuple[float, float, float]]) -> str:
-    """Return the ``options`` of a :class:`Monitor_nD` that records ``axes``.
-
-    One axis makes a spectrum, two a 2D map. Each axis begins at its start and has the fewest bins,
-    each as wide as its step, that reach its stop, so the stop moves up to the end of the last bin,
-    by less than one bin.
-
-    Parameters
-    ----------
-    axes:
-        Start, stop and step of each axis, by variable, as McStas names it and in its unit:
-        ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
-        ``"hdiv"`` and ``"vdiv"`` in deg, and so on. The step is the width of a bin, not the number
-        of bins, which :attr:`Monitor_nD.bin_limits` gives. McStas ignores, with a warning, a name
-        it does not know. :func:`.time_range_from_band` gives the start and stop of ``"time"`` for a
-        band.
-
-    Returns
-    -------
-    :
-        The axes, with every digit of their limits, as :attr:`Monitor_nD.bin_limits` reads them.
-
-    Raises
-    ------
-    ValueError
-        If a step is not positive, or a stop is not above its start.
-
-    Examples
-    --------
-    >>> monitor_options({"energy": (0.0, 1.1, 0.5)})  # 2.2 bins: 3, up to 1.5
-    'energy limits=[0.0 1.5] bins=3'
-    >>> monitor_options({"hdiv": (-3.0, 3.0, 0.5), "vdiv": (-2.0, 2.0, 0.5)})
-    'hdiv limits=[-3.0 3.0] bins=12 vdiv limits=[-2.0 2.0] bins=8'
-    """
-    options = []
-    for variable, (start, stop, step) in axes.items():
-        if step <= 0 or stop <= start:
-            raise ValueError(
-                f"{variable}: need stop > start and a positive step, not {(start, stop, step)}"
-            )
-        bins = math.ceil((stop - start) / step - 1e-9)  # an exact multiple is not one more
-        last = start + bins * step
-        if not math.isclose(last, stop, rel_tol=1e-9):  # an exact multiple keeps the stop given
-            stop = last
-        options.append(f"{variable} limits=[{start} {stop}] bins={bins}")
-    return " ".join(options)
 
 
 @dataclass(kw_only=True, repr=False)  # repr: Component's
@@ -83,8 +35,8 @@ class Monitor_nD(Component):
     radius:
         Radius of a sphere, cylinder or banana in m. 0 uses ``xwidth``.
     options:
-        What to record and the shape, such as ``"lambda limits=[0.5 5] bins=50"``. If ``None``,
-        it is unset.
+        What to record and the shape, such as ``"lambda limits=[0.5 5] bins=50"``;
+        :meth:`options_from_axes` writes the axes. If ``None``, it is unset.
     filename:
         Output file name, in place of the ``file=`` option. If ``None``, McStas names it.
     geometry:
@@ -162,6 +114,54 @@ class Monitor_nD(Component):
         """
         params = super().mcstas_parameters()
         return {k: v for k, v in params.items() if v is not None or not k.startswith("user")}
+
+    @staticmethod
+    def options_from_axes(axes: Mapping[str, tuple[float, float, float]]) -> str:
+        """Return the ``options`` of a monitor that records ``axes``.
+
+        One axis makes a spectrum, two a 2D map. Each axis begins at its start and has the fewest
+        bins, each as wide as its step, that reach its stop, so the stop moves up to the end of the
+        last bin, by less than one bin.
+
+        Parameters
+        ----------
+        axes:
+            Start, stop and step of each axis, by variable, as McStas names it and in its unit:
+            ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
+            ``"hdiv"`` and ``"vdiv"`` in deg, and so on. The step is the width of a bin, not the
+            number of bins, which :attr:`bin_limits` gives. McStas ignores, with a warning, a name
+            it does not know. :func:`.time_range_from_band` gives the start and stop of ``"time"``
+            for a band.
+
+        Returns
+        -------
+        :
+            The axes, with every digit of their limits, as :attr:`bin_limits` reads them.
+
+        Raises
+        ------
+        ValueError
+            If a step is not positive, or a stop is not above its start.
+
+        Examples
+        --------
+        >>> Monitor_nD.options_from_axes({"energy": (0.0, 1.1, 0.5)})  # 2.2 bins: 3, up to 1.5
+        'energy limits=[0.0 1.5] bins=3'
+        >>> Monitor_nD.options_from_axes({"hdiv": (-3.0, 3.0, 0.5), "vdiv": (-2.0, 2.0, 0.5)})
+        'hdiv limits=[-3.0 3.0] bins=12 vdiv limits=[-2.0 2.0] bins=8'
+        """
+        options = []
+        for variable, (start, stop, step) in axes.items():
+            if step <= 0 or stop <= start:
+                raise ValueError(
+                    f"{variable}: need stop > start and a positive step, not {(start, stop, step)}"
+                )
+            bins = math.ceil((stop - start) / step - 1e-9)  # an exact multiple is not one more
+            last = start + bins * step
+            if not math.isclose(last, stop, rel_tol=1e-9):  # an exact multiple keeps the stop given
+                stop = last
+            options.append(f"{variable} limits=[{start} {stop}] bins={bins}")
+        return " ".join(options)
 
     @property
     def bin_limits(self) -> dict[str, tuple[float, float, int]]:

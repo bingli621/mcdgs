@@ -27,7 +27,6 @@ from scippneutron.conversion import tof as tof_kernels
 
 from mcdgs.core import Instrument
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options
 from mcdgs.diagnostics import cli, compare
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -55,13 +54,13 @@ def sample_xy_monitor(
         Size of the opening, in m, that of the sample monitor.
     resolution:
         Width of a bin of x and of y, in m. Each axis has the fewest bins that cover the
-        opening, see :func:`.monitor_options`.
+        opening, see :meth:`.Monitor_nD.options_from_axes`.
     """
     return Monitor_nD(
         xwidth=width,
         yheight=height,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {
                 "x": (-width / 2, width / 2, resolution),
                 "y": (-height / 2, height / 2, resolution),

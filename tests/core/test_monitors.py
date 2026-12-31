@@ -1,6 +1,6 @@
 import pytest
 
-from mcdgs.core.components.monitors import monitor_options
+from mcdgs.core.components import Monitor_nD
 
 
 @pytest.mark.parametrize(
@@ -12,10 +12,10 @@ from mcdgs.core.components.monitors import monitor_options
     ],
 )
 def test_the_bins_of_an_axis_have_its_step_and_cover_its_range(axis, options):
-    assert monitor_options({"energy": axis}) == options
+    assert Monitor_nD.options_from_axes({"energy": axis}) == options
 
 
 @pytest.mark.parametrize("axis", [(1.0, 2.0, 0.0), (1.0, 2.0, -0.1), (2.0, 1.0, 0.1)])
 def test_an_axis_that_gives_no_bins_is_refused(axis):
     with pytest.raises(ValueError, match="^x: "):
-        monitor_options({"x": axis})
+        Monitor_nD.options_from_axes({"x": axis})

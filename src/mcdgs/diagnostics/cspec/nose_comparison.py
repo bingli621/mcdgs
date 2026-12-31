@@ -31,7 +31,6 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 from mcdgs.core.components import Component, Monitor_nD, PowderN, Slit
-from mcdgs.core.components.monitors import monitor_options
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
@@ -177,7 +176,7 @@ def sample_divergence_monitor() -> Monitor_nD:
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
         restore_neutron=1,
-        options=monitor_options({"hdiv": divergence, "vdiv": divergence}),
+        options=Monitor_nD.options_from_axes({"hdiv": divergence, "vdiv": divergence}),
         filename=DIVERGENCE,
         relative="sample_pos",
     )
@@ -200,7 +199,7 @@ def sample_lambda_monitor(lambda_limits: tuple[float, float]) -> Monitor_nD:
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
         restore_neutron=1,
-        options=monitor_options({"lambda": (*lambda_limits, LAMBDA_RESOLUTION)}),
+        options=Monitor_nD.options_from_axes({"lambda": (*lambda_limits, LAMBDA_RESOLUTION)}),
         filename=WAVELENGTH,
         relative="sample_pos",
     )
@@ -242,7 +241,7 @@ def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_n
             xwidth=width,
             yheight=height,
             restore_neutron=1,
-            options=monitor_options({variable: axis, "lambda": wavelength}),
+            options=Monitor_nD.options_from_axes({variable: axis, "lambda": wavelength}),
             filename=name,
             relative="sample_pos",
         )

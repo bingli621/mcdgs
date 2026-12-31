@@ -12,7 +12,6 @@ of the banana detector of :mod:`.detectors`, which stops the direct beam there.
 
 from mcdgs.core import time_range_from_band
 from mcdgs.core.components import Beamstop, Monitor_nD
-from mcdgs.core.components.monitors import monitor_options
 from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH, L_MAX, L_MIN
 
 from .detectors import BANANA_RADIUS
@@ -81,7 +80,7 @@ def source_monitor(
         xwidth=GUIDE_1_IN_WIDTH,
         yheight=GUIDE_1_IN_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="source_monitor",  # the name of the monitor, in both models
@@ -119,7 +118,7 @@ def beam_monitor(
         xwidth=0.06,  # FIXME cell E32, the entrance of guide 5
         yheight=0.046260695185495173,  # FIXME cell F32, the entrance of guide 5
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="beam_monitor",
@@ -150,7 +149,7 @@ def pre_sample_monitor(
         xwidth=PRE_SAMPLE_MONITOR_WIDTH,
         yheight=PRE_SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="pre_sample_monitor",
@@ -180,7 +179,7 @@ def sample_monitor(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="sample_monitor",
@@ -215,7 +214,7 @@ def beamstop_monitor(
         xwidth=BEAMSTOP_WIDTH,
         yheight=BEAMSTOP_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="beamstop_monitor",

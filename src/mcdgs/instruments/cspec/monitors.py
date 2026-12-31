@@ -20,7 +20,6 @@ the guide after it, and the bins are those of the monitors of T-Rex.
 
 from mcdgs.core import time_range_from_band
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options
 from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH
 
 from .guides.bender import (
@@ -102,7 +101,7 @@ def source_monitor(
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="source_monitor",  # the name of the monitor, in both models
@@ -144,7 +143,7 @@ def beam_monitor(
         xwidth=BEAM_MONITOR_WIDTH / MM_PER_M,
         yheight=BEAM_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="beam_monitor",
@@ -177,7 +176,7 @@ def bwfa_monitor(
         xwidth=BWFA_MONITOR_WIDTH / MM_PER_M,
         yheight=BWFA_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="bwfa_monitor",
@@ -212,7 +211,7 @@ def psc_monitor(
         xwidth=PSC_MONITOR_WIDTH / MM_PER_M,
         yheight=PSC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="psc_monitor",
@@ -247,7 +246,7 @@ def mc_monitor(
         xwidth=MC_MONITOR_WIDTH / MM_PER_M,
         yheight=MC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="mc_monitor",
@@ -277,7 +276,7 @@ def sample_monitor(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(
+        options=Monitor_nD.options_from_axes(
             {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="sample_monitor",
