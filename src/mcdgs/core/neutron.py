@@ -9,7 +9,7 @@ Each function takes a number or an array.
 import numpy as np
 from scipy.constants import angstrom, electron_volt, h, m_n
 
-MEV = 1e-3 * electron_volt  # J
+meV = 1e-3 * electron_volt  # J
 
 
 def speed_from_wavelength[T: (float, np.ndarray)](wavelength: T) -> T:
@@ -31,7 +31,7 @@ def speed_from_energy[T: (float, np.ndarray)](energy: T) -> T:
     >>> round(speed_from_energy(3.7), 3)
     841.343
     """
-    return (2 * energy * MEV / m_n) ** 0.5
+    return (2 * energy * meV / m_n) ** 0.5  # type: ignore
 
 
 def energy_from_wavelength[T: (float, np.ndarray)](wavelength: T) -> T:
@@ -42,7 +42,7 @@ def energy_from_wavelength[T: (float, np.ndarray)](wavelength: T) -> T:
     >>> round(energy_from_wavelength(2.0), 2)
     20.45
     """
-    return (h / (wavelength * angstrom)) ** 2 / (2 * m_n) / MEV
+    return (h / (wavelength * angstrom)) ** 2 / (2 * m_n) / meV
 
 
 def wavelength_from_energy[T: (float, np.ndarray)](energy: T) -> T:
@@ -53,4 +53,4 @@ def wavelength_from_energy[T: (float, np.ndarray)](energy: T) -> T:
     >>> round(wavelength_from_energy(20.45), 3)
     2.0
     """
-    return h / (2 * m_n * energy * MEV) ** 0.5 / angstrom
+    return h / (2 * m_n * energy * meV) ** 0.5 / angstrom  # type: ignore

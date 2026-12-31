@@ -49,7 +49,7 @@ from mcdgs.core import evaluate, wavelength_from_energy
 from mcdgs.core.components import Commodus_I3
 
 TABLES_FOLDER = Path("data", "ISIS_tables")  # in McStas's resources folder
-MEV_PER_MEV = 1e9  # meV in an MeV: the table gives energies in MeV
+MILLI_PER_MEGA = 1e9  # meV in an MeV: the table gives energies in MeV
 US_PER_SHAKE = 1e-2  # µs in a shake: the table gives times in shakes, of 10 ns
 ANGSTROM2_MEV = 81.793936  # meV Å²: a negative E0 or E1 is a wavelength, E = ANGSTROM2_MEV / λ²
 POLYNOMIAL_REACH = 3  # bins on either side of a bin that its energy polynomial goes through
@@ -135,7 +135,7 @@ def read_moderator_table(path: Path) -> sc.DataArray:
     return sc.DataArray(
         sc.array(dims=["energy", "time"], values=[[d for _, d in b][1:] for b in blocks]),
         coords={
-            "energy": sc.array(dims=["energy"], values=edges * MEV_PER_MEV, unit="meV"),
+            "energy": sc.array(dims=["energy"], values=edges * MILLI_PER_MEGA, unit="meV"),
             "time": sc.array(dims=["time"], values=times * US_PER_SHAKE, unit="us"),
         },
     )
