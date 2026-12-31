@@ -22,9 +22,9 @@ and bins, and the neutron left unchanged.
 :class:`.LET`: the diagnostics of the source and of the neutrons on the sample add it.
 """
 
-from mcdgs.core import speed_from_energy
+from mcdgs.core import speed_from_energy, time_range_from_band
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options, time_range_from_band
+from mcdgs.core.components.monitors import monitor_options
 
 from .choppers import L_CR, L_FO, L_PR, L_PS, L_RES, PAIR_HALFGAP, distance
 from .detectors import L_SAMPLE

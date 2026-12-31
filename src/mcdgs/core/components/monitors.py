@@ -1,8 +1,4 @@
-"""Monitors: Monitor_nD, and what its ``options`` say of its axes.
-
-:func:`monitor_options` writes the axes of a monitor, of any variable, and
-:func:`time_range_from_band` gives the time window in which a band reaches it.
-"""
+"""Monitors: Monitor_nD, and :func:`monitor_options`, which writes the axes it records."""
 
 import math
 import re
@@ -10,35 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from mcdgs.core.neutron import speed_from_wavelength
-
 from .base import Component
-
-
-def time_range_from_band(
-    distance: float, lambda_range: tuple[float, float], pulse_length: float
-) -> tuple[float, float]:
-    """Return the time window in which a band of the source reaches a monitor.
-
-    The window runs from the fastest neutron of the band, leaving at the start of the pulse, to
-    the slowest, leaving at its end.
-
-    Parameters
-    ----------
-    distance:
-        Flight path from the moderator to the monitor, in m.
-    lambda_range:
-        Start and stop of the band, in Å. The start must be above 0 Å.
-    pulse_length:
-        Time over which the neutrons leave the moderator, in s.
-
-    Returns
-    -------
-    :
-        Start and stop of the window, in s.
-    """
-    fastest, slowest = (distance / speed_from_wavelength(limit) for limit in lambda_range)
-    return (fastest, slowest + pulse_length)
 
 
 def monitor_options(axes: Mapping[str, tuple[float, float, float]]) -> str:
@@ -55,7 +23,7 @@ def monitor_options(axes: Mapping[str, tuple[float, float, float]]) -> str:
         ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
         ``"hdiv"`` and ``"vdiv"`` in deg, and so on. The step is the width of a bin, not the number
         of bins, which :attr:`Monitor_nD.bin_limits` gives. McStas ignores, with a warning, a name
-        it does not know. :func:`time_range_from_band` gives the start and stop of ``"time"`` for a
+        it does not know. :func:`.time_range_from_band` gives the start and stop of ``"time"`` for a
         band.
 
     Returns

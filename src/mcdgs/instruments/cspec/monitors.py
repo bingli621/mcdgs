@@ -18,8 +18,9 @@ CSPEC_nl-specs_1.E.xlsx has no monitors. Each monitor in a gap is as large as th
 the guide after it, and the bins are those of the monitors of T-Rex.
 """
 
+from mcdgs.core import time_range_from_band
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import monitor_options, time_range_from_band
+from mcdgs.core.components.monitors import monitor_options
 from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH
 
 from .guides.bender import (

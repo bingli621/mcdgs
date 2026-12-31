@@ -13,6 +13,7 @@ from .neutron import (
     energy_from_wavelength,
     speed_from_energy,
     speed_from_wavelength,
+    time_range_from_band,
     wavelength_from_energy,
 )
 from .params import CtrlParams, Param, ParamDict
@@ -33,5 +34,6 @@ __all__ = [
     "rounded",
     "speed_from_energy",
     "speed_from_wavelength",
+    "time_range_from_band",
     "wavelength_from_energy",
 ]

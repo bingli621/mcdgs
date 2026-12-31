@@ -11,7 +11,14 @@ the how-to page Build an instrument writes it step by step, so its dimensions ar
 from dataclasses import dataclass
 from typing import Annotated
 
-from mcdgs.core import CtrlParams, Instrument, Param, ParamDict, speed_from_wavelength
+from mcdgs.core import (
+    CtrlParams,
+    Instrument,
+    Param,
+    ParamDict,
+    speed_from_wavelength,
+    time_range_from_band,
+)
 from mcdgs.core.components import (
     Arm,
     Component,
@@ -21,7 +28,7 @@ from mcdgs.core.components import (
     NXdisk_chopper,
     Progress_bar,
 )
-from mcdgs.core.components.monitors import monitor_options, time_range_from_band
+from mcdgs.core.components.monitors import monitor_options
 from mcdgs.core.components.sources.ess import (
     ESS_SOURCE_FREQUENCY,
     ESS_SOURCE_LENGTH,

@@ -10,8 +10,9 @@ The beamstop is here too, behind its monitor: an absorbing plate on the beam axi
 of the banana detector of :mod:`.detectors`, which stops the direct beam there.
 """
 
+from mcdgs.core import time_range_from_band
 from mcdgs.core.components import Beamstop, Monitor_nD
-from mcdgs.core.components.monitors import monitor_options, time_range_from_band
+from mcdgs.core.components.monitors import monitor_options
 from mcdgs.core.components.sources.ess import ESS_SOURCE_LENGTH, L_MAX, L_MIN
 
 from .detectors import BANANA_RADIUS
