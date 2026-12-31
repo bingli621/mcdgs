@@ -52,7 +52,6 @@ from mcdgs.diagnostics.neutrons_on_sample import (
 from mcdgs.diagnostics.powder_diffraction import powder_patterns
 from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
-from mcdgs.instruments.cspec.monitors import MONITOR_LAMBDA_RESOLUTION
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bin_edges, bins_title, monitor_bins
@@ -82,6 +81,7 @@ WINDOW_WIDTH = 0.01  # m, of the monitors at the sample position: 1 cm
 WINDOW_HEIGHT = 0.01  # m, 1 cm
 MAX_DIVERGENCE = 3.0  # deg, either way, of the divergence monitor
 DIVERGENCE_RESOLUTION = 0.05  # deg, the width of a divergence bin
+LAMBDA_RESOLUTION = 0.02  # Å, the width of a wavelength bin, that of the monitors of CSPEC
 DIVERGENCE = "sample_divergence_monitor"
 WAVELENGTH = "sample_lambda_monitor"
 XY_WIDTH = 0.08  # m, of the x and y monitor: wider than the beam of either end, 40 × 60 mm
@@ -170,7 +170,7 @@ def sample_divergence_monitor() -> Monitor_nD:
         ± ``MAX_DIVERGENCE`` in bins of ``DIVERGENCE_RESOLUTION``, that leaves the neutrons
         unchanged.
     """
-    divergence = (-MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_RESOLUTION)
+    divergence = ((-MAX_DIVERGENCE, MAX_DIVERGENCE), DIVERGENCE_RESOLUTION)
     return Monitor_nD(
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
@@ -187,7 +187,7 @@ def sample_lambda_monitor(lambda_limits: tuple[float, float]) -> Monitor_nD:
     Parameters
     ----------
     lambda_limits:
-        The wavelengths to cover, in Å, in bins of ``MONITOR_LAMBDA_RESOLUTION``.
+        The wavelengths to cover, in Å, in bins of ``LAMBDA_RESOLUTION``.
 
     Returns
     -------
@@ -198,7 +198,7 @@ def sample_lambda_monitor(lambda_limits: tuple[float, float]) -> Monitor_nD:
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
         restore_neutron=1,
-        options=monitor_options({"lambda": (*lambda_limits, MONITOR_LAMBDA_RESOLUTION)}),
+        options=monitor_options({"lambda": (lambda_limits, LAMBDA_RESOLUTION)}),
         filename=WAVELENGTH,
         relative="sample_pos",
     )
@@ -208,7 +208,7 @@ def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_n
     """Create the monitors of each sub-pulse at the sample position: x, y and the divergence.
 
     Each maps one variable against the wavelength, in bins of
-    ``MONITOR_LAMBDA_RESOLUTION``, so that the sub-pulses, apart in wavelength, can be
+    ``LAMBDA_RESOLUTION``, so that the sub-pulses, apart in wavelength, can be
     summed apart. x and y are mapped on ``XY_WIDTH`` by ``XY_HEIGHT``, in bins of
     ``XY_RESOLUTION``, as :func:`.sample_xy_monitor`; ``hdiv`` and ``vdiv`` on ``WINDOW_WIDTH`` by
     ``WINDOW_HEIGHT``, within ± ``MAX_DIVERGENCE`` in bins of ``DIVERGENCE_RESOLUTION``, as
@@ -225,11 +225,11 @@ def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_n
         A new monitor at ``sample_pos`` for each of ``SUBPULSE_MONITORS``, by its name, that
         leaves the neutrons unchanged.
     """
-    wavelength = (*lambda_limits, MONITOR_LAMBDA_RESOLUTION)
-    divergence = (-MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_RESOLUTION)
+    wavelength = (lambda_limits, LAMBDA_RESOLUTION)
+    divergence = ((-MAX_DIVERGENCE, MAX_DIVERGENCE), DIVERGENCE_RESOLUTION)
     axes = {  # by variable: its axis, and the width and height of the monitor
-        "x": ((-XY_WIDTH / 2, XY_WIDTH / 2, XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
-        "y": ((-XY_HEIGHT / 2, XY_HEIGHT / 2, XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
+        "x": (((-XY_WIDTH / 2, XY_WIDTH / 2), XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
+        "y": (((-XY_HEIGHT / 2, XY_HEIGHT / 2), XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
         "hdiv": (divergence, WINDOW_WIDTH, WINDOW_HEIGHT),
         "vdiv": (divergence, WINDOW_WIDTH, WINDOW_HEIGHT),
     }

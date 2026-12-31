@@ -13,7 +13,6 @@ from mcdgs.core.components import (
     Polygon_Commodus_I3,
     Progress_bar,
 )
-from mcdgs.core.components.monitors import MonitorAxes
 
 from .choppers import RESOLUTIONS, chopper, chopper_timings, disks, masked_chopper_train
 from .detectors import banana_detector, detector_arm, sample_pos
@@ -30,15 +29,13 @@ from .guides import (
     tank_section,
 )
 from .monitors import (
-    SAMPLE_LAMBDA_BINS,
-    SAMPLE_TIME_RESOLUTION,
     TIME_MONITORS,
     movable_monitors,
     sample_monitor,
     sample_psd,
     time_monitor,
 )
-from .sources import energy_band, source, wavelength_band
+from .sources import energy_band, source
 
 
 @dataclass(frozen=True)
@@ -185,11 +182,6 @@ class LET(Instrument):
         train = masked_chopper_train(choppers)
         monitors = {name: time_monitor(name, e_min, e_max, p.pha_offset) for name in TIME_MONITORS}
         movable = movable_monitors()
-        band = wavelength_band(p.ei, p.de)
-        axes: MonitorAxes = {  # what the sample monitor records: time against wavelength
-            "time": SAMPLE_TIME_RESOLUTION,
-            "lambda": (*band, (band[1] - band[0]) / SAMPLE_LAMBDA_BINS),
-        }
         return {
             "origin": Progress_bar(at=[0, 0, 0]),
             "source": source(e_min, e_max, choppers=train, mask="source_masked"),
@@ -225,7 +217,7 @@ class LET(Instrument):
             # sample position, and the beam reaching it
             "sample_pos": sample_pos(),
             "sample_psd": sample_psd(),
-            "sample_monitor": sample_monitor(axes),
+            "sample_monitor": sample_monitor(p.ei, p.de),
             **self.place_sample(sample),
             # the detector
             "detector_arm": detector_arm(),

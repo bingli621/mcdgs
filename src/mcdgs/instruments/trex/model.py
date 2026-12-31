@@ -16,8 +16,7 @@ from mcdgs.core.components import (
     Progress_bar,
     Slit,
 )
-from mcdgs.core.components.monitors import MonitorAxes
-from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY, L_MAX, L_MIN
+from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
 from .choppers import Mode, chopper_timings, disk_choppers, masked_chopper_train
@@ -27,10 +26,6 @@ from .guides.curve import guides_curve
 from .guides.extraction import guides_extraction
 from .guides.straight import guides_straight, sample_pos, slit_mc
 from .monitors import (
-    FINE_MONITOR_TIME_RESOLUTION,
-    MONITOR_LAMBDA_RESOLUTION,
-    MONITOR_TIME_RESOLUTION,
-    SOURCE_MONITOR_LAMBDA_RESOLUTION,
     beam_monitor,
     beamstop,
     beamstop_monitor,
@@ -165,13 +160,6 @@ class TRex(Instrument):
         that masks it, unless ``rrm`` is 0, which parks the choppers.
         """
         band = wavelength_band(ctrl_params.lambda0)
-        # what the monitors record: time against wavelength
-        axes: MonitorAxes = {
-            "time": MONITOR_TIME_RESOLUTION,
-            "lambda": (*band, MONITOR_LAMBDA_RESOLUTION),
-        }
-        fine_axes = axes | {"time": FINE_MONITOR_TIME_RESOLUTION}
-        widest_axes = axes | {"lambda": (L_MIN, L_MAX, SOURCE_MONITOR_LAMBDA_RESOLUTION)}
         choppers = disk_choppers()
         train = masked_chopper_train(choppers) if ctrl_params.rrm != 0 else []
         to_bwc1, to_bwc2, to_end_of_curve = guides_curve()
@@ -179,14 +167,14 @@ class TRex(Instrument):
         return {
             "origin": Progress_bar(at=[0, 0, 0]),
             "source": source(*band, choppers=train, mask="source_masked"),
-            "source_monitor": source_monitor(widest_axes),  # the entrance of guide 1
+            "source_monitor": source_monitor(),  # the entrance of guide 1, the widest band
             **guides_extraction(),
             # bispectral switch: guide 4a (thermal) or bender and guide 4b (cold)
             "arm_guide_4": arm_guide_4(),
             "guide_4a": guide_4a(when="bender_in==0"),
             "bender": bender(when="bender_in==1"),
             "guide_4b": guide_4b(when="bender_in==1"),
-            "beam_monitor": beam_monitor(axes),
+            "beam_monitor": beam_monitor(band),
             # curved guides
             **to_bwc1,
             "bw1": choppers["bw1"],
@@ -202,13 +190,13 @@ class TRex(Instrument):
             "mc2": choppers["mc2"],
             **to_slit,
             "slit_mc": slit_mc(),
-            "pre_sample_monitor": pre_sample_monitor(fine_axes),
+            "pre_sample_monitor": pre_sample_monitor(band),
             # before the sample in order, 3 m after it in space: it counts the beam as if there
             # were no sample, and gives the sample each neutron back unchanged
-            "beamstop_monitor": beamstop_monitor(fine_axes),
+            "beamstop_monitor": beamstop_monitor(band),
             # sample position
             "sample_pos": sample_pos(),
-            "sample_monitor": sample_monitor(axes),
+            "sample_monitor": sample_monitor(band),
             **self.place_sample(sample),
             # detectors: the beamstop stops the direct beam through the sample
             "beamstop": beamstop(),

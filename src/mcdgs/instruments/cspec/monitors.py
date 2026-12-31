@@ -1,6 +1,7 @@
 """The monitors of CSPEC.
 
-Each monitor leaves the neutrons unchanged, and records the axes it is given.
+Each monitor records one 2D map of time against wavelength, whose ranges and steps are its
+arguments, and leaves the neutrons unchanged.
 In the order of the beam, at the places of the monitors of drcspec:
 
 - ``source_monitor``: the entrance of W03-01-011, where the guide system begins;
@@ -18,7 +19,7 @@ the guide after it, and the bins are those of the monitors of T-Rex.
 """
 
 from mcdgs.core.components import Monitor_nD
-from mcdgs.core.components.monitors import MonitorAxes, monitor_options
+from mcdgs.core.components.monitors import monitor_options
 
 from .guides.bender import (
     ARM_GAP_BBG_PATH,
@@ -32,11 +33,7 @@ from .guides.bender import (
 )
 from .guides.frame import MM_PER_M
 from .guides.straight import MC2_GAP_BEFORE, MC2_PATH, PS2_GAP_BEFORE, PS2_PATH, SAMPLE_PATH
-
-# the bins of the time and wavelength maps. FIXME, not in CSPEC_nl-specs_1.E.xlsx: as for T-Rex
-MONITOR_LAMBDA_RESOLUTION = 0.02  # Å
-MONITOR_TIME_RESOLUTION = 5e-5  # s, 0.05 ms
-SOURCE_MONITOR_LAMBDA_RESOLUTION = 0.05  # Å, wider, over the wider band of the source monitor
+from .sources import L_MAX, L_MIN
 
 # the monitors in the gaps: FIXME, not in CSPEC_nl-specs_1.E.xlsx
 BEAM_MONITOR_Z = GAP_BBG_LENGTH / 2  # mm, from the start of the gap, its middle
@@ -67,16 +64,29 @@ SAMPLE_MONITOR_WIDTH = 0.1  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: wider th
 SAMPLE_MONITOR_HEIGHT = 0.1  # m, FIXME, not in CSPEC_nl-specs_1.E.xlsx: wider than the beam
 
 
-def source_monitor(axes: MonitorAxes) -> Monitor_nD:
-    """Create the monitor at the entrance of W03-01-011.
+def source_monitor(
+    lambda_range: tuple[float, float] = (L_MIN, L_MAX),
+    lambda_step: float = 0.05,
+    time_range: tuple[float, float] | None = None,
+    time_step: float = 5e-5,
+) -> Monitor_nD:
+    """Create the time and wavelength monitor at the entrance of W03-01-011.
 
     It is the entrance of W03-01-011: its opening, at the place and with the rotation of that
     guide on ``arm_iscs``, so it counts what enters the guide system.
 
     Parameters
     ----------
-    axes:
-        What it records, as :func:`.monitor_options` takes it.
+    lambda_range:
+        Start and stop of the wavelength axis, in Å. The default is the widest band the source
+        simulates.
+    lambda_step:
+        Width of a wavelength bin, in Å.
+    time_range:
+        Start and stop of the time axis, in s. ``None`` covers the times at which the wavelengths
+        reach the monitor, see :func:`.monitor_time_limits`.
+    time_step:
+        Width of a time bin, in s.
 
     Returns
     -------
@@ -88,7 +98,10 @@ def source_monitor(axes: MonitorAxes) -> Monitor_nD:
         xwidth=GUIDE_01_011_IN_WIDTH / MM_PER_M,
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(axes, distance=GUIDE_START_Z),
+        options=monitor_options(
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
+            distance=GUIDE_START_Z,
+        ),
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),
         rotated=list(entrance.rotated),
@@ -97,13 +110,25 @@ def source_monitor(axes: MonitorAxes) -> Monitor_nD:
     return monitor
 
 
-def beam_monitor(axes: MonitorAxes) -> Monitor_nD:
-    """Create the monitor in the middle of the gap after the BBG, row 22.
+def beam_monitor(
+    lambda_range: tuple[float, float],
+    lambda_step: float = 0.02,
+    time_range: tuple[float, float] | None = None,
+    time_step: float = 5e-5,
+) -> Monitor_nD:
+    """Create the time and wavelength monitor in the middle of the gap after the BBG, row 22.
 
     Parameters
     ----------
-    axes:
-        What it records, as :func:`.monitor_options` takes it.
+    lambda_range:
+        Start and stop of the wavelength axis, in Å, such as the band of the source.
+    lambda_step:
+        Width of a wavelength bin, in Å.
+    time_range:
+        Start and stop of the time axis, in s. ``None`` covers the times at which the wavelengths
+        reach the monitor, see :func:`.monitor_time_limits`.
+    time_step:
+        Width of a time bin, in s.
 
     Returns
     -------
@@ -114,20 +139,28 @@ def beam_monitor(axes: MonitorAxes) -> Monitor_nD:
         xwidth=BEAM_MONITOR_WIDTH / MM_PER_M,
         yheight=BEAM_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(axes, distance=BEAM_MONITOR_PATH),
+        options=monitor_options(
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
+            distance=BEAM_MONITOR_PATH,
+        ),
         filename="beam_monitor",
         at=[0, 0, BEAM_MONITOR_Z / MM_PER_M],
         relative="arm_gap_bbg",
     )
 
 
-def bwfa_monitor(axes: MonitorAxes) -> Monitor_nD:
-    """Create the monitor in the middle of the gap after the BWFA, row 50.
+def bwfa_monitor(
+    lambda_range: tuple[float, float],
+    lambda_step: float = 0.02,
+    time_range: tuple[float, float] | None = None,
+    time_step: float = 5e-5,
+) -> Monitor_nD:
+    """Create the time and wavelength monitor in the middle of the gap after the BWFA, row 50.
 
     Parameters
     ----------
-    axes:
-        What it records, as :func:`.monitor_options` takes it.
+    lambda_range, lambda_step, time_range, time_step:
+        As in :func:`beam_monitor`.
 
     Returns
     -------
@@ -138,22 +171,30 @@ def bwfa_monitor(axes: MonitorAxes) -> Monitor_nD:
         xwidth=BWFA_MONITOR_WIDTH / MM_PER_M,
         yheight=BWFA_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(axes, distance=BWFA_MONITOR_PATH),
+        options=monitor_options(
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
+            distance=BWFA_MONITOR_PATH,
+        ),
         filename="bwfa_monitor",
         at=[0, 0, BWFA_MONITOR_Z / MM_PER_M],
         relative="arm_gap_bwfa",
     )
 
 
-def psc_monitor(axes: MonitorAxes) -> Monitor_nD:
-    """Create the monitor after the pulse-shaping choppers.
+def psc_monitor(
+    lambda_range: tuple[float, float],
+    lambda_step: float = 0.02,
+    time_range: tuple[float, float] | None = None,
+    time_step: float = 5e-5,
+) -> Monitor_nD:
+    """Create the time and wavelength monitor after the pulse-shaping choppers.
 
     It is in their gap, halfway from ``ps2`` to the end of the gap.
 
     Parameters
     ----------
-    axes:
-        What it records, as :func:`.monitor_options` takes it.
+    lambda_range, lambda_step, time_range, time_step:
+        As in :func:`beam_monitor`.
 
     Returns
     -------
@@ -164,22 +205,30 @@ def psc_monitor(axes: MonitorAxes) -> Monitor_nD:
         xwidth=PSC_MONITOR_WIDTH / MM_PER_M,
         yheight=PSC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(axes, distance=PSC_MONITOR_PATH),
+        options=monitor_options(
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
+            distance=PSC_MONITOR_PATH,
+        ),
         filename="psc_monitor",
         at=[0, 0, PSC_MONITOR_Z / MM_PER_M],
         relative="arm_ps2",
     )
 
 
-def mc_monitor(axes: MonitorAxes) -> Monitor_nD:
-    """Create the monitor after the monochromatic choppers.
+def mc_monitor(
+    lambda_range: tuple[float, float],
+    lambda_step: float = 0.02,
+    time_range: tuple[float, float] | None = None,
+    time_step: float = 5e-5,
+) -> Monitor_nD:
+    """Create the time and wavelength monitor after the monochromatic choppers.
 
     It is in their gap, halfway from ``mc2`` to the end of the gap.
 
     Parameters
     ----------
-    axes:
-        What it records, as :func:`.monitor_options` takes it.
+    lambda_range, lambda_step, time_range, time_step:
+        As in :func:`beam_monitor`.
 
     Returns
     -------
@@ -190,28 +239,39 @@ def mc_monitor(axes: MonitorAxes) -> Monitor_nD:
         xwidth=MC_MONITOR_WIDTH / MM_PER_M,
         yheight=MC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
-        options=monitor_options(axes, distance=MC_MONITOR_PATH),
+        options=monitor_options(
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
+            distance=MC_MONITOR_PATH,
+        ),
         filename="mc_monitor",
         at=[0, 0, MC_MONITOR_Z / MM_PER_M],
         relative="arm_mc2",
     )
 
 
-def sample_monitor(axes: MonitorAxes) -> Monitor_nD:
-    """Create the monitor at the sample position.
+def sample_monitor(
+    lambda_range: tuple[float, float],
+    lambda_step: float = 0.02,
+    time_range: tuple[float, float] | None = None,
+    time_step: float = 5e-5,
+) -> Monitor_nD:
+    """Create the time and wavelength monitor at the sample position.
 
     It records the beam reaching the sample. It is at ``sample_pos``, before the sample.
 
     Parameters
     ----------
-    axes:
-        What it records, as :func:`.monitor_options` takes it.
+    lambda_range, lambda_step, time_range, time_step:
+        As in :func:`beam_monitor`.
     """
     return Monitor_nD(
         xwidth=SAMPLE_MONITOR_WIDTH,
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
-        options=monitor_options(axes, distance=SAMPLE_PATH),
+        options=monitor_options(
+            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)},
+            distance=SAMPLE_PATH,
+        ),
         filename="sample_monitor",
         relative="sample_pos",
     )

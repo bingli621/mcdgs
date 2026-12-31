@@ -36,9 +36,8 @@ def cut_to_sample_monitor(
     """
     trex = Section(TRex(ctrl_params), before="beamstop", name=name)
     trex.sample_monitor = sample_monitor(  # in its place, with finer bins
-        {
-            "time": time_resolution,
-            "lambda": (*wavelength_band(ctrl_params.lambda0), lambda_resolution),
-        }
+        lambda_range=wavelength_band(ctrl_params.lambda0),
+        lambda_step=lambda_resolution,
+        time_step=time_resolution,
     )
     return trex

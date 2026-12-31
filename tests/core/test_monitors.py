@@ -8,16 +8,16 @@ from mcdgs.core.components.monitors import monitor_options, monitor_time_limits
     ("axis", "options"),
     [
         # exactly 20: 0.1 + 398 * 0.05 is 20.000000000000004 in floating point
-        ((0.1, 20.0, 0.05), "energy limits=[0.1 20.0] bins=398"),
-        ((1.0, 2.9, 0.25), "energy limits=[1.0 3.0] bins=8"),  # 7.6 bins: the stop moves up
+        (((0.1, 20.0), 0.05), "energy limits=[0.1 20.0] bins=398"),
+        (((1.0, 2.9), 0.25), "energy limits=[1.0 3.0] bins=8"),  # 7.6 bins: the stop moves up
     ],
 )
-def test_the_bins_of_an_axis_have_its_width_and_cover_it(axis, options):
+def test_the_bins_of_an_axis_have_its_step_and_cover_its_range(axis, options):
     assert monitor_options({"energy": axis}) == options
 
 
-def test_a_time_axis_without_limits_covers_the_arrival_of_the_wavelengths():
-    axes = {"time": 0.5, "lambda": (1.0, 2.0, 0.1)}
+def test_a_time_axis_without_a_range_covers_the_arrival_of_the_wavelengths():
+    axes = {"time": (None, 0.5), "lambda": ((1.0, 2.0), 0.1)}
     monitor = Monitor_nD(options=monitor_options(axes, distance=3956.034006119441, pulse_length=1))
     assert monitor.bin_limits == {
         "time": pytest.approx((1.0, 3.0, 4)),
@@ -28,12 +28,12 @@ def test_a_time_axis_without_limits_covers_the_arrival_of_the_wavelengths():
 @pytest.mark.parametrize(
     ("axes", "distance"),
     [
-        ({"x": (1.0, 2.0, 0.0)}, None),
-        ({"x": (1.0, 2.0, -0.1)}, None),
-        ({"x": (2.0, 1.0, 0.1)}, None),
-        ({"x": 0.1, "lambda": (1.0, 2.0, 0.1)}, 10.0),  # only time can be a width alone
-        ({"time": 0.1}, 10.0),
-        ({"time": 0.1, "lambda": (1.0, 2.0, 0.1)}, None),
+        ({"x": ((1.0, 2.0), 0.0)}, None),
+        ({"x": ((1.0, 2.0), -0.1)}, None),
+        ({"x": ((2.0, 1.0), 0.1)}, None),
+        ({"x": (None, 0.1), "lambda": ((1.0, 2.0), 0.1)}, 10.0),  # only time can have none
+        ({"time": (None, 0.1)}, 10.0),
+        ({"time": (None, 0.1), "lambda": ((1.0, 2.0), 0.1)}, None),
     ],
 )
 def test_axes_that_give_no_bins_are_refused(axes, distance):

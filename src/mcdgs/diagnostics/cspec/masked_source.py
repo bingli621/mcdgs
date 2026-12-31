@@ -61,10 +61,9 @@ def define_instrument(
     name = "to_sample_monitor_masked" if source_masked else "to_sample_monitor"
     cspec = Section(CSPEC(ctrl_params), before="detector_panel_0", name=name)
     cspec.sample_monitor = sample_monitor(  # in its place, with finer bins
-        {
-            "time": time_resolution,
-            "lambda": (*wavelength_band(ctrl_params.lambda0), lambda_resolution),
-        }
+        lambda_range=wavelength_band(ctrl_params.lambda0),
+        lambda_step=lambda_resolution,
+        time_step=time_resolution,
     )
     return cspec
 

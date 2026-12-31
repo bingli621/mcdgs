@@ -31,12 +31,7 @@ from mcdgs.instruments.trex.detectors import (
     BANANA_Y_BINS,
 )
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.instruments.trex.monitors import (
-    MONITOR_LAMBDA_RESOLUTION,
-    beamstop_monitor,
-    pre_sample_monitor,
-    sample_monitor,
-)
+from mcdgs.instruments.trex.monitors import beamstop_monitor, pre_sample_monitor, sample_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_events
 from mcdgs.samples import vanadium
@@ -136,9 +131,7 @@ class TRexWithVanadium(TRex):
         """Create the components of T-Rex, with wider time bins in the monitors near the sample."""
         band = wavelength_band(ctrl_params.lambda0)
         monitors = {
-            monitor.__name__: monitor(
-                {"time": MONITOR_TIME_RESOLUTION, "lambda": (*band, MONITOR_LAMBDA_RESOLUTION)}
-            )
+            monitor.__name__: monitor(band, time_step=MONITOR_TIME_RESOLUTION)
             for monitor in (pre_sample_monitor, beamstop_monitor, sample_monitor)
         }
         return super().create_components(ctrl_params, sample) | monitors

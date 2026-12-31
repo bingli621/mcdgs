@@ -6,6 +6,7 @@
 
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -18,8 +19,8 @@ from .sources.ess import ESS_SOURCE_LENGTH
 _AXIS = re.compile(r"(\w+)\s+limits=\[\s*(\S+)\s+(\S+)\s*\]\s+bins=(\d+)")
 _CURVED_SHAPES = ("cylinder", "banana", "sphere")  # the shapes McStas centers on the sample
 
-type MonitorAxes = dict[str, float | tuple[float, float, float]]
-"""The axes of a monitor by variable: start, stop and bin width, or for time the width alone."""
+type MonitorAxes = Mapping[str, tuple[tuple[float, float] | None, float]]
+"""The axes of a monitor by variable, each as its range, start and stop, and its step."""
 
 
 def monitor_time_limits(
@@ -57,20 +58,20 @@ def monitor_options(
 ) -> str:
     """Return the ``options`` of a :class:`Monitor_nD` that records ``axes``.
 
-    One axis makes a spectrum, two a 2D map. Each axis starts at its start and has the fewest bins
-    of exactly its width that cover it, so its stop moves up to the end of the last bin, by less
-    than one bin.
+    One axis makes a spectrum, two a 2D map. Each axis starts at the start of its range and has the
+    fewest bins, each as wide as its step, that cover the range, so its stop moves up to the end of
+    the last bin, by less than one bin.
 
     Parameters
     ----------
     axes:
-        Start, stop and bin width of each axis, by variable, both as McStas names it and in its
+        Range, start and stop, and step of each axis, by variable, as McStas names it and in its
         unit: ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
         ``"hdiv"`` and ``"vdiv"`` in deg, and so on. McStas ignores, with a warning, a name it does
-        not know. ``"time"`` may be its bin width alone: it then covers the times at which the
+        not know. The range of ``"time"`` may be ``None``: it then covers the times at which the
         wavelengths of ``"lambda"`` reach the monitor, see :func:`monitor_time_limits`.
     distance:
-        Flight path from the moderator to the monitor, in m, for the limits of ``"time"``.
+        Flight path from the moderator to the monitor, in m, for a ``"time"`` without a range.
     pulse_length:
         Time over which the neutrons leave the moderator, in s, likewise.
 
@@ -82,31 +83,33 @@ def monitor_options(
     Raises
     ------
     ValueError
-        If a bin width is not positive, a stop is not above its start, or an axis has no limits and
-        they do not follow from ``"lambda"`` and ``distance``.
+        If a step is not positive, a stop is not above its start, or an axis has no range and it
+        does not follow from ``"lambda"`` and ``distance``.
 
     Examples
     --------
-    >>> monitor_options({"energy": (0.0, 1.1, 0.5)})  # 2.2 bins: 3, up to 1.5
+    >>> monitor_options({"energy": ((0.0, 1.1), 0.5)})  # 2.2 bins: 3, up to 1.5
     'energy limits=[0.0 1.5] bins=3'
-    >>> monitor_options({"hdiv": (-3.0, 3.0, 0.5), "vdiv": (-2.0, 2.0, 0.5)})
+    >>> monitor_options({"hdiv": ((-3.0, 3.0), 0.5), "vdiv": ((-2.0, 2.0), 0.5)})
     'hdiv limits=[-3.0 3.0] bins=12 vdiv limits=[-2.0 2.0] bins=8'
     """
     options = []
-    for variable, axis in axes.items():
-        if not isinstance(axis, tuple):
-            band = axes.get("lambda")
-            if variable != "time" or distance is None or not isinstance(band, tuple):
+    for variable, (limits, step) in axes.items():
+        if limits is None:
+            wavelengths, _ = axes.get("lambda", (None, None))
+            if variable != "time" or wavelengths is None or distance is None:
                 raise ValueError(
-                    f"{variable}: give (start, stop, bin width), not {axis}; only time can be a "
-                    "bin width alone, with a lambda axis and the distance of the monitor"
+                    f"{variable}: give its range; only that of time can be None, with a range of "
+                    "lambda and the distance of the monitor"
                 )
-            axis = (*monitor_time_limits(distance, band[:2], pulse_length), axis)
-        start, stop, width = axis
-        if width <= 0 or stop <= start:
-            raise ValueError(f"{variable}: need stop > start and a positive bin width, not {axis}")
-        bins = math.ceil((stop - start) / width - 1e-9)  # an exact multiple is not one more
-        last = start + bins * width
+            limits = monitor_time_limits(distance, wavelengths, pulse_length)
+        start, stop = limits
+        if step <= 0 or stop <= start:
+            raise ValueError(
+                f"{variable}: need stop > start and a positive step, not {limits} and {step}"
+            )
+        bins = math.ceil((stop - start) / step - 1e-9)  # an exact multiple is not one more
+        last = start + bins * step
         if not math.isclose(last, stop, rel_tol=1e-9):  # an exact multiple keeps the stop given
             stop = last
         options.append(f"{variable} limits=[{start} {stop}] bins={bins}")

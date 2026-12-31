@@ -27,11 +27,7 @@ from mcdgs.diagnostics import cli
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.guides.bispectral import BENDER_ROTATION
 from mcdgs.instruments.trex.model import TRex
-from mcdgs.instruments.trex.monitors import (
-    MONITOR_LAMBDA_RESOLUTION,
-    MONITOR_TIME_RESOLUTION,
-    sample_monitor,
-)
+from mcdgs.instruments.trex.monitors import sample_monitor
 from mcdgs.mcstas import Run, Simulation, Workspace, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 
@@ -67,9 +63,7 @@ def define_instrument() -> Section:
     """
     ctrl_params = BenderScanCtrlParams()
     trex = Section(TRex(), before="beamstop", name="bender_scan", ctrl_params=ctrl_params)
-    trex.sample_monitor = sample_monitor(  # on the edges of the bands
-        {"time": MONITOR_TIME_RESOLUTION, "lambda": (*BAND_LIMITS, MONITOR_LAMBDA_RESOLUTION)}
-    )
+    trex.sample_monitor = sample_monitor(BAND_LIMITS)  # on the edges of the bands
     return trex
 
 

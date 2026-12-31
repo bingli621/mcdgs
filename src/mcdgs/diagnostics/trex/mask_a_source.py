@@ -100,11 +100,11 @@ def define_instrument(source_masked: bool = False) -> Section:
         SOURCE_MONITOR_Z * fastest,
         emission_end + (SOURCE_MONITOR_Z + 0.05) * slowest,
     )
-    trex.source_monitor = source_monitor(  # in its place, with these axes
-        {
-            "time": (*time_limits, SOURCE_TIME_RESOLUTION),
-            "lambda": (*band, SOURCE_LAMBDA_RESOLUTION),
-        }
+    trex.source_monitor = source_monitor(  # in its place, with these bins
+        lambda_range=band,
+        lambda_step=SOURCE_LAMBDA_RESOLUTION,
+        time_range=time_limits,
+        time_step=SOURCE_TIME_RESOLUTION,
     )
     return trex
 

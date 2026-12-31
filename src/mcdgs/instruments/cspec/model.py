@@ -14,7 +14,6 @@ from mcdgs.core.components import (
     Polygon_ESS_butterfly,
     Progress_bar,
 )
-from mcdgs.core.components.monitors import MonitorAxes
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
 from mcdgs.instruments.disk_chopper import chopper_instr_params
 
@@ -25,9 +24,6 @@ from .guides.exchanger import guide_exchanger
 from .guides.frame import arm_iscs, chain
 from .guides.straight import focusing_ellipse, opening_ellipse, straight, vertical_ellipse
 from .monitors import (
-    MONITOR_LAMBDA_RESOLUTION,
-    MONITOR_TIME_RESOLUTION,
-    SOURCE_MONITOR_LAMBDA_RESOLUTION,
     beam_monitor,
     bwfa_monitor,
     mc_monitor,
@@ -35,7 +31,7 @@ from .monitors import (
     sample_monitor,
     source_monitor,
 )
-from .sources import L_MAX, L_MIN, source, wavelength_band
+from .sources import source, wavelength_band
 
 
 @dataclass(frozen=True)
@@ -167,22 +163,16 @@ class CSPEC(Instrument):
         that masks it, unless ``nu_mc`` is 0, which parks the choppers.
         """
         band = wavelength_band(ctrl_params.lambda0)
-        # what the monitors record: time against wavelength
-        axes: MonitorAxes = {
-            "time": MONITOR_TIME_RESOLUTION,
-            "lambda": (*band, MONITOR_LAMBDA_RESOLUTION),
-        }
-        widest_axes = axes | {"lambda": (L_MIN, L_MAX, SOURCE_MONITOR_LAMBDA_RESOLUTION)}
         choppers = disk_choppers()
         train = masked_chopper_train(choppers) if ctrl_params.nu_mc != 0 else []
         # what stands in each gap of the guide, after its arm: a chopper, a monitor or both
         in_gaps: dict[str, dict[str, Component]] = {
-            "arm_gap_bbg": {"beam_monitor": beam_monitor(axes)},
-            "arm_gap_bwfa": {"bwfa_monitor": bwfa_monitor(axes)},
+            "arm_gap_bbg": {"beam_monitor": beam_monitor(band)},
+            "arm_gap_bwfa": {"bwfa_monitor": bwfa_monitor(band)},
             **{f"arm_{name}": {name: chopper} for name, chopper in choppers.items()},
         }
-        in_gaps["arm_ps2"]["psc_monitor"] = psc_monitor(axes)
-        in_gaps["arm_mc2"]["mc_monitor"] = mc_monitor(axes)
+        in_gaps["arm_ps2"]["psc_monitor"] = psc_monitor(band)
+        in_gaps["arm_mc2"]["mc_monitor"] = mc_monitor(band)
         # the guide, in sections, up to the sample position: each section starts with its own arm
         guide: dict[str, Component] = {}
         for section in chain(
@@ -201,10 +191,10 @@ class CSPEC(Instrument):
             "source": source(*band, choppers=train, mask="source_masked"),
             # the frame of the sheet, in which it gives every guide and gap
             "arm_iscs": arm_iscs(),
-            "source_monitor": source_monitor(widest_axes),  # the entrance of W03-01-011
+            "source_monitor": source_monitor(),  # the entrance of W03-01-011, the widest band
             **guide,
             # the beam reaching the sample position
-            "sample_monitor": sample_monitor(axes),
+            "sample_monitor": sample_monitor(band),
             **self.place_sample(sample),
             # detectors: the direct beam passes between the two panels closest to it
             **detector_panels(),

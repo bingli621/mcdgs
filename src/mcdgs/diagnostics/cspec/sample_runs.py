@@ -47,7 +47,7 @@ from mcdgs.instruments.cspec.detectors import (
     panel_angle,
 )
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
-from mcdgs.instruments.cspec.monitors import MONITOR_LAMBDA_RESOLUTION, mc_monitor
+from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
@@ -131,12 +131,7 @@ def timing_monitor(ctrl_params: CSPECCtrlParams) -> Monitor_nD:
     :
         A new monitor, in the place of ``mc_monitor``.
     """
-    return mc_monitor(
-        {
-            "time": MC_MONITOR_TIME_RESOLUTION,
-            "lambda": (*wavelength_band(ctrl_params.lambda0), MONITOR_LAMBDA_RESOLUTION),
-        }
-    )
+    return mc_monitor(wavelength_band(ctrl_params.lambda0), time_step=MC_MONITOR_TIME_RESOLUTION)
 
 
 class CSPECWithTimingMonitor(CSPEC):
