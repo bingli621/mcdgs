@@ -137,7 +137,7 @@ def monitor(name: str, z: float, lambda0: float) -> Monitor_nD:
         yheight=0.1,
         restore_neutron=1,
         options=monitor_options(  # in steps of 5 µs and 0.01 Å
-            {"time": (time_range, 5e-6), "lambda": (band, 0.01)}
+            {"time": (*time_range, 5e-6), "lambda": (*band, 0.01)}
         ),
         filename=name,
         at=[0, 0, z],

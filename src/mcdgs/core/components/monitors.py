@@ -41,20 +41,22 @@ def time_range_from_band(
     return (fastest, slowest + pulse_length)
 
 
-def monitor_options(axes: Mapping[str, tuple[tuple[float, float], float]]) -> str:
+def monitor_options(axes: Mapping[str, tuple[float, float, float]]) -> str:
     """Return the ``options`` of a :class:`Monitor_nD` that records ``axes``.
 
-    One axis makes a spectrum, two a 2D map. Each axis starts at the start of its range and has the
-    fewest bins, each as wide as its step, that cover the range, so its stop moves up to the end of
-    the last bin, by less than one bin.
+    One axis makes a spectrum, two a 2D map. Each axis begins at its start and has the fewest bins,
+    each as wide as its step, that reach its stop, so the stop moves up to the end of the last bin,
+    by less than one bin.
 
     Parameters
     ----------
     axes:
-        Range, start and stop, and step of each axis, by variable, as McStas names it and in its
-        unit: ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
-        ``"hdiv"`` and ``"vdiv"`` in deg, and so on. McStas ignores, with a warning, a name it does
-        not know. :func:`time_range_from_band` gives the range of ``"time"`` for a band.
+        Start, stop and step of each axis, by variable, as McStas names it and in its unit:
+        ``"time"`` in s, ``"lambda"`` in Å, ``"energy"`` in meV, ``"x"`` and ``"y"`` in m,
+        ``"hdiv"`` and ``"vdiv"`` in deg, and so on. The step is the width of a bin, not the number
+        of bins, which :attr:`Monitor_nD.bin_limits` gives. McStas ignores, with a warning, a name
+        it does not know. :func:`time_range_from_band` gives the start and stop of ``"time"`` for a
+        band.
 
     Returns
     -------
@@ -68,16 +70,16 @@ def monitor_options(axes: Mapping[str, tuple[tuple[float, float], float]]) -> st
 
     Examples
     --------
-    >>> monitor_options({"energy": ((0.0, 1.1), 0.5)})  # 2.2 bins: 3, up to 1.5
+    >>> monitor_options({"energy": (0.0, 1.1, 0.5)})  # 2.2 bins: 3, up to 1.5
     'energy limits=[0.0 1.5] bins=3'
-    >>> monitor_options({"hdiv": ((-3.0, 3.0), 0.5), "vdiv": ((-2.0, 2.0), 0.5)})
+    >>> monitor_options({"hdiv": (-3.0, 3.0, 0.5), "vdiv": (-2.0, 2.0, 0.5)})
     'hdiv limits=[-3.0 3.0] bins=12 vdiv limits=[-2.0 2.0] bins=8'
     """
     options = []
-    for variable, ((start, stop), step) in axes.items():
+    for variable, (start, stop, step) in axes.items():
         if step <= 0 or stop <= start:
             raise ValueError(
-                f"{variable}: need stop > start and a positive step, not {(start, stop)} and {step}"
+                f"{variable}: need stop > start and a positive step, not {(start, stop, step)}"
             )
         bins = math.ceil((stop - start) / step - 1e-9)  # an exact multiple is not one more
         last = start + bins * step

@@ -102,7 +102,7 @@ def source_monitor(
         yheight=GUIDE_01_011_IN_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),
@@ -144,7 +144,7 @@ def beam_monitor(
         yheight=BEAM_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="beam_monitor",
         at=[0, 0, BEAM_MONITOR_Z / MM_PER_M],
@@ -177,7 +177,7 @@ def bwfa_monitor(
         yheight=BWFA_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="bwfa_monitor",
         at=[0, 0, BWFA_MONITOR_Z / MM_PER_M],
@@ -212,7 +212,7 @@ def psc_monitor(
         yheight=PSC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="psc_monitor",
         at=[0, 0, PSC_MONITOR_Z / MM_PER_M],
@@ -247,7 +247,7 @@ def mc_monitor(
         yheight=MC_MONITOR_HEIGHT / MM_PER_M,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="mc_monitor",
         at=[0, 0, MC_MONITOR_Z / MM_PER_M],
@@ -277,7 +277,7 @@ def sample_monitor(
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="sample_monitor",
         relative="sample_pos",

@@ -81,7 +81,7 @@ def source_monitor(
         yheight=GUIDE_1_IN_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="source_monitor",  # the name of the monitor, in both models
         at=list(entrance.at),  # the arm is placed absolute, as the source: the same frame
@@ -119,7 +119,7 @@ def beam_monitor(
         yheight=0.046260695185495173,  # FIXME cell F32, the entrance of guide 5
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="beam_monitor",
         at=[0, 0, z_along_arm(BEAM_MONITOR_Z, GUIDE_4A_IN_Z, GUIDE_4_TILT)],
@@ -150,7 +150,7 @@ def pre_sample_monitor(
         yheight=PRE_SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="pre_sample_monitor",
         at=[0, 0, PRE_SAMPLE_MONITOR_Z - ARM_MC_Z],
@@ -180,7 +180,7 @@ def sample_monitor(
         yheight=SAMPLE_MONITOR_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="sample_monitor",
         relative="sample_pos",
@@ -215,7 +215,7 @@ def beamstop_monitor(
         yheight=BEAMSTOP_HEIGHT,
         restore_neutron=1,
         options=monitor_options(
-            {"time": (time_range, time_step), "lambda": (lambda_range, lambda_step)}
+            {"time": (*time_range, time_step), "lambda": (*lambda_range, lambda_step)}
         ),
         filename="beamstop_monitor",
         at=[0, 0, SAMPLE_Z + BEAMSTOP_DISTANCE - ARM_MC_Z],

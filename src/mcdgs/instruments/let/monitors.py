@@ -118,7 +118,7 @@ def time_monitor(name: str, e_min: float, e_max: float, pha_offset: float) -> Mo
         xwidth=TOF_WIDTH,
         yheight=height,
         restore_neutron=1,
-        options=monitor_options({"time": ((start, stop), (stop - start) / TIME_BINS)}),
+        options=monitor_options({"time": (start, stop, (stop - start) / TIME_BINS)}),
         filename=name,
         when=MONITORS_ON,
         at=[0, 0, distance],
@@ -130,13 +130,13 @@ def _psd_options(bins: int, width: float, height: float) -> str:
     """Write the axes of a ``PSD_monitor`` of ``bins`` by ``bins`` over its window."""
     return monitor_options(
         {
-            "x": ((-width / 2, width / 2), width / bins),
-            "y": ((-height / 2, height / 2), height / bins),
+            "x": (-width / 2, width / 2, width / bins),
+            "y": (-height / 2, height / 2, height / bins),
         }
     )
 
 
-DIVERGENCE_AXIS = ((-MAX_DIVERGENCE, MAX_DIVERGENCE), 2 * MAX_DIVERGENCE / DIVERGENCE_BINS)  # deg
+DIVERGENCE_AXIS = (-MAX_DIVERGENCE, MAX_DIVERGENCE, 2 * MAX_DIVERGENCE / DIVERGENCE_BINS)  # deg
 # those of every Divergence_monitor of ISIS_LET.instr
 DIVERGENCE_OPTIONS = monitor_options({"hdiv": DIVERGENCE_AXIS, "vdiv": DIVERGENCE_AXIS})
 
@@ -231,8 +231,8 @@ def sample_monitor(ei: float, de: float | None) -> Monitor_nD:
     band = wavelength_band(ei, de)
     options = monitor_options(
         {
-            "time": (time_range_from_band(L_SAMPLE, band, EMISSION_TIME), SAMPLE_TIME_RESOLUTION),
-            "lambda": (band, (band[1] - band[0]) / SAMPLE_LAMBDA_BINS),
+            "time": (*time_range_from_band(L_SAMPLE, band, EMISSION_TIME), SAMPLE_TIME_RESOLUTION),
+            "lambda": (*band, (band[1] - band[0]) / SAMPLE_LAMBDA_BINS),
         }
     )
     return _sample_monitor("sample_monitor", options)
@@ -262,8 +262,8 @@ def shutter_monitor(ei: float, de: float | None) -> Monitor_nD:
     band = wavelength_band(ei, de)
     time_range = time_range_from_band(FOCUS_DISTANCE, band, EMISSION_TIME)
     axes = {
-        "time": (time_range, SHUTTER_TIME_RESOLUTION),
-        "lambda": (band, (band[1] - band[0]) / SHUTTER_LAMBDA_BINS),
+        "time": (*time_range, SHUTTER_TIME_RESOLUTION),
+        "lambda": (*band, (band[1] - band[0]) / SHUTTER_LAMBDA_BINS),
     }
     return Monitor_nD(
         xwidth=FOCUS_WIDTH,

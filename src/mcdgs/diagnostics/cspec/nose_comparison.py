@@ -172,7 +172,7 @@ def sample_divergence_monitor() -> Monitor_nD:
         ± ``MAX_DIVERGENCE`` in bins of ``DIVERGENCE_RESOLUTION``, that leaves the neutrons
         unchanged.
     """
-    divergence = ((-MAX_DIVERGENCE, MAX_DIVERGENCE), DIVERGENCE_RESOLUTION)
+    divergence = (-MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_RESOLUTION)
     return Monitor_nD(
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
@@ -200,7 +200,7 @@ def sample_lambda_monitor(lambda_limits: tuple[float, float]) -> Monitor_nD:
         xwidth=WINDOW_WIDTH,
         yheight=WINDOW_HEIGHT,
         restore_neutron=1,
-        options=monitor_options({"lambda": (lambda_limits, LAMBDA_RESOLUTION)}),
+        options=monitor_options({"lambda": (*lambda_limits, LAMBDA_RESOLUTION)}),
         filename=WAVELENGTH,
         relative="sample_pos",
     )
@@ -227,11 +227,11 @@ def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_n
         A new monitor at ``sample_pos`` for each of ``SUBPULSE_MONITORS``, by its name, that
         leaves the neutrons unchanged.
     """
-    wavelength = (lambda_limits, LAMBDA_RESOLUTION)
-    divergence = ((-MAX_DIVERGENCE, MAX_DIVERGENCE), DIVERGENCE_RESOLUTION)
+    wavelength = (*lambda_limits, LAMBDA_RESOLUTION)
+    divergence = (-MAX_DIVERGENCE, MAX_DIVERGENCE, DIVERGENCE_RESOLUTION)
     axes = {  # by variable: its axis, and the width and height of the monitor
-        "x": (((-XY_WIDTH / 2, XY_WIDTH / 2), XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
-        "y": (((-XY_HEIGHT / 2, XY_HEIGHT / 2), XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
+        "x": ((-XY_WIDTH / 2, XY_WIDTH / 2, XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
+        "y": ((-XY_HEIGHT / 2, XY_HEIGHT / 2, XY_RESOLUTION), XY_WIDTH, XY_HEIGHT),
         "hdiv": (divergence, WINDOW_WIDTH, WINDOW_HEIGHT),
         "vdiv": (divergence, WINDOW_WIDTH, WINDOW_HEIGHT),
     }

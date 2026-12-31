@@ -63,8 +63,8 @@ def sample_xy_monitor(
         restore_neutron=1,
         options=monitor_options(
             {
-                "x": ((-width / 2, width / 2), resolution),
-                "y": ((-height / 2, height / 2), resolution),
+                "x": (-width / 2, width / 2, resolution),
+                "y": (-height / 2, height / 2, resolution),
             }
         ),
         filename="sample_xy_monitor",
