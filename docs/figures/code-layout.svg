@@ -198,5 +198,5 @@
 <text class="note" x="14" y="900">with a sample</text>
 <text class="module" x="122" y="900">diffraction, diffraction_scan, powder_diffraction, powder_magnon</text>
 <text class="note" x="14" y="916">shared by the pages</text>
-<text class="module" x="122" y="916">sample_runs, compare, phase_space, cli</text>
+<text class="module" x="122" y="916">sample_runs, compare, cli</text>
 </svg>

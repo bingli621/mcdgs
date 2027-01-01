@@ -136,7 +136,7 @@ shifted to longer wavelengths, and with them to later times:
 
 [Estimating the count rate of a monitor](../trex/beam-monitor.md#estimating-the-count-rate-of-a-monitor)
 explains how the map gives the rate a real monitor at that place counts: `count_rate`, of
-[`mcdgs.diagnostics.beam_monitor`](../../reference/diagnostics.md#mcdgs.diagnostics.beam_monitor),
+[`mcdgs.reduction.count_rate`](../../reference/reduction.md#mcdgs.reduction.count_rate),
 shared by both instruments. `main` prints the rates of the flux and of a monitor with
 $\varepsilon = C \lambda$, $C$ = 5e-5 per Å:
 

@@ -17,61 +17,17 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.artist import Artist
 from matplotlib.figure import Figure
 
-from mcdgs.core import rotation_from_angles
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import diffraction as pattern
 from mcdgs.mcstas import numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
+from mcdgs.reduction.frame import crystal_frame
 from mcdgs.reduction.inelastic import normalized_events
 
 IN_PLANE = [2, 1, 0]  # hkl of the reciprocal vector in the horizontal plane at omega = 0
 Q_STEP = pattern.Q_STEP
 QY_HALF_WIDTH = pattern.QY_HALF_WIDTH
 FRAMES_PER_SECOND = 4  # of the GIF, one frame per angle
-
-
-def crystal_frame(events: sc.DataArray, omega: float) -> sc.DataArray:
-    """Turn the momentum transfer of neutrons into the frame of a crystal turned by ``omega``.
-
-    The frame is that of the crystal at ``omega`` = 0, the beam frame of ``sample_pos``, so
-    every angle of a scan lands its reflections at the same Q.
-
-    Parameters
-    ----------
-    events:
-        The neutrons of :func:`.events_to_q_and_energy`, with ``Qx``, ``Qy`` and ``Qz``.
-    omega:
-        The angle of the crystal about the vertical, in deg, as McStas ``ROTATED (0, omega, 0)``.
-
-    Returns
-    -------
-    :
-        The neutrons, with ``Qx``, ``Qy`` and ``Qz`` in the frame of the crystal.
-
-    Examples
-    --------
-    Turned by 90° about the vertical, the crystal's x is the lab's -z:
-
-    >>> events = sc.DataArray(
-    ...     sc.ones(dims=["event"], shape=[1]),
-    ...     coords={
-    ...         name: sc.array(dims=["event"], values=[value], unit="1/Å")
-    ...         for name, value in (("Qx", 0.0), ("Qy", 0.0), ("Qz", -1.0))
-    ...     },
-    ... )
-    >>> turned = crystal_frame(events, 90.0)
-    >>> [round(float(turned.coords[n].values[0]), 6) + 0.0 for n in ("Qx", "Qy", "Qz")]
-    [1.0, 0.0, 0.0]
-    """
-    names = ("Qx", "Qy", "Qz")
-    unit = events.coords["Qx"].unit
-    lab = np.stack([events.coords[name].to(unit=unit).values for name in names])
-    # McStas: from the lab frame to the crystal's
-    turned = rotation_from_angles(0.0, omega, 0.0) @ lab
-    events = events.copy(deep=False)
-    for name, values in zip(names, turned):
-        events.coords[name] = sc.array(dims=events.dims, values=values, unit=unit)
-    return events
 
 
 def reduce_scan(

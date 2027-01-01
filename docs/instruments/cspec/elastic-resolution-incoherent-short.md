@@ -15,8 +15,7 @@ does the same at `lambda0` = 8 Å. Both pages share the instrument, the runs and
 
 The reduction is that of T-Rex, with the sub-pulses and incident energies of
 [Incident energy](incident-energy.md) and the
-[reduction package](../../reference/reduction.md). The parts both instruments share are in
-[`mcdgs.diagnostics.elastic_resolution`](../../reference/diagnostics.md).
+[reduction package](../../reference/reduction.md).
 
 ## The setup
 

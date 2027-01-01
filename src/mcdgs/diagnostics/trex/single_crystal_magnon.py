@@ -37,8 +37,6 @@ from matplotlib.figure import Figure
 from mcdgs.core import rotation_from_angles
 from mcdgs.core.components import SpinWave_BCO
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.diffraction_scan import crystal_frame
-from mcdgs.diagnostics.elastic_resolution import scattered_fractions, scattered_pixels
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution import MIN_TWO_THETA
@@ -46,8 +44,14 @@ from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation, numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
-from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.reduction.frame import crystal_frame
+from mcdgs.reduction.inelastic import (
+    DEFAULT_ENERGY_TRANSFER_RATIO,
+    normalized_events,
+    scattered_fractions,
+)
 from mcdgs.reduction.mdnorm import cut_coverage, plane_coverage
+from mcdgs.reduction.pixels import scattered_pixels
 from mcdgs.samples import crystal_magnon
 
 NAME = "trex_single_crystal_magnon"

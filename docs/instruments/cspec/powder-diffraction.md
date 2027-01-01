@@ -142,7 +142,7 @@ larger, and it has twice the multiplicity.
 
 `bragg_intensities` integrates every Bragg line of the patterns and sets it beside the
 intensity that the structure of the powder and the beam on it should give, with
-`mcdgs.diagnostics.powder_intensities`. The lines agree with it within 0.1 % on average: the
+`mcdgs.reduction.bragg_lines`. The lines agree with it within 0.1 % on average: the
 reduced over the expected intensity is 1.000 ± 0.017, the mean and the spread of the 76 lines of
 all the sub-pulses.
 

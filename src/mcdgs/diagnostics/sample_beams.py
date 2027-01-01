@@ -19,7 +19,6 @@ from mcdgs.core.components import Arm
 from mcdgs.mcstas import Run, Simulation
 
 SAMPLE = "sample_pos"  # the arm every run is split at
-BEAM_DIRECTION = (0.0, 0.0, 1.0)  # the incident beam in the frame of SAMPLE
 BEAM_SEED = 1  # the random seed of every beam
 SAMPLE_SEED = 2  # that of the second parts, from the beam through the sample
 BEAM_NCOUNT = 1e9  # McStas rays of a beam, from the masked source, if it needs no more

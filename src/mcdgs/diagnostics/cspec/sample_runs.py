@@ -24,7 +24,6 @@ import scipp as sc
 
 from mcdgs.core.components import Component, Monitor_nD
 from mcdgs.diagnostics.sample_beams import (
-    BEAM_DIRECTION,
     BEAM_NCOUNT,
     BEAM_SEED,
     SAMPLE,
@@ -53,6 +52,7 @@ from mcdgs.mcstas import Run, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import time_at_sample
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source
+from mcdgs.reduction.pixels import BEAM_DIRECTION
 from mcdgs.reduction.solid_angle import rectangle_solid_angle
 
 __all__ = [

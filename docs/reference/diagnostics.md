@@ -47,8 +47,6 @@ the `sample_runs` of each instrument runs and reduces both parts of a run split 
 
 ::: mcdgs.diagnostics.sample_beams
 
-::: mcdgs.diagnostics.phase_space
-
 ::: mcdgs.diagnostics.time_distance
 
 ::: mcdgs.diagnostics.beam_monitor

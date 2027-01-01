@@ -22,13 +22,14 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.elastic_resolution import FONT_SIZE, fit_elastic_lines
+from mcdgs.diagnostics.elastic_resolution import FONT_SIZE
 from mcdgs.diagnostics.trex import elastic_resolution_incoherent_long as long
 from mcdgs.diagnostics.trex import elastic_resolution_incoherent_middle as middle
 from mcdgs.diagnostics.trex import elastic_resolution_incoherent_short as short
 from mcdgs.diagnostics.trex.elastic_resolution_modes import MODE_COLORS, MODE_LABELS, MODES
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.model import TRex
+from mcdgs.reduction.elastic_lines import fit_elastic_lines
 
 NAME = "trex_elastic_resolution_wavelengths"
 DIAGNOSTICS: tuple[ModuleType, ...] = (short, middle, long)  # by lambda0, short to long

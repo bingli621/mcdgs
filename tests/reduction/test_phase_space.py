@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mcdgs.diagnostics import phase_space as ps
+from mcdgs.reduction import phase_space as ps
 
 
 def uniform_rays(n, x=(-0.07, 0.07), divergence=2.0, seed=0):

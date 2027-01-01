@@ -28,16 +28,15 @@ from mcdgs.diagnostics.elastic_resolution import (
     FONT_SIZE,
     MAP_COLUMNS,
     MAP_PERCENTILE,
-    combined_q_e_map,
     map_color_scale,
     masked_map,
     plot_q_e_maps,
-    q_e_maps,
-    two_theta,
 )
 from mcdgs.diagnostics.magnon import INCOHERENT, Magnon
 from mcdgs.reduction.binning import bins_title
 from mcdgs.reduction.inelastic import normalized_events
+from mcdgs.reduction.pixels import two_theta
+from mcdgs.reduction.q_e_maps import combined_q_e_map, q_e_maps
 from mcdgs.samples.inelastic.powder import (
     MAGNON_A,
     magnon_band,

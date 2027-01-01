@@ -26,7 +26,6 @@ import numpy as np
 import scipp as sc
 
 from mcdgs.diagnostics.sample_beams import (
-    BEAM_DIRECTION,
     BEAM_NCOUNT,
     BEAM_SEED,
     SAMPLE,
@@ -49,6 +48,7 @@ from mcdgs.instruments.let.samples import ABSORB_UNSCATTERED
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source
+from mcdgs.reduction.pixels import BEAM_DIRECTION
 from mcdgs.reduction.solid_angle import banana_solid_angle
 
 __all__ = [

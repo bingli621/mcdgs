@@ -21,20 +21,18 @@ from mcdgs.core.components import Incoherent
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.elastic_resolution import (
-    ENERGY_STEP,
-    energy_spectra,
-    fit_elastic_lines,
     lines_table,
     plot_q_e_maps,
     plot_resolution,
     plot_spectra,
-    q_e_maps,
-    two_theta,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.mcstas import Simulation
+from mcdgs.reduction.elastic_lines import ENERGY_STEP, energy_spectra, fit_elastic_lines
 from mcdgs.reduction.inelastic import normalized_events
+from mcdgs.reduction.pixels import two_theta
+from mcdgs.reduction.q_e_maps import q_e_maps
 from mcdgs.samples import vanadium
 
 

@@ -11,9 +11,9 @@ reduction, not from the sample. It follows
 and [of T-Rex](../trex/elastic-resolution-incoherent-short.md), with one change: the sub-pulses
 of LET span a factor of 50 in Ei, so each has energy bins of its own.
 
-The reduction is that of [Diffraction (single-crystal)](diffraction.md#the-reduction). The parts
-the instruments share are in
-[`mcdgs.diagnostics.elastic_resolution`](../../reference/diagnostics.md).
+The reduction is that of [Diffraction (single-crystal)](diffraction.md#the-reduction). The
+spectra, the fits and the maps are those of the [reduction package](../../reference/reduction.md),
+for every instrument.
 
 ## The setup
 

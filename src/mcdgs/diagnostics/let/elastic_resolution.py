@@ -31,8 +31,11 @@ from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.instruments.let.samples import vanadium_tube
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.binning import bins_title
+from mcdgs.reduction.elastic_lines import energy_spectra, fit_elastic_lines, gaussian
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
 from mcdgs.reduction.mdnorm import momentum_transfer
+from mcdgs.reduction.pixels import two_theta
+from mcdgs.reduction.q_e_maps import q_e_maps
 
 NAME = "let_elastic_resolution"
 STEP_FRACTION = 0.0025  # the bin width in E of the spectra and maps, about this fraction of Ei
@@ -187,7 +190,7 @@ def subpulse_spectra(
     spectra = []
     for i, (_, step) in enumerate(energy_bins(pulses)):
         mine, pulse = _one_subpulse(events, pulses, i)
-        spectra.append(resolution.energy_spectra(mine, pulse, solid_angle, step=step))
+        spectra.append(energy_spectra(mine, pulse, solid_angle, step=step))
     return spectra
 
 
@@ -227,7 +230,7 @@ def subpulse_maps(
     for i, (_, step) in enumerate(bins):
         mine, pulse = _one_subpulse(events, pulses, i)
         maps.append(
-            resolution.q_e_maps(
+            q_e_maps(
                 mine,
                 pulse,
                 two_theta,
@@ -270,7 +273,7 @@ def reduce_runs(from_sample: str | Path | None = None) -> Reduction:
     return Reduction(
         pulses,
         subpulse_spectra(events, pulses, pixels.sum()),
-        subpulse_maps(events, pulses, resolution.two_theta(binned), pixels),
+        subpulse_maps(events, pulses, two_theta(binned), pixels),
     )
 
 
@@ -335,7 +338,7 @@ def plot_lines(
             dense = np.linspace(lo, hi, 2000)
             ax.plot(
                 dense,
-                resolution.gaussian(dense, height, mid, sigma),
+                gaussian(dense, height, mid, sigma),
                 color="C3",
                 label="Gaussian fit",
             )
@@ -407,7 +410,7 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     folder = cli.output_folder(out, NAME, LET.name)
     pulses, spectra, maps = reduce_runs(from_sample)
     conditions = define_instrument().running_conditions()
-    lines = sc.concat([resolution.fit_elastic_lines(s) for s in spectra], "subpulse")
+    lines = sc.concat([fit_elastic_lines(s) for s in spectra], "subpulse")
     table = resolution.lines_table(lines)
     print(table, end="")
     files = [cli.save_text(table, folder / f"{NAME}_lines.txt")]

@@ -25,16 +25,7 @@ import scipp as sc
 
 from mcdgs.core.components import Incoherent
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.elastic_resolution import (
-    energy_spectra,
-    fit_elastic_lines,
-    lines_table,
-    plot_q_e_maps,
-    plot_spectra,
-    q_e_maps,
-    scattered_pixels,
-    two_theta,
-)
+from mcdgs.diagnostics.elastic_resolution import lines_table, plot_q_e_maps, plot_spectra
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import elastic_resolution_model as model
 from mcdgs.diagnostics.trex import sample_runs as runs
@@ -58,7 +49,10 @@ from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.detectors import BANANA_RADIUS, BANANA_THETA_LIMITS
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation
+from mcdgs.reduction.elastic_lines import energy_spectra, fit_elastic_lines
 from mcdgs.reduction.inelastic import normalized_events
+from mcdgs.reduction.pixels import scattered_pixels, two_theta
+from mcdgs.reduction.q_e_maps import q_e_maps
 from mcdgs.samples import vanadium
 
 MIN_TWO_THETA = 5.0  # deg: the pixels closer to the beam see the direct beam past the beamstop

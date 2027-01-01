@@ -14,9 +14,10 @@ from matplotlib.lines import Line2D
 
 from mcdgs.core import energy_from_wavelength
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.elastic_resolution import FIT_FRACTION, FONT_SIZE
+from mcdgs.diagnostics.elastic_resolution import FONT_SIZE
 from mcdgs.diagnostics.trex import elastic_resolution_model as model
 from mcdgs.instruments.trex.choppers import Mode
+from mcdgs.reduction.elastic_lines import FIT_FRACTION
 
 MODES: tuple[Mode, ...] = ("FF", "FR", "RF", "RR")  # coarse to fine; FF, first, is the reference
 # C0 to C3 from the finest resolution to the coarsest

@@ -180,7 +180,7 @@ overlap, as the patterns show.
 
 `bragg_intensities` integrates every Bragg line of the patterns and sets it beside the
 intensity that the structure of the powder and the beam on it should give, with
-`mcdgs.diagnostics.powder_intensities`, as on
+`mcdgs.reduction.bragg_lines`, as on
 [CSPEC](../cspec/powder-diffraction.md#the-bragg-intensities). The lines agree with it to 1 % on
 average: the reduced over the expected intensity is 0.990 ± 0.025, the mean and the spread of
 the 129 lines of all the sub-pulses.

@@ -21,6 +21,7 @@ from matplotlib.figure import Figure
 from mcdgs.diagnostics import cli
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
+from mcdgs.reduction.pixels import DIRECT_BEAM_RADIUS
 
 Q_STEP = 0.02  # 1/Å, the bin width in Qx and Qz
 LOG_DECADES = 4  # the color scale spans this many decades below the highest bin, by default
@@ -28,7 +29,6 @@ QY_HALF_WIDTH = 0.5  # 1/Å: the plane keeps the neutrons with |Qy| below this, 
 QX_HALF_WIDTH = 5.0  # 1/Å: the (Qy, Qz) maps sum the neutrons with |Qx| below this
 VMAX_FRACTION = 0.1  # the (Qy, Qz) maps put the top of their scale at this part of the highest bin
 PANEL_COLUMNS = 3  # the (Qy, Qz) maps of the sub-pulses are drawn this many to a row
-DIRECT_BEAM_RADIUS = 0.2  # 1/Å: the direct beam, far above the rest, is left out of the scale
 
 
 def print_subpulse_table(pulses: sc.DataArray, events: sc.DataArray) -> None:

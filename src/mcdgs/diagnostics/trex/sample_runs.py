@@ -22,7 +22,6 @@ from pathlib import Path
 import scipp as sc
 
 from mcdgs.diagnostics.sample_beams import (
-    BEAM_DIRECTION,
     BEAM_NCOUNT,
     BEAM_SEED,
     SAMPLE,
@@ -45,6 +44,7 @@ from mcdgs.mcstas import Run, read_detector_pixels, read_events, read_mcstas_map
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import time_at_sample
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight
+from mcdgs.reduction.pixels import BEAM_DIRECTION
 from mcdgs.reduction.solid_angle import banana_solid_angle
 
 __all__ = [

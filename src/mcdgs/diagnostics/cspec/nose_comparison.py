@@ -33,28 +33,21 @@ from matplotlib.figure import Figure
 from mcdgs.core.components import Component, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.cspec import sample_runs as runs
-from mcdgs.diagnostics.diffraction import DIRECT_BEAM_RADIUS
-from mcdgs.diagnostics.elastic_resolution import (
-    ENERGY_STEP,
-    energy_spectra,
-    fit_elastic_lines,
-    gaussian,
-    lines_table,
-    two_theta,
-    with_error,
-)
+from mcdgs.diagnostics.elastic_resolution import lines_table, with_error
 from mcdgs.diagnostics.neutrons_on_sample import (
     full_width_at_half_maximum,
     read_xy_map,
     sample_xy_monitor,
 )
-from mcdgs.diagnostics.powder_diffraction import powder_patterns
 from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bin_edges, bins_title, monitor_bins
+from mcdgs.reduction.elastic_lines import ENERGY_STEP, energy_spectra, fit_elastic_lines, gaussian
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.reduction.pixels import DIRECT_BEAM_RADIUS, two_theta
+from mcdgs.reduction.powder import powder_patterns
 from mcdgs.samples import al2o3
 from mcdgs.samples import vanadium as vanadium_cylinder
 

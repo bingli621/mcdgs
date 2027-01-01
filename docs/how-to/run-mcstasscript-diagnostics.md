@@ -113,7 +113,7 @@ array each with a value per ray, empty at a point no ray reached. Besides the va
 views, `"p"` is the weight in n/s, and `"dx"` and `"dy"` the horizontal and vertical divergence
 in deg. [`brilliance_transfer`](../reference/diagnostics.md) reads them before the beam monitor
 and before `sample_pos`, and keeps the rays in a
-[`Window`](../reference/diagnostics.md#mcdgs.diagnostics.phase_space.Window) of position and
+[`Window`](../reference/reduction.md#mcdgs.reduction.phase_space.Window) of position and
 divergence:
 
 <!-- fmt:off -->
