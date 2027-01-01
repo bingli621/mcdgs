@@ -9,8 +9,6 @@
   sums it, with McStasScript.
 - :func:`read_events` reads the neutrons of a detector, by pixel, with mcstastox.
 - :func:`read_pixels` reads the detector pixels of every scan point, with mcstastox.
-- :func:`read_detector_pixels` reads where every pixel of a detector is, reached or not, with
-  mcstastox.
 - :func:`numeric_parameters` keeps the instrument parameters of a file that are numbers.
 
 :func:`.read_tof_maps` reads the maps of monitors of a tof run, on the same bins. Nothing here
@@ -206,7 +204,7 @@ def numeric_parameters(parameters: Mapping[str, Any]) -> dict[str, float]:
 
 
 def _pixels(data: mcstastox.Read, detector: str, sample: str) -> sc.DataArray:
-    """Return every pixel of ``detector``, from an open file, as :func:`read_detector_pixels`."""
+    """Return every pixel of ``detector``, from an open file: its id and position, and ones."""
     positions = np.ma.asarray(data.get_id_to_global_coordinates(component_name=detector))
     sample_position = data.get_global_component_coordinates(sample)
     # ids in a gap of the range are masked: no such pixel
@@ -328,36 +326,6 @@ def read_events(
     binned.bins.coords["time_at_detector"] = binned.bins.coords.pop("t").to(unit="ms")
     binned.bins.unit = "1/s"  # McStas weights are n/s
     return binned
-
-
-def read_detector_pixels(
-    folder: str | Path, detector: str, sample: str, entry: int = 1
-) -> sc.DataArray:
-    """Read where every pixel of a detector is, without its neutrons.
-
-    These are the pixels of :func:`read_events`, for a normalization, such as the coverage of
-    MDNorm. mcstastox gives the position of every pixel id the detector has.
-
-    Parameters
-    ----------
-    folder:
-        Run folder with the ``mccode.h5`` to read.
-    detector:
-        Name of the detector component, which must record an event list.
-    sample:
-        Name of the component at the sample position.
-    entry:
-        The entry to read, from 1: of a scan file, the scan point. Every entry has the same
-        pixels.
-
-    Returns
-    -------
-    :
-        One per pixel, along ``pixel_id``, with no data but ones, and the coords ``pixel_id``,
-        ``position`` and ``sample_position``, in the frame of the file, as :func:`read_events`.
-    """
-    with mcstastox.Read(str(folder), entry_number=entry) as data:
-        return _pixels(data, detector, sample)
 
 
 def read_pixels(

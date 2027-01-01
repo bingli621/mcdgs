@@ -9,7 +9,6 @@ from .mcrun import random_seed
 from .mcstasscript_diagnostics import McStasScriptDiagnostics
 from .reader import (
     numeric_parameters,
-    read_detector_pixels,
     read_events,
     read_mcstas_maps,
     read_monitor_total,
@@ -36,7 +35,6 @@ __all__ = [
     "monitor_file",
     "numeric_parameters",
     "random_seed",
-    "read_detector_pixels",
     "read_events",
     "read_mcstas_maps",
     "read_monitor_total",

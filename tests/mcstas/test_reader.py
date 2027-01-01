@@ -8,7 +8,6 @@ import scipp as sc
 from mcstasscript.data.data import McStasData, McStasMetaData
 
 from mcdgs.mcstas import (
-    read_detector_pixels,
     read_events,
     read_mcstas_maps,
     read_pixels,
@@ -123,10 +122,7 @@ def test_read_events_reads_each_scan_point_as_read_pixels_does():
 
 
 def test_read_events_has_every_pixel_with_the_neutrons_where_mcstastox_puts_them():
-    pixels = read_detector_pixels(SPLIT, "detector", "sample_pos")
     binned = read_events(SPLIT, "detector", "sample_pos", "sample_pos")
-    for name in ("pixel_id", "position", "sample_position"):
-        assert sc.identical(binned.coords[name], pixels.coords[name])
     with mcstastox.Read(str(SPLIT), entry_number=1) as data:
         reached = data.export_scipp("sample_pos", "sample_pos", component_name="detector")["events"]
     ids = reached.coords["pixel_id"].values
