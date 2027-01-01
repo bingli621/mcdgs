@@ -18,7 +18,7 @@ reduced.events  # the neutrons, per incident neutron and per steradian
 ```
 
 It builds on `core`, `instruments`, `mcstas` and `reduction`, and draws nothing. See
-[Run a simulation](../how-to/run-a-simulation.md) for the runs, and
+[Measure a sample](../how-to/measure-a-sample.md) for how to use it, and
 [Diffraction (single-crystal)](../instruments/trex/diffraction.md#the-reduction) for the reduction.
 
 ::: mcdgs.measurement.base

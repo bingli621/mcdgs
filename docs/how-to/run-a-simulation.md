@@ -275,4 +275,4 @@ to_sample = simulation.run_to_arm(trex.sample_pos, "to_sample", ncount=1e8, seed
 The measurements of a sample share their beams this way: `TRexMeasurement`, `CSPECMeasurement` and
 `LETMeasurement` name one beam per set of control parameters, such as `trex_beam_2A_ff_bender_out`,
 and every measurement at those parameters starts from it, so McStas makes it once (see
-[the reference](../reference/measurement.md)).
+[Measure a sample](measure-a-sample.md)).
