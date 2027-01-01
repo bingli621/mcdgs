@@ -9,9 +9,9 @@ holds the package, run the script and look at the page in both themes. The scrip
 the figure is no longer in its package, and a test runs the same check. A new class or a new
 connection it cannot know: read the arrows as sentences and compare them with the code.
 
-The figure has four bands, from top to bottom: describe an instrument (samples, core, instruments),
-simulate it (mcstas, tof, io), reduce the data (reduction), study it (diagnostics). A package is a
-large box, a class or function a small one, with a few words on what it is. A solid arrow has a
+The figure has five bands, from top to bottom: describe an instrument (samples, core, instruments),
+simulate it (mcstas, tof, io), reduce the data (reduction), measure a sample with all of these
+(measurement), study it (diagnostics). A package is a large box, a class or function a small one, with a few words on what it is. A solid arrow has a
 verb, as in "Simulation returns a Run"; a dashed one carries data. All positions are in px of the
 viewBox.
 """
@@ -31,8 +31,8 @@ GAP = 6  # between the head of an arrow and the box it points to
 LABEL = (
     "How the packages of mcdgs work together: samples make components and instruments are "
     "instruments of core; mcstas, tof and io take any instrument; reduction gives the energy and "
-    "momentum transfer of the neutrons; diagnostics does all of this for each page of the "
-    "documentation"
+    "momentum transfer of the neutrons; measurement runs a sample on an instrument and reduces it; "
+    "diagnostics draws it for each page of the documentation"
 )
 STYLE = """\
 #layout{display:block;width:100%;height:auto;font-family:inherit}
@@ -224,41 +224,64 @@ def reduce(d: Drawing, top: float) -> None:
     d.box(x + 142, y, 108, "Patches", "on a monitor map")
     d.box(x + 304, y, 124, "subpulse_flight()", "Ei of each sub-pulse")
     d.box(x + 480, y, 132, "normalized_events()", "E and Q of neutrons")
-    d.box(x + 632, y, 110, "q_e_coverage()", "of each (|Q|, E) bin")
+    d.box(x + 632, y, 110, "q_e_maps()", "S(Q, E) of neutrons")
     d.across(x + 250, x + 304, y + 17, "timed by")
     d.across(x + 428, x + 480, y + 17, "used by")
-    # both, to reduce_runs in the next band
-    d.arrow(f"M{x + 687} {y + ROW}V{top + 122}H{x + 540}", "arrow data", head=False)
-    d.arrow(f"M{x + 540} {y + ROW}V{top + 144 + 60 - GAP}", "arrow data")
-    d.text("note", x + 548, top + 136, "binned to S(Q, E)")
+    # to Reduced in the next band, and past it to analyze
+    d.arrow(f"M{x + 557} {y + ROW}V{top + 144 + 52 - GAP}", "arrow data")
+    d.text("note", x + 563, top + 126, "neutrons")
+    d.down(x + 687, y + ROW, top + 312 + 73, "used by", top + 126)
+
+
+def measure(d: Drawing, top: float) -> None:
+    """Draw measurement, left of the arrow from reduction to diagnostics."""
+    x, y = LEFT, top + 52
+    d.start(
+        "measurement",
+        x,
+        top,
+        620,
+        124,
+        "a sample on an instrument: mcstas runs it in two parts, split at the sample, reduction "
+        "reduces them",
+    )
+    d.box(x + 10, y, 84, "Beam", "at the sample")
+    d.box(x + 160, y, 126, "TRexMeasurement CSPECMeasurement LETMeasurement", "one for each")
+    d.box(x + 336, y, 110, "MeasurementRuns", "two of Run")
+    d.box(x + 504, y, 106, "Reduced", "its neutrons")
+    d.across(x + 160, x + 94, y + 17, "starts from")
+    d.across(x + 286, x + 336, y + 17, "makes")
+    d.across(x + 446, x + 504, y + 17, "reduced to")
+    # to the next band
+    d.down(x + 262, y + 62, top + 168 + 73, "set up by", top + 150)
+    d.arrow(f"M{x + 570} {y + ROW}V{top + 168 + 73 - GAP}", "arrow data")
+    d.text("note", x + 576, top + 150, "neutrons")
 
 
 def study(d: Drawing, top: float) -> None:
     """Draw diagnostics: the steps of a page with a sample, and the modules."""
-    x, y = LEFT, top + 60
+    x, y = LEFT, top + 73
     d.start(
         "diagnostics",
         x,
         top,
         WIDTH,
-        186,
-        "one module for each page of the documentation, in trex/, cspec/ and let/, "
-        "built on all of the above but io",
+        199,
+        "one module for each page of the documentation,",
+        "in trex/, cspec/ and let/, built on all but io;",
         "a page with a sample goes through these steps:",
         main=True,
     )
     d.box(x + 10, y, 162, "define_instrument()", "such as a TRex with a sample")
-    d.box(x + 226, y, 126, "simulate()", "runs it in McStas")
-    d.box(x + 408, y, 142, "reduce_runs()", "S(Q, E) of the runs")
-    d.box(x + 606, y, 136, "analyze()", "figures and tables")
-    d.across(x + 172, x + 226, y + 17, "goes to")
-    d.across(x + 352, x + 408, y + 17, "then")
-    d.across(x + 550, x + 606, y + 17, "then")
+    d.box(x + 236, y, 150, "define_measurement()", "runs or finds its runs")
+    d.box(x + 540, y, 202, "analyze()", "figures and tables")
+    d.across(x + 172, x + 236, y + 17, "goes to")
+    d.across(x + 386, x + 540, y + 17, "reduced and drawn by")
     modules = {
         "the beam": "source, guides_diagnostics, beam_monitor, masked_source, neutrons_on_sample",
         "time and energy": "choppers, time_distance, incident_energy, elastic_resolution",
         "with a sample": "diffraction, diffraction_scan, powder_diffraction, powder_magnon",
-        "shared by the pages": "sample_runs, compare, cli",
+        "shared by the pages": "compare, cli",
     }
     for i, (group, names) in enumerate(modules.items()):
         d.text("note", x + 10, y + 62 + 16 * i, group)
@@ -287,8 +310,9 @@ def draw() -> tuple[Drawing, str]:
     describe(d, top=4)
     simulate(d, top=252, height=306)
     reduce(d, top=602)
-    study(d, top=746)
-    return d, d.svg(height=936)
+    measure(d, top=746)
+    study(d, top=914)
+    return d, d.svg(height=1117)
 
 
 if __name__ == "__main__":

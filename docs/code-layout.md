@@ -24,19 +24,16 @@ What the instruments share in `diagnostics` is in modules directly in it:
 | ------ | -------------- |
 | `cli` | The command line of the modules and the files they write. |
 | `compare` | Two time and wavelength maps of a monitor, side by side. |
-| `sample_beams` | The beam at the sample: its seeds, its number of rays, and when an earlier one is reused. |
 | `elastic_resolution`, `diffraction`, `diffraction_scan`, `powder_diffraction`, `powder_magnon` | Draw what an instrument measures with vanadium, a crystal, a crystal turned through a scan, a powder and a powder magnon. |
 | `magnon` | The magnon of each page with a powder magnon, its S(\|Q\|, E) table, and the powder that scatters it. |
-
-Each instrument also has its own `sample_runs`, such as `trex.sample_runs`, which runs and reduces
-the two parts of a run split at the sample.
 
 ## The main classes and functions
 
 Each large box is a package, and the boxes in it are its main classes and functions. The work goes
-from top to bottom: describe an instrument, simulate it, reduce the data, study it. Read an arrow
-as a sentence, such as "`Simulation` returns a `Run`"; dashed arrows carry data. Of the
-packages, `diagnostics` imports all the others but `io`, and those import only `core`.
+from top to bottom: describe an instrument, simulate it, reduce the data, measure a sample with all of
+these, study it. Read an arrow as a sentence, such as "`Simulation` returns a `Run`"; dashed arrows
+carry data. Of the packages, `diagnostics` imports all the others but `io`, `measurement` those it
+builds on, and the others only `core`.
 
 <div>
 --8<-- "docs/figures/code-layout.svg"

@@ -20,7 +20,6 @@ from matplotlib.figure import Figure
 
 from mcdgs.core.components import Component
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.trex.sample_runs import pixel_solid_angle
 from mcdgs.instruments.trex.detectors import (
     BANANA_CENTER_Y,
     BANANA_HEIGHT,
@@ -33,6 +32,7 @@ from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import beamstop_monitor, pre_sample_monitor, sample_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_events
+from mcdgs.measurement import TRexMeasurement
 from mcdgs.samples import vanadium
 
 DETECTOR = "banana_detector"
@@ -220,11 +220,11 @@ def pixel_intensity(binned: sc.DataArray) -> sc.DataArray:
     :
         The intensity of each pixel that was hit, in n/s, with its variance, along ``pixel_id``, in
         the order of the pixel numbers, with the coordinates ``solid_angle``, in sr, from
-        :func:`.pixel_solid_angle`, and ``two_theta``, from :func:`horizontal_angle`.
+        :meth:`.TRexMeasurement.solid_angle`, and ``two_theta``, from :func:`horizontal_angle`.
     """
     pixels = binned.bins.sum()
     pixels.variances = (binned.bins.data * binned.bins.data).bins.sum().values
-    pixels.coords["solid_angle"] = pixel_solid_angle(binned)
+    pixels.coords["solid_angle"] = TRexMeasurement.solid_angle(binned)
     pixels.coords["two_theta"] = horizontal_angle(binned)
     return sc.sort(pixels, "pixel_id")
 

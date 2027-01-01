@@ -14,7 +14,6 @@ from mcdgs.core import Instrument
 from mcdgs.diagnostics import docs
 
 SHARED = {  # used by the diagnostics, not one itself
-    "mcdgs.diagnostics.trex.sample_runs",
     "mcdgs.diagnostics.trex.elastic_resolution",
     "mcdgs.diagnostics.trex.elastic_resolution_model",
     "mcdgs.diagnostics.trex.elastic_resolution_modes",
@@ -23,8 +22,6 @@ SHARED = {  # used by the diagnostics, not one itself
     "mcdgs.diagnostics.trex.source_region",
     "mcdgs.diagnostics.trex.to_sample_monitor",
     "mcdgs.diagnostics.cspec.elastic_resolution",
-    "mcdgs.diagnostics.cspec.sample_runs",
-    "mcdgs.diagnostics.let.sample_runs",
 }
 # diagnostics that reduce the runs of others, with no instrument of their own
 ANALYSES = {"mcdgs.diagnostics.trex.elastic_resolution_wavelengths"}

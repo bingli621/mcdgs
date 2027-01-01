@@ -32,7 +32,6 @@ from matplotlib.figure import Figure
 
 from mcdgs.core.components import Component, Monitor_nD, PowderN, Slit
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.elastic_resolution import lines_table, with_error
 from mcdgs.diagnostics.neutrons_on_sample import (
     full_width_at_half_maximum,
@@ -44,9 +43,10 @@ from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
+from mcdgs.measurement import CSPECMeasurement, CSPECWithTimingMonitor, MeasurementRuns
 from mcdgs.reduction.binning import bin_edges, bins_title, monitor_bins
 from mcdgs.reduction.elastic_lines import ENERGY_STEP, energy_spectra, fit_elastic_lines, gaussian
-from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
 from mcdgs.reduction.pixels import DIRECT_BEAM_RADIUS
 from mcdgs.reduction.powder import powder_patterns
 from mcdgs.samples import al2o3
@@ -243,7 +243,7 @@ def subpulse_monitors(lambda_limits: tuple[float, float]) -> dict[str, Monitor_n
 
 
 # --8<-- [start:instrument]
-class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
+class CSPECNoseComparison(CSPECWithTimingMonitor):
     """CSPEC with an Al2O3 powder, and the monitors of the beam before it.
 
     The monitors at ``sample_pos`` are :func:`sample_divergence_monitor`,
@@ -333,9 +333,7 @@ def define_instrument(
 # --8<-- [end:instrument]
 
 
-def simulate(
-    ncount: float = 1e9, seed: int = 1, lambda0: float = LAMBDA0
-) -> tuple[Path, dict[str, Path], dict[str, Path], dict[str, Path]]:
+def simulate(ncount: float = 1e9, seed: int = 1, lambda0: float = LAMBDA0) -> None:
     """Run :class:`CSPECNoseComparison` in McStas, split at ``arm_guide_exchanger``.
 
     The first part runs from the source into :func:`to_exchanger`, only if that folder does not hold
@@ -350,30 +348,23 @@ def simulate(
         Seed of the first part; the others take ``seed + 1``.
     lambda0:
         The central wavelength, as :func:`define_instrument`.
-
-    Returns
-    -------
-    :
-        The folder of the first part, and those of the runs of ``NOSES``: open, with the slit, and
-        with the slit and the vanadium.
     """
     instrument = define_instrument(lambda0=lambda0)
-    sim = Simulation(instrument)
-    arm = instrument.arm_guide_exchanger
-    beam = sim.run_to_arm(
-        arm, folder_name=to_exchanger(lambda0), ncount=ncount, seed=seed, reuse=True
+    Simulation(instrument).run_to_arm(
+        instrument.arm_guide_exchanger,
+        folder_name=to_exchanger(lambda0),
+        ncount=ncount,
+        seed=seed,
+        reuse=True,
     )
-    open_runs = simulate_from_exchanger(seed=seed + 1, lambda0=lambda0)
-    slit_runs = simulate_from_exchanger(seed=seed + 1, slit=True, lambda0=lambda0)
-    vanadium_runs = simulate_from_exchanger(
-        seed=seed + 1, slit=True, vanadium=True, lambda0=lambda0
-    )
-    return beam.folder, open_runs, slit_runs, vanadium_runs
+    simulate_from_exchanger(seed=seed + 1, lambda0=lambda0)
+    simulate_from_exchanger(seed=seed + 1, slit=True, lambda0=lambda0)
+    simulate_from_exchanger(seed=seed + 1, slit=True, vanadium=True, lambda0=lambda0)
 
 
 def simulate_from_exchanger(
     seed: int = 2, slit: bool = False, vanadium: bool = False, lambda0: float = LAMBDA0
-) -> dict[str, Path]:
+) -> None:
     """Run :class:`CSPECNoseComparison` from the beam file of :func:`to_exchanger`, with each end.
 
     The run to the guide exchanger of :func:`simulate` must be there: the slit is after the cut, so
@@ -387,24 +378,16 @@ def simulate_from_exchanger(
         As :class:`CSPECNoseComparison`.
     lambda0:
         The central wavelength, as :func:`define_instrument`.
-
-    Returns
-    -------
-    :
-        The folder of the run of each of ``NOSES``.
     """
     instrument = define_instrument(slit=slit, vanadium=vanadium, lambda0=lambda0)
-    sim = Simulation(instrument)
-    return {
-        nose: sim.run_from_arm(
+    for nose, (focused, _) in NOSES.items():
+        Simulation(instrument).run_from_arm(
             instrument.arm_guide_exchanger,
             folder_name=from_exchanger(nose, slit=slit, vanadium=vanadium, lambda0=lambda0),
             beam_run=to_exchanger(lambda0),
             seed=seed,
             focused=focused,
-        ).folder
-        for nose, (focused, _) in NOSES.items()
-    }
+        )
 
 
 def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.DataArray]:
@@ -446,10 +429,10 @@ def read_monitors(run: Run, instrument: CSPECNoseComparison) -> dict[str, sc.Dat
     return maps
 
 
-def run_folders(
+def find_runs(
     slit: bool = False, vanadium: bool = False, lambda0: float = LAMBDA0
-) -> dict[str, Path]:
-    """Return the folders of the runs of ``NOSES`` from the guide exchanger, as :func:`simulate`.
+) -> dict[str, MeasurementRuns]:
+    """Return the earlier runs of each of ``NOSES``: to the guide exchanger, and from it.
 
     Parameters
     ----------
@@ -464,48 +447,51 @@ def run_folders(
         If a run simulated something else than its instrument is now.
     """
     sim = Simulation(define_instrument(slit=slit, vanadium=vanadium, lambda0=lambda0))
+    beam = sim.current_run(to_exchanger(lambda0))
     return {
-        nose: sim.current_run(
-            from_exchanger(nose, slit=slit, vanadium=vanadium, lambda0=lambda0), focused=focused
-        ).folder
+        nose: MeasurementRuns(
+            beam,
+            sim.current_run(
+                from_exchanger(nose, slit=slit, vanadium=vanadium, lambda0=lambda0),
+                focused=focused,
+            ),
+        )
         for nose, (focused, _) in NOSES.items()
     }
 
 
-def subpulses(beam: str | Path | None = None, lambda0: float = LAMBDA0) -> sc.DataArray:
-    """Find the sub-pulses of the run to the guide exchanger, at ``mc_monitor``.
+def _measurement(lambda0: float = LAMBDA0) -> CSPECMeasurement:
+    """Return what reduces the runs: the beam is cut before the sample, the rest is the same."""
+    return CSPECMeasurement(define_instrument(lambda0=lambda0), NAME)
 
-    They are the same for every run from the guide exchanger, with either end, open or with the
-    slit.
+
+def subpulses(from_runs: dict[str, MeasurementRuns], lambda0: float = LAMBDA0) -> sc.DataArray:
+    """Find the sub-pulses at ``mc_monitor``, before the guide exchanger: the same for both ends.
 
     Parameters
     ----------
-    beam:
-        The run to the guide exchanger. If ``None``, that of :func:`to_exchanger`, in the runs
-        folder of :meth:`.Workspace.find`.
+    from_runs:
+        The runs of :func:`find_runs`, open or with the slit.
     lambda0:
-        The central wavelength, as :func:`define_instrument`.
+        The central wavelength of the runs, as :func:`define_instrument`.
 
     Returns
     -------
     :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`.
+        The sub-pulses of :meth:`.CSPECMeasurement.subpulses`.
     """
-    instrument = define_instrument(lambda0=lambda0)
-    if beam is None:
-        beam = Simulation(instrument).current_run(to_exchanger(lambda0)).folder
-    return runs.subpulse_timing_of_run(beam, instrument)
+    return _measurement(lambda0).subpulses(from_runs["unfocused"])
 
 
 def read_runs(
-    from_runs: dict[str, Path], slit: bool = False, lambda0: float = LAMBDA0
+    from_runs: dict[str, MeasurementRuns], slit: bool = False, lambda0: float = LAMBDA0
 ) -> dict[str, dict[str, sc.DataArray]]:
     """Read the monitors of the runs of ``NOSES``, as :func:`read_monitors`, without McStas.
 
     Parameters
     ----------
     from_runs:
-        The folder of the run of each of ``NOSES``.
+        The runs of :func:`find_runs`.
     slit:
         Whether the runs had the slit at the end of the guide.
     lambda0:
@@ -517,13 +503,12 @@ def read_runs(
         The monitors of each of ``NOSES``.
     """
     instrument = define_instrument(slit=slit, lambda0=lambda0)
-    return {
-        nose: read_monitors(Run.load(Path(folder)), instrument)
-        for nose, folder in from_runs.items()
-    }
+    return {nose: read_monitors(runs.from_sample, instrument) for nose, runs in from_runs.items()}
 
 
-def reduce_powder(from_runs: dict[str, Path], pulses: sc.DataArray) -> dict[str, sc.DataArray]:
+def reduce_powder(
+    from_runs: dict[str, MeasurementRuns], pulses: sc.DataArray
+) -> dict[str, sc.DataArray]:
     """Reduce the neutrons of the runs of ``NOSES`` to their powder patterns, without McStas.
 
     The neutrons of each run are reduced to the patterns of :func:`.powder_patterns`, from every
@@ -533,7 +518,7 @@ def reduce_powder(from_runs: dict[str, Path], pulses: sc.DataArray) -> dict[str,
     Parameters
     ----------
     from_runs:
-        The folder of the run of each of ``NOSES``.
+        The runs of :func:`find_runs`.
     pulses:
         The sub-pulses of :func:`subpulses`.
 
@@ -543,16 +528,14 @@ def reduce_powder(from_runs: dict[str, Path], pulses: sc.DataArray) -> dict[str,
         The patterns of each of ``NOSES``.
     """
     patterns = {}
-    for nose, folder in from_runs.items():
-        binned = runs.read_detector(folder)
-        pixels = runs.pixel_solid_angle(binned)
-        events = normalized_events(binned, pulses, pixels)
-        patterns[nose] = powder_patterns(events, pulses, binned, pixels)
+    for nose, runs in from_runs.items():
+        _, events, binned, solid_angle = _measurement().reduce(runs, pulses=pulses)
+        patterns[nose] = powder_patterns(events, pulses, binned, solid_angle)
     return patterns
 
 
 def reduce_vanadium(
-    from_runs: dict[str, Path], pulses: sc.DataArray, lambda0: float = LAMBDA0
+    from_runs: dict[str, MeasurementRuns], pulses: sc.DataArray, lambda0: float = LAMBDA0
 ) -> tuple[dict[str, sc.DataArray], dict[str, sc.Dataset]]:
     """Reduce the neutrons of the vanadium runs of ``NOSES`` to their elastic lines, without McStas.
 
@@ -562,7 +545,7 @@ def reduce_vanadium(
     Parameters
     ----------
     from_runs:
-        The folder of the vanadium run of each of ``NOSES``.
+        The runs of :func:`find_runs`, with the vanadium.
     pulses:
         The sub-pulses of :func:`subpulses`.
     lambda0:
@@ -575,11 +558,9 @@ def reduce_vanadium(
     """
     step, fit_range = ELASTIC_BINNING[lambda0]
     spectra, lines = {}, {}
-    for nose, folder in from_runs.items():
-        binned = runs.read_detector(folder)
-        pixels = runs.pixel_solid_angle(binned)
-        events = normalized_events(binned, pulses, pixels)
-        spectra[nose] = energy_spectra(events, pulses, pixels.sum(), step=step)
+    for nose, runs in from_runs.items():
+        _, events, _, solid_angle = _measurement(lambda0).reduce(runs, pulses=pulses)
+        spectra[nose] = energy_spectra(events, pulses, solid_angle.sum(), step=step)
         if fit_range is None:
             lines[nose] = fit_elastic_lines(spectra[nose])
         else:
@@ -1184,13 +1165,7 @@ def _print_gains(
         print(line)
 
 
-def analyze(
-    out: Path | None = None,
-    beam: str | Path | None = None,
-    open_runs: dict[str, Path] | None = None,
-    slit_runs: dict[str, Path] | None = None,
-    vanadium_runs: dict[str, Path] | None = None,
-) -> list[Path]:
+def analyze(out: Path | None = None) -> list[Path]:
     """Reduce the runs of :func:`simulate` at ``LAMBDA0``, print the gains and save the figures.
 
     It runs no McStas. The files start with ``cspec_nose_comparison``: from the runs without the
@@ -1202,14 +1177,10 @@ def analyze(
     ----------
     out:
         Folder of the files; by default ``cspec_nose_comparison`` in the results folder.
-    beam:
-        As :func:`subpulses`.
-    open_runs, slit_runs, vanadium_runs:
-        The folder of the run of each of ``NOSES``. If ``None``, those of :func:`run_folders`.
     """
-    pulses = subpulses(beam)
-    open_monitors = read_runs(open_runs or run_folders())
-    slit_runs = slit_runs or run_folders(slit=True)
+    open_runs, slit_runs = find_runs(), find_runs(slit=True)
+    pulses = subpulses(open_runs)
+    open_monitors = read_runs(open_runs)
     slit_monitors = read_runs(slit_runs, slit=True)
     patterns = reduce_powder(slit_runs, pulses)
     open_profiles = subpulse_profiles(open_monitors, pulses)
@@ -1217,7 +1188,7 @@ def analyze(
     open_gain = window_gain(open_monitors, pulses)
     slit_gain = window_gain(slit_monitors, pulses)
     gain = powder_gain(patterns)
-    spectra, lines = reduce_vanadium(vanadium_runs or run_folders(slit=True, vanadium=True), pulses)
+    spectra, lines = reduce_vanadium(find_runs(slit=True, vanadium=True), pulses)
     _print_gains(open_monitors, pulses, open_gain, None, "open")
     _print_gains(slit_monitors, pulses, slit_gain, gain, "with the 10 × 10 mm slit")
 
@@ -1359,18 +1330,17 @@ def analyze_wavelengths(out: Path | None = None) -> list[Path]:
     vanadium = f"{slit}, vanadium {SLIT_WIDTH * 1e3:g} mm across and {SLIT_HEIGHT * 1e3:g} mm high"
     files, gains, all_lines = [], {}, {}
     for lambda0 in (LAMBDA0, *LONG_LAMBDA0S):
-        pulses = subpulses(lambda0=lambda0)
-        slit_monitors = read_runs(
-            run_folders(slit=True, lambda0=lambda0), slit=True, lambda0=lambda0
-        )
+        slit_runs = find_runs(slit=True, lambda0=lambda0)
+        pulses = subpulses(slit_runs, lambda0)
+        slit_monitors = read_runs(slit_runs, slit=True, lambda0=lambda0)
         gains[lambda0] = window_gain(slit_monitors, pulses)
         spectra, lines = reduce_vanadium(
-            run_folders(slit=True, vanadium=True, lambda0=lambda0), pulses, lambda0
+            find_runs(slit=True, vanadium=True, lambda0=lambda0), pulses, lambda0
         )
         all_lines[lambda0] = lines
         if lambda0 == LAMBDA0:  # its figures are those of analyze
             continue
-        open_monitors = read_runs(run_folders(lambda0=lambda0), lambda0=lambda0)
+        open_monitors = read_runs(find_runs(lambda0=lambda0), lambda0=lambda0)
         _print_gains(slit_monitors, pulses, gains[lambda0], None, f"λ0 = {lambda0:g} Å, slit")
         conditions = define_instrument(lambda0=lambda0).running_conditions("focused")
         n = pulses.sizes["subpulse"]
@@ -1422,13 +1392,9 @@ def main(out: Path | None = None, ncount: float = 1e9, seed: int = 1) -> list[Pa
     ncount, seed:
         As :func:`simulate`, at every wavelength.
     """
-    beam, open_runs, slit_runs, vanadium_runs = simulate(ncount=ncount, seed=seed)
-    for lambda0 in LONG_LAMBDA0S:
+    for lambda0 in (LAMBDA0, *LONG_LAMBDA0S):
         simulate(ncount=ncount, seed=seed, lambda0=lambda0)
-    return [
-        *analyze(out, beam, open_runs, slit_runs, vanadium_runs),
-        *analyze_wavelengths(out),
-    ]
+    return [*analyze(out), *analyze_wavelengths(out)]
 
 
 if __name__ == "__main__":
