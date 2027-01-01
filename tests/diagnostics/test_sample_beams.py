@@ -24,7 +24,8 @@ def _shares_a_beam(module):
     makes_one = any(
         text in source for text in ("def define_measurement(", "runs.beam_run(", "\npage = ")
     )
-    return makes_one and hasattr(module, "define_instrument")
+    has_its_own = "Beam(" in source
+    return makes_one and not has_its_own and hasattr(module, "define_instrument")
 
 
 SHARING = sorted(
@@ -101,7 +102,9 @@ def test_the_powder_of_trex_has_a_beam_of_its_own_through_the_closed_slit():
     powder = trex_powder_diffraction.define_instrument()
     shared = trex_runs.beam_instrument(powder.ctrl_params)
     assert powder.slit_mc != shared.slit_mc
-    assert trex_powder_diffraction.TO_SAMPLE != trex_runs.beam_name(powder.ctrl_params)
+    assert trex_powder_diffraction.define_measurement().beam.name != trex_runs.beam_name(
+        powder.ctrl_params
+    )
 
 
 def test_a_turned_sample_reads_the_beam_of_the_unturned_one():

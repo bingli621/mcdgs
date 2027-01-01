@@ -47,7 +47,7 @@ from mcdgs.mcstas import Run, Simulation, read_mcstas_maps
 from mcdgs.reduction.binning import bin_edges, bins_title, monitor_bins
 from mcdgs.reduction.elastic_lines import ENERGY_STEP, energy_spectra, fit_elastic_lines, gaussian
 from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
-from mcdgs.reduction.pixels import DIRECT_BEAM_RADIUS, two_theta
+from mcdgs.reduction.pixels import DIRECT_BEAM_RADIUS
 from mcdgs.reduction.powder import powder_patterns
 from mcdgs.samples import al2o3
 from mcdgs.samples import vanadium as vanadium_cylinder
@@ -545,10 +545,9 @@ def reduce_powder(from_runs: dict[str, Path], pulses: sc.DataArray) -> dict[str,
     patterns = {}
     for nose, folder in from_runs.items():
         binned = runs.read_detector(folder)
-        pixels, angles = runs.pixel_solid_angle(binned), two_theta(binned)
-        binned.bins.coords["two_theta"] = sc.bins_like(binned, angles)  # each neutron, its pixel's
+        pixels = runs.pixel_solid_angle(binned)
         events = normalized_events(binned, pulses, pixels)
-        patterns[nose] = powder_patterns(events, pulses, angles, pixels)
+        patterns[nose] = powder_patterns(events, pulses, binned, pixels)
     return patterns
 
 

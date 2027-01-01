@@ -10,7 +10,7 @@ import numpy as np
 import scipp as sc
 
 from mcdgs.reduction.binning import bin_edges
-from mcdgs.reduction.pixels import horizontal_angle
+from mcdgs.reduction.pixels import horizontal_angle, two_theta
 
 __all__ = ["detector_views", "powder_patterns"]
 
@@ -25,7 +25,7 @@ HEIGHT_STEP = 0.02  # m
 def powder_patterns(
     events: sc.DataArray,
     pulses: sc.DataArray,
-    two_theta: sc.Variable,
+    binned: sc.DataArray,
     solid_angle: sc.Variable,
     step: float = PATTERN_Q_STEP,
 ) -> sc.DataArray:
@@ -41,11 +41,11 @@ def powder_patterns(
     ----------
     events:
         The neutrons of :func:`.normalized_events`, in 1/sr, with the ``solid_angle`` and
-        ``two_theta`` of their pixel.
+        ``position`` of their pixel.
     pulses:
         The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
-    two_theta, solid_angle:
-        The scattering angle and the solid angle of every pixel of the detector.
+    binned, solid_angle:
+        Every pixel of the detector, as :func:`.read_events`, and its solid angle.
     step:
         The bin width in |Q|, in 1/Å.
 
@@ -61,12 +61,12 @@ def powder_patterns(
     fractions.data = events.data * events.coords["solid_angle"]
     fractions.variances = fractions.values**2  # a neutron of weight w counts with variance w²
     # the elastic |Q| of the pixel of each neutron, 2 ki sin θ, with the ki of its sub-pulse
-    half_angle = np.radians(events.coords["two_theta"].to(unit="deg").values) / 2
+    half_angle = np.radians(two_theta(events).values) / 2
     fractions.coords["Q"] = sc.array(
         dims=events.dims, values=2 * ki[index.values] * np.sin(half_angle), unit="1/Å"
     )
     # that of every pixel, for every sub-pulse
-    pixel_half_angle = np.radians(two_theta.to(unit="deg").values) / 2
+    pixel_half_angle = np.radians(two_theta(binned).values) / 2
     pixel_q = 2 * ki[:, np.newaxis] * np.sin(pixel_half_angle)[np.newaxis, :]
     top = float(np.ceil(pixel_q.max() * 10) / 10)
     edges = bin_edges("Q", 0.0, top, step, unit="1/Å")
@@ -118,8 +118,7 @@ def covering_range(values: np.ndarray, step: float) -> tuple[float, float]:
 def detector_views(
     events: sc.DataArray,
     pulses: sc.DataArray,
-    position: sc.Variable,
-    sample_position: sc.Variable,
+    binned: sc.DataArray,
     solid_angle: sc.Variable,
     theta_step: float = THETA_STEP,
     height_step: float = HEIGHT_STEP,
@@ -138,8 +137,8 @@ def detector_views(
         ``position`` of their pixel.
     pulses:
         The sub-pulses, with their ``incident_wavelength`` and ``incident_energy``.
-    position, solid_angle:
-        The position and the solid angle of every pixel of the detector.
+    binned, solid_angle:
+        Every pixel of the detector, as :func:`.read_events`, and its solid angle.
     theta_step, height_step:
         The bin widths, in deg and in m.
 
@@ -150,6 +149,7 @@ def detector_views(
         ``theta``, in deg, with the ``radius`` of the detector, the median horizontal distance of the
         pixels from the sample. A bin without a pixel is NaN.
     """
+    position, sample_position = binned.coords["position"], binned.coords["sample_position"]
     pixel_theta = horizontal_angle(position, sample_position).values
     pixel_offset = position - sample_position
     pixel_height = pixel_offset.fields.y.to(unit="m").values

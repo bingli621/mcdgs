@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from mcdgs.diagnostics.powder_intensities import read_reflections
+from mcdgs.measurement.powder import read_reflections
 
 
 def test_a_laz_file_gives_its_reflections_and_cross_sections(tmp_path: Path):

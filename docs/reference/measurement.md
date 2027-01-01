@@ -30,3 +30,5 @@ It builds on `core`, `instruments`, `mcstas` and `reduction`, and draws nothing.
 ::: mcdgs.measurement.cspec
 
 ::: mcdgs.measurement.let
+
+::: mcdgs.measurement.powder

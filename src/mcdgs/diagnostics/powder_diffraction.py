@@ -1,10 +1,9 @@
-"""Diffraction from a powder, reduced to I(|Q|) and drawn, for any instrument.
+"""Diffraction from a powder, drawn for any instrument.
 
-A powder scatters the same way about the beam, so its pattern depends on |Q| alone.
-:func:`reduce_powder` reduces the detector to the pattern of each sub-pulse in |Q|
-(:func:`.powder_patterns`), and to its view on the detector, in the horizontal angle θ and the height
-of the pixels (:func:`.detector_views`), where each Bragg cone is a Debye-Scherrer ring. Both are per
-incident neutron and per steradian.
+A powder scatters the same way about the beam, so its pattern depends on |Q| alone:
+:func:`plot_powder_patterns` draws that of each sub-pulse, from :func:`.powder_patterns`.
+:func:`plot_detector_views` draws the view of each on the detector, from :func:`.detector_views`, in
+the horizontal angle θ and the height of the pixels, where each Bragg cone is a Debye-Scherrer ring.
 """
 
 import matplotlib.pyplot as plt
@@ -15,10 +14,8 @@ from matplotlib.colors import LogNorm
 from matplotlib.figure import Figure
 
 from mcdgs.reduction.binning import bin_edges, bins_title
-from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
 from mcdgs.reduction.pixels import DIRECT_BEAM_RADIUS
-from mcdgs.reduction.pixels import two_theta as pixel_two_theta
-from mcdgs.reduction.powder import detector_views, powder_patterns
 
 HEADROOM = 1.05  # the intensity axis reaches this much above the highest bin past the direct beam
 DIRECT_BEAM_THETA = 5.0  # deg: the color scale of the detector views leaves out |θ| below this
@@ -27,34 +24,6 @@ DIRECT_BEAM_THETA = 5.0  # deg: the color scale of the detector views leaves out
 VIEW_LOG_DECADES = 6
 DETECTOR_COLUMNS = 2  # the detector views of the sub-pulses are drawn this many to a row
 DETECTOR_PANEL_WIDTH = 9.0  # inches, of each detector view
-
-
-def reduce_powder(
-    binned: sc.DataArray, pulses: sc.DataArray, solid_angle: sc.Variable
-) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
-    """Reduce the detector to the patterns and the detector views of the sub-pulses.
-
-    Parameters
-    ----------
-    binned:
-        The neutrons by pixel, as :func:`.read_events` reads them.
-    pulses:
-        The sub-pulses, with their flux, incident energy and time at the sample.
-    solid_angle:
-        The solid angle of each pixel.
-
-    Returns
-    -------
-    :
-        The neutrons of :func:`.normalized_events`, the patterns of :func:`.powder_patterns`, from
-        every pixel, and the views of :func:`.detector_views`.
-    """
-    angles = pixel_two_theta(binned)
-    binned.bins.coords["two_theta"] = sc.bins_like(binned, angles)  # each neutron, its pixel's
-    events = normalized_events(binned, pulses, solid_angle)
-    patterns = powder_patterns(events, pulses, angles, solid_angle)
-    positions = (binned.coords["position"], binned.coords["sample_position"])
-    return events, patterns, detector_views(events, pulses, *positions, solid_angle)
 
 
 def plot_powder_patterns(
