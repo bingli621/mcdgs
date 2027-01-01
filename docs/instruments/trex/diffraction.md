@@ -64,9 +64,9 @@ The reduction is `reduce` of `TRexMeasurement`, the same for every diagnostic wi
    the window of a sub-pulse takes its Ei and its time at the sample, whatever its energy
    transfer within the window, and `QE_GRAPH` gives its Q = ki − kf, as (Qx, Qy, Qz).
 4. **The normalization.** `normalized_events`, of the reduction package, divides each neutron
-   by the solid angle of its pixel, from `pixel_solid_angle`, and by the intensity of its sub-pulse at the pre-sample
-   monitor, its incoming flux. The intensity is then per incident neutron and per steradian,
-   in 1/sr.
+   by the solid angle of its pixel, from `solid_angle`, and by the intensity of its sub-pulse at
+   the pre-sample monitor, its incoming flux. The intensity is then per incident neutron and per
+   steradian, in 1/sr.
 
 The pixels of the detector cover 4.4 × 10⁻⁵ to 5.9 × 10⁻⁵ sr each, the least at the top and the
 bottom, which are furthest from the sample. Together they cover 2.09 sr, close to the

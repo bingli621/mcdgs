@@ -93,7 +93,7 @@ def test_the_diagnostics_at_the_same_settings_read_the_same_beam():
         trex_elastic_short.page.run_names("RR")[0]
         == trex_powder_magnon_short.page.run_names("RR")[0]
     )
-    assert cspec_powder_magnon.run_names()[0] == cspec_diffraction.TO_SAMPLE
+    assert cspec_powder_magnon.run_names()[0] == cspec_diffraction.define_measurement().beam.name
     assert let_elastic_resolution.run_names()[0] == let_powder_magnon.run_names()[0]
 
 

@@ -26,3 +26,7 @@ It builds on `core`, `instruments`, `mcstas` and `reduction`, and draws nothing.
 ::: mcdgs.measurement.beam
 
 ::: mcdgs.measurement.trex
+
+::: mcdgs.measurement.cspec
+
+::: mcdgs.measurement.let

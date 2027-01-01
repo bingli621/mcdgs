@@ -35,9 +35,8 @@ resolution disks at 200 Hz and the whole band of 0.1 to 10 Å. It has the
 
 ## Two runs, split at the sample
 
-As on [CSPEC](../cspec/diffraction.md#two-runs-split-at-the-sample), `simulate` runs McStas in
-two parts, with `run_to_arm` and `run_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md):
+As on [CSPEC](../cspec/diffraction.md#two-runs-split-at-the-sample), `simulate` of
+[`LETMeasurement`](../../reference/measurement.md) runs McStas in two parts:
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source. Its folder holds
    the beam at `sample_pos`.
@@ -45,15 +44,14 @@ two parts, with `run_to_arm` and `run_from_arm` of
    reach it. It can run again, with another crystal or orientation, from the same beam.
 
 The second part runs in the frame of `sample_pos`: the sample is the origin, z is along the
-beam, y is up and x to the left of the beam. `reduce_runs` and `analyze` read the second part
-again without McStas.
+beam, y is up and x to the left of the beam. `find_runs` gives the two runs again without McStas.
 
 ## The reduction
 
-The reduction is in `let.sample_runs`, and needs only the second part:
+The reduction is `reduce` of `LETMeasurement`, and needs only the second part:
 
 1. **The sub-pulses.** `sample_monitor` comes after `sample_pos` and before the crystal, so the
-   second part records the beam that reaches the crystal. `subpulse_timing` finds the 6
+   second part records the beam that reaches the crystal. `subpulses` finds the 6
    sub-pulses there, as on [Neutrons on sample](neutrons-on-sample.md#arrival-windows-at-the-detector).
    Each gets its Ei from its flight from the source, leaving it at `pha_offset`, and the time it
    reaches the sample, `time_at_sample`, from `sample_monitor` itself, at the sample.
@@ -64,7 +62,7 @@ The reduction is in `let.sample_runs`, and needs only the second part:
    window of a sub-pulse takes its Ei and its time at the sample, whatever its energy transfer
    within the window, and `QE_GRAPH` gives its Q = ki − kf, as (Qx, Qy, Qz).
 4. **The normalization.** `normalized_events` divides each neutron by the solid angle of its
-   pixel, from `pixel_solid_angle`, and by the intensity of its sub-pulse at `sample_monitor`,
+   pixel, from `solid_angle`, and by the intensity of its sub-pulse at `sample_monitor`,
    its incoming flux. The intensity is then per incident neutron and per steradian, in 1/sr.
 
 ## The plane

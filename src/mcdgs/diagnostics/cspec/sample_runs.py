@@ -21,7 +21,6 @@ from pathlib import Path
 import numpy as np
 import scipp as sc
 
-from mcdgs.core.components import Component, Monitor_nD
 from mcdgs.diagnostics.sample_beams import (
     BEAM_NCOUNT,
     BEAM_SEED,
@@ -43,9 +42,8 @@ from mcdgs.instruments.cspec.detectors import (
     panel_angle,
 )
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
-from mcdgs.instruments.cspec.monitors import mc_monitor
-from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Run, read_events, read_mcstas_maps
+from mcdgs.measurement.cspec import MC_MONITOR_TIME_RESOLUTION, CSPECWithTimingMonitor
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.inelastic import time_at_sample
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source
@@ -68,51 +66,18 @@ __all__ = [
     "read_detector",
     "subpulse_timing",
     "subpulse_timing_of_run",
-    "timing_monitor",
 ]
 
 MONITOR = "mc_monitor"  # times the sub-pulses, before the sample
-MC_MONITOR_TIME_RESOLUTION = 5e-6  # s, as the pre-sample monitor of T-Rex
 # the beams with more rays, by name: that of the powder magnon, whose second part needs them.
 # The other diagnostics at these settings read the same beam.
 BEAM_NCOUNTS = {"cspec_beam_3A": 5e9}
 
 
-def timing_monitor(ctrl_params: CSPECCtrlParams) -> Monitor_nD:
-    """Create ``mc_monitor`` with time bins of ``MC_MONITOR_TIME_RESOLUTION``.
-
-    Parameters
-    ----------
-    ctrl_params:
-        The control parameters of the instrument: the monitor spans the band of ``lambda0``.
-
-    Returns
-    -------
-    :
-        A new monitor, in the place of ``mc_monitor``.
-    """
-    return mc_monitor(wavelength_band(ctrl_params.lambda0), time_step=MC_MONITOR_TIME_RESOLUTION)
-
-
-class CSPECWithTimingMonitor(CSPEC):
-    """CSPEC with :func:`timing_monitor` as its ``mc_monitor``, to time each sub-pulse.
-
-    The instrument of the beams and those of the diagnostics with a sample extend it, so they all
-    have the same components up to ``SAMPLE``.
-    """
-
-    def create_components(
-        self, ctrl_params: CSPECCtrlParams, sample: Component | None = None
-    ) -> dict[str, Component]:
-        """Create the components of CSPEC, with finer time bins in ``mc_monitor``."""
-        monitor = timing_monitor(ctrl_params)
-        return super().create_components(ctrl_params, sample) | {"mc_monitor": monitor}
-
-
 def beam_instrument(ctrl_params: CSPECCtrlParams) -> CSPEC:
     """Return the instrument the beams at ``SAMPLE`` are made with: CSPEC, masked, no sample.
 
-    Its ``mc_monitor`` is :func:`timing_monitor`, as in every diagnostic with a sample, so they
+    It is a :class:`.CSPECWithTimingMonitor`, as in every diagnostic with a sample, so they
     all have these components up to ``SAMPLE``, and their second parts can start from this beam.
 
     Parameters

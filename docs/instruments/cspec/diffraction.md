@@ -34,9 +34,8 @@ bins of 5 µs, as on [Incident energy](incident-energy.md#the-setup), to time ea
 
 ## Two runs, split at the sample
 
-As on [T-Rex](../trex/diffraction.md#two-runs-split-at-the-sample), `simulate` runs McStas in two
-parts, with `run_to_arm` and `run_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md):
+As on [T-Rex](../trex/diffraction.md#two-runs-split-at-the-sample), `simulate` of
+[`CSPECMeasurement`](../../reference/measurement.md) runs McStas in two parts:
 
 1. **From the source to `sample_pos`**: `cspec_beam_3A`, the beam every CSPEC diagnostic at 3 Å
    shares, 5e9 rays from the masked source, as on
@@ -46,15 +45,14 @@ parts, with `run_to_arm` and `run_from_arm` of
    but two of the 98,304 pixels. It can run again, with another crystal or orientation, from the same beam.
 
 The second part runs in the frame of `sample_pos`: the sample is the origin, z is along the
-beam, y is up and x to the left of the beam. `reduce_runs` and `analyze` read the two runs again
-without McStas.
+beam, y is up and x to the left of the beam. `find_runs` gives the two runs again without McStas.
 
 ## The reduction
 
-The reduction is shared with the [elastic resolution](elastic-resolution-incoherent-short.md), in
-`cspec.sample_runs`:
+The reduction is `reduce` of `CSPECMeasurement`, shared with the
+[elastic resolution](elastic-resolution-incoherent-short.md):
 
-1. **The sub-pulses.** `subpulse_timing` finds the 14 sub-pulses at `mc_monitor` of the first
+1. **The sub-pulses.** `subpulses` finds the 14 sub-pulses at `mc_monitor` of the first
    part. CSPEC has no beamstop monitor, so each gets its Ei from its flight from the source to
    `mc_monitor` alone, leaving the source at `t0_offset`, as on
    [Incident energy](incident-energy.md#how-ei-is-calculated), and the time it reaches the
@@ -68,7 +66,7 @@ The reduction is shared with the [elastic resolution](elastic-resolution-incoher
    the window of a sub-pulse takes its Ei and its time at the sample, whatever its energy
    transfer within the window, and `QE_GRAPH` gives its Q = ki − kf, as (Qx, Qy, Qz).
 4. **The normalization.** `normalized_events` divides each neutron by the solid angle of its
-   pixel, from `pixel_solid_angle`, and by the intensity of its sub-pulse at `mc_monitor`, its
+   pixel, from `solid_angle`, and by the intensity of its sub-pulse at `mc_monitor`, its
    incoming flux. The intensity is then per incident neutron and per steradian, in 1/sr.
 
 ## The plane

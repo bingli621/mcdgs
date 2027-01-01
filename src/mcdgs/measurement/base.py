@@ -101,8 +101,9 @@ class Measurement[I: Instrument](ABC):
             :func:`.incident_flight` and ``time_at_sample``.
         """
 
+    @staticmethod
     @abstractmethod
-    def solid_angle(self, binned: sc.DataArray) -> sc.Variable:
+    def solid_angle(binned: sc.DataArray) -> sc.Variable:
         """Return the solid angle of each pixel, in sr, along the pixel dimension.
 
         Parameters

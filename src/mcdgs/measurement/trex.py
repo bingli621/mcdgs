@@ -31,33 +31,6 @@ BEAM_NCOUNTS = {
 }
 
 
-def pixel_solid_angle(binned: sc.DataArray) -> sc.Variable:
-    """Return the solid angle of each pixel of the banana detector, seen from the sample.
-
-    A pixel is ``BANANA_THETA_BINS`` of the arc of ``BANANA_THETA_LIMITS`` wide, at
-    ``BANANA_RADIUS``, and ``BANANA_Y_BINS`` of ``BANANA_HEIGHT`` high, on a cylinder around the
-    vertical through the sample, as :func:`.banana_solid_angle`.
-
-    Parameters
-    ----------
-    binned:
-        The neutrons by pixel, with the pixel ``position`` and the ``sample_position``.
-
-    Returns
-    -------
-    :
-        The solid angle of each pixel, in sr, along the pixel dimension.
-    """
-    return banana_solid_angle(
-        binned,
-        BANANA_RADIUS,
-        BANANA_HEIGHT,
-        BANANA_THETA_LIMITS,
-        BANANA_THETA_BINS,
-        BANANA_Y_BINS,
-    )
-
-
 class TRexMeasurement(Measurement[TRex]):
     """A sample measured on T-Rex.
 
@@ -115,6 +88,29 @@ class TRexMeasurement(Measurement[TRex]):
         )
         return pulses
 
-    def solid_angle(self, binned: sc.DataArray) -> sc.Variable:
-        """Return the solid angle of each pixel, as :func:`pixel_solid_angle`."""
-        return pixel_solid_angle(binned)
+    @staticmethod
+    def solid_angle(binned: sc.DataArray) -> sc.Variable:
+        """Return the solid angle of each pixel of the banana detector, seen from the sample.
+
+        A pixel is ``BANANA_THETA_BINS`` of the arc of ``BANANA_THETA_LIMITS`` wide, at
+        ``BANANA_RADIUS``, and ``BANANA_Y_BINS`` of ``BANANA_HEIGHT`` high, on a cylinder around the
+        vertical through the sample, as :func:`.banana_solid_angle`.
+
+        Parameters
+        ----------
+        binned:
+            The neutrons by pixel, with the pixel ``position`` and the ``sample_position``.
+
+        Returns
+        -------
+        :
+            The solid angle of each pixel, in sr, along the pixel dimension.
+        """
+        return banana_solid_angle(
+            binned,
+            BANANA_RADIUS,
+            BANANA_HEIGHT,
+            BANANA_THETA_LIMITS,
+            BANANA_THETA_BINS,
+            BANANA_Y_BINS,
+        )

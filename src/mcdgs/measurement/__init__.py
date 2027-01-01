@@ -5,6 +5,17 @@ The names below are imported from here, ``from mcdgs.measurement import TRexMeas
 
 from .base import Measurement, MeasurementRuns, Reduced
 from .beam import Beam
+from .cspec import CSPECMeasurement, CSPECWithTimingMonitor
+from .let import LETMeasurement
 from .trex import TRexMeasurement
 
-__all__ = ["Beam", "Measurement", "MeasurementRuns", "Reduced", "TRexMeasurement"]
+__all__ = [
+    "Beam",
+    "CSPECMeasurement",
+    "CSPECWithTimingMonitor",
+    "LETMeasurement",
+    "Measurement",
+    "MeasurementRuns",
+    "Reduced",
+    "TRexMeasurement",
+]
