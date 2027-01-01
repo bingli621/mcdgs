@@ -61,7 +61,7 @@ def reduce_wavelengths(
     -------
     :
         By ``lambda0`` in Å: the fits of :func:`.fit_elastic_lines` and the sub-pulses of
-        :func:`.sample_runs.subpulse_timing`, with their flux, each by mode.
+        :meth:`.TRexMeasurement.subpulses`, with their flux, each by mode.
     """
     reduced = {}
     for diagnostic in DIAGNOSTICS:

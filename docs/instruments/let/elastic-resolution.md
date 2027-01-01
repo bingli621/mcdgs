@@ -38,7 +38,7 @@ sub-pulses, from 45.9 to 0.86 meV.
 
 ## Two runs, split at the sample
 
-`simulate` runs McStas in the two parts of
+`simulate` of [`LETMeasurement`](../../reference/measurement.md) runs McStas in the two parts of
 [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample):
 
 1. **From the source to `sample_pos`**, with 1e9 rays from the masked source, in 3 minutes.
@@ -51,13 +51,13 @@ sub-pulse 0, with 3,803.
 
 ## The reduction
 
-1. **The sub-pulses.** `subpulse_timing`, of `sample_runs`, finds the 6 sub-pulses at
+1. **The sub-pulses.** `subpulses` finds the 6 sub-pulses at
    `sample_monitor`, just before the sample. The Ei of each comes from its flight from the
    source, leaving it at `pha_offset`, as on
    [Neutrons on sample](neutrons-on-sample.md). Together they bring 1.15 × 10⁵ n/s to
    `sample_monitor`.
 2. **The pixels.** `read_detector` reads the neutrons of the banana, by pixel. Every pixel is
-   kept, also those no neutron reached: the tube absorbs the direct beam. `pixel_solid_angle`
+   kept, also those no neutron reached: the tube absorbs the direct beam. `solid_angle`
    gives the solid angle of each; the 40,120 pixels cover 3.12 sr.
 3. **The windows.** `events_to_q_and_energy` gives each pixel and sub-pulse the arrival window
    of `arrival_window`, from −0.8 Ei to 0.8 Ei. A neutron inside the window of a sub-pulse takes

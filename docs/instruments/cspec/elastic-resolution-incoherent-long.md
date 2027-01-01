@@ -61,7 +61,7 @@ Two things of the reduction behave differently at 8 Å:
 
 ### A 15th sub-pulse
 
-`subpulse_timing` keeps the patches of `mc_monitor` with at least 2 % (`MIN_FRACTION`) of the
+`subpulses` keeps the patches of `mc_monitor` with at least 2 % (`MIN_FRACTION`) of the
 intensity of the strongest. At 8 Å, one more patch follows the 14: at 8.783 Å, 1.06 meV, with
 1.8 × 10⁴ n/s, just under 2 % of the strongest. It is left out. Its elastic neutrons reach the panels at
 364.5 to 365.5 ms, inside the window of the last sub-pulse found, which gives them that

@@ -55,23 +55,23 @@ This page runs it at its defaults:
 
 ## Two runs, split at the sample
 
-As on T-Rex, `simulate` runs McStas in two parts, with `run_to_arm` and `run_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md):
+As on T-Rex, `simulate` of [`CSPECMeasurement`](../../reference/measurement.md) runs McStas in two
+parts:
 
 1. **From the source to `sample_pos`**: the beam every CSPEC diagnostic at 3 Å shares,
-   `cspec_beam_3A` of `beam_run` in `sample_runs`, with the 5e9 rays from the masked source that the
+   `cspec_beam_3A`, with the 5e9 rays from the masked source that the
    [powder magnon](powder-magnon.md) needs, in 17 minutes on 18 cores. Its folder holds `mc_monitor`
    and the beam at `sample_pos`, 36,938,314 neutrons, and a diagnostic that finds it there, from the
    same instrument up to the sample, does not run it again.
 2. **From that beam through the vanadium to the panels**, in 17 seconds. 5,015,447 neutrons reach
    them, on all 98,304 pixels.
 
-The sub-pulses bring 7.9 × 10⁷ n/s to `mc_monitor`. `reduce_runs` and `analyze` read the runs again
-without McStas.
+The sub-pulses bring 7.9 × 10⁷ n/s to `mc_monitor`. `analyze` reads the runs again without
+McStas.
 
 ## The reduction
 
-1. **The sub-pulses.** `subpulse_timing` finds the 14 sub-pulses at `mc_monitor`, the monitor
+1. **The sub-pulses.** `subpulses` finds the 14 sub-pulses at `mc_monitor`, the monitor
    after the monochromatic choppers, of the first part. CSPEC has no beamstop monitor, so the Ei
    of each comes from its flight from the source to `mc_monitor` alone, leaving the source at
    `t0_offset`, as on [Incident energy](incident-energy.md#how-ei-is-calculated). The time it
@@ -80,7 +80,7 @@ without McStas.
 2. **The pixels.** `read_detector` reads the neutrons of the twelve panels, by pixel, one panel
    after the other. Every pixel is kept: CSPEC has no beamstop, and the direct beam passes
    between the two panels nearest to it, so no pixel sees it. The pixels hit are at $2\theta$ from
-   4.2° to 143.6°. `pixel_solid_angle` gives the solid angle of each, a flat rectangle with the
+   4.2° to 143.6°. `solid_angle` gives the solid angle of each, a flat rectangle with the
    normal of its panel, not of the direction to the sample; they cover 2.51 sr.
 3. **The windows.** `events_to_q_and_energy` gives each pixel and sub-pulse the arrival window
    of `arrival_window`, from −0.8 Ei to 0.8 Ei, as on

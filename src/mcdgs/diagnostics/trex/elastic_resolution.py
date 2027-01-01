@@ -10,7 +10,7 @@ resolution of the instrument. Each page runs the modes of ``MODES``, with the sa
 the narrow ones, for high resolution; ``"RF"``, narrow pulse-shaping and wide monochromatic slits;
 and ``"FR"``, the other way around.
 
-The runs are split at ``sample_pos`` and reduced as :mod:`.diagnostics.trex.sample_runs` says,
+Each mode runs and is reduced as a :class:`.TRexMeasurement`, in two parts split at ``sample_pos``,
 without the pixels within ``MIN_TWO_THETA`` of the beam, which see the direct beam that passes the
 beamstop. :mod:`.diagnostics.elastic_resolution` has the spectra, the fits and the maps, and
 :mod:`.elastic_resolution_modes` compares the modes with each other and with the analytic model.
@@ -26,9 +26,7 @@ import scipp as sc
 from mcdgs.core.components import Incoherent
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.elastic_resolution import lines_table, plot_q_e_maps, plot_spectra
-from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import elastic_resolution_model as model
-from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution_modes import (
     MODEL_POINTS,
     MODES,
@@ -47,10 +45,9 @@ from mcdgs.diagnostics.trex.elastic_resolution_modes import (
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.detectors import BANANA_RADIUS, BANANA_THETA_LIMITS, detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.mcstas import Simulation
+from mcdgs.measurement import TRexMeasurement
 from mcdgs.reduction.elastic_lines import energy_spectra, fit_elastic_lines
-from mcdgs.reduction.inelastic import normalized_events
-from mcdgs.reduction.pixels import scattered_pixels, two_theta
+from mcdgs.reduction.pixels import two_theta
 from mcdgs.reduction.q_e_maps import q_e_maps
 from mcdgs.samples import vanadium
 
@@ -82,9 +79,9 @@ class TRexElasticResolution(TRex):
 
 
 class Reduction(NamedTuple):
-    """The reduction of a run of :meth:`.ElasticResolutionPage.simulate`."""
+    """The reduction of the runs of a mode, from :meth:`.ElasticResolutionPage.reduce_runs`."""
 
-    pulses: sc.DataArray  # the sub-pulses of :func:`.sample_runs.subpulse_timing`
+    pulses: sc.DataArray  # the sub-pulses of :meth:`.TRexMeasurement.subpulses`
     spectra: sc.DataArray  # of :func:`.energy_spectra`
     maps: sc.DataArray  # of :func:`.q_e_maps`
 
@@ -125,90 +122,29 @@ class ElasticResolutionPage:
     define_instrument: Callable[..., TRexElasticResolution]
     energy_step: float
 
-    def run_names(self, mode: Mode) -> tuple[str, str]:
-        """Return the run folders of a mode: the beam at ``sample_pos``, and the part from it.
-
-        The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
-        """
-        beam = runs.beam_name(self.define_instrument(mode).ctrl_params)
-        return beam, f"{self.name}_{mode.lower()}_run_from_sample"
-
-    def simulate(
-        self, seed: int = runs.SAMPLE_SEED, modes: tuple[Mode, ...] = MODES
-    ) -> dict[Mode, tuple[Path, Path]]:
-        """Run the instrument in McStas in each mode, in two parts split at ``sample_pos``.
-
-        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only
-        if it is not there yet; the second replaces that of an earlier run. Both are in the folders
-        of :meth:`run_names`.
-
-        Parameters
-        ----------
-        seed:
-            Seed of the second part, in every mode. The beam has its own,
-            :data:`.sample_runs.BEAM_SEED`.
-        modes:
-            The modes to run.
-
-        Returns
-        -------
-        :
-            The folders of the first and the second part, by mode.
-        """
-        folders = {}
-        for mode in modes:
-            instrument = self.define_instrument(mode)
-            beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-            # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-            from_sample = Simulation(instrument).run_from_arm(
-                instrument.sample_pos,
-                folder_name=self.run_names(mode)[1],
-                beam_run=beam.name,
-                seed=seed,
-            )
-            folders[mode] = (beam.folder, from_sample.folder)
-        return folders
-
-    def reduce_runs(
-        self,
-        mode: Mode = "FF",
-        to_sample: str | Path | None = None,
-        from_sample: str | Path | None = None,
-    ) -> Reduction:
-        """Reduce the two parts of a McStas run of :meth:`simulate`, without running McStas.
-
-        Parameters
-        ----------
-        mode:
-            The mode of the run.
-        to_sample, from_sample:
-            The folders of the first and the second part. If ``None``, those of :meth:`run_names`
-            in the runs folder of :meth:`.Workspace.find`, where :meth:`simulate` writes.
-
-        Returns
-        -------
-        :
-            The sub-pulses of :func:`.sample_runs.subpulse_timing`, the spectra of
-            :func:`.energy_spectra` and the maps of :func:`.q_e_maps`, from the pixels of
-            :func:`.scattered_pixels`.
-        """
-        instrument = self.define_instrument(mode)
-        to_sample, from_sample = run_folders(
-            instrument,
-            runs.beam_instrument(instrument.ctrl_params),
-            self.run_names(mode)[1],
-            to_sample,
-            from_sample,
+    def define_measurement(self, mode: Mode = "FF") -> TRexMeasurement:
+        """Return the measurement of a mode, from the beam shared by those at its settings."""
+        return TRexMeasurement(
+            self.define_instrument(mode), f"{self.name}_{mode.lower()}_run_from_sample"
         )
-        # as simulate runs it
-        pulses = runs.subpulse_timing_of_run(to_sample, instrument)
-        binned = scattered_pixels(runs.read_detector(from_sample), MIN_TWO_THETA)
-        pixels = runs.pixel_solid_angle(binned)
-        events = normalized_events(binned, pulses, pixels)
+
+    def reduce_runs(self, mode: Mode = "FF") -> Reduction:
+        """Reduce the earlier runs of a mode, without McStas.
+
+        Returns
+        -------
+        :
+            The sub-pulses, the spectra of :func:`.energy_spectra` and the maps of
+            :func:`.q_e_maps`, from the pixels past ``MIN_TWO_THETA``.
+        """
+        measurement = self.define_measurement(mode)
+        pulses, events, binned, solid_angle = measurement.reduce(
+            measurement.find_runs(), min_two_theta=MIN_TWO_THETA
+        )
         return Reduction(
             pulses,
-            energy_spectra(events, pulses, pixels.sum(), step=self.energy_step),
-            q_e_maps(events, pulses, two_theta(binned), pixels, energy_step=self.energy_step),
+            energy_spectra(events, pulses, solid_angle.sum(), step=self.energy_step),
+            q_e_maps(events, pulses, two_theta(binned), solid_angle, energy_step=self.energy_step),
         )
 
     def analyze(self, out: Path | None = None, modes: tuple[Mode, ...] = MODES) -> list[Path]:
@@ -225,7 +161,7 @@ class ElasticResolutionPage:
         out:
             Folder of the files; by default that of the name of the page in the results folder.
         modes:
-            The modes to reduce, whose runs :meth:`simulate` made.
+            The modes to reduce, whose runs are there.
         """
         folder = cli.output_folder(out, self.name, TRex.name)
         geometries = {mode: model_geometry(self.define_instrument(mode)) for mode in modes}
@@ -297,13 +233,8 @@ class ElasticResolutionPage:
         files.append(cli.save_figure(fig, folder / f"{self.name}_terms.png"))
         return files
 
-    def main(self, out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
-        """Run McStas in every mode with :meth:`simulate`, then reduce and draw with :meth:`analyze`.
-
-        Parameters
-        ----------
-        out:
-            Folder of the files, as :meth:`analyze`.
-        """
-        self.simulate(seed=seed)
+    def main(self, out: Path | None = None) -> list[Path]:
+        """Run McStas in every mode, then reduce and draw with :meth:`analyze`, into ``out``."""
+        for mode in MODES:
+            self.define_measurement(mode).simulate()
         return self.analyze(out)

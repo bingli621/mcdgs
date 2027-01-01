@@ -2,8 +2,8 @@
 
 :class:`LETElasticResolution` has the vanadium tube of LET_vanad.instr, :func:`.vanadium_tube`.
 Vanadium scatters incoherently and elastically, so the shape of its elastic line is the energy
-resolution of the instrument. The runs are split at ``sample_pos`` and reduced as
-:mod:`.diagnostics.let.sample_runs` says.
+resolution of the instrument. It runs and is reduced as a :class:`.LETMeasurement`, in two parts
+split at ``sample_pos``.
 
 The Ei of the six sub-pulses span a factor of 50, from 46 to 0.86 meV, and each line is a few
 percent of its Ei wide, so one energy axis for all would leave the lines of the lowest Ei a single
@@ -15,7 +15,6 @@ Reduce the runs already there, or with ``--simulate`` run McStas first::
 """
 
 from pathlib import Path
-from typing import NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,19 +24,19 @@ from matplotlib.figure import Figure
 from mcdgs.core.components import Incoherent
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import elastic_resolution as resolution
-from mcdgs.diagnostics.let import sample_runs as runs
-from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.instruments.let.samples import vanadium_tube
-from mcdgs.mcstas import Simulation
+from mcdgs.measurement import LETMeasurement
+from mcdgs.measurement.let import MONITOR
 from mcdgs.reduction.binning import bins_title
 from mcdgs.reduction.elastic_lines import energy_spectra, fit_elastic_lines, gaussian
-from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, normalized_events
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO
 from mcdgs.reduction.mdnorm import momentum_transfer
 from mcdgs.reduction.pixels import two_theta
 from mcdgs.reduction.q_e_maps import q_e_maps
 
 NAME = "let_elastic_resolution"
+FROM_SAMPLE = f"{NAME}_run_from_sample"  # the run folder of the part from the sample
 STEP_FRACTION = 0.0025  # the bin width in E of the spectra and maps, about this fraction of Ei
 # that of the sub-pulse of the highest Ei, which has few neutrons
 HIGHEST_STEP_FRACTION = 0.01
@@ -74,53 +73,9 @@ def define_instrument() -> LETElasticResolution:
 # --8<-- [end:instrument]
 
 
-class Reduction(NamedTuple):
-    """The reduction of a run of :func:`simulate`, from :func:`reduce_runs`."""
-
-    pulses: sc.DataArray  # the sub-pulses of :func:`.sample_runs.subpulse_timing`
-    spectra: list[sc.DataArray]  # of :func:`subpulse_spectra`, one per sub-pulse
-    maps: list[sc.DataArray]  # of :func:`subpulse_maps`, one per sub-pulse
-
-
-def run_names() -> tuple[str, str]:
-    """Return the run folders: the beam at ``sample_pos``, and the part from it.
-
-    The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
-
-    Examples
-    --------
-    >>> run_names()
-    ('let_beam_3.7meV', 'let_elastic_resolution_run_from_sample')
-    """
-    return runs.beam_name(define_instrument().ctrl_params), f"{NAME}_run_from_sample"
-
-
-def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
-    """Run :class:`LETElasticResolution` in McStas, in two parts split at ``sample_pos``.
-
-    The first part is the beam at ``sample_pos`` the diagnostics share, of
-    :func:`.sample_runs.beam_run`, made only if it is not there yet; the second runs from that
-    beam through the vanadium to the banana. Both are in the folders of :func:`run_names`; the
-    second replaces the folder of an earlier run.
-
-    Parameters
-    ----------
-    seed:
-        Seed of the random numbers of the second part. The beam has its own,
-        :data:`.sample_runs.BEAM_SEED`.
-
-    Returns
-    -------
-    :
-        The folders of the first and the second part.
-    """
-    instrument = define_instrument()
-    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-    # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    from_sample = Simulation(instrument).run_from_arm(
-        instrument.sample_pos, folder_name=run_names()[1], beam_run=beam.name, seed=seed
-    )
-    return beam.folder, from_sample.folder
+def define_measurement() -> LETMeasurement:
+    """Return the measurement of this page, from the beam shared by those at its settings."""
+    return LETMeasurement(define_instrument(), FROM_SAMPLE)
 
 
 def _one_subpulse(
@@ -244,39 +199,6 @@ def subpulse_maps(
     return maps
 
 
-def reduce_runs(from_sample: str | Path | None = None) -> Reduction:
-    """Reduce the second part of a McStas run of :func:`simulate`, without running McStas.
-
-    The second part holds both what the reduction needs: ``sample_monitor``, before the
-    vanadium, and the banana. Every pixel is kept: the vanadium absorbs the direct beam.
-
-    Parameters
-    ----------
-    from_sample:
-        The folder of the second part. If ``None``, that of :func:`run_names` in the runs folder
-        of :meth:`.Workspace.find`, where :func:`simulate` writes.
-
-    Returns
-    -------
-    :
-        The sub-pulses, the spectra of :func:`subpulse_spectra` and the maps of
-        :func:`subpulse_maps`.
-    """
-    instrument = define_instrument()
-    _, from_sample = run_folders(
-        instrument, runs.beam_instrument(instrument.ctrl_params), run_names()[1], None, from_sample
-    )
-    pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
-    binned = runs.read_detector(from_sample)
-    pixels = runs.pixel_solid_angle(binned)
-    events = normalized_events(binned, pulses, pixels)
-    return Reduction(
-        pulses,
-        subpulse_spectra(events, pulses, pixels.sum()),
-        subpulse_maps(events, pulses, two_theta(binned), pixels),
-    )
-
-
 def _grid(n: int, width: float, height: float, title: str) -> tuple[Figure, np.ndarray]:
     """Return a figure of ``n`` panels in rows of ``COLUMNS``, the spare ones hidden."""
     rows = -(-n // COLUMNS)
@@ -392,10 +314,10 @@ def plot_maps(maps: list[sc.DataArray], title: str, percentile: float = MAP_PERC
     return fig
 
 
-def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> list[Path]:
-    """Reduce the run, and save the lines, their fits, the S(Q, E) maps and the resolution.
+def analyze(out: Path | None = None) -> list[Path]:
+    """Reduce the earlier runs, and save the lines, their fits, the S(Q, E) maps and the resolution.
 
-    It runs no McStas. The files are ``let_elastic_resolution.png``, from :func:`plot_lines`,
+    It runs no McStas. Every pixel is kept: the vanadium absorbs the direct beam. The files are ``let_elastic_resolution.png``, from :func:`plot_lines`,
     ``let_elastic_resolution_lines.txt``, the table of :func:`.lines_table`,
     ``let_elastic_resolution_sqe.png``, from :func:`plot_maps`, and
     ``let_elastic_resolution_resolution.png``, from :func:`.elastic_resolution.plot_resolution`.
@@ -404,12 +326,13 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     ----------
     out:
         Folder of the files; by default ``let_elastic_resolution`` in the results folder.
-    from_sample:
-        The folder of the second part, as :func:`reduce_runs`.
     """
     folder = cli.output_folder(out, NAME, LET.name)
-    pulses, spectra, maps = reduce_runs(from_sample)
-    conditions = define_instrument().running_conditions()
+    measurement = define_measurement()
+    pulses, events, binned, solid_angle = measurement.reduce(measurement.find_runs())
+    spectra = subpulse_spectra(events, pulses, solid_angle.sum())
+    maps = subpulse_maps(events, pulses, two_theta(binned), solid_angle)
+    conditions = measurement.instrument.running_conditions()
     lines = sc.concat([fit_elastic_lines(s) for s in spectra], "subpulse")
     table = resolution.lines_table(lines)
     print(table, end="")
@@ -428,7 +351,7 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
             lines,
             pulses,
             f"LET, vanadium: the resolution and the flux of each sub-pulse\n{conditions}",
-            runs.MONITOR,
+            MONITOR,
             log=True,  # Ei spans a factor of 50
         ),
     }
@@ -438,16 +361,10 @@ def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> l
     return files
 
 
-def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
-    """Run McStas with :func:`simulate`, then reduce and draw with :func:`analyze`.
-
-    Parameters
-    ----------
-    out:
-        Folder of the files, as :func:`analyze`.
-    """
-    _, from_sample = simulate(seed=seed)
-    return analyze(out, from_sample)
+def main(out: Path | None = None) -> list[Path]:
+    """Run McStas, then reduce and draw the runs with :func:`analyze`, into the folder ``out``."""
+    define_measurement().simulate()
+    return analyze(out)
 
 
 if __name__ == "__main__":
