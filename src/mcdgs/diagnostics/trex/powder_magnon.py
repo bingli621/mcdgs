@@ -22,8 +22,8 @@ from mcdgs.diagnostics.magnon import Magnon, magnon_sample
 from mcdgs.diagnostics.powder_magnon import MAP_COLUMNS, reduce_magnon, save_magnon_files
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
+from mcdgs.instruments.trex.detectors import detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation
 
@@ -34,7 +34,7 @@ TIME_DISTANCE_MONITOR = "pre_sample_monitor"  # where the time-distance diagram 
 class TRexPowderMagnon(TRex):
     """T-Rex with the powder of :func:`.magnon_sample` on ``sample_pos``, and the banana detector.
 
-    It scatters into the height of the window of :func:`.solid_angles.detector_window`.
+    It scatters into the height of the window of :func:`.trex.detectors.detector_window`.
 
     Parameters
     ----------

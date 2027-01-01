@@ -11,6 +11,8 @@ Mantid does. It is one bank across the beam: the neutrons that go straight throu
 reach it near 0°. It lists every neutron that reaches it, with its pixel and time.
 """
 
+import math
+
 from mcdgs.core.components import Arm, Monitor_nD
 
 L_SAMPLE = 25.0  # m, the sample, from the moderator
@@ -53,3 +55,14 @@ def banana_detector() -> Monitor_nD:
         at=[0, 0, 0],
         relative="sample_pos",
     )
+
+
+def detector_half_height() -> float:
+    """Return how far the banana reaches above and below the horizontal plane, in deg.
+
+    Examples
+    --------
+    >>> round(detector_half_height(), 2)
+    29.74
+    """
+    return math.degrees(math.atan2(BANANA_HEIGHT / 2, BANANA_RADIUS))

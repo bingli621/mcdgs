@@ -44,9 +44,8 @@ from mcdgs.diagnostics.trex.elastic_resolution_modes import (
     resolution_table,
     terms_table,
 )
-from mcdgs.diagnostics.trex.solid_angles import detector_window
 from mcdgs.instruments.trex.choppers import Mode
-from mcdgs.instruments.trex.detectors import BANANA_RADIUS, BANANA_THETA_LIMITS
+from mcdgs.instruments.trex.detectors import BANANA_RADIUS, BANANA_THETA_LIMITS, detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.elastic_lines import energy_spectra, fit_elastic_lines
@@ -62,7 +61,7 @@ MIN_TWO_THETA = 5.0  # deg: the pixels closer to the beam see the direct beam pa
 def sample() -> Incoherent:
     """Return the vanadium cylinder of :func:`.vanadium`, scattering once into the detector.
 
-    It scatters into the window of :func:`.solid_angles.detector_window` only.
+    It scatters into the window of :func:`.trex.detectors.detector_window` only.
     """
     return vanadium(name="sample", order=1, **detector_window())
 

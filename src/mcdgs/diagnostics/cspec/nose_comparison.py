@@ -39,6 +39,7 @@ from mcdgs.diagnostics.neutrons_on_sample import (
     read_xy_map,
     sample_xy_monitor,
 )
+from mcdgs.instruments.cspec.detectors import detector_window
 from mcdgs.instruments.cspec.guides.exchanger import NOSE_LENGTH
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.sources import wavelength_band
@@ -254,7 +255,7 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
         True puts :func:`guide_exit_slit` at the end of the guide, and makes the powder its size.
     vanadium:
         True puts the cylinder of :func:`.vanadium`, as large as the powder, in its place,
-        scattering once into the window of :func:`.sample_runs.detector_window`.
+        scattering once into the window of :func:`.cspec.detectors.detector_window`.
     """
 
     name = "cspec_nose_comparison"  # the McStas instrument name
@@ -270,9 +271,7 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
         vanadium: bool = False,
     ) -> None:
         super().__init__(
-            sample=al2o3(
-                name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT
-            ),
+            sample=al2o3(name="sample", d_phi=detector_window()["focus_ah"], split=SAMPLE_SPLIT),
             ctrl_params=ctrl_params,
         )
         if slit:
@@ -292,7 +291,7 @@ class CSPECNoseComparison(runs.CSPECWithTimingMonitor):
                 order=1,
                 radius=powder.radius,
                 yheight=powder.yheight,
-                **runs.detector_window(),
+                **detector_window(),
             )
 
     def create_components(

@@ -35,7 +35,7 @@ from mcdgs.diagnostics.powder_intensities import (
 )
 from mcdgs.diagnostics.sample_beams import run_beam, run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
-from mcdgs.diagnostics.trex.solid_angles import detector_window
+from mcdgs.instruments.trex.detectors import detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import al2o3
@@ -54,7 +54,7 @@ class TRexWithAl2O3(TRex):
     """T-Rex with an Al2O3 powder, from the source to the banana detector.
 
     The powder is that of :func:`.al2o3`, its Bragg cones within ``d_phi`` of the horizontal
-    plane, the height of the window of :func:`.solid_angles.detector_window`, split
+    plane, the height of the window of :func:`.trex.detectors.detector_window`, split
     ``SAMPLE_SPLIT`` times. ``slit_mc`` is closed to the size of the powder: as wide as the
     cylinder, ``2 * radius``, and as high, ``yheight``.
     """

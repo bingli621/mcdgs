@@ -4,8 +4,9 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.diagnostics.cspec.sample_runs import FOCUS_MARGIN, detector_window, pixel_solid_angle
+from mcdgs.diagnostics.cspec.sample_runs import pixel_solid_angle
 from mcdgs.instruments.cspec.detectors import (
+    FOCUS_MARGIN,
     PANEL_ARM_ANGLES,
     PANEL_DISTANCE,
     PANEL_HEIGHT,
@@ -13,6 +14,7 @@ from mcdgs.instruments.cspec.detectors import (
     PANEL_WIDTH,
     PANEL_X_BINS,
     PANEL_Y_BINS,
+    detector_window,
     panel_angle,
 )
 from mcdgs.reduction.solid_angle import rectangle_solid_angle

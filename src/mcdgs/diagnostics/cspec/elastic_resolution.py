@@ -27,6 +27,7 @@ from mcdgs.diagnostics.elastic_resolution import (
     plot_spectra,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
+from mcdgs.instruments.cspec.detectors import detector_window
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.reduction.elastic_lines import ENERGY_STEP, energy_spectra, fit_elastic_lines
@@ -40,9 +41,9 @@ from mcdgs.samples import vanadium
 def sample() -> Incoherent:
     """Return the vanadium cylinder of :func:`.vanadium`, scattering once into the detector.
 
-    It scatters into the window of :func:`.sample_runs.detector_window` only.
+    It scatters into the window of :func:`.cspec.detectors.detector_window` only.
     """
-    return vanadium(name="sample", order=1, **runs.detector_window())
+    return vanadium(name="sample", order=1, **detector_window())
 
 
 class CSPECElasticResolution(runs.CSPECWithTimingMonitor):

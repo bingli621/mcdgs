@@ -24,6 +24,7 @@ from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.magnon import MAGNON_8_MEV, magnon_sample
 from mcdgs.diagnostics.powder_magnon import reduce_magnon, save_magnon_files
 from mcdgs.diagnostics.sample_beams import run_folders
+from mcdgs.instruments.cspec.detectors import detector_window
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.mcstas import Simulation
 
@@ -42,7 +43,7 @@ class CSPECPowderMagnon(runs.CSPECWithTimingMonitor):
     """CSPEC with a powder of a magnon, from the source to the detector panels.
 
     The powder is that of :func:`.magnon_sample`, over the height of the window of
-    :func:`.sample_runs.detector_window`. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
+    :func:`.cspec.detectors.detector_window`. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
     with finer time bins, to time each sub-pulse.
 
     Parameters
@@ -54,7 +55,7 @@ class CSPECPowderMagnon(runs.CSPECWithTimingMonitor):
     name = "cspec_powder_magnon"  # the McStas instrument name
 
     def __init__(self, ctrl_params: CSPECCtrlParams, sqw_file: str | Path) -> None:
-        sample = magnon_sample(sqw_file, d_phi=runs.detector_window()["focus_ah"])
+        sample = magnon_sample(sqw_file, d_phi=detector_window()["focus_ah"])
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 
 

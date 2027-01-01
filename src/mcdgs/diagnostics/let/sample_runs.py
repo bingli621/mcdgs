@@ -22,7 +22,6 @@ would reach it.
 
 from pathlib import Path
 
-import numpy as np
 import scipp as sc
 
 from mcdgs.diagnostics.sample_beams import (
@@ -63,7 +62,6 @@ __all__ = [
     "beam_instrument",
     "beam_name",
     "beam_run",
-    "detector_half_height",
     "pixel_solid_angle",
     "read_detector",
     "subpulse_timing",
@@ -128,17 +126,6 @@ def beam_run(ctrl_params: LETCtrlParams, mpi: int | str | None = "auto") -> Run:
     return run_beam(
         instrument, instrument.sample_pos, beam_name(ctrl_params), BEAM_NCOUNT, BEAM_SEED, mpi
     )
-
-
-def detector_half_height() -> float:
-    """Return how far the banana reaches above and below the horizontal plane, in deg.
-
-    Examples
-    --------
-    >>> round(detector_half_height(), 2)
-    29.74
-    """
-    return float(np.degrees(np.arctan2(BANANA_HEIGHT / 2, BANANA_RADIUS)))
 
 
 def subpulse_timing(run: Run, instrument: LET, min_fraction: float = MIN_FRACTION) -> sc.DataArray:

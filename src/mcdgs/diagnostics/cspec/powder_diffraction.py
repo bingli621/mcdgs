@@ -33,6 +33,7 @@ from mcdgs.diagnostics.powder_intensities import (
     ratio_summary,
 )
 from mcdgs.diagnostics.sample_beams import run_folders
+from mcdgs.instruments.cspec.detectors import detector_window
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.mcstas import Simulation
 from mcdgs.samples import al2o3
@@ -52,7 +53,7 @@ class CSPECWithAl2O3(runs.CSPECWithTimingMonitor):
     """CSPEC with an Al2O3 powder, from the source to the detector panels.
 
     The powder is that of :func:`.al2o3`, its Bragg cones within ``d_phi`` of the horizontal
-    plane, the height of the window of :func:`.sample_runs.detector_window`,
+    plane, the height of the window of :func:`.cspec.detectors.detector_window`,
     split ``SAMPLE_SPLIT`` times. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`, with
     finer time bins, to time each sub-pulse.
     """
@@ -60,7 +61,7 @@ class CSPECWithAl2O3(runs.CSPECWithTimingMonitor):
     name = "cspec_al2o3"  # the McStas instrument name
 
     def __init__(self, ctrl_params: CSPECCtrlParams) -> None:
-        sample = al2o3(name="sample", d_phi=runs.detector_window()["focus_ah"], split=SAMPLE_SPLIT)
+        sample = al2o3(name="sample", d_phi=detector_window()["focus_ah"], split=SAMPLE_SPLIT)
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 
 

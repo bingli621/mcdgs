@@ -23,6 +23,7 @@ from mcdgs.diagnostics.let import sample_runs as runs
 from mcdgs.diagnostics.magnon import MAGNON_2P5_MEV, magnon_sample
 from mcdgs.diagnostics.powder_magnon import reduce_magnon, save_magnon_files
 from mcdgs.diagnostics.sample_beams import run_folders
+from mcdgs.instruments.let.detectors import detector_half_height
 from mcdgs.instruments.let.model import LET, LETCtrlParams
 from mcdgs.mcstas import Simulation
 
@@ -55,7 +56,7 @@ class LETPowderMagnon(LET):
 
     def __init__(self, ctrl_params: LETCtrlParams, sqw_file: str | Path) -> None:
         sample = magnon_sample(
-            sqw_file, d_phi=2 * runs.detector_half_height(), extend=runs.ABSORB_UNSCATTERED
+            sqw_file, d_phi=2 * detector_half_height(), extend=runs.ABSORB_UNSCATTERED
         )
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 

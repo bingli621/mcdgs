@@ -30,7 +30,7 @@ sub-pulses. It has the [masked source](masked-source.md), and `mc_monitor` has t
 | Sample | vanadium, a solid cylinder 20 mm across and 10 mm high, `Incoherent` |
 | Cross-sections | 5.08 b absorption at 2200 m/s, 5.08 b incoherent, 13.827 Å³ per atom |
 | Scattering | elastic, single scattering only (`order=1`) |
-| Focusing | the window of `sample_runs.detector_window`: 177.3° by 55.1°, centered on the panels in the horizontal plane |
+| Focusing | the window of `detector_window`: 177.3° by 55.1°, centered on the panels in the horizontal plane |
 | Detector | the twelve flat panels, 3.5 m from the sample, each 32 tubes of 256 pixels, 25.7 mm by 13.7 mm |
 
 Vanadium scatters in every direction, so without a window few neutrons would reach the detector.

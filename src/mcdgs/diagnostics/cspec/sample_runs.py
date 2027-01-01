@@ -16,7 +16,6 @@ The reduction, with :mod:`mcdgs.reduction`:
    (:func:`pixel_solid_angle`) and the flux of their sub-pulse.
 """
 
-import math
 from pathlib import Path
 
 import numpy as np
@@ -35,8 +34,6 @@ from mcdgs.diagnostics.sample_beams import (
     sample_free,
 )
 from mcdgs.instruments.cspec.detectors import (
-    PANEL_ARM_ANGLES,
-    PANEL_DISTANCE,
     PANEL_HEIGHT,
     PANEL_PIXELS,
     PANEL_WIDTH,
@@ -58,7 +55,6 @@ from mcdgs.reduction.solid_angle import rectangle_solid_angle
 __all__ = [
     "BEAM_DIRECTION",
     "BEAM_SEED",
-    "FOCUS_MARGIN",
     "MC_MONITOR_TIME_RESOLUTION",
     "MONITOR",
     "SAMPLE",
@@ -68,7 +64,6 @@ __all__ = [
     "beam_name",
     "beam_ncount",
     "beam_run",
-    "detector_window",
     "pixel_solid_angle",
     "read_detector",
     "subpulse_timing",
@@ -78,44 +73,9 @@ __all__ = [
 
 MONITOR = "mc_monitor"  # times the sub-pulses, before the sample
 MC_MONITOR_TIME_RESOLUTION = 5e-6  # s, as the pre-sample monitor of T-Rex
-FOCUS_MARGIN = 1.0  # deg, the focusing window of the sample is this much wider than the detector
 # the beams with more rays, by name: that of the powder magnon, whose second part needs them.
 # The other diagnostics at these settings read the same beam.
 BEAM_NCOUNTS = {"cspec_beam_3A": 5e9}
-
-
-def detector_window() -> dict[str, float]:
-    """Return the focusing window that covers the twelve detector panels, seen from the sample.
-
-    In the horizontal plane, the window runs from the outer edge of the panel at the smallest
-    angle, on one side of the beam, to that of the panel at the largest, on the other. It is
-    centered in the horizontal plane, which makes McStas span it exactly in height, and reaches
-    the top and the bottom edges of the panels at their centers, where they are nearest and so
-    the highest in angle. It is ``FOCUS_MARGIN`` wider on every side: the sample is not a point.
-
-    Returns
-    -------
-    :
-        ``target_x``, ``target_z``, ``focus_aw`` and ``focus_ah`` of the sample, in the frame
-        of ``sample_pos``.
-
-    Examples
-    --------
-    >>> window = detector_window()
-    >>> round(window["focus_aw"], 2), round(window["focus_ah"], 2)
-    (177.28, 55.13)
-    """
-    half_width = math.degrees(math.atan2(PANEL_WIDTH / 2, PANEL_DISTANCE))
-    angles = [panel_angle(i) for i in range(len(PANEL_ARM_ANGLES))]
-    start, stop = min(angles) - half_width, max(angles) + half_width
-    elevation = math.degrees(math.atan2(PANEL_HEIGHT / 2, PANEL_DISTANCE))
-    azimuth = math.radians((start + stop) / 2)
-    return {
-        "target_x": math.sin(azimuth),
-        "target_z": math.cos(azimuth),
-        "focus_aw": stop - start + 2 * FOCUS_MARGIN,
-        "focus_ah": 2 * (elevation + FOCUS_MARGIN),
-    }
 
 
 def timing_monitor(ctrl_params: CSPECCtrlParams) -> Monitor_nD:

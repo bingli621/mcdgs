@@ -40,7 +40,7 @@ from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution import MIN_TWO_THETA
-from mcdgs.diagnostics.trex.solid_angles import detector_window
+from mcdgs.instruments.trex.detectors import detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.mcstas import Simulation, numeric_parameters
 from mcdgs.reduction.binning import bin_edges, bins_title
@@ -82,7 +82,7 @@ def scan_window(omegas: np.ndarray = OMEGAS) -> dict[str, float]:
     """Return the focusing window of the crystal that covers the detector at every angle.
 
     The crystal aims its window in its own frame, which turns with ``omega``. The window points
-    at the middle of the detector, that of :func:`.solid_angles.detector_window`, when the
+    at the middle of the detector, that of :func:`.trex.detectors.detector_window`, when the
     crystal is at the middle of the scan, and is wider by the span of the scan, so at either end
     it still covers the whole detector.
 
