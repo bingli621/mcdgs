@@ -28,11 +28,10 @@ choppers let through.
 ## Two runs, split at the sample
 
 The guides and choppers take nearly all the time of a run, and they do not depend on the sample.
-So `simulate` runs McStas in two parts, with `run_to_arm` and `run_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md):
+So `simulate` of [`TRexMeasurement`](../../reference/measurement.md) runs McStas in two parts:
 
 1. **From the source to `sample_pos`**: the beam that every diagnostic at 2 Å in FF with the
-   bender out shares, `trex_beam_2A_ff_bender_out` of `beam_run` in `sample_runs`. It holds
+   bender out shares, `trex_beam_2A_ff_bender_out`, the `shared_beam` of `TRexMeasurement`. It holds
    5e9 rays, those the [powder magnon at 2 Å](powder-magnon-middle.md) needs, which took
    6.7 minutes on 18 cores. Its folder holds the pre-sample and beamstop monitors, which come
    before `sample_pos` in beam order, and the beam at `sample_pos`, a beam file of 33,115,613
@@ -46,14 +45,14 @@ The second part runs in the frame of `sample_pos`: the sample is the origin, z i
 `arm_mc`, straight along the beam from the pre-sample monitor, y is up and x to the left of the
 beam. That is the beam frame, so the positions need no change.
 
-`reduce_runs` and `analyze` read the two runs again without McStas, so the reduction can change
-without running it.
+`find_runs` gives the two runs again without McStas, and `reduce` reads them, so the reduction can
+change without running it.
 
 ## The reduction
 
-The reduction is shared with the other diagnostics with a sample, in `sample_runs`:
+The reduction is `reduce` of `TRexMeasurement`, the same for every diagnostic with a sample:
 
-1. **The sub-pulses.** `subpulse_timing` finds the 15 sub-pulses at the pre-sample and beamstop
+1. **The sub-pulses.** `subpulses` finds the 15 sub-pulses at the pre-sample and beamstop
    monitors of the first part with `find_patches` and `subpulse_flight`, as on
    [Determine the incident energy](../../how-to/determine-the-incident-energy.md#several-sub-pulses). Each gets its Ei from the
    flight between the monitors, and the time it reaches the sample with `time_at_sample`.

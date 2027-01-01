@@ -43,6 +43,7 @@ src/mcdgs/
                  choppers and the acceptance diagram
   reduction/     data reduction with scippneutron: the incident energy of the sub-pulses,
                  the energy and momentum transfer of each neutron, the pixel solid angle
+  measurement/   a sample measured on an instrument: its McStas runs, and their reduction
   diagnostics/   setups that study one part of an instrument, one module each, in a folder
                  per instrument (trex/source.py, ...); each module with a main makes the
                  files of one page of the documentation
@@ -58,7 +59,8 @@ folder per run (`runs/`) and what is made from the runs (`results/`). The enviro
 
 Dependencies point inwards: `core` imports nothing from the other layers; `instruments` and
 `samples` build on it; `io`, `mcstas`, `tof` and `reduction` import only `core`, so they work with
-any instrument. `diagnostics` builds on all of them but `io`, and nothing in `mcdgs` imports it.
+any instrument. `measurement` builds on `instruments`, `mcstas` and `reduction`. `diagnostics` builds
+on all of them but `io`, and nothing in `mcdgs` imports it.
 
 ## License
 

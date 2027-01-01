@@ -101,6 +101,7 @@ nav = [
     { "McStas" = "reference/mcstas.md" },
     { "tof" = "reference/tof.md" },
     { "Reduction" = "reference/reduction.md" },
+    { "Measurement" = "reference/measurement.md" },
     { "Diagnostics" = "reference/diagnostics.md" },
     { "Parameters files" = "reference/io.md" },
   ] },

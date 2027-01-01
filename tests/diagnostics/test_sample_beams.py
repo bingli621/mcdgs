@@ -21,7 +21,9 @@ from mcdgs.diagnostics.trex import sample_runs as trex_runs
 def _shares_a_beam(module):
     """Whether a module is a diagnostic that starts from a beam the diagnostics share."""
     source = inspect.getsource(module)
-    makes_one = "runs.beam_run(" in source or "\npage = " in source
+    makes_one = any(
+        text in source for text in ("def define_measurement(", "runs.beam_run(", "\npage = ")
+    )
     return makes_one and hasattr(module, "define_instrument")
 
 
@@ -38,9 +40,13 @@ def _modes(module):
     return getattr(module, "MODES", ("FF", "FR", "RF", "RR"))
 
 
-def _sample_runs(name):
-    """The ``sample_runs`` of the instrument of a diagnostic."""
-    return importlib.import_module(f"{name.rpartition('.')[0]}.sample_runs")
+def _beam_instrument(name, ctrl_params):
+    """The instrument of the beam of a diagnostic."""
+    module = importlib.import_module(name)
+    if hasattr(module, "define_measurement"):
+        return module.define_measurement().beam.instrument
+    runs = importlib.import_module(f"{name.rpartition('.')[0]}.sample_runs")
+    return runs.beam_instrument(ctrl_params)
 
 
 def _instruments(module):
@@ -63,7 +69,7 @@ def test_the_sharing_diagnostics_are_found():
 def test_a_diagnostic_has_the_components_of_its_beam_up_to_the_sample(name):
     module = importlib.import_module(name)
     for instrument in _instruments(module):
-        beam = _sample_runs(name).beam_instrument(instrument.ctrl_params)
+        beam = _beam_instrument(name, instrument.ctrl_params)
         assert _up_to_sample(instrument) == _up_to_sample(beam)
         assert "sample" not in beam.components
 
@@ -72,6 +78,8 @@ def test_the_second_parts_never_share_a_folder():
     second = []
     for name in SHARING:
         module = importlib.import_module(name)
+        if hasattr(module, "define_measurement"):
+            second.append(module.define_measurement().name)
         run_names = getattr(getattr(module, "page", module), "run_names", None)
         if run_names is not None:
             takes_mode = "mode" in inspect.signature(run_names).parameters
