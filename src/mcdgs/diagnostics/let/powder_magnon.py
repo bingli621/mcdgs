@@ -6,7 +6,7 @@ the sub-pulse of ``ei``, 3.7 meV, whose arrival window reaches an energy transfe
 sub-pulses reach from 46 to 0.86 meV, so the maps span only ``ENERGY_LIMIT`` and ``Q_LIMIT``, around
 the band.
 
-The runs are split at ``sample_pos`` and reduced as :mod:`.diagnostics.let.sample_runs` says;
+It runs and is reduced as a :class:`.LETMeasurement`, in two parts split at ``sample_pos``, and
 :mod:`.diagnostics.powder_magnon` draws the maps.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::
@@ -16,18 +16,16 @@ Reduce the runs already there, or with ``--simulate`` run McStas first::
 
 from pathlib import Path
 
-import scipp as sc
-
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.let import sample_runs as runs
 from mcdgs.diagnostics.magnon import MAGNON_2P5_MEV, magnon_sample
-from mcdgs.diagnostics.powder_magnon import reduce_magnon, save_magnon_files
-from mcdgs.diagnostics.sample_beams import run_folders
+from mcdgs.diagnostics.powder_magnon import save_magnon_files
 from mcdgs.instruments.let.detectors import detector_half_height
 from mcdgs.instruments.let.model import LET, LETCtrlParams
-from mcdgs.mcstas import Simulation
+from mcdgs.instruments.let.samples import ABSORB_UNSCATTERED
+from mcdgs.measurement import LETMeasurement
 
 NAME = "let_powder_magnon"
+FROM_SAMPLE = f"{NAME}_run_from_sample"  # the run folder of the part from the sample
 MAGNON = MAGNON_2P5_MEV
 ENERGY_LIMIT = 3.0  # meV: the maps run from -ENERGY_LIMIT to ENERGY_LIMIT, past the band
 Q_LIMIT = 4.0  # 1/Å: and from 0 to Q_LIMIT, past what the sub-pulse of ei reaches
@@ -56,7 +54,7 @@ class LETPowderMagnon(LET):
 
     def __init__(self, ctrl_params: LETCtrlParams, sqw_file: str | Path) -> None:
         sample = magnon_sample(
-            sqw_file, d_phi=2 * detector_half_height(), extend=runs.ABSORB_UNSCATTERED
+            sqw_file, d_phi=2 * detector_half_height(), extend=ABSORB_UNSCATTERED
         )
         super().__init__(sample=sample, ctrl_params=ctrl_params)
 
@@ -70,126 +68,47 @@ def define_instrument() -> LETPowderMagnon:
 # --8<-- [end:instrument]
 
 
-def run_names() -> tuple[str, str]:
-    """Return the run folders: the beam at ``sample_pos``, and the part from it.
-
-    The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
-
-    Examples
-    --------
-    >>> run_names()
-    ('let_beam_3.7meV', 'let_powder_magnon_run_from_sample')
-    """
-    return runs.beam_name(define_instrument().ctrl_params), f"{NAME}_run_from_sample"
+def define_measurement() -> LETMeasurement:
+    """Return the measurement of this page, from the beam shared by those at its settings."""
+    return LETMeasurement(define_instrument(), FROM_SAMPLE)
 
 
-def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
-    """Write the S(|Q|, E) of the powder, then run :class:`LETPowderMagnon` in McStas.
+def analyze(out: Path | None = None) -> list[Path]:
+    """Reduce the earlier runs and draw the S(Q, E) of all the sub-pulses, without McStas.
 
-    The file is that of ``MAGNON``: McStas reads it when the second part starts. The first part is
-    the beam at ``sample_pos`` the diagnostics share, of :func:`.sample_runs.beam_run`, made only if
-    it is not there yet; the second runs from that beam through the powder to the banana. Both are
-    in the folders of :func:`run_names`; the second replaces the folder of an earlier run.
-
-    Parameters
-    ----------
-    seed:
-        Seed of the random numbers of the second part. The beam has its own,
-        :data:`.sample_runs.BEAM_SEED`.
-
-    Returns
-    -------
-    :
-        The folders of the first and the second part.
-    """
-    MAGNON.write_sqw(MAGNON.sqw_path(LET.name))
-    instrument = define_instrument()
-    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-    # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    from_sample = Simulation(instrument).run_from_arm(
-        instrument.sample_pos, folder_name=run_names()[1], beam_run=beam.name, seed=seed
-    )
-    return beam.folder, from_sample.folder
-
-
-def reduce_runs(
-    from_sample: str | Path | None = None,
-) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
-    """Reduce the second part of a McStas run of :func:`simulate` to S(Q, E), without McStas.
-
-    The second part holds both what the reduction needs: ``sample_monitor``, before the powder,
-    and the banana. The maps have the bins of ``MAGNON``, up to ``ENERGY_LIMIT``
-    and ``Q_LIMIT``. Every pixel is kept: the powder absorbs the direct beam.
-
-    Parameters
-    ----------
-    from_sample:
-        The folder of the second part. If ``None``, that of :func:`run_names` in the runs folder
-        of :meth:`.Workspace.find`, where :func:`simulate` writes.
-
-    Returns
-    -------
-    :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
-        :func:`.q_e_maps`, and the map of all the sub-pulses together of
-        :func:`.combined_q_e_map`.
-    """
-    instrument = define_instrument()
-    _, from_sample = run_folders(
-        instrument, runs.beam_instrument(instrument.ctrl_params), run_names()[1], None, from_sample
-    )
-    pulses = runs.subpulse_timing_of_run(from_sample, instrument)  # as simulate runs it
-    binned = runs.read_detector(from_sample)
-    maps, combined = reduce_magnon(
-        binned,
-        pulses,
-        runs.pixel_solid_angle(binned),
-        energy_step=MAGNON.energy_step,
-        q_step=MAGNON.q_step,
-        energy_limit=ENERGY_LIMIT,
-        q_limit=Q_LIMIT,
-    )
-    return pulses, maps, combined
-
-
-def analyze(out: Path | None = None, from_sample: str | Path | None = None) -> list[Path]:
-    """Reduce the run and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
-
-    It runs no McStas. The files are those of :func:`.save_magnon_files`, whose names start with
-    ``let_powder_magnon``.
+    The files are those of :func:`.save_magnon_files`, whose names start with
+    ``let_powder_magnon``. Every pixel is kept: the powder absorbs the direct
+    beam.
 
     Parameters
     ----------
     out:
         Folder of the files; by default ``let_powder_magnon`` in the results folder.
-    from_sample:
-        The folder of the second part, as :func:`reduce_runs`.
     """
-    _, maps, combined = reduce_runs(from_sample)
+    measurement = define_measurement()
     return save_magnon_files(
-        define_instrument(),
+        measurement.instrument,
         MAGNON,
-        maps,
-        combined,
+        measurement.reduce(measurement.find_runs()),
         cli.output_folder(out, NAME, LET.name),
         NAME,
         instrument_label="LET",
         monitor=TIME_DISTANCE_MONITOR,
         percentile=MAP_PERCENTILE,
         columns=MAP_COLUMNS,
+        energy_limit=ENERGY_LIMIT,
+        q_limit=Q_LIMIT,
     )
 
 
-def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
-    """Run McStas with :func:`simulate`, then reduce and draw with :func:`analyze`.
+def main(out: Path | None = None) -> list[Path]:
+    """Run McStas, then reduce and draw the runs with :func:`analyze`, into the folder ``out``.
 
-    Parameters
-    ----------
-    out:
-        Folder of the figures, as :func:`analyze`.
+    It writes the S(|Q|, E) file of the powder first, which McStas reads.
     """
-    _, from_sample = simulate(seed=seed)
-    return analyze(out, from_sample)
+    MAGNON.write_sqw(MAGNON.sqw_path(LET.name))
+    define_measurement().simulate()
+    return analyze(out)
 
 
 if __name__ == "__main__":

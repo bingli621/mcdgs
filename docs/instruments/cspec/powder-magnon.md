@@ -100,7 +100,7 @@ masked source, in the two parts of
    is the one the diagnostics of CSPEC at 3 Å share, `cspec_beam_3A`: `simulate` makes it only if
    it is not there yet, and otherwise runs only this part.
 
-`reduce_runs` is the reduction of the vanadium: the sub-pulses of `subpulse_timing` at
+The reduction is that of the vanadium: the sub-pulses of `subpulses` at
 `mc_monitor`, every pixel of the panels, the neutrons of each sub-pulse divided by the solid
 angle of their pixel and by its flux, and `q_e_maps`, S(Q, E) normalized by the coverage of each
 bin, in bins of 0.1 meV and 0.05 Å⁻¹.

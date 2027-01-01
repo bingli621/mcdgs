@@ -1,13 +1,13 @@
-"""The S(Q, E) of a powder magnon on T-Rex: its instrument, its runs, their reduction and figures.
+"""The S(Q, E) of a powder magnon on T-Rex: its instrument, its runs and their figures.
 
 The pages at 1 Å (:mod:`.diagnostics.trex.powder_magnon_short`), 2 Å
 (:mod:`.diagnostics.trex.powder_magnon_middle`) and 3 Å
 (:mod:`.diagnostics.trex.powder_magnon_long`) are each a :class:`PowderMagnonPage`, with their own
 ``define_instrument`` and :class:`.Magnon`.
 
-The reduction is that of vanadium (:meth:`.ElasticResolutionPage.reduce_runs`), but with every
-pixel, also those close to the beam, which hold the low |Q| of the magnon. The direct beam that
-passes the beamstop lands in a few bins at E = 0 and the smallest |Q|, far brighter than the magnon,
+Each runs and is reduced as a :class:`.TRexMeasurement`, in two parts split at ``sample_pos``. Every
+pixel is kept: those close to the beam hold the low |Q| of the magnon. The direct beam that passes
+the beamstop lands in a few bins at E = 0 and the smallest |Q|, far brighter than the magnon,
 so the color scale stops at a percentile of the bins, below them.
 """
 
@@ -15,17 +15,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import scipp as sc
-
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics.magnon import Magnon, magnon_sample
-from mcdgs.diagnostics.powder_magnon import MAP_COLUMNS, reduce_magnon, save_magnon_files
-from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.diagnostics.trex import sample_runs as runs
+from mcdgs.diagnostics.powder_magnon import MAP_COLUMNS, save_magnon_files
 from mcdgs.instruments.trex.choppers import Mode
 from mcdgs.instruments.trex.detectors import detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.mcstas import Simulation
+from mcdgs.measurement import TRexMeasurement
 
 TIME_DISTANCE_MONITOR = "pre_sample_monitor"  # where the time-distance diagram starts
 
@@ -92,95 +88,14 @@ class PowderMagnonPage:
     sample_label: str = "a powder magnon"
     note: str = ""
 
-    def run_names(self, mode: Mode) -> tuple[str, str]:
-        """Return the run folders of a mode: the beam at ``sample_pos``, and the part from it.
-
-        The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
-        """
-        beam = runs.beam_name(self.define_instrument(mode).ctrl_params)
-        return beam, f"{self.name}_{mode.lower()}_run_from_sample"
-
-    def simulate(
-        self, seed: int = runs.SAMPLE_SEED, modes: tuple[Mode, ...] | None = None
-    ) -> dict[Mode, tuple[Path, Path]]:
-        """Write the S(|Q|, E) file, then run McStas in each mode, in two parts.
-
-        The first part is the beam the diagnostics share (:func:`.sample_runs.beam_run`), made only
-        if it is not there yet; the second replaces that of an earlier run. Both are in the folders
-        of :meth:`run_names`.
-
-        Parameters
-        ----------
-        seed:
-            Seed of the second part, in every mode. The beam has its own,
-            :data:`.sample_runs.BEAM_SEED`.
-        modes:
-            The modes to run. If ``None``, those of the page.
-
-        Returns
-        -------
-        :
-            The folders of the first and the second part, by mode.
-        """
-        self.magnon.write_sqw(self.magnon.sqw_path(TRex.name))
-        folders = {}
-        for mode in self.modes if modes is None else modes:
-            instrument = self.define_instrument(mode)
-            beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-            from_sample = Simulation(instrument).run_from_arm(
-                instrument.sample_pos,
-                folder_name=self.run_names(mode)[1],
-                beam_run=beam.name,
-                seed=seed,
-            )
-            folders[mode] = (beam.folder, from_sample.folder)
-        return folders
-
-    def reduce_runs(
-        self,
-        mode: Mode,
-        to_sample: str | Path | None = None,
-        from_sample: str | Path | None = None,
-    ) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
-        """Reduce the two parts of a run of :meth:`simulate` to S(Q, E), without McStas.
-
-        As :meth:`.ElasticResolutionPage.reduce_runs`, but with every pixel of the detector: none
-        is left out near the beam, since those hold the low |Q| of the magnon.
-
-        Parameters
-        ----------
-        mode:
-            The mode of the runs.
-        to_sample, from_sample:
-            The run folders. If ``None``, those of :meth:`run_names`.
-
-        Returns
-        -------
-        :
-            The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
-            :func:`.q_e_maps`, one per sub-pulse, and that of :func:`.combined_q_e_map`.
-        """
-        instrument = self.define_instrument(mode)
-        to_sample, from_sample = run_folders(
-            instrument,
-            runs.beam_instrument(instrument.ctrl_params),
-            self.run_names(mode)[1],
-            to_sample,
-            from_sample,
+    def define_measurement(self, mode: Mode) -> TRexMeasurement:
+        """Return the measurement of a mode, from the beam shared by those at its settings."""
+        return TRexMeasurement(
+            self.define_instrument(mode), f"{self.name}_{mode.lower()}_run_from_sample"
         )
-        pulses = runs.subpulse_timing_of_run(to_sample, instrument)
-        binned = runs.read_detector(from_sample)  # every pixel: the low |Q| is close to the beam
-        maps, combined = reduce_magnon(
-            binned,
-            pulses,
-            runs.pixel_solid_angle(binned),
-            energy_step=self.magnon.energy_step,
-            q_step=self.magnon.q_step,
-        )
-        return pulses, maps, combined
 
     def analyze(self, out: Path | None = None, modes: tuple[Mode, ...] | None = None) -> list[Path]:
-        """Reduce the runs of each mode and draw the S(Q, E) of its sub-pulses.
+        """Reduce the earlier runs of each mode and draw the S(Q, E) of its sub-pulses.
 
         It runs no McStas. The files of each mode are those of :func:`.save_magnon_files`. Their
         names start with that of the page and the mode in lower case, such as
@@ -192,17 +107,16 @@ class PowderMagnonPage:
             Folder of the files. If ``None``, that of the name of the page in the results folder
             of :meth:`.Workspace.find`.
         modes:
-            The modes to reduce, whose runs :meth:`simulate` made. If ``None``, those of the page.
+            The modes to reduce, whose runs are there. If ``None``, those of the page.
         """
         folder = cli.output_folder(out, self.name, TRex.name)
         files = []
         for mode in self.modes if modes is None else modes:
-            _, maps, combined = self.reduce_runs(mode)
+            measurement = self.define_measurement(mode)
             files += save_magnon_files(
-                self.define_instrument(mode),
+                measurement.instrument,
                 self.magnon,
-                maps,
-                combined,
+                measurement.reduce(measurement.find_runs()),
                 folder,
                 f"{self.name}_{mode.lower()}",
                 instrument_label="T-Rex",
@@ -215,13 +129,12 @@ class PowderMagnonPage:
             )
         return files
 
-    def main(self, out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
-        """Run McStas with :meth:`simulate`, then reduce and draw with :meth:`analyze`.
+    def main(self, out: Path | None = None) -> list[Path]:
+        """Run McStas in each mode, then reduce and draw with :meth:`analyze`, into ``out``.
 
-        Parameters
-        ----------
-        out:
-            Folder of the files, as :meth:`analyze`.
+        It writes the S(|Q|, E) file of the powder first, which McStas reads.
         """
-        self.simulate(seed=seed)
+        self.magnon.write_sqw(self.magnon.sqw_path(TRex.name))
+        for mode in self.modes:
+            self.define_measurement(mode).simulate()
         return self.analyze(out)

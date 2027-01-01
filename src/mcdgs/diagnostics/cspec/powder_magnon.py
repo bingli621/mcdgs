@@ -6,7 +6,7 @@ magnon, :data:`.MAGNON_8_MEV`, is in their reach: they have about a third of the
 T-Rex at 2 Å. Its line is far narrower than the resolution. The powder also scatters elastically, on
 the Bragg rings of the cell and incoherently (:func:`.magnon_sample`).
 
-The runs are split at ``sample_pos`` and reduced as those of vanadium;
+It runs and is reduced as a :class:`.CSPECMeasurement`, in two parts split at ``sample_pos``, and
 :mod:`.diagnostics.powder_magnon` draws the maps. Their color scale is set by the bins of the
 magnon, so the elastic line saturates.
 
@@ -17,18 +17,15 @@ Reduce the runs already there, or with ``--simulate`` run McStas first::
 
 from pathlib import Path
 
-import scipp as sc
-
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.cspec import sample_runs as runs
 from mcdgs.diagnostics.magnon import MAGNON_8_MEV, magnon_sample
-from mcdgs.diagnostics.powder_magnon import reduce_magnon, save_magnon_files
-from mcdgs.diagnostics.sample_beams import run_folders
+from mcdgs.diagnostics.powder_magnon import save_magnon_files
 from mcdgs.instruments.cspec.detectors import detector_window
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
-from mcdgs.mcstas import Simulation
+from mcdgs.measurement import CSPECMeasurement, CSPECWithTimingMonitor
 
 NAME = "cspec_powder_magnon"
+FROM_SAMPLE = f"{NAME}_run_from_sample"  # the run folder of the part from the sample
 MAGNON = MAGNON_8_MEV  # T-Rex at 3 Å runs it too, to be compared
 # the top of the color scale, as a percentile of the bins of the magnon: lower than for vanadium,
 # so that the band shows in the upper colors, not only the hottest bins of the last sub-pulse
@@ -39,12 +36,12 @@ TIME_DISTANCE_MONITOR = "mc_monitor"
 
 
 # --8<-- [start:instrument]
-class CSPECPowderMagnon(runs.CSPECWithTimingMonitor):
+class CSPECPowderMagnon(CSPECWithTimingMonitor):
     """CSPEC with a powder of a magnon, from the source to the detector panels.
 
     The powder is that of :func:`.magnon_sample`, over the height of the window of
-    :func:`.cspec.detectors.detector_window`. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`,
-    with finer time bins, to time each sub-pulse.
+    :func:`.cspec.detectors.detector_window`. ``mc_monitor`` has the finer time
+    bins of :class:`.CSPECWithTimingMonitor`, to time each sub-pulse.
 
     Parameters
     ----------
@@ -68,112 +65,28 @@ def define_instrument() -> CSPECPowderMagnon:
 # --8<-- [end:instrument]
 
 
-def run_names() -> tuple[str, str]:
-    """Return the run folders: the beam at ``sample_pos``, and the part from it.
-
-    The beam is the one the diagnostics share, :func:`.sample_runs.beam_name`.
-
-    Examples
-    --------
-    >>> run_names()
-    ('cspec_beam_3A', 'cspec_powder_magnon_run_from_sample')
-    """
-    return runs.beam_name(define_instrument().ctrl_params), f"{NAME}_run_from_sample"
+def define_measurement() -> CSPECMeasurement:
+    """Return the measurement of this page, from the beam shared by those at its settings."""
+    return CSPECMeasurement(define_instrument(), FROM_SAMPLE)
 
 
-def simulate(seed: int = runs.SAMPLE_SEED) -> tuple[Path, Path]:
-    """Write the S(|Q|, E) of the powder, then run :class:`CSPECPowderMagnon` in McStas.
+def analyze(out: Path | None = None) -> list[Path]:
+    """Reduce the earlier runs and draw the S(Q, E) of all the sub-pulses, without McStas.
 
-    The file is that of ``MAGNON``: McStas reads it when the second part starts. The first part is
-    the beam at ``sample_pos`` the diagnostics share, of :func:`.sample_runs.beam_run`, made only if
-    it is not there yet; the second runs from that beam through the powder to the detector panels.
-    Both are in the folders of :func:`run_names`; the second replaces the folder of an earlier run.
-
-    Parameters
-    ----------
-    seed:
-        Seed of the random numbers of the second part. The beam has its own,
-        :data:`.sample_runs.BEAM_SEED`.
-
-    Returns
-    -------
-    :
-        The folders of the first and the second part.
-    """
-    MAGNON.write_sqw(MAGNON.sqw_path(CSPEC.name))
-    instrument = define_instrument()
-    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-    # sample_pos -> detector, from the beam file, in the frame of sample_pos: the beam frame
-    from_sample = Simulation(instrument).run_from_arm(
-        instrument.sample_pos, folder_name=run_names()[1], beam_run=beam.name, seed=seed
-    )
-    return beam.folder, from_sample.folder
-
-
-def reduce_runs(
-    to_sample: str | Path | None = None, from_sample: str | Path | None = None
-) -> tuple[sc.DataArray, sc.DataArray, sc.DataArray]:
-    """Reduce the two parts of a McStas run of :func:`simulate` to S(Q, E), without McStas.
-
-    As :meth:`.ElasticResolutionPage.reduce_runs`, with the bins of ``MAGNON``. Every pixel is kept:
-    the direct beam passes between the two panels closest to it.
-
-    Parameters
-    ----------
-    to_sample, from_sample:
-        The folders of the first and the second part. If ``None``, those of :func:`run_names`
-        in the runs folder of :meth:`.Workspace.find`, where :func:`simulate` writes.
-
-    Returns
-    -------
-    :
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, the maps of
-        :func:`.q_e_maps`, and the map of all the sub-pulses together of
-        :func:`.combined_q_e_map`.
-    """
-    instrument = define_instrument()
-    to_sample, from_sample = run_folders(
-        instrument,
-        runs.beam_instrument(instrument.ctrl_params),
-        run_names()[1],
-        to_sample,
-        from_sample,
-    )
-    pulses = runs.subpulse_timing_of_run(to_sample, instrument)  # as simulate runs it
-    binned = runs.read_detector(from_sample)
-    maps, combined = reduce_magnon(
-        binned,
-        pulses,
-        runs.pixel_solid_angle(binned),
-        energy_step=MAGNON.energy_step,
-        q_step=MAGNON.q_step,
-    )
-    return pulses, maps, combined
-
-
-def analyze(
-    out: Path | None = None,
-    to_sample: str | Path | None = None,
-    from_sample: str | Path | None = None,
-) -> list[Path]:
-    """Reduce the runs and draw the S(Q, E) of all the sub-pulses, and the time-distance diagram.
-
-    It runs no McStas. The files are those of :func:`.save_magnon_files`, whose names start with
-    ``cspec_powder_magnon``.
+    The files are those of :func:`.save_magnon_files`, whose names start with
+    ``cspec_powder_magnon``. Every pixel is kept: the direct beam passes between the
+    two panels closest to it.
 
     Parameters
     ----------
     out:
         Folder of the files; by default ``cspec_powder_magnon`` in the results folder.
-    to_sample, from_sample:
-        The folders of the two parts, as :func:`reduce_runs`.
     """
-    _, maps, combined = reduce_runs(to_sample, from_sample)
+    measurement = define_measurement()
     return save_magnon_files(
-        define_instrument(),
+        measurement.instrument,
         MAGNON,
-        maps,
-        combined,
+        measurement.reduce(measurement.find_runs()),
         cli.output_folder(out, NAME, CSPEC.name),
         NAME,
         instrument_label="CSPEC",
@@ -182,16 +95,14 @@ def analyze(
     )
 
 
-def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
-    """Run McStas with :func:`simulate`, then reduce and draw with :func:`analyze`.
+def main(out: Path | None = None) -> list[Path]:
+    """Run McStas, then reduce and draw the runs with :func:`analyze`, into the folder ``out``.
 
-    Parameters
-    ----------
-    out:
-        Folder of the figures, as :func:`analyze`.
+    It writes the S(|Q|, E) file of the powder first, which McStas reads.
     """
-    to_sample, from_sample = simulate(seed=seed)
-    return analyze(out, to_sample, from_sample)
+    MAGNON.write_sqw(MAGNON.sqw_path(CSPEC.name))
+    define_measurement().simulate()
+    return analyze(out)
 
 
 if __name__ == "__main__":

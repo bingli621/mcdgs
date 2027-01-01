@@ -47,7 +47,7 @@ diagnostics at 3 Å in FF with the bender in share, `trex_beam_3A_ff_bender_in`:
 only if it is not there yet, and otherwise runs only the second part. Each neutron of the beam
 goes through the powder 4 times.
 
-`reduce_runs` is that of the middle-wavelength page, with every pixel of the detector, in the
+The reduction is that of the middle-wavelength page, with every pixel of the detector, in the
 bins of CSPEC: 0.1 meV and 0.05 Å⁻¹.
 
 ## S(Q, E)

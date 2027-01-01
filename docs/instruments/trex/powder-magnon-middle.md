@@ -120,7 +120,7 @@ so it is the one the diagnostics at 2 Å in FF share, `trex_beam_2A_ff_bender_ou
 the [crystal](diffraction.md): `simulate` makes it only if it is not there yet, and otherwise runs
 only the second part.
 
-`reduce_runs` is the reduction of the vanadium: the sub-pulses of `subpulse_timing`, the
+The reduction is that of the vanadium: the sub-pulses of `subpulses`, the
 neutrons of each sub-pulse divided by the solid angle of their pixel and by its flux, and
 `q_e_maps`, S(Q, E) normalized by the coverage of each bin, in bins of 0.25 meV and 0.1 Å⁻¹.
 Unlike the vanadium, it keeps every pixel, also those within 5° of the beam: they hold the low
