@@ -4,7 +4,7 @@ import scipp as sc
 
 from mcdgs.core import rotation_from_angles
 from mcdgs.diagnostics.trex import single_crystal_magnon as diagnostic
-from mcdgs.diagnostics.trex.solid_angles import detector_window
+from mcdgs.instruments.trex.detectors import detector_window
 from mcdgs.reduction.binning import bin_edges
 from mcdgs.samples import crystal_magnon
 

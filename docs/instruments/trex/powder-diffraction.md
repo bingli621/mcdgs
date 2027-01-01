@@ -178,9 +178,9 @@ overlap, as the patterns show.
 
 ![The integrated intensity of each Bragg line of the 15 sub-pulses against the expected one, and their ratio along |Q|](figures/powder-diffraction/trex_powder_diffraction_intensities.png)
 
-`bragg_intensities` integrates every Bragg line of the patterns and sets it beside the
-intensity that the structure of the powder and the beam on it should give, with
-`mcdgs.diagnostics.powder_intensities`, as on
+`bragg_lines`, of [`mcdgs.measurement.powder`](../../reference/measurement.md), integrates every
+Bragg line of the patterns and sets it beside the intensity that the structure of the powder and the
+beam on it should give, as on
 [CSPEC](../cspec/powder-diffraction.md#the-bragg-intensities). The lines agree with it to 1 % on
 average: the reduced over the expected intensity is 0.990 ± 0.025, the mean and the spread of
 the 129 lines of all the sub-pulses.

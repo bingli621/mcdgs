@@ -16,9 +16,9 @@ from mcdgs.core.components import (
     Progress_bar,
     Slit,
 )
+from mcdgs.core.components.choppers import chopper_instr_params, choppers_from_disks
 from mcdgs.core.components.sources.chopper_train import chopper_train
 from mcdgs.core.components.sources.ess import ESS_SOURCE_FREQUENCY
-from mcdgs.instruments.disk_chopper import chopper_instr_params, choppers_from_disks
 
 from .choppers import DISKS, Mode, chopper_timings
 from .detectors import banana_detector

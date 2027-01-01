@@ -12,9 +12,6 @@ In the order of the beam, which is also the order of :data:`PAGES`:
 8. :mod:`.diffraction`: the diffraction of a La2Ni7 crystal, in Q.
 9. :mod:`.diffraction_scan`: the same crystal turned, angle by angle, from the beam of 8.
 10. :mod:`.powder_magnon`: S(Q, E) of a powder of a magnon.
-
-:mod:`.sample_runs` is what 7 to 10 share, the reduction of a run split at the sample; it
-is not a page.
 """
 
 # the modules of the pages, in the order above, with the folder of docs/instruments/let/figures/

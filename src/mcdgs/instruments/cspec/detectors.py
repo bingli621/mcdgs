@@ -38,6 +38,7 @@ PANEL_ARM_ANGLES = (
     -114.75249999999998,
 )
 PANEL_PIXELS = PANEL_X_BINS * PANEL_Y_BINS  # pixels of a panel; panel i starts at i times this
+FOCUS_MARGIN = 1.0  # deg, the focusing window of the sample is this much wider than the detector
 
 
 def panel_angle(index: int) -> float:
@@ -98,3 +99,37 @@ def detector_panels() -> dict[str, Monitor_nD]:
         to the smallest.
     """
     return {f"detector_panel_{i}": detector_panel(i) for i in range(len(PANEL_ARM_ANGLES))}
+
+
+def detector_window() -> dict[str, float]:
+    """Return the focusing window that covers the twelve detector panels, seen from the sample.
+
+    In the horizontal plane, the window runs from the outer edge of the panel at the smallest
+    angle, on one side of the beam, to that of the panel at the largest, on the other. It is
+    centered in the horizontal plane, which makes McStas span it exactly in height, and reaches
+    the top and the bottom edges of the panels at their centers, where they are nearest and so
+    the highest in angle. It is ``FOCUS_MARGIN`` wider on every side: the sample is not a point.
+
+    Returns
+    -------
+    :
+        ``target_x``, ``target_z``, ``focus_aw`` and ``focus_ah`` of the sample, in the frame
+        of ``sample_pos``.
+
+    Examples
+    --------
+    >>> window = detector_window()
+    >>> round(window["focus_aw"], 2), round(window["focus_ah"], 2)
+    (177.28, 55.13)
+    """
+    half_width = math.degrees(math.atan2(PANEL_WIDTH / 2, PANEL_DISTANCE))
+    angles = [panel_angle(i) for i in range(len(PANEL_ARM_ANGLES))]
+    start, stop = min(angles) - half_width, max(angles) + half_width
+    elevation = math.degrees(math.atan2(PANEL_HEIGHT / 2, PANEL_DISTANCE))
+    azimuth = math.radians((start + stop) / 2)
+    return {
+        "target_x": math.sin(azimuth),
+        "target_z": math.cos(azimuth),
+        "focus_aw": stop - start + 2 * FOCUS_MARGIN,
+        "focus_ah": 2 * (elevation + FOCUS_MARGIN),
+    }

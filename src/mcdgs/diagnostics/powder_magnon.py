@@ -1,10 +1,9 @@
 """The S(Q, E) of a powder magnon in every sub-pulse, drawn for any instrument.
 
-Each instrument chooses a magnon in reach of its sub-pulses. :func:`reduce_magnon` reduces the
-detector to the S(Q, E) of each sub-pulse, and to one of all of them. The figures draw the edges of
-the band of the model, :func:`.magnon_band`, over them: how far the intensity spreads past them is
-the resolution of each sub-pulse, and whatever lies elsewhere comes from the instrument or the
-reduction.
+Each instrument chooses a magnon in reach of its sub-pulses. The figures draw the S(Q, E) of each
+sub-pulse, and one of all of them, with the edges of the band of the model, :func:`.magnon_band`,
+over them: how far the intensity spreads past them is the resolution of each sub-pulse, and whatever
+lies elsewhere comes from the instrument or the reduction.
 
 A powder may also scatter elastically: the Bragg rings of its cell in its table, and an incoherent
 line from a ``sigma_inc``. The color scale is set by the bins of the magnon, at |E| from its gap up,
@@ -28,16 +27,15 @@ from mcdgs.diagnostics.elastic_resolution import (
     FONT_SIZE,
     MAP_COLUMNS,
     MAP_PERCENTILE,
-    combined_q_e_map,
     map_color_scale,
     masked_map,
     plot_q_e_maps,
-    q_e_maps,
-    two_theta,
 )
 from mcdgs.diagnostics.magnon import INCOHERENT, Magnon
+from mcdgs.measurement import Reduced
 from mcdgs.reduction.binning import bins_title
-from mcdgs.reduction.inelastic import normalized_events
+from mcdgs.reduction.pixels import two_theta
+from mcdgs.reduction.q_e_maps import combined_q_e_map, q_e_maps
 from mcdgs.samples.inelastic.powder import (
     MAGNON_A,
     magnon_band,
@@ -71,50 +69,6 @@ EDGE_MARGIN = 0.05
 Q_LOWEST = 0.2  # 1/Å, the lowest |Q| measured: the direct beam is below it
 STRIPE_ROWS = 5  # rows of E at the top of a window, and as many below them
 MIN_BINS = 20  # the fewest bins a mean is taken over
-
-
-def reduce_magnon(
-    binned: sc.DataArray,
-    pulses: sc.DataArray,
-    solid_angle: sc.Variable,
-    energy_step: float,
-    q_step: float,
-    energy_limit: float | None = None,
-    q_limit: float | None = None,
-) -> tuple[sc.DataArray, sc.DataArray]:
-    """Reduce the detector to S(Q, E), of each sub-pulse and of all of them together.
-
-    Parameters
-    ----------
-    binned:
-        The neutrons by pixel, as :func:`.read_events` reads them.
-    pulses:
-        The sub-pulses, with their flux, incident energy and time at the sample.
-    solid_angle:
-        The solid angle of each pixel.
-    energy_step, q_step, energy_limit, q_limit:
-        The bins, as :func:`.q_e_maps` takes them.
-
-    Returns
-    -------
-    :
-        The maps of :func:`.q_e_maps`, and the map of :func:`.combined_q_e_map`.
-    """
-    events = normalized_events(binned, pulses, solid_angle)
-    maps, combined = (
-        reduce(
-            events,
-            pulses,
-            two_theta(binned),
-            solid_angle,
-            energy_step=energy_step,
-            q_step=q_step,
-            energy_limit=energy_limit,
-            q_limit=q_limit,
-        )
-        for reduce in (q_e_maps, combined_q_e_map)
-    )
-    return maps, combined
 
 
 def measure_magnon(maps: sc.DataArray, js: float, gap: float, a: float = MAGNON_A) -> sc.Dataset:
@@ -480,8 +434,7 @@ def plot_time_distance(
 def save_magnon_files(
     instrument: Instrument,
     magnon: Magnon,
-    maps: sc.DataArray,
-    combined: sc.DataArray,
+    reduced: Reduced,
     folder: Path,
     name: str,
     *,
@@ -492,8 +445,10 @@ def save_magnon_files(
     columns: int = MAP_COLUMNS,
     sample_label: str = "a powder magnon",
     note: str = "",
+    energy_limit: float | None = None,
+    q_limit: float | None = None,
 ) -> list[Path]:
-    """Draw and measure the S(Q, E) of a run, and save the files of its page.
+    """Draw and measure the S(Q, E) of a run, in the bins of its magnon, and save the files.
 
     The figures are ``<name>_sqe.png``, from :func:`plot_magnon_maps`, ``<name>_combined_sqe.png``,
     the sub-pulses together, from :func:`plot_combined_magnon_map`, and
@@ -506,8 +461,8 @@ def save_magnon_files(
         The instrument of the run, with the powder.
     magnon:
         The magnon of the powder.
-    maps, combined:
-        The S(Q, E) of the run, from :func:`reduce_magnon`.
+    reduced:
+        The reduction of the run.
     folder:
         The folder of the files.
     name:
@@ -525,12 +480,27 @@ def save_magnon_files(
         The panels in each row of the maps, as :func:`plot_magnon_maps`.
     note:
         What the titles add to the running conditions.
+    energy_limit, q_limit:
+        The range of the maps, as :func:`.q_e_maps`.
 
     Returns
     -------
     :
         The files, in the order above.
     """
+    maps, combined = (
+        q_e_map(
+            reduced.events,
+            reduced.pulses,
+            two_theta(reduced.binned),
+            reduced.solid_angle,
+            energy_step=magnon.energy_step,
+            q_step=magnon.q_step,
+            energy_limit=energy_limit,
+            q_limit=q_limit,
+        )
+        for q_e_map in (q_e_maps, combined_q_e_map)
+    )
     title = f"{instrument_label}, {sample_label}"
     conditions = f"{instrument.running_conditions()}{note}"
     n = maps.sizes["subpulse"]

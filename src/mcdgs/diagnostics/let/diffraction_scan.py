@@ -14,17 +14,15 @@ Reduce the scan already there, or with ``--simulate`` run McStas first::
 from pathlib import Path
 
 import numpy as np
-import scipp as sc
 
 from mcdgs.core.components import Single_crystal
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import diffraction_scan as rotation_scan
-from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
+from mcdgs.diagnostics.diffraction_scan import IN_PLANE
 from mcdgs.diagnostics.let import diffraction as plane
-from mcdgs.diagnostics.let import sample_runs as runs
-from mcdgs.diagnostics.sample_beams import run_folders
 from mcdgs.instruments.let.model import LET, LETCtrlParams
-from mcdgs.mcstas import Simulation
+from mcdgs.instruments.let.samples import ABSORB_UNSCATTERED
+from mcdgs.measurement import LETMeasurement
 from mcdgs.samples import la2ni7
 
 NAME = "let_diffraction_scan"
@@ -69,7 +67,7 @@ def crystal(split: int = SCAN_SPLIT) -> Single_crystal:
         split=split,
         in_plane=IN_PLANE,
         rotated=[0, "omega", 0],
-        extend=runs.ABSORB_UNSCATTERED,
+        extend=ABSORB_UNSCATTERED,
     )
 
 
@@ -82,108 +80,43 @@ def define_instrument() -> LETWithRotatingLa2Ni7:
 # --8<-- [end:instrument]
 
 
-def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
-    """Run the scan from ``sample_pos`` to the banana, once per angle, from the shared beam.
-
-    The beam is that of :func:`.sample_runs.beam_run`, the one of
-    :mod:`.diagnostics.let.diffraction`, made only if it is not there yet.
-
-    Parameters
-    ----------
-    omegas:
-        The angles of the crystal, in deg.
-    seed:
-        Seed of the random numbers; angle ``n`` takes ``seed + n * 1024``.
-
-    Returns
-    -------
-    :
-        The scan folder, ``SCAN`` in the runs folder of :meth:`.Workspace.find`, with one entry
-        per angle.
-    """
-    instrument = define_instrument()
-    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-    scan = Simulation(instrument).scan_from_arm(
-        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
-    )
-    return scan.folder
+def define_measurement() -> LETMeasurement:
+    """Return the measurement of this page, from the beam shared by those at its settings."""
+    return LETMeasurement(define_instrument(), SCAN)
 
 
-def reduce_angles(
-    scan: str | Path | None = None,
-    from_sample: str | Path | None = None,
-    step: float = Q_STEP,
-    qy_half_width: float = QY_HALF_WIDTH,
-) -> sc.DataArray:
-    """Reduce every angle of a scan with :func:`.diffraction_scan.reduce_scan`.
-
-    Parameters
-    ----------
-    scan:
-        The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder.
-    from_sample:
-        A run from the same beam file, whose ``sample_monitor`` gives the sub-pulses of every angle.
-        If ``None``, that of :mod:`.diagnostics.let.diffraction`.
-    step:
-        The bin width in Qx and Qz, in 1/Å.
-    qy_half_width:
-        Half the width of the slice in Qy, in the crystal's frame, in 1/Å.
-
-    Raises
-    ------
-    ValueError
-        If the scan has no angles.
-    """
-    instrument, still = define_instrument(), plane.define_instrument()
-    beam_instrument = runs.beam_instrument(instrument.ctrl_params)
-    _, scan = run_folders(instrument, beam_instrument, SCAN, None, scan)
-    _, from_sample = run_folders(still, beam_instrument, plane.FROM_SAMPLE, None, from_sample)
-    # the beam of the scan is that of diffraction, which its instrument ran
-    pulses = runs.subpulse_timing_of_run(from_sample, still)
-    return rotation_scan.reduce_scan(
-        scan, pulses, runs.read_detector, runs.pixel_solid_angle, Q_LIMIT, step, qy_half_width
-    )
-
-
-def analyze(
-    out: Path | None = None,
-    scan: str | Path | None = None,
-    from_sample: str | Path | None = None,
-) -> list[Path]:
-    """Reduce a scan and save it as ``let_diffraction_scan.gif`` and ``.png``.
+def analyze(out: Path | None = None) -> list[Path]:
+    """Reduce the earlier scan, and save it as ``let_diffraction_scan.gif`` and ``.png``.
 
     The GIF, from :func:`.diffraction_scan.animate`, adds one angle per frame; the figure, from
-    :func:`.diffraction_scan.plot_scan`, is its last frame, the whole scan. It runs no McStas, so
-    it can run again on the same scan.
+    :func:`.diffraction_scan.plot_scan`, is its last frame, the whole scan. It runs no McStas.
 
     Parameters
     ----------
     out:
         Folder of the files; by default ``let_diffraction_scan`` in the results folder.
-    scan, from_sample:
-        As :func:`reduce_angles`.
     """
+    measurement = define_measurement()
+    # sample_monitor comes before the crystal: the run of the still one times those of every angle
+    still = plane.define_measurement()
+    pulses = still.subpulses(still.find_runs())
+    scan = measurement.reduce_scan(measurement.find_runs(), pulses)
     return rotation_scan.save_scan(
-        reduce_angles(scan, from_sample),
+        rotation_scan.plane_maps(scan, Q_LIMIT),
         cli.output_folder(out, NAME, LET.name),
         NAME,
         "LET",
-        define_instrument().running_conditions("omega"),
+        measurement.instrument.running_conditions("omega"),
     )
 
 
 def main(out: Path | None = None) -> list[Path]:
-    """Run the scan with :func:`simulate`, then reduce and draw it with :func:`analyze`.
+    """Run the scan, then reduce and draw it with :func:`analyze`, into the folder ``out``.
 
-    The run from the sample of :mod:`.diagnostics.let.diffraction`, which times the sub-pulses,
-    must exist: run it first.
-
-    Parameters
-    ----------
-    out:
-        Folder of the files, as :func:`analyze`.
+    The run of :mod:`.diagnostics.let.diffraction`, which times the sub-pulses, must exist.
     """
-    return analyze(out, simulate())
+    define_measurement().scan("omega", OMEGAS)
+    return analyze(out)
 
 
 if __name__ == "__main__":

@@ -81,8 +81,8 @@ masked source, in the two parts of
    `let_beam_3.7meV`: `simulate` makes it only if it is not there yet, and otherwise runs only
    this part.
 
-`reduce_runs` is the reduction of [Diffraction (single-crystal)](diffraction.md#the-reduction):
-the sub-pulses of `subpulse_timing` at `sample_monitor`, every pixel of the banana, the neutrons
+The reduction is that of [Diffraction (single-crystal)](diffraction.md#the-reduction):
+the sub-pulses of `subpulses` at `sample_monitor`, every pixel of the banana, the neutrons
 of each sub-pulse divided by the solid angle of their pixel and by its flux, then `q_e_maps`,
 S(Q, E) normalized by the coverage of each bin, in bins of 0.02 meV and 0.05 Å⁻¹. As on
 [CSPEC](../cspec/powder-magnon.md#runs-and-reduction), `q_e_maps` divides each neutron by its

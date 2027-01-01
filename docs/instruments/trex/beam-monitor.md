@@ -204,7 +204,7 @@ profile in counts/s, and gives its average and its peak:
 
 <!-- fmt:off -->
 ```python
---8<-- "src/mcdgs/diagnostics/beam_monitor.py:count_rate"
+--8<-- "src/mcdgs/reduction/count_rate.py:count_rate"
 ```
 <!-- fmt:on -->
 

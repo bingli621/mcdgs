@@ -70,8 +70,8 @@ without the resolution of the instrument.
 
 ## The scan
 
-`simulate` runs only the part from `sample_pos` to the detector, with `scan_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md), once per angle. Every angle starts from the beam
+`scan` of [`TRexMeasurement`](../../reference/measurement.md) runs only the part from `sample_pos` to
+the detector, once per angle. Every angle starts from the beam
 file of [Powder magnon (middle wavelength)](powder-magnon-middle.md): the neutrons at
 `sample_pos` from 5e9 rays of the masked source, at 2 Å in FF. The beam before the sample does
 not depend on the sample, so the run to the sample is shared. The scan holds some 30 GB of
@@ -79,7 +79,8 @@ neutrons per unit of `SPLIT`, one entry per angle.
 
 ## The reduction
 
-`reduce_scan` reads the angles one at a time, so the scan never needs all its neutrons in memory.
+`reduce_scan` reads the angles one at a time, so the scan never needs all its neutrons in memory,
+and `magnon_maps` adds each to the maps.
 Each angle is reduced as the vanadium is, with the sub-pulses of the run to the sample:
 
 1. It leaves out the pixels within 5° of the beam, which see the direct beam past the beamstop.
@@ -107,7 +108,7 @@ powder, as MDNorm does. For each sub-pulse, each pixel sees every E of the arriv
 its own Q: a trajectory through (Q, E), turned into the frame of the crystal at every angle of the
 scan. Each bin collects the solid angle of every pixel times the length in E of its trajectory
 inside the bin, over every angle, in sr meV. That counts every pixel the neutrons are kept from,
-also those no neutron reached, which `detector_pixels` reads from the scan file.
+also those no neutron reached.
 
 The histogram of each sub-pulse divided by its coverage is its S(Q, E), per steradian and per
 meV; a bin no trajectory crosses is white. The sub-pulses together are pooled as on

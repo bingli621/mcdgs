@@ -23,9 +23,8 @@ In the order of the beam, then the focusing nose, which is also the order of :da
 17. :mod:`.nose_comparison`: the unfocused guide and the focusing nose compared, at the sample and
     on the powder.
 
-:mod:`.sample_runs` reduces the runs split at the sample of the diagnostics with a sample, and
-:mod:`.diagnostics.cspec.elastic_resolution` has the instrument, the runs and the reduction of the
-two pages with vanadium.
+:mod:`.diagnostics.cspec.elastic_resolution` has the instrument, the runs and the figures of the two
+pages with vanadium.
 """
 
 # the modules of the pages, in the order above, with the folder of docs/instruments/cspec/figures/

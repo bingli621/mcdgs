@@ -1,28 +1,25 @@
 """A diffraction scan of a crystal, reduced and drawn, for any instrument.
 
 The scan of each instrument turns the La2Ni7 crystal by ``omega`` about the vertical, and runs from
-``sample_pos`` once per angle. :func:`reduce_scan` reduces each angle as
-:mod:`.diagnostics.diffraction` does, in the frame of the crystal, to one (Qx, Qz) map near the
-horizontal plane; :func:`save_scan` draws their sum, and a GIF that adds one angle per frame.
+``sample_pos`` once per angle. :func:`plane_maps` sums each angle, in the frame
+of the crystal, into one (Qx, Qz) map near the horizontal plane; :func:`save_scan` draws their sum, and a GIF that adds one angle per frame.
 """
 
-from collections.abc import Callable
+from collections.abc import Iterable
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import mcstastox
 import numpy as np
 import scipp as sc
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.artist import Artist
 from matplotlib.figure import Figure
 
-from mcdgs.core import rotation_from_angles
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import diffraction as pattern
-from mcdgs.mcstas import numeric_parameters
+from mcdgs.measurement import Reduced
 from mcdgs.reduction.binning import bin_edges, bins_title
-from mcdgs.reduction.inelastic import normalized_events
+from mcdgs.reduction.frame import crystal_frame
 
 IN_PLANE = [2, 1, 0]  # hkl of the reciprocal vector in the horizontal plane at omega = 0
 Q_STEP = pattern.Q_STEP
@@ -30,106 +27,29 @@ QY_HALF_WIDTH = pattern.QY_HALF_WIDTH
 FRAMES_PER_SECOND = 4  # of the GIF, one frame per angle
 
 
-def crystal_frame(events: sc.DataArray, omega: float) -> sc.DataArray:
-    """Turn the momentum transfer of neutrons into the frame of a crystal turned by ``omega``.
-
-    The frame is that of the crystal at ``omega`` = 0, the beam frame of ``sample_pos``, so
-    every angle of a scan lands its reflections at the same Q.
-
-    Parameters
-    ----------
-    events:
-        The neutrons of :func:`.events_to_q_and_energy`, with ``Qx``, ``Qy`` and ``Qz``.
-    omega:
-        The angle of the crystal about the vertical, in deg, as McStas ``ROTATED (0, omega, 0)``.
-
-    Returns
-    -------
-    :
-        The neutrons, with ``Qx``, ``Qy`` and ``Qz`` in the frame of the crystal.
-
-    Examples
-    --------
-    Turned by 90° about the vertical, the crystal's x is the lab's -z:
-
-    >>> events = sc.DataArray(
-    ...     sc.ones(dims=["event"], shape=[1]),
-    ...     coords={
-    ...         name: sc.array(dims=["event"], values=[value], unit="1/Å")
-    ...         for name, value in (("Qx", 0.0), ("Qy", 0.0), ("Qz", -1.0))
-    ...     },
-    ... )
-    >>> turned = crystal_frame(events, 90.0)
-    >>> [round(float(turned.coords[n].values[0]), 6) + 0.0 for n in ("Qx", "Qy", "Qz")]
-    [1.0, 0.0, 0.0]
-    """
-    names = ("Qx", "Qy", "Qz")
-    unit = events.coords["Qx"].unit
-    lab = np.stack([events.coords[name].to(unit=unit).values for name in names])
-    # McStas: from the lab frame to the crystal's
-    turned = rotation_from_angles(0.0, omega, 0.0) @ lab
-    events = events.copy(deep=False)
-    for name, values in zip(names, turned):
-        events.coords[name] = sc.array(dims=events.dims, values=values, unit=unit)
-    return events
-
-
-def reduce_scan(
-    scan: Path,
-    pulses: sc.DataArray,
-    read_detector: Callable[[Path, int], sc.DataArray],
-    pixel_solid_angle: Callable[[sc.DataArray], sc.Variable],
-    q_limit: float,
-    step: float = Q_STEP,
-    qy_half_width: float = QY_HALF_WIDTH,
-) -> sc.DataArray:
-    """Reduce every angle of a scan into its own (Qx, Qz) map, in the crystal's frame.
-
-    Each angle is read and reduced on its own, so the scan never needs all its neutrons in memory.
+def plane_maps(scan: Iterable[tuple[float, Reduced]], q_limit: float) -> sc.DataArray:
+    """Sum every angle of a scan into its own (Qx, Qz) map, in the frame of the crystal.
 
     Parameters
     ----------
     scan:
-        The scan folder, with the angle as the instrument parameter ``omega``.
-    pulses:
-        The sub-pulses of the beam the scan started from, the same for every angle.
-    read_detector:
-        Reads the neutrons of the detector of an entry of the scan, from 1, by pixel.
-    pixel_solid_angle:
-        The solid angle of each pixel of what ``read_detector`` reads.
+        Each angle ``omega``, in deg, and its neutrons, from :meth:`.Measurement.reduce_scan`.
     q_limit:
-        The maps span ``-q_limit`` to ``q_limit`` in Qx and Qz, in 1/Å.
-    step:
-        The bin width in Qx and Qz, in 1/Å.
-    qy_half_width:
-        Half the width of the slice in Qy, in the crystal's frame, in 1/Å.
+        The maps span ``-q_limit`` to ``q_limit`` in Qx and Qz, in 1/Å, in bins of ``Q_STEP``.
 
     Returns
     -------
     :
-        The intensity per incident neutron and per steradian, summed over the slice in Qy, along
-        ``omega``, in deg, ``Qz`` and ``Qx``.
-
-    Raises
-    ------
-    ValueError
-        If the scan has no angles.
+        The intensity per incident neutron and per steradian, summed over the slice of
+        ``QY_HALF_WIDTH`` in Qy, along ``omega``, in deg, ``Qz`` and ``Qx``.
     """
-    edges = {name: bin_edges(name, -q_limit, q_limit, step, unit="1/Å") for name in ("Qz", "Qx")}
-    with mcstastox.Read(str(scan)) as data:
-        n_entries = data.get_number_of_entries()
-    if n_entries == 0:
-        raise ValueError(f"{scan}: the scan has no angles")
+    edges = {name: bin_edges(name, -q_limit, q_limit, Q_STEP, unit="1/Å") for name in ("Qz", "Qx")}
     maps, omegas = [], []
-    for entry in range(1, n_entries + 1):
-        with mcstastox.Read(str(scan), entry_number=entry) as data:
-            omega = numeric_parameters(data.get_instrument_parameters())["omega"]
-        binned = read_detector(scan, entry)
-        events = normalized_events(binned, pulses, pixel_solid_angle(binned))
-        events = crystal_frame(events, omega)
+    for omega, reduced in scan:
+        events = crystal_frame(reduced.events, omega)
         qy = events.coords["Qy"].to(unit="1/Å").values
         (dim,) = events.dims
-        near = events[dim, np.flatnonzero(np.abs(qy) < qy_half_width)]
+        near = events[dim, np.flatnonzero(np.abs(qy) < QY_HALF_WIDTH)]
         maps.append(near.hist(Qz=edges["Qz"], Qx=edges["Qx"]))
         omegas.append(omega)
         print(f"omega {omega:+6.1f}°: {near.sizes[dim]:9d} neutrons near the plane")
@@ -184,7 +104,7 @@ def plot_scan(
     Parameters
     ----------
     maps:
-        The maps of :func:`reduce_scan`, along ``omega``, in the order of the scan.
+        The maps of :func:`plane_maps`, along ``omega``, in the order of the scan.
     title:
         The title of the figure; the bins, with the angles summed over, are added below it, as
         :func:`.bins_title`.
@@ -228,7 +148,7 @@ def animate(
     Parameters
     ----------
     maps:
-        The maps of :func:`reduce_scan`, along ``omega``, in the order of the scan.
+        The maps of :func:`plane_maps`, along ``omega``, in the order of the scan.
     path:
         The GIF to write.
     title:
@@ -263,7 +183,7 @@ def save_scan(
     Parameters
     ----------
     maps:
-        The maps of :func:`reduce_scan`.
+        The maps of :func:`plane_maps`.
     name:
         The start of the file names.
     label:

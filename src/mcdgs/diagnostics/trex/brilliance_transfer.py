@@ -29,7 +29,10 @@ from numpy.typing import NDArray
 from mcdgs.core import CtrlParams, Instrument
 from mcdgs.core.components import Arm, Component, ESS_butterfly, Progress_bar
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.phase_space import (
+from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
+from mcdgs.instruments.trex.sources import source, wavelength_band
+from mcdgs.mcstas import McStasScriptDiagnostics
+from mcdgs.reduction.phase_space import (
     RAY_VARIABLES,
     Rays,
     Window,
@@ -38,9 +41,6 @@ from mcdgs.diagnostics.phase_space import (
     brilliance_transfer,
     window_intensity,
 )
-from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.instruments.trex.sources import source, wavelength_band
-from mcdgs.mcstas import McStasScriptDiagnostics
 
 NAME = "trex_brilliance_transfer"  # the run folder of T-Rex, and the folder of the figure
 REFERENCE_NAME = "trex_moderator_brilliance"  # the run folder of the moderator

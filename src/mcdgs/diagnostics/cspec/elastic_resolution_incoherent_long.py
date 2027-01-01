@@ -3,7 +3,7 @@
 The page of :mod:`.diagnostics.cspec.elastic_resolution` at ``LAMBDA0``. The sub-pulses have about a
 seventh of the Ei of those at 3 Å, and their lines are some 0.01 meV wide, so ``ENERGY_STEP`` is a
 fiftieth of that at 3 Å. The Gaussians are fitted within ``FIT_RANGE`` of E = 0 only: the elastic
-neutrons of a 15th sub-pulse, too weak for :func:`.sample_runs.subpulse_timing`, fall in the window
+neutrons of a 15th sub-pulse, too weak for :meth:`.CSPECMeasurement.subpulses`, fall in the window
 of the last one found, near E = 0.66 meV.
 
 Reduce the runs already there, or with ``--simulate`` run McStas first::

@@ -14,16 +14,13 @@ Reduce the scan already there, or with ``--simulate`` run McStas first::
 from pathlib import Path
 
 import numpy as np
-import scipp as sc
 
 from mcdgs.core.components import Single_crystal
 from mcdgs.diagnostics import cli
 from mcdgs.diagnostics import diffraction_scan as rotation_scan
-from mcdgs.diagnostics.cspec import sample_runs as runs
-from mcdgs.diagnostics.diffraction_scan import IN_PLANE, Q_STEP, QY_HALF_WIDTH
-from mcdgs.diagnostics.sample_beams import run_folders
+from mcdgs.diagnostics.diffraction_scan import IN_PLANE
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
-from mcdgs.mcstas import Simulation
+from mcdgs.measurement import CSPECMeasurement, CSPECWithTimingMonitor
 from mcdgs.samples import la2ni7
 
 NAME = "cspec_diffraction_scan"
@@ -36,13 +33,11 @@ Q_LIMIT = 6.0
 
 
 # --8<-- [start:instrument]
-class CSPECWithRotatingLa2Ni7(runs.CSPECWithTimingMonitor):
+class CSPECWithRotatingLa2Ni7(CSPECWithTimingMonitor):
     """CSPEC with a La2Ni7 crystal on a goniometer, turned by ``omega`` about the vertical.
 
     The crystal is that of :func:`.la2ni7`, with ``IN_PLANE`` in the horizontal plane at ``omega`` =
-    0, split ``SCAN_SPLIT`` times. ``mc_monitor`` is :func:`.sample_runs.timing_monitor`, as in
-    every diagnostic with a sample, so the components up to the sample are those of the beam it
-    starts from.
+    0, split ``SCAN_SPLIT`` times.
     """
 
     name = "cspec_la2ni7_scan"  # the McStas instrument name
@@ -76,104 +71,37 @@ def define_instrument() -> CSPECWithRotatingLa2Ni7:
 # --8<-- [end:instrument]
 
 
-def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
-    """Run the scan from ``sample_pos`` to the detector panels, once per angle, from the shared beam.
-
-    The beam is that of :func:`.sample_runs.beam_run`, the one of
-    :mod:`.diagnostics.cspec.diffraction`, made only if it is not there yet.
-
-    Parameters
-    ----------
-    omegas:
-        The angles of the crystal, in deg.
-    seed:
-        Seed of the random numbers; angle ``n`` takes ``seed + n * 1024``.
-
-    Returns
-    -------
-    :
-        The scan folder, ``SCAN`` in the runs folder of :meth:`.Workspace.find`, with one entry
-        per angle.
-    """
-    instrument = define_instrument()
-    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-    scan = Simulation(instrument).scan_from_arm(
-        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
-    )
-    return scan.folder
+def define_measurement() -> CSPECMeasurement:
+    """Return the measurement of this page, from the beam shared by those at its settings."""
+    return CSPECMeasurement(define_instrument(), SCAN)
 
 
-def reduce_angles(
-    scan: str | Path | None = None,
-    to_sample: str | Path | None = None,
-    step: float = Q_STEP,
-    qy_half_width: float = QY_HALF_WIDTH,
-) -> sc.DataArray:
-    """Reduce every angle of a scan with :func:`.diffraction_scan.reduce_scan`.
-
-    Parameters
-    ----------
-    scan:
-        The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder.
-    to_sample:
-        The run to the sample, which gives the sub-pulses of every angle. If ``None``, that of
-        :mod:`.diagnostics.cspec.diffraction`.
-    step:
-        The bin width in Qx and Qz, in 1/Å.
-    qy_half_width:
-        Half the width of the slice in Qy, in the crystal's frame, in 1/Å.
-
-    Raises
-    ------
-    ValueError
-        If the scan has no angles.
-    """
-    instrument = define_instrument()
-    to_sample, scan = run_folders(
-        instrument, runs.beam_instrument(instrument.ctrl_params), SCAN, to_sample, scan
-    )
-    pulses = runs.subpulse_timing_of_run(to_sample, instrument)
-    return rotation_scan.reduce_scan(
-        scan, pulses, runs.read_detector, runs.pixel_solid_angle, Q_LIMIT, step, qy_half_width
-    )
-
-
-def analyze(
-    out: Path | None = None,
-    scan: str | Path | None = None,
-    to_sample: str | Path | None = None,
-) -> list[Path]:
-    """Reduce a scan and save it as ``cspec_diffraction_scan.gif`` and ``.png``.
+def analyze(out: Path | None = None) -> list[Path]:
+    """Reduce the earlier scan, and save it as ``cspec_diffraction_scan.gif`` and ``.png``.
 
     The GIF, from :func:`.diffraction_scan.animate`, adds one angle per frame; the figure, from
-    :func:`.diffraction_scan.plot_scan`, is its last frame, the whole scan. It runs no McStas, so
-    it can run again on the same scan.
+    :func:`.diffraction_scan.plot_scan`, is its last frame, the whole scan. It runs no McStas.
 
     Parameters
     ----------
     out:
         Folder of the files; by default ``cspec_diffraction_scan`` in the results folder.
-    scan, to_sample:
-        As :func:`reduce_angles`.
     """
+    measurement = define_measurement()
+    scan = measurement.reduce_scan(measurement.find_runs())
     return rotation_scan.save_scan(
-        reduce_angles(scan, to_sample),
+        rotation_scan.plane_maps(scan, Q_LIMIT),
         cli.output_folder(out, NAME, CSPEC.name),
         NAME,
         "CSPEC",
-        define_instrument().running_conditions("omega"),
+        measurement.instrument.running_conditions("omega"),
     )
 
 
 def main(out: Path | None = None) -> list[Path]:
-    """Run the scan with :func:`simulate`, then reduce and draw it with :func:`analyze`.
-
-    Parameters
-    ----------
-    out:
-        Folder of the files, as :func:`analyze`.
-    """
-    return analyze(out, simulate())
+    """Run the scan, then reduce and draw it with :func:`analyze`, into the folder ``out``."""
+    define_measurement().scan("omega", OMEGAS)
+    return analyze(out)
 
 
 if __name__ == "__main__":

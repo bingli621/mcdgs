@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.diagnostics.beam_monitor import count_rate
+from mcdgs.reduction.count_rate import count_rate
 
 BINS = {
     "toa": sc.array(dims=["toa"], values=[0.0, 1.0, 2.0], unit="ms"),

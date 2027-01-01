@@ -104,5 +104,6 @@ Set the environment variable `MCDGS_WORKSPACE` to a folder to have it there inst
 
 - [Core concepts](concepts.md) explains what the script above is made of.
 - [Run a McStas simulation](how-to/run-a-simulation.md) covers scans and split runs.
+- [Measure a sample](how-to/measure-a-sample.md) goes from a sample on an instrument to S(Q, E).
 - [Simulate the choppers with tof](how-to/simulate-the-choppers-with-tof.md) shows which
   wavelengths reach the sample, and when, in under a second.

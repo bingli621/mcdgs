@@ -11,7 +11,6 @@ Run it::
     pixi run python -m mcdgs.diagnostics.trex.solid_angles
 """
 
-import math
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -21,19 +20,19 @@ from matplotlib.figure import Figure
 
 from mcdgs.core.components import Component
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.trex.sample_runs import pixel_solid_angle
 from mcdgs.instruments.trex.detectors import (
     BANANA_CENTER_Y,
     BANANA_HEIGHT,
-    BANANA_RADIUS,
     BANANA_THETA_BINS,
     BANANA_THETA_LIMITS,
     BANANA_Y_BINS,
+    detector_window,
 )
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
 from mcdgs.instruments.trex.monitors import beamstop_monitor, pre_sample_monitor, sample_monitor
 from mcdgs.instruments.trex.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_events
+from mcdgs.measurement import TRexMeasurement
 from mcdgs.samples import vanadium
 
 DETECTOR = "banana_detector"
@@ -41,7 +40,6 @@ SAMPLE = "sample_pos"
 SOURCE = "pre_sample_monitor"  # on the beam just before the sample: gives its direction there
 NAME = "trex_solid_angles"
 RUN = f"{NAME}_run"  # the run folder
-FOCUS_MARGIN = 1.0  # deg, the focusing window of the sample is this much wider than the detector
 SAMPLE_RADIUS = 0.01  # m, a thin cylinder: little of what it scatters is absorbed on the way out
 SAMPLE_SPLIT = 10  # McStas SPLIT on the sample: each neutron reaching it is repeated this often
 # no central wavelength, the band is not limited, and every chopper parked on its wide slit (FF)
@@ -52,48 +50,14 @@ MONITOR_TIME_RESOLUTION = 1e-3
 DIRECT_BEAM_ANGLE = 5.0  # deg: the direct beam, far above the rest, is left out of the scale
 
 
-def detector_window() -> dict[str, float]:
-    """Return the focusing window that covers the banana detector, seen from the sample.
-
-    The window is centered on the middle of the detector in the horizontal plane, and reaches
-    as far above that plane as below it, to the lower edge of the detector, which is the further
-    one. McStas turns a window centered above or below the plane as a whole, which would leave
-    the corners of the detector outside. It is ``FOCUS_MARGIN`` wider on every side: the sample
-    is not a point.
-
-    Returns
-    -------
-    :
-        ``target_x``, ``target_z``, ``focus_aw`` and ``focus_ah`` of the sample, in the frame
-        of ``sample_pos``.
-
-    Examples
-    --------
-    >>> window = detector_window()
-    >>> round(window["focus_aw"], 2), round(window["focus_ah"], 2)
-    (182.0, 51.96)
-    """
-    theta_start, theta_stop = BANANA_THETA_LIMITS
-    # the elevation of the edge of the detector furthest from the horizontal plane
-    reach = max(abs(BANANA_CENTER_Y + sign * BANANA_HEIGHT / 2) for sign in (-1, 1))
-    elevation = math.degrees(math.atan2(reach, BANANA_RADIUS))
-    azimuth = math.radians((theta_start + theta_stop) / 2)
-    return {
-        "target_x": math.sin(azimuth),
-        "target_z": math.cos(azimuth),
-        "focus_aw": theta_stop - theta_start + 2 * FOCUS_MARGIN,
-        "focus_ah": 2 * (elevation + FOCUS_MARGIN),
-    }
-
-
 # --8<-- [start:instrument]
 class TRexWithVanadium(TRex):
     """T-Rex with a vanadium sample in the white beam: every chopper is parked open.
 
     The sample is that of :func:`.vanadium`, a cylinder 10 mm high, thinned to a radius of
     ``SAMPLE_RADIUS``, which scatters towards the window of
-    :func:`detector_window` only, split ``SAMPLE_SPLIT`` times. With ``rrm`` 0, each disk stands
-    still (``nu = 0``) with the slit of the mode on the beam, chosen by
+    :func:`.trex.detectors.detector_window` only, split ``SAMPLE_SPLIT`` times. With ``rrm`` 0, each
+    disk stands still (``nu = 0``) with the slit of the mode on the beam, chosen by
     :func:`.slits_from_mode`: the wide ones in ``"FF"``.
 
     The time and wavelength monitors near the sample (pre-sample, beamstop and sample) span the
@@ -256,11 +220,11 @@ def pixel_intensity(binned: sc.DataArray) -> sc.DataArray:
     :
         The intensity of each pixel that was hit, in n/s, with its variance, along ``pixel_id``, in
         the order of the pixel numbers, with the coordinates ``solid_angle``, in sr, from
-        :func:`.pixel_solid_angle`, and ``two_theta``, from :func:`horizontal_angle`.
+        :meth:`.TRexMeasurement.solid_angle`, and ``two_theta``, from :func:`horizontal_angle`.
     """
     pixels = binned.bins.sum()
     pixels.variances = (binned.bins.data * binned.bins.data).bins.sum().values
-    pixels.coords["solid_angle"] = pixel_solid_angle(binned)
+    pixels.coords["solid_angle"] = TRexMeasurement.solid_angle(binned)
     pixels.coords["two_theta"] = horizontal_angle(binned)
     return sc.sort(pixels, "pixel_id")
 

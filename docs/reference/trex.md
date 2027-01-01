@@ -8,7 +8,8 @@ See the [technical details of T-Rex](../instruments/trex/details.md) for the des
 
 ::: mcdgs.instruments.trex.choppers
 
-::: mcdgs.instruments.disk_chopper
+The choppers and their instrument parameters are made with the functions of
+[`mcdgs.core.components.choppers`](components.md#mcdgs.core.components.choppers), which T-Rex shares with CSPEC.
 
 ::: mcdgs.instruments.trex.monitors
 

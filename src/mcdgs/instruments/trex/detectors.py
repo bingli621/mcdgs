@@ -8,6 +8,8 @@ It is not in Table of Optics v3.2: it takes its size and pixels from the earlier
 T-Rex.
 """
 
+import math
+
 from mcdgs.core.components import Monitor_nD
 
 BANANA_RADIUS = 3.0  # m, FIXME, not in Table of Optics v3.2: the sample-detector distance
@@ -16,6 +18,7 @@ BANANA_CENTER_Y = -0.2978  # m, FIXME, not in Table of Optics v3.2: below the be
 BANANA_THETA_LIMITS = (-36, 144)  # deg, FIXME, not in Table of Optics v3.2
 BANANA_THETA_BINS = 288  # FIXME, not in Table of Optics v3.2: 0.625° pixels
 BANANA_Y_BINS = 136  # FIXME, not in Table of Optics v3.2: pixels about 16 mm high
+FOCUS_MARGIN = 1.0  # deg, the focusing window of the sample is this much wider than the detector
 
 
 def banana_detector() -> Monitor_nD:
@@ -41,3 +44,37 @@ def banana_detector() -> Monitor_nD:
         at=[0, BANANA_CENTER_Y, 0],
         relative="sample_pos",
     )
+
+
+def detector_window() -> dict[str, float]:
+    """Return the focusing window that covers the banana detector, seen from the sample.
+
+    The window is centered on the middle of the detector in the horizontal plane, and reaches
+    as far above that plane as below it, to the lower edge of the detector, which is the further
+    one. McStas turns a window centered above or below the plane as a whole, which would leave
+    the corners of the detector outside. It is ``FOCUS_MARGIN`` wider on every side: the sample
+    is not a point.
+
+    Returns
+    -------
+    :
+        ``target_x``, ``target_z``, ``focus_aw`` and ``focus_ah`` of the sample, in the frame
+        of ``sample_pos``.
+
+    Examples
+    --------
+    >>> window = detector_window()
+    >>> round(window["focus_aw"], 2), round(window["focus_ah"], 2)
+    (182.0, 51.96)
+    """
+    theta_start, theta_stop = BANANA_THETA_LIMITS
+    # the elevation of the edge of the detector furthest from the horizontal plane
+    reach = max(abs(BANANA_CENTER_Y + sign * BANANA_HEIGHT / 2) for sign in (-1, 1))
+    elevation = math.degrees(math.atan2(reach, BANANA_RADIUS))
+    azimuth = math.radians((theta_start + theta_stop) / 2)
+    return {
+        "target_x": math.sin(azimuth),
+        "target_z": math.cos(azimuth),
+        "focus_aw": theta_stop - theta_start + 2 * FOCUS_MARGIN,
+        "focus_ah": 2 * (elevation + FOCUS_MARGIN),
+    }

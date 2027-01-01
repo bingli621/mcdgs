@@ -3,7 +3,8 @@
 One dataclass per McStas component. The fields are the McStas parameters, so the
 [McStas component manual](https://www.mcstas.org/download/components/) is the reference for what
 each one does. The choppers also hold `Disk`, the design of a disk an instrument builds a
-chopper from, and `ChopperTiming`, how a chopper turns or where it is parked.
+chopper from, `ChopperTiming`, how a chopper turns or where it is parked, and the functions that
+make the choppers of an instrument and their instrument parameters from them.
 
 ::: mcdgs.core.components.base
 

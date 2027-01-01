@@ -35,19 +35,14 @@ code of the diagnostics of T-Rex: [Mask a source](../how-to/mask-a-source.md) an
 [Run McStasScript's diagnostics](../how-to/run-mcstasscript-diagnostics.md).
 
 The modules directly in `mcdgs.diagnostics` come first: what the instruments share. Those of each
-instrument follow, in the order of its pages. The diagnostics with a sample share their beam at the
-sample: `sample_beams` has the settings of the beam, which are the same for every instrument, and
-the `sample_runs` of each instrument runs and reduces both parts of a run split at the sample.
+instrument follow, in the order of its pages. The diagnostics with a sample run and are reduced as a
+[measurement](measurement.md).
 
 ::: mcdgs.diagnostics.compare
 
 ::: mcdgs.diagnostics.cli
 
 ::: mcdgs.diagnostics.docs
-
-::: mcdgs.diagnostics.sample_beams
-
-::: mcdgs.diagnostics.phase_space
 
 ::: mcdgs.diagnostics.time_distance
 
@@ -103,8 +98,6 @@ the `sample_runs` of each instrument runs and reduces both parts of a run split 
 
 ::: mcdgs.diagnostics.trex.incident_energy
 
-::: mcdgs.diagnostics.trex.sample_runs
-
 ::: mcdgs.diagnostics.trex.elastic_resolution
 
 ::: mcdgs.diagnostics.trex.elastic_resolution_modes
@@ -159,8 +152,6 @@ the `sample_runs` of each instrument runs and reduces both parts of a run split 
 
 ::: mcdgs.diagnostics.cspec.incident_energy
 
-::: mcdgs.diagnostics.cspec.sample_runs
-
 ::: mcdgs.diagnostics.cspec.elastic_resolution
 
 ::: mcdgs.diagnostics.cspec.elastic_resolution_incoherent_short
@@ -190,8 +181,6 @@ the `sample_runs` of each instrument runs and reduces both parts of a run split 
 ::: mcdgs.diagnostics.let.neutrons_on_sample
 
 ::: mcdgs.diagnostics.let.masked_source
-
-::: mcdgs.diagnostics.let.sample_runs
 
 ::: mcdgs.diagnostics.let.elastic_resolution
 

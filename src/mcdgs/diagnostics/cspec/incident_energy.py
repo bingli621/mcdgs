@@ -19,12 +19,12 @@ from scippneutron.conversion import tof as tof_kernels
 
 from mcdgs.core import Section
 from mcdgs.diagnostics import cli, compare
-from mcdgs.diagnostics.cspec.sample_runs import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.diagnostics.incident_energy import plot_incident_energies, plot_time_profiles
 from mcdgs.instruments.cspec.model import CSPEC, CSPECCtrlParams
 from mcdgs.instruments.cspec.monitors import mc_monitor
 from mcdgs.instruments.cspec.sources import wavelength_band
 from mcdgs.mcstas import Simulation, read_mcstas_maps
+from mcdgs.measurement.cspec import MC_MONITOR_TIME_RESOLUTION
 from mcdgs.reduction.binning import monitor_bins
 from mcdgs.reduction.incident_energy import FLIGHT_COORDS
 from mcdgs.reduction.patches import MIN_FRACTION, find_patches, subpulse_flight_from_source

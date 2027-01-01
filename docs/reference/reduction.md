@@ -19,3 +19,17 @@ normalization of S(Q, E).
 ::: mcdgs.reduction.solid_angle
 
 ::: mcdgs.reduction.binning
+
+::: mcdgs.reduction.pixels
+
+::: mcdgs.reduction.elastic_lines
+
+::: mcdgs.reduction.q_e_maps
+
+::: mcdgs.reduction.powder
+
+::: mcdgs.reduction.bragg_lines
+
+::: mcdgs.reduction.count_rate
+
+::: mcdgs.reduction.phase_space

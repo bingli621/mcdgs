@@ -34,8 +34,7 @@ src/mcdgs/
   core/          entities shared by any instrument: Instrument, components, params, geometry,
                  and the speed, energy and wavelength of a neutron
   instruments/   the instruments, one package each, T-Rex, CSPEC and LET: their sources, guides,
-                 choppers, monitors and detectors; disk_chopper.py makes the choppers of
-                 T-Rex and CSPEC
+                 choppers, monitors and detectors
   samples/       ready-made samples
   io/            save an instrument to a YAML file, a record for reading only
   mcstas/        write the instrument with McStasScript, run it with mcrun, read the NeXus
@@ -44,6 +43,7 @@ src/mcdgs/
                  choppers and the acceptance diagram
   reduction/     data reduction with scippneutron: the incident energy of the sub-pulses,
                  the energy and momentum transfer of each neutron, the pixel solid angle
+  measurement/   a sample measured on an instrument: its McStas runs, and their reduction
   diagnostics/   setups that study one part of an instrument, one module each, in a folder
                  per instrument (trex/source.py, ...); each module with a main makes the
                  files of one page of the documentation
@@ -59,7 +59,8 @@ folder per run (`runs/`) and what is made from the runs (`results/`). The enviro
 
 Dependencies point inwards: `core` imports nothing from the other layers; `instruments` and
 `samples` build on it; `io`, `mcstas`, `tof` and `reduction` import only `core`, so they work with
-any instrument. `diagnostics` builds on all of them but `io`, and nothing in `mcdgs` imports it.
+any instrument. `measurement` builds on `instruments`, `mcstas` and `reduction`. `diagnostics` builds
+on all of them but `io`, and nothing in `mcdgs` imports it.
 
 ## License
 

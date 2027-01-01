@@ -36,7 +36,7 @@ the beam on the sample is a train of sub-pulses. This is not the white beam of t
 | Sample | vanadium, a solid cylinder 20 mm across and 10 mm high, `Incoherent` |
 | Cross-sections | 5.08 b absorption at 2200 m/s, 5.08 b incoherent, 13.827 Å³ per atom |
 | Scattering | elastic, single scattering only (`order=1`) |
-| Focusing | the window of `solid_angles.detector_window`: 182° by 52°, centered on the detector in the horizontal plane |
+| Focusing | the window of `detector_window`: 182° by 52°, centered on the detector in the horizontal plane |
 | Detector | the banana detector, 3 m from the sample, 0.625° by 16 mm pixels, 25° below the beam to 15° above |
 
 Vanadium scatters in every direction, so without a window few neutrons would reach the detector.
@@ -60,12 +60,11 @@ This page runs it at its own settings:
 
 ## Two runs, split at the sample
 
-As on [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample), `simulate` runs McStas in
-each mode in two parts, with `run_to_arm` and `run_from_arm` of
-[`Simulation`](../../how-to/run-a-simulation.md):
+Each mode is a [`TRexMeasurement`](../../reference/measurement.md), whose `simulate` runs McStas in two
+parts, as on [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample):
 
 1. **From the source to `sample_pos`**, the beam each mode shares with the other diagnostics at
-   its settings, from `beam_run` of `sample_runs`: `trex_beam_1A_ff_bender_out` and the others.
+   its settings, `trex_beam_1A_ff_bender_out` and the others.
    FF, FR and RF take 1e9 rays from the masked source, about 1.1 minutes each on 18 cores; RR
    takes the 2e10 rays of the [powder magnon at 1 Å](powder-magnon-short.md), in 22 minutes. Its
    folder holds the pre-sample and beamstop monitors and the beam at `sample_pos`, and a
@@ -80,14 +79,13 @@ figures below are of FF, except in [FF and RR](#ff-and-rr) and
 
 ## The reduction
 
-1. **The sub-pulses.** `subpulse_timing`, of `sample_runs`, finds the 12 sub-pulses at the
+1. **The sub-pulses.** `subpulses` of `TRexMeasurement` finds the 12 sub-pulses at the
    pre-sample and beamstop monitors, with the Ei of each and the time it reaches the sample, as on
    [Determine the incident energy](../../how-to/determine-the-incident-energy.md#several-sub-pulses). It keeps the patches of the
    monitor with at least 2 % (`MIN_FRACTION`) of the intensity of the strongest. Four more get
    through the choppers, at 0.21, 0.32, 0.42 and 0.52 Å, with under 1 % each: see
    [Shorter sub-pulses](#shorter-sub-pulses).
-2. **The pixels.** `read_detector`, of `sample_runs`, reads the neutrons of the banana detector,
-   by pixel.
+2. **The pixels.** `read_detector` reads the neutrons of the banana detector, by pixel.
    `scattered_pixels` leaves out the pixels within 5° of the beam ($2\theta$ < 5°). Those see the
    direct beam that passes the beamstop: 457,391 of the 1,485,970 neutrons in FF. The 38,760
    pixels kept cover 2.11 sr.
@@ -121,7 +119,7 @@ highest sub-pulse came out at 50.5 meV in FF and 61.5 meV in FR. On 0.25 meV bin
 
 Of the 1,028,579 neutrons on the pixels kept in FF, 52,481 fall outside every window. Of these,
 52,251 arrive before the window of the first sub-pulse opens, in groups 4 ms apart, at about
-23, 19, 15 and 11 ms: the four sub-pulses at 0.52, 0.42, 0.32 and 0.21 Å that `subpulse_timing`
+23, 19, 15 and 11 ms: the four sub-pulses at 0.52, 0.42, 0.32 and 0.21 Å that `subpulses`
 leaves out. At the pre-sample monitor, those at 0.32 to 0.52 Å bring 0.09 to 0.85 % of the
 intensity of the strongest sub-pulse, the one at 0.21 Å almost nothing. The masked source spends many rays on them, so they are many neutrons of
 small weight: 0.25 % of the intensity on the detector. They are left out of the spectra and the

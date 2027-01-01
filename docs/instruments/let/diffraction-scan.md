@@ -36,25 +36,26 @@ other reflections of it onto the Ewald spheres of the sub-pulses.
 
 ## The scan
 
-`simulate` runs only the part from `sample_pos` to the banana, with `scan_from_arm` of
+`scan` runs only the part from `sample_pos` to the banana, with `scan_from_arm` of
 [`Simulation`](../../how-to/run-a-simulation.md), once per angle and in parallel. Each angle starts
 from the beam of [Diffraction (single-crystal)](diffraction.md#two-runs-split-at-the-sample),
 `let_beam_3.7meV`, the 21,083,971 neutrons at `sample_pos` from 1e9 rays of the masked source: the
-beam before the sample does not depend on the crystal, and `simulate` runs it first only if it is
-not there yet. The 31 angles take about 35 seconds, and about 1.6 GB, in one file with one entry per
+beam before the sample does not depend on the crystal, and `scan` runs it first only if it is not
+there yet. The 31 angles take about 35 seconds, and about 1.6 GB, in one file with one entry per
 angle. Each angle passes through `sample_monitor`, a histogram monitor after `sample_pos`, without
 which mcrun would not count it.
 
 ## The reduction
 
-`reduce_angles` takes the 6 sub-pulses from `sample_monitor` of the run from the sample of
-[Diffraction (single-crystal)](diffraction.md#the-reduction), which started from the same beam
-file: the same for every angle. It reads the angles one at a time, with `read_detector`. Each is
-reduced and normalized as there, per incident neutron and per steradian. Then `crystal_frame`
-turns its Q by the angle of the crystal, with the McStas rotation matrix of
-`ROTATED (0, omega, 0)`: Q is then in the frame of the crystal as it stands at omega = 0, and a
-reflection has the same Q at every angle. The neutrons with |Qy| < 0.5 Å⁻¹ in that frame go into
-one (Qx, Qz) map per angle, 618,000 to 972,000 neutrons each, and the maps of all angles add up.
+The 6 sub-pulses are those of `sample_monitor` in the run from the sample of
+[Diffraction (single-crystal)](diffraction.md#the-reduction), which started from the same beam file:
+the same for every angle. `reduce_scan` of [`LETMeasurement`](../../reference/measurement.md) reads
+the angles one at a time. Each is reduced and normalized as there, per incident neutron and per
+steradian. Then `crystal_frame` turns its Q by the angle of the crystal, with the McStas rotation
+matrix of `ROTATED (0, omega, 0)`: Q is then in the frame of the crystal as it stands at omega = 0,
+and a reflection has the same Q at every angle. The neutrons with |Qy| < 0.5 Å⁻¹ in that frame go
+into one (Qx, Qz) map per angle, with `plane_maps`, 618,000 to 972,000 neutrons each, and the maps
+of all angles add up.
 
 ## The map
 

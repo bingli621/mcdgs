@@ -28,6 +28,7 @@ nav = [
     { "Mask a source" = "how-to/mask-a-source.md" },
     { "Read the output" = "how-to/read-the-output.md" },
     { "Determine the incident energy" = "how-to/determine-the-incident-energy.md" },
+    { "Measure a sample" = "how-to/measure-a-sample.md" },
   ] },
   { "T-Rex" = [
     { "Overview" = "instruments/trex/index.md" },
@@ -101,6 +102,7 @@ nav = [
     { "McStas" = "reference/mcstas.md" },
     { "tof" = "reference/tof.md" },
     { "Reduction" = "reference/reduction.md" },
+    { "Measurement" = "reference/measurement.md" },
     { "Diagnostics" = "reference/diagnostics.md" },
     { "Parameters files" = "reference/io.md" },
   ] },

@@ -1,10 +1,8 @@
-from pathlib import Path
-
 import numpy as np
 import pytest
 import scipp as sc
 
-from mcdgs.diagnostics.powder_intensities import (
+from mcdgs.reduction.bragg_lines import (
     Reflections,
     SampleBeam,
     attenuation,
@@ -12,7 +10,6 @@ from mcdgs.diagnostics.powder_intensities import (
     expected_line_intensities,
     integrated_intensities,
     line_groups,
-    read_reflections,
 )
 
 RADIUS, HEIGHT = 0.01, 0.01  # m
@@ -113,21 +110,3 @@ def test_a_line_on_a_flat_background_integrates_to_its_area():
     lines = integrated_intensities(patterns, powder, expected)
     assert lines.values[0] == pytest.approx([area, area], rel=1e-3)
     assert list(lines.coords["hkl"].values) == ["(1 0 0)", "(1 1 0)"]
-
-
-def test_a_laz_file_gives_its_reflections_and_cross_sections(tmp_path: Path):
-    laz = tmp_path / "powder.laz"
-    laz.write_text(
-        "# Vc              254.52423 volume of unit cell in [A^3]\n"
-        "# sigma_abs         2.77542 absorption\n"
-        "# sigma_inc         0.11323 incoherent\n"
-        "# H   K   L     Mult    dspc                   |Fc|^2\n"
-        "   0    1    2     6       3.47871      0.50414677E+01\n"
-        "   1    0    4     6       2.55010      0.57669010E+01\n"
-    )
-    powder = read_reflections(laz)
-    assert powder.cell_volume == pytest.approx(254.52423)
-    assert powder.sigma_abs == pytest.approx(2.77542)
-    assert powder.sigma_inc == pytest.approx(0.11323)
-    assert powder.hkl.tolist() == [[0, 1, 2], [1, 0, 4]]
-    assert powder.f2 == pytest.approx([5.0414677, 5.7669010])

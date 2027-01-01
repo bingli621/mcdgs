@@ -15,7 +15,7 @@ binned by pixel, keeps those inside a window and converts them with ``QE_GRAPH``
 
 A neutron scattered with an energy transfer E counts in the double-differential cross section
 with a factor kf/ki, of the phase space of the scattered neutron, on S(Q, E). :func:`kf_over_ki`
-gives it, so that the neutrons divided by it give S(Q, E).
+gives it, and :func:`scattered_fractions` divides the neutrons by it, so that they give S(Q, E).
 """
 
 from typing import cast
@@ -35,6 +35,7 @@ __all__ = [
     "final_wavelength",
     "kf_over_ki",
     "normalized_events",
+    "scattered_fractions",
     "time_at_sample",
 ]
 
@@ -416,3 +417,36 @@ def normalized_events(
     flux = pulses.data[events.coords["subpulse"].values]  # the flux of each neutron's sub-pulse
     events.data = events.data / sc.array(dims=events.dims, values=flux.values, unit=flux.unit)
     return events
+
+
+def scattered_fractions(events: sc.DataArray, pulses: sc.DataArray) -> sc.DataArray:
+    """Return the fraction of the incident neutrons each neutron stands for, divided by kf/ki.
+
+    Each neutron of :func:`.normalized_events` times the solid angle of its pixel is the fraction
+    of the incident neutrons of its sub-pulse it stands for. The cross section holds kf/ki on top
+    of S(Q, E): above 1 where the neutron gains energy, below where it loses it. Each neutron is
+    divided by its kf/ki, :func:`.kf_over_ki`, with the Ei of its sub-pulse, so that what is
+    summed is S(Q, E).
+
+    Parameters
+    ----------
+    events:
+        The neutrons of :func:`.normalized_events`, in 1/sr, with their ``subpulse``,
+        ``energy_transfer`` and the ``solid_angle`` of their pixel.
+    pulses:
+        The sub-pulses, with their ``incident_energy``.
+
+    Returns
+    -------
+    :
+        The neutrons, dimensionless, with their ``energy_transfer`` in meV.
+    """
+    fractions = events.copy(deep=False)
+    fractions.coords["energy_transfer"] = events.coords["energy_transfer"].to(unit="meV")
+    incident = pulses.coords["incident_energy"].to(unit="meV").values
+    ratio = kf_over_ki(
+        sc.array(dims=events.dims, values=incident[events.coords["subpulse"].values], unit="meV"),
+        fractions.coords["energy_transfer"],
+    )
+    fractions.data = events.data * events.coords["solid_angle"] / ratio
+    return fractions

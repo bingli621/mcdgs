@@ -1,4 +1,4 @@
-<svg id="layout" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 936" role="img" aria-label="How the packages of mcdgs work together: samples make components and instruments are instruments of core; mcstas, tof and io take any instrument; reduction gives the energy and momentum transfer of the neutrons; diagnostics does all of this for each page of the documentation">
+<svg id="layout" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1117" role="img" aria-label="How the packages of mcdgs work together: samples make components and instruments are instruments of core; mcstas, tof and io take any instrument; reduction gives the energy and momentum transfer of the neutrons; measurement runs a sample on an instrument and reduces it; diagnostics draws it for each page of the documentation">
 <style>
 #layout{display:block;width:100%;height:auto;font-family:inherit}
 #layout rect{fill:var(--md-code-bg-color);stroke:var(--md-default-fg-color--lighter);stroke-width:1}
@@ -23,7 +23,8 @@
 <rect class="package" x="464" y="252" width="182" height="306" rx="8"/>
 <rect class="package" x="660" y="252" width="96" height="306" rx="8"/>
 <rect class="package" x="4" y="602" width="752" height="100" rx="8"/>
-<rect class="main" x="4" y="746" width="752" height="186" rx="8"/>
+<rect class="package" x="4" y="746" width="620" height="124" rx="8"/>
+<rect class="main" x="4" y="914" width="752" height="199" rx="8"/>
 <text class="name" x="14" y="24">samples</text>
 <text class="note" x="14" y="39">ready-made samples</text>
 <rect class="in" x="14" y="60" width="116" height="62" rx="5"/>
@@ -161,42 +162,65 @@
 <text class="code mid" x="550" y="668">normalized_events()</text>
 <text class="note mid" x="550" y="681">E and Q of neutrons</text>
 <rect class="in" x="636" y="654" width="110" height="34" rx="5"/>
-<text class="code mid" x="691" y="668">q_e_coverage()</text>
-<text class="note mid" x="691" y="681">of each (|Q|, E) bin</text>
+<text class="code mid" x="691" y="668">q_e_maps()</text>
+<text class="note mid" x="691" y="681">S(Q, E) of neutrons</text>
 <path class="arrow" d="M254 671H302" marker-end="url(#layout-head)"/>
 <text class="note mid" x="281" y="665">timed by</text>
 <path class="arrow" d="M432 671H478" marker-end="url(#layout-head)"/>
 <text class="note mid" x="458" y="665">used by</text>
-<path class="arrow data" d="M691 688V724H544"/>
-<path class="arrow data" d="M544 688V800" marker-end="url(#layout-head)"/>
-<text class="note" x="552" y="738">binned to S(Q, E)</text>
-<text class="name" x="14" y="766">diagnostics</text>
-<text class="note" x="14" y="781">one module for each page of the documentation, in trex/, cspec/ and let/, built on all of the above but io</text>
-<text class="note" x="14" y="794">a page with a sample goes through these steps:</text>
-<rect class="in" x="14" y="806" width="162" height="34" rx="5"/>
-<text class="code mid" x="95" y="820">define_instrument()</text>
-<text class="note mid" x="95" y="833">such as a TRex with a sample</text>
-<rect class="in" x="230" y="806" width="126" height="34" rx="5"/>
-<text class="code mid" x="293" y="820">simulate()</text>
-<text class="note mid" x="293" y="833">runs it in McStas</text>
-<rect class="in" x="412" y="806" width="142" height="34" rx="5"/>
-<text class="code mid" x="483" y="820">reduce_runs()</text>
-<text class="note mid" x="483" y="833">S(Q, E) of the runs</text>
-<rect class="in" x="610" y="806" width="136" height="34" rx="5"/>
-<text class="code mid" x="678" y="820">analyze()</text>
-<text class="note mid" x="678" y="833">figures and tables</text>
-<path class="arrow" d="M176 823H224" marker-end="url(#layout-head)"/>
-<text class="note mid" x="203" y="817">goes to</text>
-<path class="arrow" d="M356 823H406" marker-end="url(#layout-head)"/>
-<text class="note mid" x="384" y="817">then</text>
-<path class="arrow" d="M554 823H604" marker-end="url(#layout-head)"/>
-<text class="note mid" x="582" y="817">then</text>
-<text class="note" x="14" y="868">the beam</text>
-<text class="module" x="122" y="868">source, guides_diagnostics, beam_monitor, masked_source, neutrons_on_sample</text>
-<text class="note" x="14" y="884">time and energy</text>
-<text class="module" x="122" y="884">choppers, time_distance, incident_energy, elastic_resolution</text>
-<text class="note" x="14" y="900">with a sample</text>
-<text class="module" x="122" y="900">diffraction, diffraction_scan, powder_diffraction, powder_magnon</text>
-<text class="note" x="14" y="916">shared by the pages</text>
-<text class="module" x="122" y="916">sample_runs, compare, phase_space, cli</text>
+<path class="arrow data" d="M561 688V792" marker-end="url(#layout-head)"/>
+<text class="note" x="567" y="728">neutrons</text>
+<path class="arrow" d="M691 688V981" marker-end="url(#layout-head)"/>
+<text class="note" x="697" y="728">used by</text>
+<text class="name" x="14" y="766">measurement</text>
+<text class="note" x="14" y="781">a sample on an instrument: mcstas runs it in two parts, split at the sample, reduction reduces them</text>
+<rect class="in" x="14" y="798" width="84" height="34" rx="5"/>
+<text class="code mid" x="56" y="812">Beam</text>
+<text class="note mid" x="56" y="825">at the sample</text>
+<rect class="in" x="164" y="798" width="126" height="62" rx="5"/>
+<text class="code mid" x="227" y="812">TRexMeasurement</text>
+<text class="code mid" x="227" y="826">CSPECMeasurement</text>
+<text class="code mid" x="227" y="840">LETMeasurement</text>
+<text class="note mid" x="227" y="853">one for each</text>
+<rect class="in" x="340" y="798" width="110" height="34" rx="5"/>
+<text class="code mid" x="395" y="812">MeasurementRuns</text>
+<text class="note mid" x="395" y="825">two of Run</text>
+<rect class="in" x="508" y="798" width="106" height="34" rx="5"/>
+<text class="code mid" x="561" y="812">Reduced</text>
+<text class="note mid" x="561" y="825">its neutrons</text>
+<path class="arrow" d="M164 815H104" marker-end="url(#layout-head)"/>
+<text class="note mid" x="131" y="809">starts from</text>
+<path class="arrow" d="M290 815H334" marker-end="url(#layout-head)"/>
+<text class="note mid" x="315" y="809">makes</text>
+<path class="arrow" d="M450 815H502" marker-end="url(#layout-head)"/>
+<text class="note mid" x="479" y="809">reduced to</text>
+<path class="arrow" d="M266 860V981" marker-end="url(#layout-head)"/>
+<text class="note" x="272" y="896">set up by</text>
+<path class="arrow data" d="M574 832V981" marker-end="url(#layout-head)"/>
+<text class="note" x="580" y="896">neutrons</text>
+<text class="name" x="14" y="934">diagnostics</text>
+<text class="note" x="14" y="949">one module for each page of the documentation,</text>
+<text class="note" x="14" y="962">in trex/, cspec/ and let/, built on all but io;</text>
+<text class="note" x="14" y="975">a page with a sample goes through these steps:</text>
+<rect class="in" x="14" y="987" width="162" height="34" rx="5"/>
+<text class="code mid" x="95" y="1001">define_instrument()</text>
+<text class="note mid" x="95" y="1014">such as a TRex with a sample</text>
+<rect class="in" x="240" y="987" width="150" height="34" rx="5"/>
+<text class="code mid" x="315" y="1001">define_measurement()</text>
+<text class="note mid" x="315" y="1014">runs or finds its runs</text>
+<rect class="in" x="544" y="987" width="202" height="34" rx="5"/>
+<text class="code mid" x="645" y="1001">analyze()</text>
+<text class="note mid" x="645" y="1014">figures and tables</text>
+<path class="arrow" d="M176 1004H234" marker-end="url(#layout-head)"/>
+<text class="note mid" x="208" y="998">goes to</text>
+<path class="arrow" d="M390 1004H538" marker-end="url(#layout-head)"/>
+<text class="note mid" x="467" y="998">reduced and drawn by</text>
+<text class="note" x="14" y="1049">the beam</text>
+<text class="module" x="122" y="1049">source, guides_diagnostics, beam_monitor, masked_source, neutrons_on_sample</text>
+<text class="note" x="14" y="1065">time and energy</text>
+<text class="module" x="122" y="1065">choppers, time_distance, incident_energy, elastic_resolution</text>
+<text class="note" x="14" y="1081">with a sample</text>
+<text class="module" x="122" y="1081">diffraction, diffraction_scan, powder_diffraction, powder_magnon</text>
+<text class="note" x="14" y="1097">shared by the pages</text>
+<text class="module" x="122" y="1097">compare, cli</text>
 </svg>

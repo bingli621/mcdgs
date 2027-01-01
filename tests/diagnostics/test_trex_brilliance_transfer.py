@@ -1,5 +1,8 @@
 import matplotlib
 
+from mcdgs.diagnostics.trex import brilliance_transfer as bt
+from mcdgs.reduction.phase_space import RAY_VARIABLES, Window
+
 matplotlib.use("Agg")
 
 from dataclasses import replace
@@ -8,8 +11,6 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from mcdgs.diagnostics.phase_space import RAY_VARIABLES, Window
-from mcdgs.diagnostics.trex import brilliance_transfer as bt
 from mcdgs.instruments.trex.sources import source
 from mcdgs.mcstas import McStasScriptDiagnostics
 

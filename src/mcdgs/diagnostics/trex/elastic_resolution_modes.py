@@ -1,7 +1,7 @@
 """The elastic resolution of T-Rex in its four modes, against the analytic model, in figures and tables.
 
 The functions take the fits of :func:`.fit_elastic_lines` and the sub-pulses of
-:func:`.sample_runs.subpulse_timing`, by mode, at one ``lambda0``, and the geometries of
+:meth:`.TRexMeasurement.subpulses`, by mode, at one ``lambda0``, and the geometries of
 :func:`.model_geometry`. They compare McStas with :mod:`.elastic_resolution_model`, and with the
 formula of Lechner (2000).
 """
@@ -14,9 +14,10 @@ from matplotlib.lines import Line2D
 
 from mcdgs.core import energy_from_wavelength
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.elastic_resolution import FIT_FRACTION, FONT_SIZE
+from mcdgs.diagnostics.elastic_resolution import FONT_SIZE
 from mcdgs.diagnostics.trex import elastic_resolution_model as model
 from mcdgs.instruments.trex.choppers import Mode
+from mcdgs.reduction.elastic_lines import FIT_FRACTION
 
 MODES: tuple[Mode, ...] = ("FF", "FR", "RF", "RR")  # coarse to fine; FF, first, is the reference
 # C0 to C3 from the finest resolution to the coarsest
@@ -188,7 +189,7 @@ def resolution_table(lines: dict[Mode, sc.Dataset], pulses: dict[Mode, sc.DataAr
     lines:
         The fits of :func:`.fit_elastic_lines`, by mode, with the same sub-pulses.
     pulses:
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, by mode, with their flux at the
+        The sub-pulses of :meth:`.TRexMeasurement.subpulses`, by mode, with their flux at the
         pre-sample monitor.
 
     Returns
@@ -336,7 +337,7 @@ def lechner_table(
     Parameters
     ----------
     pulses:
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, by mode, with their flux.
+        The sub-pulses of :meth:`.TRexMeasurement.subpulses`, by mode, with their flux.
     geometries:
         The geometries of :func:`.model_geometry`, by mode, those of ``pulses`` among them.
 
@@ -402,7 +403,7 @@ def plot_resolutions(
     lines:
         The fits of :func:`.fit_elastic_lines`, by mode, with the same sub-pulses.
     pulses:
-        The sub-pulses of :func:`.sample_runs.subpulse_timing`, by mode, with their flux.
+        The sub-pulses of :meth:`.TRexMeasurement.subpulses`, by mode, with their flux.
     models:
         The widths of :func:`model_resolutions`, by mode. If ``None``, no lines.
     """

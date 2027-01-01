@@ -64,7 +64,7 @@ them towards the detector. The table spans the reach of the highest Ei, up to 24
 100 meV, and most of it is out of reach of the lower Ei: at 29 meV a neutron reaches at most
 about 7.5 Å⁻¹, and loses at most 29 meV.
 
-`reduce_runs` is that of the middle-wavelength page, with every pixel of the detector, in bins of
+The reduction is that of the middle-wavelength page, with every pixel of the detector, in bins of
 1 meV and 0.1 Å⁻¹: the arrival windows are up to 350 meV tall, 14 times those at 2 Å.
 
 ## S(Q, E) of each sub-pulse
