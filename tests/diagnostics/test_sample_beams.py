@@ -37,7 +37,7 @@ def _up_to_sample(instrument):
 
 
 def test_the_diagnostics_with_a_sample_are_found():
-    assert len(MEASUREMENTS) == 19
+    assert len(MEASUREMENTS) == 20
 
 
 @pytest.mark.parametrize("name", MEASUREMENTS)

@@ -2,10 +2,10 @@
 
 :class:`TRexWithRotatingMagnonCrystal` turns the antiferromagnet of :func:`.crystal_magnon` by
 ``omega`` about the vertical. At ``omega`` = 0, its cubic axis a is along x, across the beam, and c
-along z, the beam. Only the part from ``sample_pos`` runs, once per angle of ``OMEGAS``, from the
-beam the diagnostics share at 2 Å in FF.
+along z, the beam. It runs and is reduced as a scan of a :class:`.TRexMeasurement`, once per angle of
+``OMEGAS``, from the beam that :mod:`.diagnostics.trex.powder_magnon_middle` starts from too.
 
-:func:`reduce_scan` reduces each angle to S(Q, E) along Qx, (h 0 0), and in the horizontal plane of
+:func:`magnon_maps` sums the angles into S(Q, E) along Qx, (h 0 0), and in the horizontal plane of
 the crystal, (Qx, Qz), at E within ``PLANE_ENERGY``. The fraction of the incident neutrons in each
 bin, divided by their kf / ki and summed over the angles, is divided by the coverage of the bin
 (:func:`.cut_coverage`, :func:`.plane_coverage`): the solid angle of every pixel times the length in
@@ -22,11 +22,11 @@ Reduce the runs already there, or with ``--simulate`` run McStas first::
     pixi run python -m mcdgs.diagnostics.trex.single_crystal_magnon [--simulate]
 """
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import NamedTuple
 
 import matplotlib.pyplot as plt
-import mcstastox
 import numpy as np
 import scipp as sc
 from matplotlib.axes import Axes
@@ -37,21 +37,14 @@ from matplotlib.figure import Figure
 from mcdgs.core import rotation_from_angles
 from mcdgs.core.components import SpinWave_BCO
 from mcdgs.diagnostics import cli
-from mcdgs.diagnostics.sample_beams import run_folders
-from mcdgs.diagnostics.trex import sample_runs as runs
 from mcdgs.diagnostics.trex.elastic_resolution import MIN_TWO_THETA
 from mcdgs.instruments.trex.detectors import detector_window
 from mcdgs.instruments.trex.model import TRex, TRexCtrlParams
-from mcdgs.mcstas import Simulation, numeric_parameters
+from mcdgs.measurement import Reduced, TRexMeasurement
 from mcdgs.reduction.binning import bin_edges, bins_title
 from mcdgs.reduction.frame import crystal_frame
-from mcdgs.reduction.inelastic import (
-    DEFAULT_ENERGY_TRANSFER_RATIO,
-    normalized_events,
-    scattered_fractions,
-)
+from mcdgs.reduction.inelastic import DEFAULT_ENERGY_TRANSFER_RATIO, scattered_fractions
 from mcdgs.reduction.mdnorm import cut_coverage, plane_coverage
-from mcdgs.reduction.pixels import scattered_pixels
 from mcdgs.samples import crystal_magnon
 
 NAME = "trex_single_crystal_magnon"
@@ -153,36 +146,13 @@ def define_instrument() -> TRexWithRotatingMagnonCrystal:
 # --8<-- [end:instrument]
 
 
-def simulate(omegas: np.ndarray = OMEGAS, seed: int = runs.SAMPLE_SEED) -> Path:
-    """Run the scan from ``sample_pos`` to the detector, once per angle, from the shared beam.
-
-    The beam is that of :func:`.sample_runs.beam_run` for :func:`define_instrument`, which
-    :mod:`.diagnostics.trex.powder_magnon_middle` reads too, made only if it is not there yet.
-    Every neutron of it runs at every angle.
-
-    Parameters
-    ----------
-    omegas:
-        The angles of the crystal, in deg.
-    seed:
-        Seed of the random numbers; angle ``n`` takes ``seed + n * 1024``.
-
-    Returns
-    -------
-    :
-        The scan folder, ``SCAN`` in the runs folder of :meth:`.Workspace.find`, with one entry
-        per angle.
-    """
-    instrument = define_instrument()
-    beam = runs.beam_run(instrument.ctrl_params)  # made only if it is not there yet
-    scan = Simulation(instrument).scan_from_arm(
-        instrument.sample_pos, "omega", omegas, folder_name=SCAN, beam_run=beam.name, seed=seed
-    )
-    return scan.folder
+def define_measurement() -> TRexMeasurement:
+    """Return the measurement of this page, from the beam shared by those at its settings."""
+    return TRexMeasurement(define_instrument(), SCAN)
 
 
-class Reduced(NamedTuple):
-    """S(Q, E) of a scan, of each sub-pulse and of all of them pooled, from :func:`reduce_scan`.
+class MagnonMaps(NamedTuple):
+    """S(Q, E) of a scan, of each sub-pulse and of all of them pooled, from :func:`magnon_maps`.
 
     Each is per steradian and per meV; a bin no trajectory reaches is NaN.
     """
@@ -232,77 +202,29 @@ def _normalize(
     return divided(counts, coverage), pooled
 
 
-def reduce_scan(
-    scan: str | Path | None = None,
-    to_sample: str | Path | None = None,
-    q_half_width: float = Q_HALF_WIDTH,
-    window: tuple[float, float] = DEFAULT_ENERGY_TRANSFER_RATIO,
-    plane_energy: tuple[float, float] = PLANE_ENERGY,
-) -> Reduced:
-    """Reduce a scan to S(Q, E) along Qx and in the plane, per sub-pulse and pooled.
-
-    Each angle is read and reduced on its own, so the scan never needs all its neutrons in memory
-    at once: both are filled in the one pass. The coverages of :func:`.cut_coverage` and
-    :func:`.plane_coverage` are those of every pixel of the detector the neutrons are kept from,
-    also those no neutron reached, over every angle.
+def magnon_maps(scan: Iterable[tuple[float, Reduced]], pulses: sc.DataArray) -> MagnonMaps:
+    """Sum a scan into S(Q, E) along Qx and in the plane, per sub-pulse and pooled.
 
     Parameters
     ----------
     scan:
-        The scan folder of :func:`simulate`. If ``None``, ``SCAN`` in the runs folder of
-        :meth:`.Workspace.find`.
-    to_sample:
-        The run to the sample the scan started from. If ``None``, the one of its record.
-    q_half_width:
-        Half the width of the cut in Qy and in Qz, and of the plane in Qy, in the crystal's
-        frame, in 1/Å.
-    window:
-        The smallest and the largest ``E / Ei`` of the arrival windows, as
-        :func:`.normalized_events`.
-    plane_energy:
-        The energy transfers the plane sums over, in meV: whole steps of ``PLANE_ENERGY_STEP``.
-
-    Returns
-    -------
-    :
-        The cuts and the planes.
-
-    Raises
-    ------
-    ValueError
-        If the scan has no angles.
+        Each angle ``omega``, in deg, and its neutrons, from :meth:`.Measurement.reduce_scan`.
+    pulses:
+        The sub-pulses of the scan.
     """
-    instrument = define_instrument()
-    beam_instrument = runs.beam_instrument(instrument.ctrl_params)
-    to_sample, scan = run_folders(instrument, beam_instrument, SCAN, to_sample, scan)
-    # the beam of the scan, as its instrument made it
-    pulses = runs.subpulse_timing_of_run(to_sample, beam_instrument)
     n_pulses = pulses.sizes["subpulse"]
     energy = bin_edges("energy_transfer", *ENERGY_LIMITS, unit="meV")
     qx = bin_edges("Qx", *QX_LIMITS, unit="1/Å")
-    plane_band = bin_edges("energy_transfer", *plane_energy, unit="meV")  # one bin
+    plane_band = bin_edges("energy_transfer", *PLANE_ENERGY, unit="meV")  # one bin
     plane_qz = bin_edges("Qz", *PLANE_Q_LIMITS, unit="1/Å")
     plane_qx = bin_edges("Qx", *PLANE_Q_LIMITS, unit="1/Å")
-    with mcstastox.Read(str(scan)) as data:
-        n_entries = data.get_number_of_entries()
-    if n_entries == 0:
-        raise ValueError(f"{scan}: the scan has no angles")
     cut_counts = np.zeros((n_pulses, energy.sizes["energy_transfer"] - 1, qx.sizes["Qx"] - 1))
     plane_counts = np.zeros((n_pulses, plane_qz.sizes["Qz"] - 1, plane_qx.sizes["Qx"] - 1))
-    unit = None
     omegas = []
-    for entry in range(1, n_entries + 1):
-        with mcstastox.Read(str(scan), entry_number=entry) as data:
-            omega = numeric_parameters(data.get_instrument_parameters())["omega"]
-        # the pixels close to the beam see the direct beam past the beamstop, not the crystal
-        binned = scattered_pixels(runs.read_detector(scan, entry), MIN_TWO_THETA)
-        events = normalized_events(
-            binned, pulses, runs.pixel_solid_angle(binned), energy_transfer_ratio=window
-        )
-        fractions = crystal_frame(scattered_fractions(events, pulses), omega)
-        unit = fractions.unit
-        qy = np.abs(fractions.coords["Qy"].to(unit="1/Å").values) < q_half_width
-        qz = np.abs(fractions.coords["Qz"].to(unit="1/Å").values) < q_half_width
+    for omega, reduced in scan:
+        fractions = crystal_frame(scattered_fractions(reduced.events, pulses), omega)
+        qy = np.abs(fractions.coords["Qy"].to(unit="1/Å").values) < Q_HALF_WIDTH
+        qz = np.abs(fractions.coords["Qz"].to(unit="1/Å").values) < Q_HALF_WIDTH
         (dim,) = fractions.dims
         pulse_edges = sc.arange("subpulse", n_pulses)
         near = fractions[dim, np.flatnonzero(qy & qz)]
@@ -325,32 +247,30 @@ def reduce_scan(
             f"{flat.sizes[dim]:9d} in the plane"
         )
 
-    # every pixel the neutrons are kept from, also those none reached, counts in the coverage
-    pixels = scattered_pixels(runs.detector_pixels(scan), MIN_TWO_THETA)
+    # every pixel, also those no neutron reached, counts in the coverage: the same at every angle
+    pixels = reduced.binned
     offsets = pixels.coords["position"] - pixels.coords["sample_position"]
     directions = (offsets / sc.norm(offsets)).values
-    solid_angle = runs.pixel_solid_angle(pixels)
     energies = pulses.coords["incident_energy"].to(unit="meV")
-    plane_steps = bin_edges("energy_transfer", *plane_energy, PLANE_ENERGY_STEP, unit="meV")
+    plane_steps = bin_edges("energy_transfer", *PLANE_ENERGY, PLANE_ENERGY_STEP, unit="meV")
+    limits = (Q_HALF_WIDTH, DEFAULT_ENERGY_TRANSFER_RATIO)
     cut_cover, plane_cover = [], []
     for pulse in range(n_pulses):
-        trajectories = (directions, solid_angle, energies[pulse], omegas)
-        cut_cover.append(
-            cut_coverage(*trajectories, energy, qx, q_half_width, window).to(unit="sr*meV").values
-        )
+        trajectories = (directions, reduced.solid_angle, energies[pulse], omegas)
+        cut_cover.append(cut_coverage(*trajectories, energy, qx, *limits).to(unit="sr*meV").values)
         plane_cover.append(
-            plane_coverage(*trajectories, plane_steps, plane_qz, plane_qx, q_half_width, window)
+            plane_coverage(*trajectories, plane_steps, plane_qz, plane_qx, *limits)
             .sum("energy_transfer")
             .to(unit="sr*meV")
             .values
         )
     flux = pulses.data.values
-    per_coverage = sc.scalar(1.0, unit=unit) / sc.scalar(1.0, unit="sr*meV")
+    per_coverage = sc.scalar(1.0, unit=fractions.unit) / sc.scalar(1.0, unit="sr*meV")
     cuts, cut = _normalize(cut_counts, np.stack(cut_cover), flux)
     planes, plane = _normalize(plane_counts, np.stack(plane_cover), flux)
     cut_coords = {"energy_transfer": energy, "Qx": qx}
     plane_coords = {"Qz": plane_qz, "Qx": plane_qx, "energy_transfer": plane_band}
-    return Reduced(
+    return MagnonMaps(
         cuts=sc.DataArray(
             sc.array(dims=["subpulse", "energy_transfer", "Qx"], values=cuts) * per_coverage,
             coords={**cut_coords, "incident_energy": energies},
@@ -642,7 +562,7 @@ def plot_cut(
     Parameters
     ----------
     combined, model:
-        The map of :attr:`Reduced.cut`, and that of :func:`model_cut` on the same bins.
+        The map of :attr:`MagnonMaps.cut`, and that of :func:`model_cut` on the same bins.
     omegas:
         The angles of the scan, in deg.
     sample:
@@ -692,7 +612,7 @@ def plot_cuts_by_subpulse(
     Parameters
     ----------
     maps:
-        The maps of :attr:`Reduced.cuts`, with the ``incident_energy`` of each sub-pulse.
+        The maps of :attr:`MagnonMaps.cuts`, with the ``incident_energy`` of each sub-pulse.
     omegas, sample, title, q_half_width, percentile:
         As :func:`plot_cut`.
     columns:
@@ -730,7 +650,7 @@ def plot_plane(
     Parameters
     ----------
     combined, model:
-        The map of :attr:`Reduced.plane`, and that of :func:`model_plane` on the same bins.
+        The map of :attr:`MagnonMaps.plane`, and that of :func:`model_plane` on the same bins.
     omegas, sample, title, percentile:
         As :func:`plot_cut`.
     q_half_width:
@@ -778,7 +698,7 @@ def plot_planes_by_subpulse(
     Parameters
     ----------
     maps:
-        The maps of :attr:`Reduced.planes`, with the ``incident_energy`` of each sub-pulse.
+        The maps of :attr:`MagnonMaps.planes`, with the ``incident_energy`` of each sub-pulse.
     omegas, sample, title, q_half_width, percentile:
         As :func:`plot_plane`.
     columns:
@@ -802,37 +722,33 @@ def plot_planes_by_subpulse(
     return fig
 
 
-def analyze(
-    out: Path | None = None,
-    scan: str | Path | None = None,
-    to_sample: str | Path | None = None,
-) -> list[Path]:
-    """Reduce a scan and save its S(Q, E) along Qx and in the plane, per sub-pulse and pooled.
+def analyze(out: Path | None = None) -> list[Path]:
+    """Reduce the earlier scan and save its S(Q, E) along Qx and in the plane, per sub-pulse and pooled.
 
     The files are ``trex_single_crystal_magnon_subpulses_sqe.png``, from
     :func:`plot_cuts_by_subpulse`, ``trex_single_crystal_magnon_sqe.png``, from :func:`plot_cut`,
     ``trex_single_crystal_magnon_subpulses_plane.png``, from :func:`plot_planes_by_subpulse`,
-    and ``trex_single_crystal_magnon_plane.png``, from :func:`plot_plane`. It runs no McStas,
-    so it can run again on the same scan.
+    and ``trex_single_crystal_magnon_plane.png``, from :func:`plot_plane`. It runs no McStas.
 
     Parameters
     ----------
     out:
         Folder of the files; by default ``trex_single_crystal_magnon`` in the results folder.
-    scan, to_sample:
-        As :func:`reduce_scan`.
     """
-    reduced = reduce_scan(scan, to_sample)
-    conditions = define_instrument().running_conditions("omega")
+    measurement = define_measurement()
+    runs = measurement.find_runs()
+    pulses = measurement.subpulses(runs)
+    maps = magnon_maps(measurement.reduce_scan(runs, pulses, min_two_theta=MIN_TWO_THETA), pulses)
+    conditions = measurement.instrument.running_conditions("omega")
     sample = crystal()
     folder = cli.output_folder(out, NAME, TRex.name)
-    n = reduced.cuts.sizes["subpulse"]
+    n = maps.cuts.sizes["subpulse"]
     head = "T-Rex, a bcc antiferromagnet: S(Q, E)"
     figures = [
         (
             plot_cuts_by_subpulse(
-                reduced.cuts,
-                reduced.omegas,
+                maps.cuts,
+                maps.omegas,
                 sample,
                 f"{head} along (h 0 0) of each of the {n} sub-pulses\n{conditions}",
             ),
@@ -840,13 +756,13 @@ def analyze(
         ),
         (
             plot_cut(
-                reduced.cut,
+                maps.cut,
                 model_cut(
                     sample,
-                    reduced.cut.coords["energy_transfer"],
-                    reduced.cut.coords["Qx"],
+                    maps.cut.coords["energy_transfer"],
+                    maps.cut.coords["Qx"],
                 ),
-                reduced.omegas,
+                maps.omegas,
                 sample,
                 f"{head} along (h 0 0) of all the {n} sub-pulses together\n{conditions}",
             ),
@@ -854,8 +770,8 @@ def analyze(
         ),
         (
             plot_planes_by_subpulse(
-                reduced.planes,
-                reduced.omegas,
+                maps.planes,
+                maps.omegas,
                 sample,
                 f"{head} in the (h 0 l) plane of each of the {n} sub-pulses\n{conditions}",
             ),
@@ -863,14 +779,14 @@ def analyze(
         ),
         (
             plot_plane(
-                reduced.plane,
+                maps.plane,
                 model_plane(
                     sample,
-                    reduced.plane.coords["energy_transfer"],
-                    reduced.plane.coords["Qz"],
-                    reduced.plane.coords["Qx"],
+                    maps.plane.coords["energy_transfer"],
+                    maps.plane.coords["Qz"],
+                    maps.plane.coords["Qx"],
                 ),
-                reduced.omegas,
+                maps.omegas,
                 sample,
                 f"{head} in the (h 0 l) plane of all the {n} sub-pulses together\n{conditions}",
             ),
@@ -880,15 +796,9 @@ def analyze(
     return [cli.save_figure(fig, folder / f"{NAME}_{suffix}.png") for fig, suffix in figures]
 
 
-def main(out: Path | None = None, seed: int = runs.SAMPLE_SEED) -> list[Path]:
-    """Run the scan with :func:`simulate`, then reduce and draw it with :func:`analyze`.
-
-    Parameters
-    ----------
-    out:
-        Folder of the files, as :func:`analyze`.
-    """
-    simulate(seed=seed)
+def main(out: Path | None = None) -> list[Path]:
+    """Run the scan, then reduce and draw it with :func:`analyze`, into the folder ``out``."""
+    define_measurement().scan("omega", OMEGAS)
     return analyze(out)
 
 
